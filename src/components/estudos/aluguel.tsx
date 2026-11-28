@@ -1,4 +1,4 @@
-// Seção "Imóveis para alugar na área" do estudo de ponto: preenche sozinha (como as academias concorrentes) quando quem faz estudos abre o estudo
+// Seção "Aluguéis próximos" do estudo de ponto: preenche sozinha (como as academias concorrentes) quando quem faz estudos abre o estudo
 // e a cidade não tem busca completa dos últimos 30 dias (sem botão de buscar de novo: decisão do dono, 28/11/2026); quem só consulta vê o que já foi buscado. Pedido do dono, 28/11/2026.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyRound } from "lucide-react";
@@ -65,7 +65,7 @@ export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2 }: { c
   const mostrar = todos ? itens : itens.slice(0, LIMITE_NA_TELA);
 
   return (
-    <Secao icone={KeyRound} titulo="Imóveis para alugar na área" className="lg:col-span-2">
+    <Secao icone={KeyRound} titulo="Aluguéis próximos" className="lg:col-span-2">
       {!area ? <p className="text-sm text-muted-foreground">A lista aparece quando a área de 10 min de carro do ponto estiver pronta.</p>
         : rodando ? <p className="text-sm text-muted-foreground">Buscando imóveis de 800 m² ou mais para alugar na cidade (leva até 2 minutos)…</p>
         : res && (res.em || res.semCidade) ? <Nota>{resumoDoAluguel(res, itens, semLocal, aluguelDoEstudoM2)}</Nota>

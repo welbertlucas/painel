@@ -1,4 +1,4 @@
-// Imóveis para alugar na área do ponto (Estudos de ponto): filtro da área de 10 min e ranking (sem React).
+// Aluguéis próximos do ponto (Estudos de ponto): filtro da área de 10 min e ranking (sem React).
 // Os anúncios vêm da cidade inteira (server/aluguelImoveis.js); aqui ficam só os de dentro da área, em ordem do que mais serve para a World Gym.
 
 export interface ImovelAluguel {

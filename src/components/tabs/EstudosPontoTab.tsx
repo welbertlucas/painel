@@ -456,7 +456,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       setLente(lenteAntes);
       // horário de pico das concorrentes: só o que já foi buscado (sem custo); vai para a página "Quando as Concorrentes Lotam"
       const picos = atual && area10 ? await picosGuardados(poisUso) : null;
-      // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Imóveis para Alugar na Área"
+      // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
       const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
       const aluguel = atual && area10 && respAluguel ? { resposta: respAluguel, ...rankingDeImoveis(respAluguel.imoveis, { c: atual.c, m2: atual.m2, dentro: (la, ln) => dentroDaArea(la, ln, area10) }), aluguelDoEstudoM2: atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null } : null;
       const mercado = atual && area10 ? (semCenso

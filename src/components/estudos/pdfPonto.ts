@@ -105,11 +105,11 @@ export function graficoDeParecidas(provavel: number, itens: { nome: string; vend
   ] };
 }
 
-/** Página "Imóveis para Alugar na Área" (pedido do dono, 28/11/2026): sem busca feita, não entra. */
+/** Página "Aluguéis Próximos" (pedido do dono, 28/11/2026): sem busca feita, não entra. */
 export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: number): Secao | null {
   if (!al.resposta.em && !al.resposta.semCidade) return null;
   return {
-    titulo: "Imóveis para Alugar na Área", novaPagina: true, linhas: [],
+    titulo: "Aluguéis Próximos", novaPagina: true, linhas: [],
     texto: [resumoDoAluguel(al.resposta, al.itens, al.semLocal, al.aluguelDoEstudoM2)],
     ...(al.itens.length ? { tabela: {
       colunas: ["Nº", "Onde", "Tipo", "Área", "Tamanho", "Aluguel", "Por m²", "km"], larguras: [3, 24, 10, 7, 6.5, 8.5, 6, 4.5], ajustar: true,

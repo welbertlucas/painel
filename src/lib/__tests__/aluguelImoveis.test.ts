@@ -203,7 +203,7 @@ describe("PDF: página de imóveis para alugar", () => {
     expect(vazia.texto![0]).toMatch(/^Nenhum imóvel/);
     const itens = Array.from({ length: 20 }, (_, k) => im(String(k), 900 + k * 50, 20000 + k * 1000));
     const s = secaoDeAluguel({ resposta: { em: "2026-11-28T12:00:00Z", cidade: "Cidade Exemplo" }, itens, semLocal: 0, aluguelDoEstudoM2: 25 }, 1000)!;
-    expect(s.titulo).toBe("Imóveis para Alugar na Área");
+    expect(s.titulo).toBe("Aluguéis Próximos");
     expect(s.tabela!.linhas).toHaveLength(15);
     expect(s.tabela!.linhas[0]).toEqual(["1", "Rua Exemplo, Bairro Exemplo", "Prédio inteiro", "900 m²", "certo", "R$ 20.000", "R$ 22", "1,2"]);
     expect(s.paragrafo).toMatch(/os \{n\} primeiros de 20/);
