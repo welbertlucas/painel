@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { API_BASE, authFetch } from "@/lib/auth";
 import type { Leaflet } from "@/components/estudos/mapaComum";
 import { Linha, Secao } from "@/components/estudos/blocos";
-import { Clock, MapPinned } from "lucide-react";
+import { Clock, MapPinned, Users } from "lucide-react";
 import { dentroDaArea, type Geometria } from "@/lib/estudoPonto";
 import { raioQueCobre } from "@/components/estudos/deslocamento";
 import { type InfoAcademia, ROTULO_FONTE, ROTULO_SERVICO, linhaInfo, resumoServicos } from "@/lib/servicosAcademias";
+import { HORAS_QUADRO, NOME_DIA, ORDEM_DIAS, type PicoAcademia, linhaPico, picoDaArea, quadroDaArea } from "@/lib/picoAcademias";
 
 export interface Lugar { /** Id do Google (buscas a partir de 26/11/2026). */ id?: string; nome: string; endereco: string; c: [number, number]; km: number; rede: string | null;
   /** Horário, nota e serviços (depois de "Ver horários e serviços"); null quando o Google não respondeu para esta academia. */ info?: InfoAcademia | null }
@@ -333,14 +334,91 @@ function ServicosDaArea({ res, aoMudar }: { res: ResultadoPois; aoMudar?: (r: Re
   );
 }
 
+/** Quantas academias, das mais próximas (sem as World Gym), têm horário de pico buscado (Apify, guardado 90 dias). */
+export const MAX_PICO = 20;
+type RespostaPico = { porId: Record<string, PicoAcademia | null>; faltam: number; busca?: string; estado?: "rodando" | "pronta" | "falhou"; semSaldo?: boolean; renovaEm?: string | null };
+/** Ids das academias do pico: as MAX_PICO mais próximas sem as World Gym (só as que têm id do Google). */
+export const alvoDoPico = (res: ResultadoPois) => res.lugares.filter((l) => l.id && l.rede !== "World Gym").slice(0, MAX_PICO).map((l) => l.id!);
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Horários de pico das concorrentes: lê o que já foi buscado (sem custo) e, para quem faz estudos, o botão que busca o resto na Apify. */
+function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; picos: Record<string, PicoAcademia | null>; setPicos: (f: (p: Record<string, PicoAcademia | null>) => Record<string, PicoAcademia | null>) => void; podeBuscar: boolean }) {
+  const ids = alvoDoPico(res);
+  const chave = ids.join(",");
+  const [faltam, setFaltam] = useState<number | null>(null);
+  const [buscando, setBuscando] = useState(false);
+  const [aviso, setAviso] = useState("");
+  const [erro, setErro] = useState("");
+  const juntar = (j: RespostaPico) => { setPicos((p) => ({ ...p, ...j.porId })); setFaltam(j.faltam); };
+  useEffect(() => {
+    if (!ids.length) return;
+    let vivo = true;
+    postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids }).then((j) => { if (vivo) juntar(j as RespostaPico); }).catch(() => { /* sem o guardado: o botão continua */ });
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chave, res.c[0], res.c[1], res.raioKm]);
+  const buscar = async () => {
+    setErro(""); setAviso(""); setBuscando(true);
+    try {
+      let j = (await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids, iniciar: true })) as RespostaPico;
+      juntar(j);
+      const semSaldo = j.semSaldo;
+      // a Apify leva de 1 a 3 minutos: pergunta de novo a cada 10 s, até 15 min
+      for (let i = 0; j.busca && j.estado === "rodando" && i < 90; i++) {
+        await espera(10_000);
+        j = (await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids, busca: j.busca })) as RespostaPico;
+        juntar(j);
+      }
+      if (j.estado === "falhou") setErro("A busca na Apify não terminou. Tente de novo em instantes; o que já veio continua guardado.");
+      if (semSaldo || j.semSaldo) setAviso(`Limite do mês da Apify quase no fim (o Atlas usa até 80%): ${j.faltam} ${j.faltam === 1 ? "academia ficou" : "academias ficaram"} sem busca. Dá para buscar de novo quando o mês renovar${j.renovaEm ? ` (${new Date(j.renovaEm).toLocaleDateString("pt-BR")})` : ""}.`);
+    } catch (e) { setErro((e as Error).message); } finally { setBuscando(false); }
+  };
+  if (!ids.length) return null;
+  const lista = ids.map((id) => picos[id]);
+  const { media, n } = quadroDaArea(lista);
+  const semDados = lista.filter((p) => p && !("dias" in p)).length;
+  const pico = picoDaArea(media);
+  return (
+    <div className="mb-4 rounded-xl border px-4 py-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <Users className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-foreground">Quando as concorrentes lotam</p>
+          <p className="text-xs text-muted-foreground">Horário de pico do Google das {ids.length} academias mais próximas{n ? `: ${n} com dados` : ""}{faltam ? `, ${faltam} ainda sem busca` : ""}.</p>
+        </div>
+        {podeBuscar && faltam ? <Button onClick={buscar} disabled={buscando}>{buscando ? "Buscando… (1 a 3 min)" : "Ver horários de pico"}</Button> : null}
+      </div>
+      {erro && <p className="mt-2 text-xs text-destructive">{erro}</p>}
+      {aviso && <p className="mt-2 rounded-md bg-warning/10 px-2 py-1.5 text-[12px] text-foreground">{aviso}</p>}
+      {n > 0 && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="border-separate border-spacing-[2px] text-[10px] text-muted-foreground" aria-label="Lotação média das concorrentes por dia e hora">
+            <thead><tr><th />{HORAS_QUADRO.map((h) => <th key={h} className="w-5 font-normal">{h % 3 === 0 ? `${h}h` : ""}</th>)}</tr></thead>
+            <tbody>{ORDEM_DIAS.map((d) => (
+              <tr key={d}><th className="pr-1 text-left font-normal">{NOME_DIA[d]}</th>
+                {HORAS_QUADRO.map((h) => <td key={h} title={`${NOME_DIA[d]} ${h}h: ${media[d][h]}% do pico, em média`} className="h-4 w-5 rounded-sm" style={{ backgroundColor: `hsl(var(--primary) / ${Math.max(0.04, media[d][h] / 100)})` }} />)}
+              </tr>))}</tbody>
+          </table>
+          <p className="mt-1 text-[11px] text-muted-foreground">
+            {pico.util ? `Hora mais cheia da área em dia útil: ${NOME_DIA[pico.util.dia]} às ${pico.util.hora}h` : ""}{pico.sabado != null ? `; no sábado, ${pico.sabado}h` : ""}.
+            {" "}Cor mais forte = mais perto do pico. Cada academia conta pelo próprio pico (100 = a hora mais cheia dela na semana): não é número de pessoas e não compara o tamanho de uma com outra.{semDados ? ` ${semDados} sem horário de pico no Google.` : ""} Fonte: Google Maps, lido pela Apify.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Seção do estudo com a contagem e a lista numerada (a mesma ordem dos números no mapa). */
-export function SecaoPois({ res, aoMudar }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços (botão "Ver horários e serviços"). */ aoMudar?: (r: ResultadoPois) => void }) {
+export function SecaoPois({ res, aoMudar, podeBuscarPico = false }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços (botão "Ver horários e serviços"). */ aoMudar?: (r: ResultadoPois) => void; /** Mostra o botão que busca horários de pico na Apify (gasta saldo: só quem faz estudos). */ podeBuscarPico?: boolean }) {
+  const [picos, setPicos] = useState<Record<string, PicoAcademia | null>>({});
   const cat = CATEGORIAS_POIS.find((c) => c.id === res.categoria);
   const total = totalPois(res);
   const redes = [...new Set(res.lugares.map((l) => l.rede).filter((r): r is string => !!r && r !== "World Gym"))];
   return (
     <Secao icone={MapPinned} titulo={`${rotuloPois(res)} ${ondePois(res)}`} className="lg:col-span-2">
       {res.categoria === "academias" && <ServicosDaArea res={res} aoMudar={aoMudar} />}
+      {res.categoria === "academias" && <PicoDaArea res={res} picos={picos} setPicos={setPicos} podeBuscar={podeBuscarPico} />}
       <div className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
         <div className="text-center">
           <div className="font-display text-[44px] font-semibold leading-none text-primary">{total}</div>
@@ -352,7 +430,8 @@ export function SecaoPois({ res, aoMudar }: { res: ResultadoPois; /** Recebe o r
         </div>
         <div className="max-h-72 overflow-y-auto pr-1 sm:columns-2 sm:gap-6">
           {res.lugares.map((l, i) => <div key={`${l.nome}-${i}`} className="break-inside-avoid"><Linha rotulo={<><b className="mr-1.5 tabular-nums text-muted-foreground">{i + 1}.</b>{l.rede ? <b>{l.nome}</b> : l.nome}</>} valor={`${l.km.toLocaleString("pt-BR")} km`} />
-            {l.info && <p className="-mt-1 mb-1 pl-6 text-[11px] text-muted-foreground" title={l.info.servicos.map((s) => `${ROTULO_SERVICO[s.id]}: ${ROTULO_FONTE[s.fonte]}`).join("\n")}>{linhaInfo(l.info)}</p>}</div>)}
+            {l.info && <p className="-mt-1 mb-1 pl-6 text-[11px] text-muted-foreground" title={l.info.servicos.map((s) => `${ROTULO_SERVICO[s.id]}: ${ROTULO_FONTE[s.fonte]}`).join("\n")}>{linhaInfo(l.info)}</p>}
+            {l.id && picos[l.id] && <p className="-mt-1 mb-1 pl-6 text-[11px] text-muted-foreground">{linhaPico(picos[l.id])}</p>}</div>)}
         </div>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">Fonte: Google. Os números seguem a ordem de distância e são os mesmos do mapa no modo "Números + lista".</p>
