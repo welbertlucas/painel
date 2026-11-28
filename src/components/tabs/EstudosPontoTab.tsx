@@ -10,7 +10,7 @@ import { PedirCenso } from "@/components/estudos/PedirCenso";
 import { CREDITO_DO_MAPA, camadaRuas, ZOOMS_DO_SATELITE, aplicarFundo, cartaoDoLugar, fotoNoPadrao, primeiraComImagem, fotoEnquadrada, gradienteRampa, pausa, pino, pinoUnidade, lerCoordenadas, textoDasCoordenadas, type Fundo } from "@/components/estudos/mapaComum";
 import { StreetView } from "@/components/estudos/StreetView";
 import { LEGENDA_DESLOCAMENTO, areaOficial, desenharDeslocamento, limitesDaArea, raioQueCobre, useDeslocamento, useReferenciaPopulacao } from "@/components/estudos/deslocamento";
-import { CSS_POIS, AcoesPois, ControlePois, buscarPois, carregarServicos, SecaoPois, ondePois, rotuloPois, totalPois, usePoisNoMapa, type ModoPois, type ResultadoPois } from "@/components/estudos/pois";
+import { CSS_POIS, AcoesPois, ControlePois, buscarPois, carregarServicos, picosGuardados, SecaoPois, ondePois, rotuloPois, totalPois, usePoisNoMapa, type ModoPois, type ResultadoPois } from "@/components/estudos/pois";
 import { Destaque, Faixa, Linha, Nota, Secao } from "@/components/estudos/blocos";
 import { Building2, Calculator, Gavel, ListChecks, Pencil, Store, TrendingUp } from "lucide-react";
 import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
@@ -452,9 +452,11 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
         fotos.pois = await tirar("limpa", { limites: poisUso.areaRotulo && area10 ? limitesDaArea(m.L, area10).pad(0.08) : m.L.latLng(poisUso.c).toBounds(poisUso.raioKm * 2000) });
       }
       setLente(lenteAntes);
+      // horário de pico das concorrentes: só o que já foi buscado (sem custo); vai para a página "Quando as Concorrentes Lotam"
+      const picos = atual && area10 ? await picosGuardados(poisUso) : null;
       const mercado = atual && area10 ? (semCenso
-        ? { perfil: null, renda: null, potencial: null, densidade: null, pois: poisUso, fotos, semCenso: true }
-        : { perfil: perfilNaArea(censo, area10), renda: classesNaArea(censo, area10), potencial: potencialNaArea(censo, area10), densidade: densidadeNaArea(censo, area10), pois: poisUso, fotos,
+        ? { perfil: null, renda: null, potencial: null, densidade: null, pois: poisUso, picos, fotos, semCenso: true }
+        : { perfil: perfilNaArea(censo, area10), renda: classesNaArea(censo, area10), potencial: potencialNaArea(censo, area10), densidade: densidadeNaArea(censo, area10), pois: poisUso, picos, fotos,
           rendaTotal: resumoCenso?.rendaTotal ?? null, comercio: resumoCenso?.comercio ?? null,
           atratividade: resAtr?.doPonto ? { score: Math.round(resAtr.doPonto.score), melhorQue: resAtr.doPonto.melhorQue, usadas: resAtr.usadas.map((u) => ({ rotulo: ATRATIVIDADE_VARIAVEIS.find((v) => v.id === u.id)?.rotulo ?? u.id, peso: u.peso })) } : null }) : null;
       const paginasRua = await ruaP;

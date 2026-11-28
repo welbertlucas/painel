@@ -7,6 +7,7 @@ import { nomeDoArquivo, ALT_FOTO_MAPA } from "@/lib/estudoPdf";
 import { compararComParecidas, fraseUnidadesProximas, leituraParecidas, CLASSES_RENDA, CORES_IDADE, CORRECAO_POF, FAIXAS_IDADE, reais, type densidadeNaArea, type UnidadeEstudo, type classesNoRaio, type perfilNaArea, type potencialNaArea, type FaixaM2 } from "@/lib/estudoPonto";
 import type { ResultadoPois } from "@/components/estudos/pois";
 import { ROTULO_SERVICO, resumoServicos } from "@/lib/servicosAcademias";
+import { HORAS_QUADRO, NOME_DIA, ORDEM_DIAS, type PicoAcademia, linhaPico, picoDaArea, quadroDaArea } from "@/lib/picoAcademias";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
 
 /** Penetração de academias na população (média nacional de ~7%, estimativas do setor): só a conta dos estudos antigos usa, como referência. Fora do PDF e do veredito desde 24/11/2026: a demanda é medida pela fatia do potencial e pela população recomendada, calibradas com a rede. */
@@ -80,6 +81,8 @@ export interface DadosMercado {
   /** Nota do ponto no score de atratividade (0 a 100), a parte da área com nota menor e as variáveis usadas com o peso normalizado (soma 1). */
   atratividade?: { score: number; melhorQue: number; usadas: { rotulo: string; peso: number }[] } | null;
   fotos: { idade: string | null; domicilios: string | null; renda: string | null; consumo: string | null; pois: string | null; pessoas?: string | null; rendaTotal?: string | null; comercio?: string | null; atratividade?: string | null };
+  /** Horário de pico já guardado das academias mais próximas (por id do Google; a montagem do PDF nunca dispara busca nova). */
+  picos?: Record<string, PicoAcademia | null> | null;
 }
 /** Números de mercado da área: concorrência classificada, praticantes, habitantes por academia e participação. */
 export function resumoMercado(m: Pick<DadosMercado, "perfil" | "renda" | "pois" | "alunosNaArea">) {
@@ -110,8 +113,44 @@ export const TITULO_SERVICOS = "Horários e Serviços dos Concorrentes";
 export const TITULO_TABELA_SERVICOS = "Concorrentes: Horário, Nota e Modalidades";
 /** Quantas academias entram na tabela da página de serviços (as mais próximas). */
 export const MAX_TABELA_SERVICOS = 40;
+export const TITULO_PICO = "Quando as Concorrentes Lotam";
+/** Quantas academias do pico entram na conta (as mesmas da tela: as mais próximas, sem World Gym). */
+const MAX_PICO_PDF = 20;
+
+/**
+ * Página do horário de pico das concorrentes (pedido do dono, 28/11/2026): o quadro dias × horas da área, a hora mais cheia e a linha de cada
+ * academia com dados. Usa só o que já foi buscado; sem nenhuma academia com curva, a página não entra.
+ */
+export function picoDoPdf(pois: ResultadoPois | null | undefined, picos: Record<string, PicoAcademia | null> | null | undefined) {
+  if (!pois || pois.categoria !== "academias" || !picos) return null;
+  // as mesmas academias da tela (alvoDoPico): as mais próximas com id do Google, sem World Gym; `i` é o número delas na lista do PDF
+  const alvo = pois.lugares.filter((l) => l.rede !== "World Gym").map((l, i) => ({ l, i })).filter((x) => x.l.id).slice(0, MAX_PICO_PDF);
+  const lista = alvo.map((x) => picos[x.l.id!] ?? null);
+  return { alvo, lista, ...quadroDaArea(lista) };
+}
+export function secaoDePico(pois: ResultadoPois | null, picos: Record<string, PicoAcademia | null> | null | undefined, tipo: "unidade" | "ponto"): Secao | null {
+  const q = picoDoPdf(pois, picos);
+  if (!q?.n || !picos) return null;
+  const { alvo, lista, media, n } = q;
+  const semDados = lista.filter((p) => p && !("dias" in p)).length, semBusca = lista.filter((p) => !p).length;
+  const pk = picoDaArea(media);
+  const texto: string[] = [];
+  texto.push(`Pelo horário de pico do Google Maps, ${n} das ${alvo.length} academias mais próximas ${tipo === "unidade" ? "da unidade" : "do ponto"} têm dados${semDados ? `; ${semDados} não têm horário de pico no Google` : ""}${semBusca ? `; ${semBusca} ainda não foram consultadas` : ""}.${pk.util ? ` Na média delas, a hora mais cheia de dia útil é ${NOME_DIA[pk.util.dia]} às ${pk.util.hora}h${pk.sabado != null ? `; no sábado, às ${pk.sabado}h` : ""}.` : ""}`);
+  texto.push(`Os números do Google são relativos: 100 é a hora mais cheia de cada academia na semana. O quadro mostra quando a área lota, não quantas pessoas treinam, e não compara o tamanho de uma academia com o de outra.${n < 5 ? " Com poucas academias com dados, a leitura é só indicativa." : ""}`);
+  const comCurva = alvo.filter((x) => picos[x.l.id!] && "dias" in picos[x.l.id!]!);
+  return {
+    titulo: TITULO_PICO, novaPagina: true, linhas: [], texto,
+    grafico: {
+      tipo: "quadro", titulo: "Movimento médio das concorrentes por dia e hora",
+      linhas: ORDEM_DIAS.map((d) => NOME_DIA[d]), colunas: HORAS_QUADRO.map((h) => (h % 3 === 0 ? `${h}h` : "")),
+      valores: ORDEM_DIAS.map((d) => HORAS_QUADRO.map((h) => media[d][h])), nota: `Das 5h às 23h. Cor mais forte = mais movimento (média de ${n} ${n === 1 ? "academia" : "academias"}).`,
+    },
+    tabela: { colunas: ["Nº", "Academia", "Quando lota (Google)"], larguras: [4, 30, 36], linhas: comCurva.map(({ l, i }) => [String(i + 1), nomeNaLista(l.nome, l.rede), linhaPico(picos[l.id!]) ?? "—"]), ajustar: true },
+    paragrafo: `"Lota" = horas com 90% ou mais do pico da própria academia; "manhã forte" = algum dia útil com 70% ou mais do pico entre 6h e 11h. O número é o mesmo da lista de academias. Fonte: Google Maps (horário de pico), consultado pelo Atlas.`,
+  };
+}
 /** Páginas da concorrência: no PDF vêm depois da canibalização, como "Academias concorrentes" é a última camada do mapa (decisão do dono, 24/11/2026). */
-const TITULOS_CONCORRENCIA = ["Análise de Concorrência", "Composição da Concorrência e Academias da Área", TITULO_SERVICOS, TITULO_TABELA_SERVICOS];
+const TITULOS_CONCORRENCIA = ["Análise de Concorrência", "Composição da Concorrência e Academias da Área", TITULO_PICO, TITULO_SERVICOS, TITULO_TABELA_SERVICOS];
 export const separarConcorrencia = (secoes: Secao[]): { antes: Secao[]; concorrencia: Secao[] } => ({ antes: secoes.filter((x) => !TITULOS_CONCORRENCIA.includes(x.titulo)), concorrencia: secoes.filter((x) => TITULOS_CONCORRENCIA.includes(x.titulo)) });
 export function secoesDeMercado(m: DadosMercado): Secao[] {
   const { perfil, renda, area } = m;
@@ -244,6 +283,8 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
       tabela: { colunas: ["Nº", "Academia", "km"], larguras: [6.5, 38.5, 9], blocos: 3, linhas: lista.map((l, i) => [String(i + 1), nomeNaLista(l.nome, l.rede), l.km.toLocaleString("pt-BR")]) },
       paragrafo: `Os ${todos.length} lugares estão em ordem de distância ${m.tipo === "unidade" ? "da unidade" : "do ponto"}, em quilômetros; os nomes aparecem resumidos.${fora > 0 ? ` A lista mostra os ${lista.length} mais próximos; outros ${fora} mais distantes ficaram de fora.` : ""}`,
     });
+    const pico = secaoDePico(m.pois, m.picos, m.tipo);
+    if (pico) secoes.push(pico);
     // Horários, nota e serviços (quando foram buscados). Não achar um serviço não quer dizer que a academia não ofereça: o texto diz "informam" e
     // mostra quantas ficaram sem informação; não há frase de lacuna ou oportunidade (a cobertura medida em 26/11/2026 foi baixa).
     const r = m.pois.servicosCarregados ? resumoServicos(todos.filter((l) => l.info !== undefined).map((l) => l.info)) : null;
