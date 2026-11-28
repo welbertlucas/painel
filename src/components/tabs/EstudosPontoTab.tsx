@@ -558,7 +558,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
         <p className="rounded-2xl border bg-white p-5 text-sm text-muted-foreground">{editavel ? "Clique em \u201c+ Adicionar ponto\u201d e depois no mapa onde fica o imóvel. A conta aparece aqui." : "Nenhum ponto neste estudo."}</p>
       )}
 
-      {pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoPois res={pois} aoMudar={setPois} /></div>}
+      {pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoPois res={pois} aoMudar={setPois} podeBuscarPico={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoSugestoes res={sugestoes} tipo="ponto" nome={atual.nome} aoEstudar={editavel ? estudarSugestao : undefined} /></div>}
 
       {/* estudo do ponto escolhido, no padrão do estudo de geomarketing */}
