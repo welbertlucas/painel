@@ -54,7 +54,12 @@ export interface Secao {
 }
 export type Grafico =
   | { tipo: "rosca"; titulo?: string; fatias: { rotulo: string; valor: number; cor: string }[]; centro?: string; rotuloCentro?: string }
-  | { tipo: "barras"; titulo?: string; itens: { rotulo: string; valor: number; texto: string; destaque?: boolean }[] };
+  | { tipo: "barras"; titulo?: string; itens: { rotulo: string; valor: number; texto: string; destaque?: boolean }[] }
+  /** Quadro de calor (ex.: dias × horas do horário de pico): cor mais forte = valor mais alto do quadro; `nota` vai embaixo, em cinza. */
+  | { tipo: "quadro"; titulo?: string; linhas: string[]; colunas: string[]; valores: number[][]; nota?: string };
+/** Altura do quadro de calor no PDF, em mm (a conta da página usa a mesma). */
+const CEL_QUADRO = 6;
+const alturaQuadro = (g: Extract<Grafico, { tipo: "quadro" }>) => (g.titulo ? 8 : 2) + 5 + g.linhas.length * CEL_QUADRO + (g.nota ? 7 : 2) + 2;
 export interface PaginaDoEstudo {
   titulo: string; subtitulo: string;
   /** Faixa colorida com o veredito (estudo de ponto novo). */
@@ -271,6 +276,27 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
     }
     y += 2;
   };
+  // quadro de calor: uma linha por dia, uma coluna por hora; do branco ao vermelho da marca pelo valor (relativo ao maior do quadro)
+  const quadro = (g: Extract<Grafico, { tipo: "quadro" }>) => {
+    if (!g.linhas.length || !g.colunas.length) return;
+    cabe(alturaQuadro(g));
+    if (g.titulo) { fonte("negrito", 10); doc.setTextColor(...TEXTO); doc.text(t(g.titulo), L, y + 3.5); y += 8; } else y += 2;
+    const lw = 12, cw = (W - lw) / g.colunas.length, mx = Math.max(1e-9, ...g.valores.flat().filter(Number.isFinite));
+    fonte("corpo", 7); doc.setTextColor(...CINZA);
+    g.colunas.forEach((c, j) => { if (c) doc.text(t(c), L + lw + j * cw + cw / 2, y + 3, { align: "center" }); });
+    y += 5;
+    g.linhas.forEach((rot, i) => {
+      fonte("corpo", 8); doc.setTextColor(...TEXTO); doc.text(t(rot), L, y + CEL_QUADRO - 1.8);
+      g.colunas.forEach((_, j) => {
+        const v = Math.max(0, Math.min(1, (g.valores[i]?.[j] ?? 0) / mx));
+        const cor = [0, 1, 2].map((k) => Math.round(255 + (VERMELHO[k] - 255) * v)) as [number, number, number];
+        doc.setFillColor(...(v > 0 ? cor : ([246, 246, 248] as [number, number, number]))); doc.rect(L + lw + j * cw + 0.25, y + 0.25, cw - 0.5, CEL_QUADRO - 0.5, "F");
+      });
+      y += CEL_QUADRO;
+    });
+    if (g.nota) { fonte("corpo", 7.5); doc.setTextColor(...CINZA); doc.text(doc.splitTextToSize(t(g.nota), W)[0], L, y + 4); y += 7; } else y += 2;
+    y += 2;
+  };
   // tabela compacta (em blocos lado a lado)
   const tabela = (tb: NonNullable<Secao["tabela"]>) => {
     const blocos = Math.max(1, tb.blocos ?? 1), gapB = 6, bw = (W - gapB * (blocos - 1)) / blocos;
@@ -349,7 +375,7 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
     textoAnalise(p.texto);
     lista(p.lista);
     if (p.destaque) nota(p.destaque);
-    if (p.grafico?.tipo === "rosca") rosca(p.grafico); else if (p.grafico?.tipo === "barras") barras(p.grafico);
+    if (p.grafico?.tipo === "rosca") rosca(p.grafico); else if (p.grafico?.tipo === "barras") barras(p.grafico); else if (p.grafico?.tipo === "quadro") quadro(p.grafico);
     const n = p.numeros, larg = (W - 3 * 3) / 4;
     for (let k = 0; k < n.length; k += 4) {
       cabe(20);
@@ -373,7 +399,7 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
       // o mapa diminui o necessário para os números, o gráfico e a tabela da seção caberem na mesma página (pedido do dono, 23/11/2026: o gráfico
       // de Domicílios ia sozinho para a página seguinte); nunca abaixo de 80 mm
       const todosGraficos = [s.grafico, ...(s.graficos ?? [])].filter((g): g is Grafico => !!g);
-      const alturaGrafico = (g: Grafico) => (g.tipo === "rosca" ? Math.max(56, g.fatias.length * 7 + 10) + 3 + (g.titulo ? 7 : 0) : g.itens.length * 8.6 + 2 + (g.titulo ? 9 : 3));
+      const alturaGrafico = (g: Grafico) => (g.tipo === "rosca" ? Math.max(56, g.fatias.length * 7 + 10) + 3 + (g.titulo ? 7 : 0) : g.tipo === "quadro" ? alturaQuadro(g) : g.itens.length * 8.6 + 2 + (g.titulo ? 9 : 3));
       fonte("corpo", 8.5);
       const altParagrafo = s.paragrafo ? (doc.splitTextToSize(t(s.paragrafo), W) as string[]).length * 4 + 2 : 0;
       const depois = altParagrafo + (s.destaques?.length ? 31 : 0) + (s.legenda?.length ? Math.ceil(s.legenda.length / 2) * 5.5 + 3 : 0)
@@ -387,7 +413,7 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
       figura(s.foto, depois && cabeAte >= 70 ? Math.min(s.altFoto ?? ALT_FOTO_MAPA, cabeAte) : s.altFoto ?? ALT_FOTO_MAPA);
       legenda(s.legenda);
       destaques(s.destaques);
-      for (const g of todosGraficos) { if (g.tipo === "rosca") rosca(g); else barras(g); }
+      for (const g of todosGraficos) { if (g.tipo === "rosca") rosca(g); else if (g.tipo === "quadro") quadro(g); else barras(g); }
       let paragrafo = s.paragrafo;
       if (s.tabela?.ajustar && (s.tabela.blocos ?? 1) === 1) {
         const cabem = Math.max(5, Math.floor((FIM - y - 7.4 - 3 - altParagrafo - 1) / 5.2));

@@ -340,6 +340,12 @@ type RespostaPico = { porId: Record<string, PicoAcademia | null>; faltam: number
 /** Ids das academias do pico: as MAX_PICO mais próximas sem as World Gym (só as que têm id do Google). */
 export const alvoDoPico = (res: ResultadoPois) => res.lugares.filter((l) => l.id && l.rede !== "World Gym").slice(0, MAX_PICO).map((l) => l.id!);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Horário de pico já guardado das academias da área (para o PDF): só lê, nunca dispara busca na Apify. Sem resposta, null (o PDF sai sem a página). */
+export async function picosGuardados(res: ResultadoPois | null): Promise<Record<string, PicoAcademia | null> | null> {
+  const ids = res?.categoria === "academias" ? alvoDoPico(res) : [];
+  if (!res || !ids.length) return null;
+  try { return ((await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids })) as RespostaPico).porId ?? null; } catch { return null; }
+}
 
 /** Horários de pico das concorrentes: lê o que já foi buscado (sem custo) e, para quem faz estudos, o botão que busca o resto na Apify. */
 function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; picos: Record<string, PicoAcademia | null>; setPicos: (f: (p: Record<string, PicoAcademia | null>) => Record<string, PicoAcademia | null>) => void; podeBuscar: boolean }) {
