@@ -7,6 +7,7 @@ import { nomeDoArquivo, nomeLegivelDoArquivo, ALT_FOTO_MAPA, type Grafico } from
 import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limitarSemCenso, compararComParecidas, leituraParecidas, ESTACIONAMENTO, PARTICIPACAO_CANVA, SITUACAO_POPULACAO, SITUACAO_VAGAS, VEREDITO_ROTULO, meses, populacaoCanva, reais, vereditoFinal, fraseUnidadesProximas, type Freio, type Captacao, type Fator, type Ponto, type Premissas, type Resultado, type SituacaoPopulacao, type SituacaoVagas, type UnidadeEstudo } from "@/lib/estudoPonto";
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
+import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
 
 const pct = (x: number | null | undefined, casas = 0) => (x == null ? "—" : `${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: casas })}%`);
@@ -46,6 +47,8 @@ export interface DadosPdfPonto {
   alunosRede?: { mediana: number; maior: number; n: number } | null;
   comparacao?: { foto: string | null };
   itensImovel: { k: keyof Ponto["imovel"]; rotulo: string }[];
+  /** Imóveis de 800 m² ou mais para alugar na área do ponto aberto (só o já buscado; null sem busca): página depois do imóvel. */
+  aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
   hoje?: Date;
 }
 
@@ -100,6 +103,20 @@ export function graficoDeParecidas(provavel: number, itens: { nome: string; vend
     { rotulo: "Este ponto (previsto)", valor: provavel, texto: fmtReais(provavel), destaque: true },
     ...itens.filter((i) => i.vendas).map((i) => ({ rotulo: i.nome.length > 24 ? `${i.nome.slice(0, 23)}…` : i.nome, valor: i.vendas as number, texto: fmtReais(i.vendas as number) })),
   ] };
+}
+
+/** Página "Aluguéis Próximos" (pedido do dono, 28/11/2026): sem busca feita, não entra. */
+export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: number): Secao | null {
+  if (!al.resposta.em && !al.resposta.semCidade) return null;
+  return {
+    titulo: "Aluguéis Próximos", novaPagina: true, linhas: [],
+    texto: [resumoDoAluguel(al.resposta, al.itens, al.semLocal, al.aluguelDoEstudoM2)],
+    ...(al.itens.length ? { tabela: {
+      colunas: ["Nº", "Onde", "Tipo", "Área", "Tamanho", "Aluguel", "Por m²", "km"], larguras: [3, 24, 10, 7, 6.5, 8.5, 6, 4.5], ajustar: true,
+      linhas: al.itens.slice(0, MAX_NO_PDF).map((i, k) => [String(k + 1), [i.rua, i.bairro].filter(Boolean).join(", ") || "—", i.tipo, `${num(i.area)} m²`, i.tamanhoCerto ? "certo" : "", `R$ ${num(i.aluguel)}`, `R$ ${num(i.porM2)}`, i.km.toLocaleString("pt-BR")]),
+    } } : {}),
+    paragrafo: `Ordem: primeiro os imóveis com tamanho perto do imóvel estudado (até 30% a mais ou a menos de ${num(m2)} m²), depois o menor aluguel por m².${al.itens.length > MAX_NO_PDF ? ` A tabela mostra os {n} primeiros de ${al.itens.length}.` : ""} Preço pedido no anúncio, não o valor fechado. Fonte: ZAP Imóveis / Viva Real, lidos pelo Atlas.`,
+  };
 }
 
 export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
@@ -221,6 +238,8 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
         lista: d.itensImovel.map((it) => `${it.rotulo}: ${p.imovel[it.k] ? "sim" : "não"}`),
         paragrafo: "Os estudos antigos da rede supunham de 40% a 50% dos alunos de carro (80 a 120 vagas para cerca de 2.850 alunos); a regra atual usa 20% a 30%. Fachada, polo comercial e acesso a pé ficam registrados e devem ser conferidos na visita.",
       });
+      const al = d.aluguel ? secaoDeAluguel(d.aluguel, p.m2) : null;
+      if (al) secoes.push(al);
       if (d.sugestoes) secoes.push({
         titulo: "Recomendação de Localização", novaPagina: true, linhas: [], texto: [textoSugestoes(d.sugestoes, "ponto", p.nome)], nota: LIMITES_SUGESTAO,
         ...(d.fotoSugestoes ? { foto: { dados: d.fotoSugestoes, legenda: `Pino com letra: o ponto estudado. Pinos cinza numerados: posições sugeridas (mesma numeração da tabela). Pinos vermelhos pequenos: World Gym.${d.temArea ? ` Linha azul-marinho: área de até ${d.minutos} min de carro do ponto.` : ""}` }, altFoto: ALT_FOTO_MAPA } : {}),

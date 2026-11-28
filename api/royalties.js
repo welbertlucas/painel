@@ -20,6 +20,7 @@
 //     POST { acao: "contar-academias", c, raioKm } -> quantas academias (categoria principal) no raio; fora do modo unidade.
 //     POST { acao: "fotos-rua", c } -> fotos do Street View em volta da posição, para o último slide do PDF (mesma regra de acesso dos pois).
 //     POST { acao: "pico-academias", c, raioKm, ids, iniciar?, busca? } -> horários de pico das academias (Apify, guardados 90 dias); iniciar só quem faz estudos.
+//     POST { acao: "imoveis-aluguel", c, iniciar?, busca? } -> imóveis de 800 m² ou mais para alugar na cidade do ponto (ZAP pela Apify, guardados 30 dias); iniciar só quem faz estudos.
 //     POST { acao: "alunos-hex", unidade } -> alunos ativos da unidade por hexágono do Censo, só contagens (do CEP); unidade só a própria.
 //     POST { acao: "censo-municipio", c } -> hexágonos do Censo dos municípios gerados que cobrem a posição (pontos fora da malha principal); fora do modo unidade.
 //     POST { acao: "pedir-censo", c } -> pede a geração do Censo do município do ponto (rotina do GitHub; só quem edita estudos); { estado: "pronto" | "em-andamento" | "pedido" }.
@@ -35,6 +36,7 @@ import { ErroEstudos, lerEstudos, modoDe, podeEditar, salvarPontos } from "../se
 import { ErroPois, buscarPois, contarAcademias } from "../server/pois.js";
 import { ErroServicos, servicosDasAcademias } from "../server/servicosAcademias.js";
 import { ErroPico, picoDasAcademias } from "../server/picoAcademias.js";
+import { ErroAluguel, imoveisParaAlugar } from "../server/aluguelImoveis.js";
 import { lerAlunosHex } from "../server/alunosHex.js";
 import { ErroFichas, lerFichas, salvarFicha } from "../server/fichas.js";
 import { ErroDocumentos, apagarDocumento, baixarArquivo, criarPasta, enviarArquivo, lerDocumentos } from "../server/documentos.js";
@@ -76,6 +78,12 @@ async function estudos(req, res, sessao) {
     return res.status(200).json(await geocodificarLote(c));
   }
   // Endereço aproximado de uma posição sugerida (nova unidade, posição melhor): estratégia de expansão, fora do modo unidade
+  // Imóveis para alugar na cidade do ponto: estudos de pontos novos (fora do modo unidade); ver o guardado é de todos, buscar gasta saldo da Apify
+  if (c.acao === "imoveis-aluguel") {
+    if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
+    if (c.iniciar && !podeEditar(sessao)) return res.status(403).json({ error: "só quem faz estudos de ponto pode buscar imóveis para alugar" });
+    return res.status(200).json(await imoveisParaAlugar(c));
+  }
   if (c.acao === "endereco-posicao") {
     if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
     return res.status(200).json(await enderecoDaPosicao(c));
@@ -309,7 +317,7 @@ export default async function handler(req, res) {
     if (!dados) return res.status(200).json({ disponivel: false });
     return res.status(200).json({ disponivel: true, ...dados });
   } catch (e) {
-    if (e instanceof ErroQualidade || e instanceof ErroEscalas || e instanceof ErroObras || e instanceof ErroFichas || e instanceof ErroDocumentos || e instanceof ErroEstudos || e instanceof ErroPois || e instanceof ErroServicos || e instanceof ErroPico || e instanceof ErroDeslocamento || e instanceof ErroFotosRua || e instanceof ErroCensoMun || e instanceof ErroCensoPedido) return res.status(e.status).json({ error: e.message });
+    if (e instanceof ErroQualidade || e instanceof ErroEscalas || e instanceof ErroObras || e instanceof ErroFichas || e instanceof ErroDocumentos || e instanceof ErroEstudos || e instanceof ErroPois || e instanceof ErroServicos || e instanceof ErroPico || e instanceof ErroAluguel || e instanceof ErroDeslocamento || e instanceof ErroFotosRua || e instanceof ErroCensoMun || e instanceof ErroCensoPedido) return res.status(e.status).json({ error: e.message });
     return res.status(503).json({ error: `não consegui ler ${modulo === "juridico" ? "o jurídico" : modulo === "qualidade" ? "a qualidade" : modulo === "estudos" ? "os estudos de ponto" : modulo === "escalas" ? "as escalas" : modulo === "obras" ? "as obras" : modulo === "fichas" ? "as fichas das unidades" : modulo === "documentos" ? "os documentos" : "os royalties"} agora` });
   }
 }

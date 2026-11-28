@@ -15,6 +15,8 @@ import { Destaque, Faixa, Linha, Nota, Secao } from "@/components/estudos/blocos
 import { Building2, Calculator, Gavel, ListChecks, Pencil, Store, TrendingUp } from "lucide-react";
 import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
 import { montarPdfPonto } from "@/components/estudos/pdfPonto";
+import { SecaoAluguel, aluguelGuardado } from "@/components/estudos/aluguel";
+import { rankingDeImoveis } from "@/lib/aluguelImoveis";
 import { MapaRede } from "@/components/estudos/MapaRede";
 import { MapaUnidade } from "@/components/estudos/MapaUnidade";
 import { classificarConcorrentes } from "@/components/estudos/pdfUnidade";
@@ -454,6 +456,9 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       setLente(lenteAntes);
       // horário de pico das concorrentes: só o que já foi buscado (sem custo); vai para a página "Quando as Concorrentes Lotam"
       const picos = atual && area10 ? await picosGuardados(poisUso) : null;
+      // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
+      const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
+      const aluguel = atual && area10 && respAluguel ? { resposta: respAluguel, ...rankingDeImoveis(respAluguel.imoveis, { c: atual.c, m2: atual.m2, dentro: (la, ln) => dentroDaArea(la, ln, area10) }), aluguelDoEstudoM2: atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null } : null;
       const mercado = atual && area10 ? (semCenso
         ? { perfil: null, renda: null, potencial: null, densidade: null, pois: poisUso, picos, fotos, semCenso: true }
         : { perfil: perfilNaArea(censo, area10), renda: classesNaArea(censo, area10), potencial: potencialNaArea(censo, area10), densidade: densidadeNaArea(censo, area10), pois: poisUso, picos, fotos,
@@ -464,7 +469,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const enderecosSugestoes = sugestoes?.sugestoes.length ? await Promise.all(sugestoes.sugestoes.map((sg) => enderecoDaPosicao(sg.c))) : [];
       await gerarPdfDoEstudo(comFotosDaRegiao(montarPdfPonto({
         premissas: dados.premissas!, minutos: MINUTOS_PADRAO, temArea: !!area10, atualId: atual?.id ?? null, mercado, semCenso, fatorPadrao: !!atual && !semCenso && usaFatorPadrao(atual.c),
-        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS,
+        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel,
         populacao: pop && moradores10 != null ? { ...pop, moradores: moradores10 } : null,
         ticket: ex?.ticket ?? null, alunos: ex?.alunos ?? null, vagas: ex?.vagas ?? null,
         faixaFatia, freios, alunosRede,
@@ -739,6 +744,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 {ex.vagas.situacao === "sem-dado" ? "Informe as vagas: estacionamento é critério eliminatório." : `Informadas: ${ex.vagas.informadas}, ${SITUACAO_VAGAS[ex.vagas.situacao]}${ex.vagas.situacao === "insuficiente" ? ": o ponto não é aprovado" : ""}.`}
               </Nota></div>}
             </Secao>
+            <SecaoAluguel c={atual.c} m2={atual.m2} area={area10} podeBuscar={editavel} aluguelDoEstudoM2={atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null} />
             {compParec && compParec.itens.length > 0 && (
               <Secao icone={Store} titulo="Unidades parecidas na rede" className="lg:col-span-2">
                 <Nota>{leituraParecidas(compParec)}</Nota>
