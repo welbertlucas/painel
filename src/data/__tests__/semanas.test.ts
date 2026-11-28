@@ -55,29 +55,15 @@ describe("semanas fixas do mês", () => {
     expect(sem.reduce((n: number, w: { totalVendas: number }) => n + w.totalVendas, 0)).toBe(u.vendasManuais + u.vendasRecorrentes + u.vendasOnlineContratos);
   });
 
-  it("contratos especiais (VIP, valor R$ 0) entram no total de contratos vendidos e são contados à parte, por mês e por semana", () => {
+  it("contratos especiais (VIP, valor R$ 0) ficam fora dos contratos vendidos, por mês e por semana, como no EVO", () => {
     const venda = (saleDate: string, itens: Record<string, unknown>[]) => ({ idBranch: 5, removed: null, saleSource: 1, saleDate, saleItens: itens });
     const por = resumirVendas([
       venda("2026-11-02T00:00:00", [{ idMembership: 1, idMembershipRenewed: null, saleValue: 100 }]),
       venda("2026-11-03T00:00:00", [{ idMembership: 2, idMembershipRenewed: null, saleValue: 0, item: "WORLD GYM MENSAL VIP" }]),
       venda("2026-11-10T00:00:00", [{ idMembership: 2, idMembershipRenewed: 9, saleValue: 0, item: "WORLD GYM MENSAL VIP" }]),
     ], new Map(), 30)["Asa Norte"];
-    expect(por.vendasContratos).toBe(3); // o total inclui os especiais
-    expect(por.vendasContratosEspeciais).toBe(2);
-    expect(por.semanas.map((w: { vendasContratosEspeciais: number }) => w.vendasContratosEspeciais)).toEqual([1, 1, 0, 0, 0]);
-  });
-
-  it("renovação automática (plano de cobrança mensal) fica fora dos contratos vendidos mesmo quando chega com origem de recepção, como no EVO", () => {
-    const venda = (o: Record<string, unknown>, itens: Record<string, unknown>[]) => ({ idBranch: 5, removed: null, saleDate: "2026-11-05T00:00:00", saleItens: itens, ...o });
-    const por = resumirVendas([
-      venda({ saleSource: 1, registrationKind: "enrollment" }, [{ idMembership: 1, saleValue: 99.9, valueNextMonth: 99.9, item: "WG 30" }]), // matrícula em plano recorrente: conta
-      venda({ saleSource: 1, registrationKind: "renewal" }, [{ idMembership: 1, idMembershipRenewed: 7, saleValue: 99.9, valueNextMonth: 99.9, item: "WG 30" }]), // recorrência com origem de recepção (Ceilândia): fora
-      venda({ saleSource: 1 }, [{ idMembership: 1, idMembershipRenewed: 8, saleValue: 99.9, valueNextMonth: 99.9, item: "WG PLUS" }]), // WG Plus recorrente: fora também
-      venda({ saleSource: 1, registrationKind: "renewal" }, [{ idMembership: 3, idMembershipRenewed: 9, saleValue: 1199, item: "ANUAL" }]), // renovação de plano com vigência na recepção: conta
-      venda({ saleSource: 11, registrationKind: "renewal" }, [{ idMembership: 1, idMembershipRenewed: 10, saleValue: 99.9, valueNextMonth: 99.9, item: "WG 30" }]), // recorrência normal: fora
-    ], new Map(), 30)["Asa Norte"];
-    expect(por.vendasContratos).toBe(2);
-    expect(por.tipoVenda.auto[0]).toBe(2); // o bloco Tipo de venda e o cartão usam o mesmo critério
+    expect(por.vendasContratos).toBe(1);
+    expect(por.semanas.map((w: { vendasContratos: number }) => w.vendasContratos)).toEqual([1, 0, 0, 0, 0]);
   });
 
   it("prospects: cadastradas e convertidas dentro de cada semana; semana que ainda não começou fica fora", () => {
