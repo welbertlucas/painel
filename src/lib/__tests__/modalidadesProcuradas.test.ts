@@ -71,15 +71,20 @@ describe("modalidades procuradas: termos, tabela e leitura", () => {
     expect(t.some((l) => l.oportunidade)).toBe(false); // sem a oferta das concorrentes não há oportunidade
   });
 
-  it("oportunidade: entre as 4 mais procuradas e com até 15% das concorrentes oferecendo", () => {
-    const t = tabelaDeModalidades(comVolumes(), { consultadas: 40, porServico: { lutas: 3, pilates: 12, cross: 6, natacao: 1, bike: 0 } });
-    expect(t.filter((l) => l.oportunidade).map((l) => l.id)).toEqual(["lutas", "cross", "natacao"]); // bike tem pouca oferta, mas é a 5ª
-    expect(t.find((l) => l.id === "pilates")!.oferta).toEqual({ n: 12, de: 40 });
+  it("oportunidade: compara as modalidades entre si (buscas por concorrente que oferece, o dobro da mediana ou mais)", () => {
+    // os números da área de Goiânia de 29/11/2026: 80 concorrentes consultadas
+    const goiania = { lutas: 4, pilates: 5, cross: 5, natacao: 0, bike: 2, danca: 2, yoga: 3, funcional: 9, coletivas: 3 };
+    const t = tabelaDeModalidades(comVolumes(), { consultadas: 80, porServico: goiania });
+    expect(t.filter((l) => l.oportunidade).map((l) => l.id)).toEqual(["lutas", "natacao"]); // 1.750 e 2.460 buscas por concorrente; a mediana é 507
+    expect(t.find((l) => l.id === "pilates")!.oferta).toEqual({ n: 5, de: 80 });
+    expect(t.find((l) => l.id === "hyrox")!.oportunidade).toBe(false); // oferta não medida
     const texto = leituraDeModalidades({ cidade: "Cidade Grande", em: "2026-11-28T12:00:00Z", ...comVolumes() }, t).join(" ");
     expect(texto).toMatch(/^Em Cidade Grande, as modalidades mais buscadas no Google por mês são lutas \(8\.750\), pilates \(3\.800\) e cross \(3\.040\); a palavra "academia" tem 22\.200 buscas/);
-    expect(texto).toMatch(/Oportunidade: lutas, cross e natação \/ hidroginástica estão entre as mais procuradas/);
+    expect(texto).toMatch(/Oportunidade: lutas e natação \/ hidroginástica têm muita procura para pouca oferta: 1\.750 buscas por mês para cada concorrente que oferece e 2\.460 buscas por mês para cada concorrente que oferece \(nenhuma oferece\)/);
     expect(texto).toMatch(/Em alta: hyrox/);
-    expect(texto).not.toMatch(/volumes desta cidade são baixos/);
+    // com oferta parecida em todas, nenhuma se destaca
+    const iguais = tabelaDeModalidades(comVolumes(), { consultadas: 80, porServico: { lutas: 30, pilates: 13, cross: 10, natacao: 8, bike: 7, danca: 4, yoga: 3, funcional: 2, coletivas: 1 } });
+    expect(iguais.some((l) => l.oportunidade)).toBe(false);
   });
 
   it("cidade pequena: avisa que os volumes são baixos", () => {
@@ -191,10 +196,10 @@ describe("API e PDF: modalidades procuradas", () => {
     const { secaoDeModalidades } = await import("@/components/estudos/pdfPonto");
     const r = { cidade: "Cidade Grande", em: "2026-11-28T12:00:00Z", ...comVolumes() };
     expect(secaoDeModalidades({ resposta: { ...r, em: null }, linhas: [] })).toBeNull();
-    const linhas = tabelaDeModalidades(r, { consultadas: 40, porServico: { lutas: 3, pilates: 12 } });
+    const linhas = tabelaDeModalidades(r, { consultadas: 40, porServico: { lutas: 3, pilates: 12, cross: 9, natacao: 8, bike: 7, danca: 6, yoga: 5, funcional: 4, coletivas: 2 } });
     const s = secaoDeModalidades({ resposta: r, linhas })!;
     expect(s.titulo).toBe("Modalidades Procuradas");
-    expect(s.tabela!.linhas[0]).toEqual(["Lutas", "8.750", "6,1", "estável", "3 de 40", "oportunidade"]);
+    expect(s.tabela!.linhas[0]).toEqual(["Lutas", "8.750", "6,1", "estável", "3 de 40", "oportunidade"]); // 2.188 por concorrente; mediana 304
     expect(s.tabela!.linhas.find((l) => l[0] === "Hyrox")).toEqual(["Hyrox", "1.040", "0,7", "subindo", "não medido", "em alta"]);
     expect(s.grafico?.tipo).toBe("barras");
     const { gerarPdfDoEstudo } = await import("@/lib/estudoPdf");

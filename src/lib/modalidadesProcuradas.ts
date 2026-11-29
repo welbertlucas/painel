@@ -21,10 +21,13 @@ export const MODALIDADES: { id: string; rotulo: string; termos: string[]; servic
   { id: "coletivas", rotulo: "Aulas coletivas / ginástica", termos: ["aulas coletivas", "ginástica"], servico: "coletivas" },
 ];
 export const TERMOS_REFERENCIA = ["academia", "musculação", "academia 24 horas"];
-/** Até esta parte das concorrentes consultadas oferecendo, a oferta conta como "pouca". */
-export const POUCA_OFERTA = 0.15;
-/** Entre as N modalidades mais procuradas é que se procura oportunidade. */
-export const TOPO = 4;
+/**
+ * Oportunidade comparando as modalidades entre si (ajuste do dono, 29/11/2026; o limite fixo de 15% marcava quase todas, porque nem toda
+ * academia mostra as modalidades): conta quantas buscas por mês há para cada concorrente que oferece (n + 1, para não dividir por zero) e marca
+ * as que ficam em pelo menos o DOBRO da mediana das modalidades da área, desde que tenham procura que importe.
+ */
+export const VEZES_A_MEDIANA = 2;
+export const PROCURA_MINIMA = 500;
 /** Somando as modalidades, menos que isto por mês: volumes baixos demais para uma leitura firme. */
 export const VOLUME_BAIXO = 500;
 /** "Em alta" só com volume que importe (ginástica, 320 buscas subindo, é mais ginástica artística que aula de academia). */
@@ -51,12 +54,17 @@ export function tabelaDeModalidades(r: Pick<RespostaModalidades, "termos" | "mor
       oportunidade: false, emAlta: false, ...(m.aviso ? { aviso: m.aviso } : {}),
     };
   }).sort((a, b) => b.buscas - a.buscas);
-  linhas.forEach((l, i) => {
-    l.oportunidade = i < TOPO && l.buscas > 0 && !!l.oferta && l.oferta.n / l.oferta.de <= POUCA_OFERTA;
+  const razoes = linhas.filter((l) => l.oferta).map((l) => procuraPorConcorrente(l)).sort((a, b) => a - b);
+  const mediana = razoes.length ? (razoes.length % 2 ? razoes[(razoes.length - 1) / 2] : (razoes[razoes.length / 2 - 1] + razoes[razoes.length / 2]) / 2) : null;
+  linhas.forEach((l) => {
+    l.oportunidade = mediana != null && !!l.oferta && l.buscas >= PROCURA_MINIMA && procuraPorConcorrente(l) >= VEZES_A_MEDIANA * mediana;
     l.emAlta = l.tendencia === "subindo" && l.buscas >= EM_ALTA_MINIMO;
   });
   return linhas;
 }
+
+/** Buscas por mês para cada concorrente da área que oferece a modalidade (+1 no divisor: nenhuma oferecendo não divide por zero). */
+export const procuraPorConcorrente = (l: Pick<LinhaModalidade, "buscas" | "oferta">) => (l.oferta ? l.buscas / (l.oferta.n + 1) : 0);
 
 const num = (x: number) => x.toLocaleString("pt-BR");
 const lista = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
@@ -69,10 +77,10 @@ export function leituraDeModalidades(r: Pick<RespostaModalidades, "cidade" | "em
   const topo = linhas.filter((l) => l.buscas > 0).slice(0, 3).map((l) => `${l.rotulo.toLowerCase()} (${num(l.buscas)})`);
   t.push(`Em ${r.cidade}, as modalidades mais buscadas no Google por mês são ${lista(topo)}${r.termos.academia ? `; a palavra "academia" tem ${num(r.termos.academia.buscas)} buscas por mês` : ""} (média dos últimos 12 meses, busca de ${data}).`);
   const op = linhas.filter((l) => l.oportunidade);
-  if (op.length) t.push(`Oportunidade: ${lista(op.map((l) => l.rotulo.toLowerCase()))} ${op.length === 1 ? "está" : "estão"} entre as mais procuradas e com pouca oferta encontrada nas concorrentes da área.`);
+  if (op.length) t.push(`Oportunidade: ${lista(op.map((l) => l.rotulo.toLowerCase()))} ${op.length === 1 ? "tem" : "têm"} muita procura para pouca oferta: ${lista(op.map((l) => `${num(Math.round(procuraPorConcorrente(l)))} buscas por mês para cada concorrente que oferece${l.oferta!.n === 0 ? " (nenhuma oferece)" : ""}`))}, pelo menos o dobro do comum entre as modalidades da área.`);
   const alta = linhas.filter((l) => l.emAlta);
   if (alta.length) t.push(`Em alta: ${lista(alta.map((l) => l.rotulo.toLowerCase()))} (procura subindo no último ano).`);
   if (total < VOLUME_BAIXO) t.push(`Os volumes desta cidade são baixos (${num(total)} buscas por mês somando as modalidades) e o Google arredonda números pequenos: a leitura serve só como indicação.`);
   return t;
 }
-export const NOTA_MODALIDADES = "Buscas por mês no Google da cidade inteira (o Google não divulga por bairro), somando os jeitos de buscar de cada modalidade; mostram interesse, não matrícula garantida. \"Oferta\" é o que foi encontrado nas concorrentes mais próximas (nome, site e Google): nem toda academia mostra as modalidades, então pouca oferta quer dizer pouca oferta encontrada. Fonte: Planejador de Palavras-chave do Google Ads, lido pela Apify; moradores: Censo 2022 (IBGE).";
+export const NOTA_MODALIDADES = "Buscas por mês no Google da cidade inteira (o Google não divulga por bairro), somando os jeitos de buscar de cada modalidade; mostram interesse, não matrícula garantida. \"Oferta\" é o que foi encontrado nas concorrentes mais próximas (nome, site e Google): nem toda academia mostra as modalidades, então pouca oferta quer dizer pouca oferta encontrada. \"Oportunidade\": pelo menos 500 buscas por mês e, para cada concorrente que oferece, o dobro ou mais de buscas do que o comum entre as modalidades da área. Fonte: Planejador de Palavras-chave do Google Ads, lido pela Apify; moradores: Censo 2022 (IBGE).";
