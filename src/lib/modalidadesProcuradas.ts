@@ -80,7 +80,10 @@ export function leituraDeModalidades(r: Pick<RespostaModalidades, "cidade" | "em
   const topo = linhas.filter((l) => l.buscas > 0).slice(0, 3).map((l) => `${l.rotulo.toLowerCase()} (${num(l.buscas)})`);
   t.push(`Em ${r.cidade}, as modalidades mais buscadas no Google por mês são ${lista(topo)}${r.termos.academia ? `; a palavra "academia" tem ${num(r.termos.academia.buscas)} buscas por mês` : ""} (média dos últimos 12 meses, busca de ${data}).`);
   const op = linhas.filter((l) => l.oportunidade);
-  if (op.length) t.push(`Oportunidade: ${lista(op.map((l) => l.rotulo.toLowerCase()))} ${op.length === 1 ? "tem" : "têm"} muita procura para pouca oferta: ${lista(op.map((l) => `${num(Math.round(procuraPorConcorrente(l)))} buscas por mês para cada concorrente que oferece${l.oferta!.n === 0 ? " (nenhuma oferece)" : ""}`))}, pelo menos o dobro do comum entre as modalidades da área.`);
+  // "buscas por mês para cada concorrente que oferece" aparece uma vez só; com mais de uma modalidade, cada número vem com o nome dela
+  const nenhuma = (l: LinhaModalidade) => (l.oferta!.n === 0 ? ", nenhuma oferece" : "");
+  if (op.length === 1) t.push(`Oportunidade: ${op[0].rotulo.toLowerCase()} tem muita procura para pouca oferta: ${num(Math.round(procuraPorConcorrente(op[0])))} buscas por mês para cada concorrente que oferece${op[0].oferta!.n === 0 ? " (nenhuma oferece)" : ""}, pelo menos o dobro do comum entre as modalidades da área.`);
+  else if (op.length) t.push(`Oportunidade: ${lista(op.map((l) => l.rotulo.toLowerCase()))} têm muita procura para pouca oferta, pelo menos o dobro do comum entre as modalidades da área. Buscas por mês para cada concorrente que oferece: ${lista(op.map((l) => `${num(Math.round(procuraPorConcorrente(l)))} em ${l.rotulo.toLowerCase()}${nenhuma(l)}`))}.`);
   const alta = linhas.filter((l) => l.emAlta);
   if (alta.length) t.push(`Em alta: ${lista(alta.map((l) => l.rotulo.toLowerCase()))} (procura subindo no último ano).`);
   if (total < VOLUME_BAIXO) t.push(`Os volumes desta cidade são baixos (${num(total)} buscas por mês somando as modalidades) e o Google arredonda números pequenos: a leitura serve só como indicação.`);
