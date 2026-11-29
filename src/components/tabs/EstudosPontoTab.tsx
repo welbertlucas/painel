@@ -22,6 +22,9 @@ import { rankingDeImoveis } from "@/lib/aluguelImoveis";
 import { SecaoModalidades, hyroxGuardado, modalidadesGuardadas, ofertaDasConcorrentes, ofertaHyroxDaArea } from "@/components/estudos/modalidades";
 import { leituraHyrox } from "@/lib/hyroxAcademias";
 import { SecaoReclamacoes, reclamacoesGuardadas } from "@/components/estudos/reclamacoes";
+import { SecaoMovimento, movimentoGuardado, useMovimento } from "@/components/estudos/movimento";
+import { COR_TIPO_MOVIMENTO, ROTULO_TIPO_MOVIMENTO, movimentoNaHora, quadroDoMovimento } from "@/lib/movimentoRegiao";
+import { linhaPico, temCurva } from "@/lib/picoAcademias";
 import { tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
 import { MapaRede } from "@/components/estudos/MapaRede";
 import { MapaUnidade } from "@/components/estudos/MapaUnidade";
@@ -102,6 +105,10 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   const [falhaAcademias, setFalhaAcademias] = useState(false);
   const [modoPois, setModoPois] = useState<ModoPois>("nomes");
   const [verPois, setVerPois] = useState(true);
+  // camada "Movimento da região": shoppings, supermercados e terminais perto do ponto, com o pino do tamanho do movimento na hora escolhida
+  const [verMov, setVerMov] = useState(false);
+  const [horaMov, setHoraMov] = useState<{ dia: "util" | "sabado"; hora: number } | null>(null);
+  const movRef = useRef<import("leaflet").LayerGroup | null>(null);
   // endereço achado na busca: fica marcado até virar ponto de estudo ou ser fechado
   const [achado, setAchado] = useState<{ nome: string; endereco: string; c: [number, number] } | null>(null);
   const mapaEl = useRef<HTMLDivElement>(null);
@@ -110,6 +117,10 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   const pontos = comparando ? todos.filter((p) => comparando.has(p.id)) : todos;
 
   const atual = pontos.find((p) => p.id === atualId) ?? null;
+  // movimento da região: uma busca só para a seção do estudo e para a camada do mapa
+  const { res: movimento, erro: erroMovimento } = useMovimento(atual && pois?.categoria === "academias" ? pois : null, editavel);
+  const quadroMov = useMemo(() => (movimento ? quadroDoMovimento(movimento) : null), [movimento]);
+  const horaDaCamada = horaMov ?? { dia: "util" as const, hora: quadroMov?.pico.util?.hora ?? 18 };
   // score de atratividade: pesos de cada variável (mexe quem olha; guardados só neste navegador)
   const [pesosAtr, setPesosAtr] = useState<PesosAtratividade>(() => {
     try { const j = JSON.parse(localStorage.getItem("atlas-pesos-atratividade") ?? "null"); if (j && Object.keys(PESOS_ATRATIVIDADE_PADRAO).every((k) => Number.isFinite(j[k]))) return j as PesosAtratividade; } catch { /* sem armazenamento: pesos padrão */ }
@@ -264,6 +275,25 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
     m.mapa.once("click", aoClicar);
     return () => { m.mapa.off("click", aoClicar); };
   }, [verRua, desenho]);
+
+  // camada "Movimento da região": um pino por lugar, do tamanho do movimento dele na hora escolhida (cor pelo tipo de lugar)
+  useEffect(() => {
+    const m = mapaRef.current;
+    if (!m) return;
+    if (!movRef.current) movRef.current = m.L.layerGroup().addTo(m.mapa);
+    const g = movRef.current;
+    g.clearLayers();
+    if (!verMov || !movimento) return;
+    for (const l of movimento.lugares) {
+      const p = movimento.porId[l.id];
+      if (!p?.c) continue;
+      const v = movimentoNaHora(p, horaDaCamada.dia, horaDaCamada.hora);
+      const raio = v == null ? 5 : 6 + (v / 100) * 16;
+      m.L.circleMarker(p.c, { radius: raio, color: "#fff", weight: 2, fillColor: COR_TIPO_MOVIMENTO[l.tipo], fillOpacity: v == null ? 0.35 : 0.85 })
+        .bindTooltip(`<strong>${p.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo]}</strong><br/>${ROTULO_TIPO_MOVIMENTO[l.tipo]}<br/>${v == null ? "sem horário de pico no Google" : `${horaDaCamada.dia === "util" ? "Dia útil" : "Sábado"} às ${horaDaCamada.hora}h: ${v}% do pico dele`}${temCurva(p) ? `<br/>${(linhaPico(p) ?? "").replace(/^lota /, "mais cheio ")}` : ""}`, { direction: "top" })
+        .addTo(g);
+    }
+  }, [verMov, movimento, horaDaCamada.dia, horaDaCamada.hora]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // desenha a lente e os pinos
   useEffect(() => {
@@ -483,6 +513,8 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const picos = atual && area10 ? await picosGuardados(poisUso) : null;
       // reclamações nas avaliações das concorrentes do top 10: só o já buscado (sem custo); vai para a página "O que os Alunos Reclamam"
       const reclamacoes = atual && area10 ? await reclamacoesGuardadas(poisUso) : null;
+      // movimento da região (shoppings, supermercados, terminais): só o já buscado; vai para a página "Movimento da Região"
+      const movimento = atual && area10 && poisUso?.categoria === "academias" ? await movimentoGuardado(poisUso) : null;
       // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
       const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
       // lançamentos imobiliários na área: só o já buscado (sem custo); vai para a página "Lançamentos Perto do Ponto"
@@ -506,7 +538,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const enderecosSugestoes = sugestoes?.sugestoes.length ? await Promise.all(sugestoes.sugestoes.map((sg) => enderecoDaPosicao(sg.c))) : [];
       await gerarPdfDoEstudo(comFotosDaRegiao(montarPdfPonto({
         premissas: dados.premissas!, minutos: MINUTOS_PADRAO, temArea: !!area10, atualId: atual?.id ?? null, mercado, semCenso, fatorPadrao: !!atual && !semCenso && usaFatorPadrao(atual.c),
-        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, lancamentos, modalidades, reclamacoes,
+        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, lancamentos, modalidades, reclamacoes, movimento,
         populacao: pop && moradores10 != null ? { ...pop, moradores: moradores10 } : null,
         ticket: ex?.ticket ?? null, alunos: ex?.alunos ?? null, vagas: ex?.vagas ?? null,
         faixaFatia, freios, alunosRede,
@@ -555,7 +587,21 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
               </div>
             )}
           </> : null}
-          sobre={[{ id: "pois", rotulo: pois ? rotuloPois(pois) : `Academias concorrentes${buscandoAcademias ? " · buscando…" : ""}`, ativo: !!pois && verPois,
+          sobre={[...(movimento?.lugares.some((l) => movimento.porId[l.id]?.c) ? [{
+            id: "movimento", rotulo: "Movimento da região", ativo: verMov, alternar: () => setVerMov((v) => !v),
+            legenda: verMov ? <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <select aria-label="Dia" value={horaDaCamada.dia} onChange={(e) => setHoraMov({ ...horaDaCamada, dia: e.target.value as "util" | "sabado" })} className="h-7 rounded-md border bg-white px-1.5 text-[11px]">
+                  <option value="util">Dia útil</option><option value="sabado">Sábado</option>
+                </select>
+                <select aria-label="Hora" value={horaDaCamada.hora} onChange={(e) => setHoraMov({ ...horaDaCamada, hora: Number(e.target.value) })} className="h-7 rounded-md border bg-white px-1.5 text-[11px]">
+                  {Array.from({ length: 19 }, (_, i) => i + 5).map((h) => <option key={h} value={h}>{h}h</option>)}
+                </select>
+              </div>
+              <div className="flex flex-wrap gap-x-2 gap-y-0.5">{(Object.keys(COR_TIPO_MOVIMENTO) as (keyof typeof COR_TIPO_MOVIMENTO)[]).map((t) => <span key={t} className="flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_TIPO_MOVIMENTO[t] }} />{ROTULO_TIPO_MOVIMENTO[t]}</span>)}</div>
+              <p>Pino maior = mais perto do pico daquele lugar na hora escolhida{quadroMov?.pico.util ? ` (a região enche às ${quadroMov.pico.util.hora}h em dia útil)` : ""}. Movimento relativo, não número de pessoas.</p>
+            </div> : `${movimento.lugares.length} lugares: shoppings, supermercados e terminais`,
+          }] : []), { id: "pois", rotulo: pois ? rotuloPois(pois) : `Academias concorrentes${buscandoAcademias ? " · buscando…" : ""}`, ativo: !!pois && verPois,
             alternar: () => { if (!pois) void refazerAcademias(); else setVerPois((v) => !v); },
             legenda: pois ? `${totalPois(pois)} ${ondePois(pois)}` : undefined, remover: pois ? () => setPois(null) : undefined,
             acoes: pois ? <AcoesPois modo={modoPois} setModo={setModoPois} categoria={pois.categoria} atualizar={() => void refazerAcademias()} buscando={buscandoAcademias}
@@ -603,6 +649,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       )}
 
       {pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoPois res={pois} aoMudar={setPois} podeBuscarPico={editavel} modoServicos={editavel ? "auto" : "leitura"} /></div>}
+      {atual && pois?.categoria === "academias" && <div className="grid gap-4 lg:grid-cols-2"><SecaoMovimento pois={pois} res={movimento} erro={erroMovimento} podeBuscar={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoModalidades c={atual.c} pois={pois} podeBuscar={editavel} /></div>}
       {atual && pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoReclamacoes pois={pois} podeBuscar={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoSugestoes res={sugestoes} tipo="ponto" nome={atual.nome} aoEstudar={editavel ? estudarSugestao : undefined} /></div>}

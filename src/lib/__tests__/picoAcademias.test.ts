@@ -41,7 +41,7 @@ function apifyFalsa({ usado = 0.06, limite = 5 } = {}) {
     if (url.endsWith("/users/me/limits")) return ok({ data: { limits: { maxMonthlyUsageUsd: limite }, current: { monthlyUsageUsd: usado }, monthlyUsageCycle: { endAt: "2026-11-30T23:59:59.999Z" } } });
     if (url.includes("/acts/compass~crawler-google-places/runs")) return ok({ data: { id: "RunExemplo123" } });
     if (url.includes("/actor-runs/RunExemplo123")) return ok({ data: { status: ++conferencias >= 2 ? "SUCCEEDED" : "RUNNING", defaultDatasetId: "DadosExemplo", usageTotalUsd: 0.012 } });
-    if (url.includes("/datasets/DadosExemplo/items")) return ok([{ placeId: idDaApify(A), popularTimesHistogram: histograma(semana()) }, { placeId: idDaApify(B), popularTimesHistogram: null }]);
+    if (url.includes("/datasets/DadosExemplo/items")) return ok([{ placeId: idDaApify(A), title: "Academia Exemplo", location: { lat: -10.123456, lng: -40.654321 }, popularTimesHistogram: histograma(semana()) }, { placeId: idDaApify(B), popularTimesHistogram: null }]);
     return { ok: false, status: 404, json: async () => ({}) };
   };
   return { fetcher, pedidos };
@@ -97,9 +97,11 @@ describe("horários de pico: busca, trava de saldo e guardado", () => {
     expect(r3.estado).toBe("pronta");
     expect(r3.porId[A].dias[1][18]).toBe(100);
     expect(r3.porId[B]).toEqual({ semDados: true });
+    // nome e posição vão junto (a camada "Movimento da região" usa); sem eles, nada muda
+    expect(r3.porId[A]).toMatchObject({ nome: "Academia Exemplo", c: [-10.12346, -40.65432] });
     expect(r3.faltam).toBe(0);
-    // guardado: só a curva, sem nome nem endereço; a mesma academia não é buscada de novo
-    expect(Object.keys(mem.m.get("estudos/pico/ChIJaaaaaaaaaaaaaaaaaaaaaaa.json") as object).sort()).toEqual(["dias", "em", "id"]);
+    // guardado: a curva, o nome e a posição do lugar no Google (dados públicos do estabelecimento, para a camada "Movimento da região"); sem endereço; a mesma academia não é buscada de novo
+    expect(Object.keys(mem.m.get("estudos/pico/ChIJaaaaaaaaaaaaaaaaaaaaaaa.json") as object).sort()).toEqual(["c", "dias", "em", "id", "nome"]);
     const antes = pedidos.length;
     expect((await picoDasAcademias({ ids: [A, B], iniciar: true }, { fetcher })).busca).toBeUndefined();
     expect(pedidos.length).toBe(antes);

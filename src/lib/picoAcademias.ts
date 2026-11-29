@@ -5,7 +5,7 @@
 /** 7 dias (domingo = 0 ... sábado = 6) × 24 horas. */
 export type Semana = number[][];
 /** O que a tela tem de cada academia: a curva, ou "sem dados" quando o Google não tem horário de pico para ela. */
-export type PicoAcademia = { dias: Semana } | { semDados: true };
+export type PicoAcademia = ({ dias: Semana } | { semDados: true }) & { /** Nome no Google (guardado desde 29/11/2026). */ nome?: string; /** Posição no mapa (guardada desde 29/11/2026). */ c?: [number, number] };
 
 export const NOME_DIA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 /** Ordem do quadro: segunda a domingo. */
