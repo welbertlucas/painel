@@ -8,18 +8,31 @@ import { Nota, Secao } from "@/components/estudos/blocos";
 import { MAX_SERVICOS, type ResultadoPois } from "@/components/estudos/pois";
 import { resumoServicos } from "@/lib/servicosAcademias";
 import { NOTA_MODALIDADES, type RespostaModalidades, leituraDeModalidades, tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
+import { NOTA_HYROX, type RespostaHyrox, leituraHyrox, ofertaHyrox } from "@/lib/hyroxAcademias";
 
-const postEstudos = async (corpo: object) => {
+const postEstudos = async <T = RespostaModalidades,>(corpo: object) => {
   const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as RespostaModalidades;
+  return j as T;
 };
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Modalidades já guardadas da cidade do ponto (para o PDF): só lê, nunca dispara busca na Apify. */
 export async function modalidadesGuardadas(c: [number, number]): Promise<RespostaModalidades | null> {
   try { return await postEstudos({ acao: "modalidades-cidade", c }); } catch { return null; }
+}
+/** Academias Hyrox já guardadas da região do ponto (para o PDF): só lê, nunca dispara busca na Apify. */
+export async function hyroxGuardado(c: [number, number]): Promise<RespostaHyrox | null> {
+  try { return await postEstudos<RespostaHyrox>({ acao: "hyrox-academias", c }); } catch { return null; }
+}
+/** As concorrentes que entram na conta das modalidades (as mais próximas, sem World Gym); null antes de as academias da área carregarem. */
+export const concorrentesDaArea = (pois: ResultadoPois | null | undefined) =>
+  pois && pois.categoria === "academias" ? pois.lugares.filter((l) => l.rede !== "World Gym").slice(0, MAX_SERVICOS) : null;
+/** Oferta de Hyrox nas concorrentes da área (null sem academias da área ou sem a lista do Hyrox). */
+export function ofertaHyroxDaArea(pois: ResultadoPois | null | undefined, hyrox: RespostaHyrox | null | undefined) {
+  const cs = concorrentesDaArea(pois);
+  return cs && hyrox?.em ? ofertaHyrox(cs, hyrox.academias) : null;
 }
 /** Oferta das concorrentes por modalidade (dos horários e serviços já buscados); null quando ainda não foram buscados. */
 export function ofertaDasConcorrentes(pois: ResultadoPois | null | undefined) {
@@ -57,8 +70,31 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
     return () => { vivo.current++; };
   }, [chave, podeBuscar]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // academias parceiras do Hyrox da região: busca à parte (outro robô, sem o limite de 1 por dia), no mesmo jeito automático
+  const [hyrox, setHyrox] = useState<RespostaHyrox | null>(null);
+  const vivoH = useRef(0);
+  useEffect(() => {
+    setHyrox(null);
+    const id = ++vivoH.current;
+    (async () => {
+      try {
+        let j = await postEstudos<RespostaHyrox>({ acao: "hyrox-academias", c, ...(podeBuscar ? { iniciar: true } : {}) });
+        if (vivoH.current !== id) return;
+        setHyrox(j);
+        for (let i = 0; j.busca && j.estado === "rodando" && i < 60 && vivoH.current === id; i++) {
+          await espera(10_000);
+          j = await postEstudos<RespostaHyrox>({ acao: "hyrox-academias", c, busca: j.busca });
+          if (vivoH.current === id) setHyrox(j);
+        }
+      } catch { /* sem a lista do Hyrox, a linha fica "não medido" */ }
+    })();
+    return () => { vivoH.current++; };
+  }, [chave, podeBuscar]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const oferta = useMemo(() => ofertaDasConcorrentes(pois), [pois]);
-  const linhas = useMemo(() => (res?.em ? tabelaDeModalidades(res, oferta) : []), [res, oferta]);
+  const hx = useMemo(() => ofertaHyroxDaArea(pois, hyrox), [pois, hyrox]);
+  const linhas = useMemo(() => (res?.em ? tabelaDeModalidades(res, oferta, hx) : []), [res, oferta, hx]);
+  const celulaHyrox = hyrox?.estado === "rodando" ? "buscando no Hyrox…" : hyrox?.semSaldo ? "limite do mês da Apify" : "não medido";
 
   return (
     <Secao icone={Dumbbell} titulo="Modalidades procuradas" className="lg:col-span-2">
@@ -80,11 +116,18 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
                   <td className="py-1.5 pr-2 text-right tabular-nums">{l.buscas.toLocaleString("pt-BR")}</td>
                   <td className="py-1.5 pr-2 text-right tabular-nums">{l.porMil == null ? "—" : l.porMil.toLocaleString("pt-BR")}</td>
                   <td className="py-1.5 pr-2 text-muted-foreground">{l.tendencia ? SETA[l.tendencia] : "—"}</td>
-                  <td className="py-1.5 text-muted-foreground">{l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? "não medido" : "horários e serviços ainda não buscados"}</td>
+                  <td className="py-1.5 text-muted-foreground">{l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? celulaHyrox : "horários e serviços ainda não buscados"}</td>
                 </tr>))}</tbody>
             </table>
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">{NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina.</p>
+          {hyrox?.em && <div className="mt-3 rounded-lg bg-muted/50 px-3 py-2 text-[12px]">
+            <p className="font-medium text-foreground">Academias parceiras do Hyrox na região</p>
+            <p className="mt-0.5 text-muted-foreground">{leituraHyrox(hyrox, hx)}</p>
+            {hyrox.academias.length > 0 && <ul className="mt-1.5 grid gap-x-4 gap-y-0.5 text-muted-foreground sm:grid-cols-2">
+              {hyrox.academias.map((h) => <li key={h.nome} className="flex justify-between gap-2"><span className="truncate">{h.nome}{hx?.naArea.includes(h) && <span className="ml-1 text-primary">· concorrente da área</span>}</span><span className="shrink-0 tabular-nums">~{h.km.toLocaleString("pt-BR")} km</span></li>)}
+            </ul>}
+          </div>}
+          <p className="mt-2 text-[11px] text-muted-foreground">{NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina. {NOTA_HYROX}</p>
         </>
         : res?.adiada ? <p className="text-sm text-muted-foreground">A busca das modalidades de {res.cidade} fica para amanhã: o plano gratuito da Apify faz uma cidade nova por dia. Ela será feita sozinha na próxima vez que o estudo for aberto.</p>
         : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): a busca das modalidades fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>

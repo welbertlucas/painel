@@ -7,6 +7,7 @@ import { nomeDoArquivo, nomeLegivelDoArquivo, ALT_FOTO_MAPA, type Grafico } from
 import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limitarSemCenso, compararComParecidas, leituraParecidas, ESTACIONAMENTO, PARTICIPACAO_CANVA, SITUACAO_POPULACAO, SITUACAO_VAGAS, VEREDITO_ROTULO, meses, populacaoCanva, reais, vereditoFinal, fraseUnidadesProximas, type Freio, type Captacao, type Fator, type Ponto, type Premissas, type Resultado, type SituacaoPopulacao, type SituacaoVagas, type UnidadeEstudo } from "@/lib/estudoPonto";
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
+import { NOTA_HYROX } from "@/lib/hyroxAcademias";
 import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
 import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
@@ -50,7 +51,8 @@ export interface DadosPdfPonto {
   itensImovel: { k: keyof Ponto["imovel"]; rotulo: string }[];
   /** Imóveis de 800 m² ou mais para alugar na área do ponto aberto (só o já buscado; null sem busca): página depois do imóvel. */
   /** Modalidades procuradas na cidade do ponto aberto (só o já buscado; null sem busca): página depois da concorrência. */
-  modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[] } | null;
+  modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[];
+    /** Frase das academias parceiras do Hyrox da região (leituraHyrox); ausente quando o buscador do Hyrox ainda não foi lido. */ hyrox?: string | null } | null;
   aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
   hoje?: Date;
 }
@@ -114,13 +116,13 @@ export function secaoDeModalidades(m: NonNullable<DadosPdfPonto["modalidades"]>)
   const marca = (l: LinhaModalidade) => [l.oportunidade ? "oportunidade" : "", l.emAlta ? "em alta" : ""].filter(Boolean).join(", ");
   return {
     titulo: "Modalidades Procuradas", novaPagina: true, linhas: [],
-    texto: leituraDeModalidades(m.resposta, m.linhas),
+    texto: [...leituraDeModalidades(m.resposta, m.linhas), ...(m.hyrox ? [`Hyrox: ${m.hyrox}`] : [])],
     grafico: { tipo: "barras", titulo: `Buscas por mês no Google em ${m.resposta.cidade}`, itens: m.linhas.filter((l) => l.buscas > 0).map((l) => ({ rotulo: l.rotulo.replace(" / hidroginástica", "").replace(" / ginástica", ""), valor: l.buscas, texto: num(l.buscas), destaque: l.oportunidade })) },
     tabela: {
       colunas: ["Modalidade", "Buscas/mês", "Por mil hab.", "Tendência", "Oferta na área", "Leitura"], larguras: [15, 7.5, 7.5, 7, 9, 9],
       linhas: m.linhas.map((l) => [l.rotulo, num(l.buscas), l.porMil == null ? "—" : l.porMil.toLocaleString("pt-BR"), l.tendencia ?? "—", l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? "não medido" : "não buscado", marca(l)]),
     },
-    paragrafo: `${NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina.`,
+    paragrafo: `${NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina.${m.hyrox ? ` ${NOTA_HYROX}` : ""}`,
   };
 }
 

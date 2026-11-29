@@ -7,7 +7,7 @@ export interface RespostaModalidades {
   estado?: "rodando" | "pronta" | "falhou" | "adiada" | "nao-reconhecida"; busca?: string;
   adiada?: boolean; tentarEm?: string; semSaldo?: boolean; renovaEm?: string | null; semCidade?: boolean; naoReconhecida?: boolean;
 }
-/** `servico`: o id da modalidade nas concorrentes (ROTULO_SERVICO); null quando o Atlas não mede a oferta (Hyrox). */
+/** `servico`: o id da modalidade nas concorrentes (ROTULO_SERVICO); null no Hyrox, cuja oferta vem do buscador oficial (src/lib/hyroxAcademias.ts). */
 export const MODALIDADES: { id: string; rotulo: string; termos: string[]; servico: string | null; aviso?: string }[] = [
   { id: "lutas", rotulo: "Lutas", termos: ["muay thai", "jiu jitsu", "boxe", "aula de luta"], servico: "lutas", aviso: "inclui quem procura escola de luta" },
   { id: "pilates", rotulo: "Pilates", termos: ["pilates", "aula de pilates", "studio de pilates"], servico: "pilates" },
@@ -15,7 +15,7 @@ export const MODALIDADES: { id: string; rotulo: string; termos: string[]; servic
   { id: "natacao", rotulo: "Natação / hidroginástica", termos: ["natação", "aula de natação", "hidroginástica"], servico: "natacao", aviso: "depende de piscina; inclui escola de natação infantil" },
   { id: "bike", rotulo: "Bike / spinning", termos: ["spinning", "aula de spinning", "bike indoor"], servico: "bike" },
   { id: "danca", rotulo: "Dança", termos: ["aula de dança", "zumba", "fitdance", "ritmos"], servico: "danca" },
-  { id: "hyrox", rotulo: "Hyrox", termos: ["hyrox", "treino hyrox", "academia hyrox"], servico: null, aviso: "a oferta nas concorrentes não é medida" },
+  { id: "hyrox", rotulo: "Hyrox", termos: ["hyrox", "treino hyrox", "academia hyrox"], servico: null, aviso: "oferta: concorrentes que são academias parceiras oficiais do Hyrox" },
   { id: "yoga", rotulo: "Yoga", termos: ["yoga", "aula de yoga"], servico: "yoga" },
   { id: "funcional", rotulo: "Funcional", termos: ["treino funcional", "funcional"], servico: "funcional" },
   { id: "coletivas", rotulo: "Aulas coletivas / ginástica", termos: ["aulas coletivas", "ginástica"], servico: "coletivas" },
@@ -42,7 +42,8 @@ export interface LinhaModalidade {
  * Tabela das modalidades, da mais procurada para a menos. `oferta`: quantas concorrentes consultadas oferecem cada modalidade (resumoServicos);
  * null quando os horários e serviços da área ainda não foram buscados.
  */
-export function tabelaDeModalidades(r: Pick<RespostaModalidades, "termos" | "moradores">, oferta: { consultadas: number; porServico: Record<string, number> } | null): LinhaModalidade[] {
+export function tabelaDeModalidades(r: Pick<RespostaModalidades, "termos" | "moradores">, oferta: { consultadas: number; porServico: Record<string, number> } | null,
+  /** Concorrentes da área que são parceiras do Hyrox (ofertaHyrox); null quando o buscador do Hyrox ainda não foi lido. */ hyrox: { n: number; de: number } | null = null): LinhaModalidade[] {
   const linhas = MODALIDADES.map((m) => {
     const ts = m.termos.map((t) => r.termos[t]).filter(Boolean);
     const buscas = ts.reduce((a, t) => a + t.buscas, 0);
@@ -50,11 +51,13 @@ export function tabelaDeModalidades(r: Pick<RespostaModalidades, "termos" | "mor
     const principal = ts.reduce<(typeof ts)[number] | null>((a, t) => (!a || t.buscas > a.buscas ? t : a), null);
     return {
       id: m.id, rotulo: m.rotulo, buscas, porMil: r.moradores ? Math.round((buscas / r.moradores) * 1000 * 10) / 10 : null, tendencia: principal?.buscas ? principal.tendencia : null,
-      oferta: m.servico && oferta && oferta.consultadas > 0 ? { n: oferta.porServico[m.servico] ?? 0, de: oferta.consultadas } : null,
+      oferta: m.id === "hyrox" ? (hyrox && hyrox.de > 0 ? { n: hyrox.n, de: hyrox.de } : null)
+        : m.servico && oferta && oferta.consultadas > 0 ? { n: oferta.porServico[m.servico] ?? 0, de: oferta.consultadas } : null,
       oportunidade: false, emAlta: false, ...(m.aviso ? { aviso: m.aviso } : {}),
     };
   }).sort((a, b) => b.buscas - a.buscas);
-  const razoes = linhas.filter((l) => l.oferta).map((l) => procuraPorConcorrente(l)).sort((a, b) => a - b);
+  // a mediana sai das modalidades medidas nos serviços das concorrentes; o Hyrox (outra fonte) só é comparado com ela
+  const razoes = linhas.filter((l) => l.oferta && l.id !== "hyrox").map((l) => procuraPorConcorrente(l)).sort((a, b) => a - b);
   const mediana = razoes.length ? (razoes.length % 2 ? razoes[(razoes.length - 1) / 2] : (razoes[razoes.length / 2 - 1] + razoes[razoes.length / 2]) / 2) : null;
   linhas.forEach((l) => {
     l.oportunidade = mediana != null && !!l.oferta && l.buscas >= PROCURA_MINIMA && procuraPorConcorrente(l) >= VEZES_A_MEDIANA * mediana;
