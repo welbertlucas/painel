@@ -1,0 +1,122 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { renderToString } from "react-dom/server";
+import { createElement } from "react";
+// @ts-expect-error módulos JS do servidor
+import { definirArmazem } from "../../../server/armazem.js";
+// @ts-expect-error módulos JS do servidor
+import { PAGINAS_PADRAO, anuncioDoItem, anunciosParaTela, concluirLeitura, entradaDoRoboAnuncios, juntarRepetidos, lerAnunciosDaSemana, pracaDaUnidade, pracaDoTexto, precosDoTexto, salvarPaginas } from "../../../server/anunciosConcorrentes.js";
+import { blocosDaConcorrencia, pedacosComPreco } from "@/lib/concorrencia";
+
+// Textos dos anúncios INVENTADOS (os nomes das redes e páginas são públicos). A Apify é simulada.
+const memoria = () => {
+  const m = new Map<string, unknown>();
+  return {
+    m,
+    async ler(c: string) { return m.has(c) ? structuredClone(m.get(c)) : null; }, async gravar(c: string, d: unknown) { m.set(c, structuredClone(d)); },
+    async listar(p: string) { return [...m.keys()].filter((k) => k.startsWith(p)); }, async apagar(c: string) { m.delete(c); },
+  };
+};
+const AGORA = Date.parse("2026-12-01T11:00:00Z");
+const item = (pagina: string, texto: string, extra: object = {}) => ({ page_name: pagina, input: pagina, start_date: 1795000000, snapshot: { title: null, body: { text: texto } }, ...extra });
+const ITENS = [
+  item("Bluefit", "Promoção de verão: matrícula grátis em todas as unidades."),
+  item("Bluefit", "Promoção de verão: matrícula grátis em todas as unidades.", { start_date: 1794000000 }),
+  item("Panobianco Academia", "A Panobianco está chegando em Planaltina! Condomínio Exemplo."),
+  item("Smart Fit", "A Smart Fit Cidade Distante está chegando! Rua Inventada, 1."),
+  item("Bluefit Setor Bueno T8", "1º mês por R$ 9,90 no Gold Plus. Demais meses R$ 189,90."),
+  item("Skyfit Academia - DF Avenida Sul", "Pague 3 meses e treine 4."),
+];
+
+describe("concorrência: leitura dos anúncios", () => {
+  it("praça, rede, preços e inauguração; só dados públicos do anúncio", () => {
+    const a = anuncioDoItem({ ...ITENS[4], reach_estimate: 1000, page_profile_uri: "x" }, PAGINAS_PADRAO);
+    expect(a).toEqual({ pagina: "Bluefit Setor Bueno T8", rede: "Bluefit", praca: "goiania", nacional: false, titulo: null, texto: "1º mês por R$ 9,90 no Gold Plus. Demais meses R$ 189,90.", desde: "2026-11-18", precos: ["R$ 9,90", "R$ 189,90"], inauguracao: false });
+    expect(anuncioDoItem(ITENS[2], PAGINAS_PADRAO)).toMatchObject({ rede: "Panobianco", praca: "df", nacional: true, inauguracao: true });
+    expect(anuncioDoItem(ITENS[3], PAGINAS_PADRAO)).toMatchObject({ praca: "nacional", inauguracao: true });
+    expect(anuncioDoItem(item("Bluefit", ""), PAGINAS_PADRAO)).toBeNull();
+    expect(anuncioDoItem(item("Skyfit Academia - Egas", "A Black Sky chegou na SkyFit Egas: R$ 9,90."), PAGINAS_PADRAO).inauguracao).toBe(false);
+    expect(pracaDoTexto("unidade nova em Águas Lindas")).toBe("df");
+    expect(precosDoTexto("de R$189,90 por R$ 9,90 e R$ 1.200,00")).toEqual(["R$ 189,90", "R$ 9,90", "R$ 1.200,00"]);
+    expect(pracaDaUnidade("Salvador Pro-BA")).toBe("salvador");
+    expect(pracaDaUnidade("Goiânia Pro-GO")).toBe("goiania");
+    expect(pracaDaUnidade("Taguatinga")).toBe("df");
+  });
+
+  it("versões repetidas viram uma (com a data mais antiga); a tela separa inaugurações, promoções locais e campanhas nacionais", () => {
+    const xs = juntarRepetidos(ITENS.map((i) => anuncioDoItem(i, PAGINAS_PADRAO)).filter(Boolean)).map((a: any) => ({ ...a, novo: false }));
+    expect(xs).toHaveLength(5);
+    expect(xs.find((a: any) => a.pagina === "Bluefit")).toMatchObject({ versoes: 2, desde: "2026-11-06" });
+    const b = blocosDaConcorrencia(xs);
+    expect(b.inauguracoes.map((a) => a.pagina)).toEqual(["Panobianco Academia"]);
+    expect(b.inauguracoesFora).toBe(1);
+    expect(b.locais.map((l) => [l.praca, l.anuncios.map((a) => a.pagina)])).toEqual([["df", ["Skyfit Academia - DF Avenida Sul"]], ["goiania", ["Bluefit Setor Bueno T8"]]]);
+    expect(b.nacionais.map((n) => n.rede)).toEqual(["Bluefit"]);
+    expect(pedacosComPreco("1º mês por R$ 9,90 agora")).toEqual([{ t: "1º mês por ", preco: false }, { t: "R$ 9,90", preco: true }, { t: " agora", preco: false }]);
+  });
+});
+
+describe("concorrência: leitura semanal, guarda e quem vê", () => {
+  let mem: ReturnType<typeof memoria>;
+  beforeEach(() => { mem = memoria(); definirArmazem(mem); process.env.APIFY_TOKEN = "token-de-teste"; });
+  afterEach(() => { definirArmazem(null); delete process.env.APIFY_TOKEN; });
+
+  function apifyFalsa({ usado = 0.8, itens = ITENS, status = "SUCCEEDED" } = {}) {
+    const pedidos: { url: string; corpo?: any }[] = [];
+    const fetcher = async (url: string, op: any = {}) => {
+      pedidos.push({ url, corpo: op.body ? JSON.parse(op.body) : undefined });
+      const ok = (j: unknown) => ({ ok: true, status: 200, json: async () => j });
+      if (url.endsWith("/users/me/limits")) return ok({ data: { limits: { maxMonthlyUsageUsd: 5 }, current: { monthlyUsageUsd: usado }, monthlyUsageCycle: { endAt: "2026-12-31T23:59:59.999Z" } } });
+      if (url.includes("/acts/jmlp~meta-ad-library-scraper/runs")) return ok({ data: { id: "RunAnuncios1" } });
+      if (url.includes("/actor-runs/RunAnuncios1")) return ok({ data: { status, defaultDatasetId: "DadosAnuncios", usageTotalUsd: 0.02 } });
+      if (url.includes("/datasets/DadosAnuncios/items")) return ok(itens);
+      return { ok: false, status: 404, json: async () => ({}) };
+    };
+    return { fetcher, pedidos };
+  }
+  const semEspera = async () => {};
+
+  it("lê as páginas da lista, guarda a semana e não lê de novo antes de 6 dias; marca o que é novo", async () => {
+    const { fetcher, pedidos } = apifyFalsa();
+    expect(await lerAnunciosDaSemana({ fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: true, estado: "pronta", anuncios: 5 });
+    const corpo = pedidos.find((p) => p.url.includes("/runs?"))!.corpo;
+    expect(corpo).toEqual(entradaDoRoboAnuncios(PAGINAS_PADRAO));
+    expect(corpo).toMatchObject({ activeStatus: "active", maxAdsPerTarget: 15, keywordFallback: false });
+    expect((await lerAnunciosDaSemana({ fetcher, agora: AGORA + 2 * 864e5, esperar: semEspera })).rodou).toBe(false);
+    const t1 = await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(t1.anuncios.every((a: any) => a.novo === false)).toBe(true); // primeira leitura: nada "novo"
+    // semana seguinte com um anúncio a mais
+    const g2 = apifyFalsa({ itens: [...ITENS, item("Skyfit Academia - Egas", "Black Sky: R$ 9,90 no primeiro mês.")] });
+    await lerAnunciosDaSemana({ fetcher: g2.fetcher, agora: AGORA + 7 * 864e5, esperar: semEspera });
+    const t2 = await anunciosParaTela({ fetcher: g2.fetcher, agora: AGORA + 7 * 864e5 });
+    expect(t2.anuncios.filter((a: any) => a.novo).map((a: any) => a.pagina)).toEqual(["Skyfit Academia - Egas"]);
+    expect([...mem.m.keys()].filter((k) => k.startsWith("marketing/concorrencia/semana-"))).toHaveLength(2);
+    expect(JSON.stringify([...mem.m.values()])).not.toMatch(/reach_estimate|page_profile/);
+  });
+
+  it("unidade vê o nacional e a própria praça; só o dono recebe a lista de páginas", async () => {
+    const { fetcher } = apifyFalsa();
+    await lerAnunciosDaSemana({ fetcher, agora: AGORA, esperar: semEspera });
+    const df = await anunciosParaTela({ pracas: ["df"], fetcher, agora: AGORA });
+    expect(df.anuncios.map((a: any) => a.pagina).sort()).toEqual(["Bluefit", "Panobianco Academia", "Skyfit Academia - DF Avenida Sul", "Smart Fit"]);
+    expect(df.paginas).toBeUndefined();
+    const dono = await anunciosParaTela({ podeEditar: true, fetcher, agora: AGORA });
+    expect(dono.anuncios).toHaveLength(5);
+    expect(dono.paginas).toHaveLength(PAGINAS_PADRAO.length);
+  });
+
+  it("limite do mês, robô que falhou e lista de páginas editada", async () => {
+    expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ usado: 3.99 }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: false, motivo: "limite do mês da Apify" });
+    expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ status: "FAILED" }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: true, estado: "falhou" });
+    expect(await concluirLeitura({ fetcher: apifyFalsa().fetcher, agora: AGORA })).toEqual({ estado: "nenhuma" });
+    expect(await salvarPaginas([{ nome: "Bluefit", praca: "nacional" }, { nome: "bluefit", praca: "nacional" }, { nome: "Nova Página", praca: "goiania" }])).toEqual([{ nome: "Bluefit", praca: "nacional" }, { nome: "Nova Página", praca: "goiania" }]);
+    await expect(salvarPaginas([{ nome: "X", praca: "lua" }])).rejects.toThrow();
+    const { fetcher, pedidos } = apifyFalsa();
+    await lerAnunciosDaSemana({ fetcher, agora: AGORA + 30 * 864e5, esperar: semEspera, forcar: true });
+    expect(pedidos.find((p) => p.url.includes("/runs?"))!.corpo.pageIDs).toEqual(["Bluefit", "Nova Página"]);
+  });
+
+  it("tela: antes de carregar, nada", async () => {
+    const { ConcorrenciaTab } = await import("@/components/tabs/ConcorrenciaTab");
+    expect(renderToString(createElement(ConcorrenciaTab))).toContain("Carregando");
+  });
+});

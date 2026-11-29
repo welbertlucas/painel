@@ -17,7 +17,7 @@ const html = (unit: string | null) => renderToString(<InfluenciadoresTab unit={u
 
 describe("Marketing › Influenciadores", () => {
   it("a aba existe no menu de Marketing, depois do Instagram", () => {
-    expect(SUBMENUS.campanhas.map((a) => a.id)).toEqual(["campanhas", "anuncios", "instagram", "influenciadores"]);
+    expect(SUBMENUS.campanhas.map((a) => a.id)).toEqual(["campanhas", "anuncios", "instagram", "influenciadores", "concorrencia"]); // Concorrência entrou depois (29/11/2026)
   });
 
   it("a busca do menu acha a aba por palavras como influencer e contrato", () => {
