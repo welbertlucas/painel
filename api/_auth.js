@@ -155,7 +155,7 @@ export function ehSoConsulta(req) {
   if (typeof corpo === "string") { try { corpo = JSON.parse(corpo); } catch { return false; } }
   return corpo?.acao === "pois" || corpo?.acao === "deslocamento" || corpo?.acao === "endereco" || corpo?.acao === "endereco-posicao" || corpo?.acao === "contar-academias" || corpo?.acao === "fotos-rua" || corpo?.acao === "censo-municipio" || corpo?.acao === "servicos-academias"
     // horário de pico e imóveis para alugar: ler o que já foi buscado é consulta; disparar busca (gasta saldo da Apify) não
-    || ((corpo?.acao === "pico-academias" || corpo?.acao === "imoveis-aluguel" || corpo?.acao === "modalidades-cidade" || corpo?.acao === "hyrox-academias") && !corpo?.iniciar);
+    || ((corpo?.acao === "pico-academias" || corpo?.acao === "reclamacoes-academias" || corpo?.acao === "imoveis-aluguel" || corpo?.acao === "modalidades-cidade" || corpo?.acao === "hyrox-academias") && !corpo?.iniciar);
 }
 
 export async function exigirLogin(req, res, { papeis } = {}) {

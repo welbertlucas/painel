@@ -8,6 +8,7 @@ import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limita
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
 import { NOTA_HYROX } from "@/lib/hyroxAcademias";
+import { NOTA_RECLAMACOES, type ResumoReclamacoes, leituraDasReclamacoes, queixasDaAcademia, temasDaArea } from "@/lib/reclamacoesAcademias";
 import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
 import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
@@ -50,6 +51,8 @@ export interface DadosPdfPonto {
   comparacao?: { foto: string | null };
   itensImovel: { k: keyof Ponto["imovel"]; rotulo: string }[];
   /** Imóveis de 800 m² ou mais para alugar na área do ponto aberto (só o já buscado; null sem busca): página depois do imóvel. */
+  /** Reclamações nas avaliações das concorrentes do top 10 (só o já buscado; null sem busca): página depois das modalidades. */
+  reclamacoes?: { alvo: { id?: string; nome: string; rede: string | null }[]; porId: Record<string, ResumoReclamacoes | null> } | null;
   /** Modalidades procuradas na cidade do ponto aberto (só o já buscado; null sem busca): página depois da concorrência. */
   modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[];
     /** Frase das academias parceiras do Hyrox da região (leituraHyrox); ausente quando o buscador do Hyrox ainda não foi lido. */ hyrox?: string | null } | null;
@@ -123,6 +126,22 @@ export function secaoDeModalidades(m: NonNullable<DadosPdfPonto["modalidades"]>)
       linhas: m.linhas.map((l) => [l.rotulo, num(l.buscas), l.porMil == null ? "—" : l.porMil.toLocaleString("pt-BR"), l.tendencia ?? "—", l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? "não medido" : "não buscado", marca(l)]),
     },
     paragrafo: `${NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina.${m.hyrox ? ` ${NOTA_HYROX}` : ""}`,
+  };
+}
+
+/** Página "O que os Alunos Reclamam" (pedido do dono, 29/11/2026): sem avaliações buscadas, não entra. */
+export function secaoDeReclamacoes(rc: NonNullable<DadosPdfPonto["reclamacoes"]>): Secao | null {
+  const area = temasDaArea(rc.alvo.map((l) => rc.porId[l.id!]));
+  if (!area.academias) return null;
+  return {
+    titulo: "O que os Alunos Reclamam", novaPagina: true, linhas: [],
+    texto: [leituraDasReclamacoes(area)],
+    ...(area.temas.length ? { grafico: { tipo: "barras" as const, titulo: "Reclamações por tema", itens: area.temas.map((t) => ({ rotulo: t.rotulo, valor: t.n, texto: `${t.n} (${t.parte}%)` })) } } : {}),
+    tabela: {
+      colunas: ["Academia", "Nota", "Avaliações", "Reclamações", "Principais queixas"], larguras: [11, 4, 5, 5, 14],
+      linhas: rc.alvo.filter((l) => rc.porId[l.id!]).map((l) => { const r = rc.porId[l.id!]!; return [`${l.nome}${l.rede ? " (rede)" : ""}`, r.nota != null ? r.nota.toLocaleString("pt-BR") : "—", num(r.total), String(r.classificadas), queixasDaAcademia(r)]; }),
+    },
+    paragrafo: NOTA_RECLAMACOES,
   };
 }
 
@@ -227,6 +246,8 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
       if (mercadoP) secoes.push(...mercadoP.concorrencia);
       const md = d.modalidades ? secaoDeModalidades(d.modalidades) : null;
       if (md) secoes.push(md);
+      const rcl = d.reclamacoes ? secaoDeReclamacoes(d.reclamacoes) : null;
+      if (rcl) secoes.push(rcl);
       if (r) secoes.push({
         titulo: "Estimativa de Faturamento", novaPagina: true, linhas: [], faixa: `Modelo direcionado: ${modelo}`,
         texto: [`Os três cenários usam as vendas por m² das unidades maduras da rede: o pessimista é o quartil inferior, o provável é a mediana e o otimista é o quartil superior. A meta é o que paga o investimento em ${anos} anos.`],
