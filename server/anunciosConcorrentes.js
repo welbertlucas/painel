@@ -22,7 +22,7 @@ export const REDES = ["Smart Fit", "Bluefit", "Panobianco", "Selfit", "Skyfit", 
 export const PAGINAS_PADRAO = [
   { nome: "Smart Fit", praca: "nacional" }, { nome: "Bluefit", praca: "nacional" }, { nome: "Panobianco Academia", praca: "nacional" },
   { nome: "Selfit", praca: "nacional" }, { nome: "Skyfit", praca: "nacional" }, { nome: "Bio Ritmo", praca: "nacional" },
-  { nome: "Skyfit Academia - DF Avenida Sul", praca: "df" }, { nome: "Skyfit Academia - Egas", praca: "df" }, { nome: "SkyFit Parque Brasília", praca: "df" },
+  { nome: "Skyfit Academia - DF Avenida Sul", praca: "df" }, { nome: "SkyFit Parque Brasília", praca: "df" },
   { nome: "skyfitcpt.brasilia.vendas", praca: "df" }, { nome: "Panobianco I Sobradinho", praca: "df" }, { nome: "Panobianco Taguatinga Sul", praca: "df" },
   { nome: "Bluefit Setor Bueno T8", praca: "goiania" }, { nome: "Skyfit Academia - Goiânia 2", praca: "goiania" }, { nome: "Skyfit Academia - Unidade Goiânia T-63", praca: "goiania" },
   { nome: "Skyfit Academia - Unidade Ap. Goiânia Garavelo", praca: "goiania" }, { nome: "Panobianco Parque Amazônia - Goiânia", praca: "goiania" },
@@ -41,7 +41,9 @@ export const redeDaPagina = (nome) => REDES.find((r) => sem(nome).replace(/\s/g,
 
 /** Palavras de inauguração ("está chegando", "vai inaugurar", "nova unidade", "já está aberta"...). */
 // "chegou na/em" ficou de fora: "A Black Sky chegou na SkyFit Egas" é promoção, não inauguração (anúncio real de 29/11/2026)
-const INAUGURACAO = /est[aá] chegando|vai inaugurar|inaugura[cç][aã]o|foi inaugurad|nova unidade|j[aá] est[aá] aberta/i;
+const INAUGURACAO = /est[aá] chegando|estamos chegando|vai inaugurar|inaugura[cç][aã]o|foi inaugurad|nova unidade|j[aá] est[aá] aberta/i;
+/** Inauguração no texto. NFKC desfaz as letras "estilizadas" (𝗜𝗡𝗔𝗨𝗚𝗨𝗥𝗔𝗗𝗔) que as páginas usam como negrito no Instagram. */
+export const ehInauguracao = (t) => INAUGURACAO.test(String(t ?? "").normalize("NFKC"));
 /** Preços citados no texto ("R$ 9,90", "R$189,90"). */
 export const precosDoTexto = (t) => [...new Set((String(t ?? "").match(/R\$\s?\d{1,3}(?:\.\d{3})*(?:,\d{2})?/g) ?? []).map((p) => p.replace(/R\$\s?/, "R$ ")))].slice(0, 6);
 /** Praça pelo texto, para anúncios das páginas nacionais (ex.: inauguração "em Planaltina"). */
@@ -65,7 +67,7 @@ export function anuncioDoItem(it, paginas) {
   return {
     pagina, rede: redeDaPagina(pagina) ?? redeDaPagina(cad?.nome ?? ""), praca, nacional: !cad || cad.praca === "nacional",
     titulo, texto, desde: Number.isFinite(inicio) && inicio > 0 ? new Date(inicio * 1000).toISOString().slice(0, 10) : null,
-    precos: precosDoTexto(`${titulo ?? ""} ${texto}`), inauguracao: INAUGURACAO.test(`${titulo ?? ""} ${texto}`),
+    precos: precosDoTexto(`${titulo ?? ""} ${texto}`), inauguracao: ehInauguracao(`${titulo ?? ""} ${texto}`),
   };
 }
 /** Chave para juntar versões do mesmo anúncio (mesma página e mesmo texto). */
@@ -178,6 +180,13 @@ export async function anunciosParaTela({ pracas = null, podeEditar = false, fetc
   try { await concluirLeitura({ fetcher, agora }); } catch { /* a leitura pendente fica para a próxima abertura */ }
   const ultima = await lerJson(CAMINHO_ULTIMA);
   const permitidas = pracas ? new Set(pracas) : null;
-  const anuncios = (ultima?.anuncios ?? []).filter((a) => !permitidas || a.praca === "nacional" || permitidas.has(a.praca));
-  return { em: ultima?.em ?? null, anuncios, podeEditar, ...(podeEditar ? { paginas: await paginasMonitoradas() } : {}) };
+  const paginas = await paginasMonitoradas();
+  const locais = new Set(paginas.filter((p) => p.praca !== "nacional").map((p) => sem(p.nome)));
+  const anuncios = (ultima?.anuncios ?? [])
+    // página local que saiu da lista: some da tela já (sem esperar a próxima leitura)
+    .filter((a) => a.nacional || locais.has(sem(a.pagina)))
+    // a regra de inauguração vale também para o que já foi lido
+    .map((a) => ({ ...a, inauguracao: ehInauguracao(`${a.titulo ?? ""} ${a.texto}`) }))
+    .filter((a) => !permitidas || a.praca === "nacional" || permitidas.has(a.praca));
+  return { em: ultima?.em ?? null, anuncios, podeEditar, ...(podeEditar ? { paginas } : {}) };
 }

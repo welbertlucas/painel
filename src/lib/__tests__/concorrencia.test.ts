@@ -4,7 +4,7 @@ import { createElement } from "react";
 // @ts-expect-error módulos JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulos JS do servidor
-import { PAGINAS_PADRAO, anuncioDoItem, anunciosParaTela, concluirLeitura, entradaDoRoboAnuncios, juntarRepetidos, lerAnunciosDaSemana, pracaDaUnidade, pracaDoTexto, precosDoTexto, salvarPaginas } from "../../../server/anunciosConcorrentes.js";
+import { PAGINAS_PADRAO, anuncioDoItem, ehInauguracao, anunciosParaTela, concluirLeitura, entradaDoRoboAnuncios, juntarRepetidos, lerAnunciosDaSemana, pracaDaUnidade, pracaDoTexto, precosDoTexto, salvarPaginas } from "../../../server/anunciosConcorrentes.js";
 import { blocosDaConcorrencia, pedacosComPreco } from "@/lib/concorrencia";
 
 // Textos dos anúncios INVENTADOS (os nomes das redes e páginas são públicos). A Apify é simulada.
@@ -36,6 +36,10 @@ describe("concorrência: leitura dos anúncios", () => {
     expect(anuncioDoItem(item("Bluefit", ""), PAGINAS_PADRAO)).toBeNull();
     expect(anuncioDoItem(item("Skyfit Academia - Egas", "A Black Sky chegou na SkyFit Egas: R$ 9,90."), PAGINAS_PADRAO).inauguracao).toBe(false);
     expect(pracaDoTexto("unidade nova em Águas Lindas")).toBe("df");
+    // letras "estilizadas" do Instagram (negrito em Unicode) e "estamos chegando"
+    expect(ehInauguracao("A MELHOR ACADEMIA DA REGIÃO FOI 𝗜𝗡𝗔𝗨𝗚𝗨𝗥𝗔𝗗𝗔!")).toBe(true);
+    expect(ehInauguracao("🚩 𝗘𝗦𝗧𝗔𝗠𝗢𝗦 𝗖𝗛𝗘𝗚𝗔𝗡𝗗𝗢!")).toBe(true);
+    expect(ehInauguracao("Black Friday: 1º mês por R$ 9,90")).toBe(false);
     expect(precosDoTexto("de R$189,90 por R$ 9,90 e R$ 1.200,00")).toEqual(["R$ 189,90", "R$ 9,90", "R$ 1.200,00"]);
     expect(pracaDaUnidade("Salvador Pro-BA")).toBe("salvador");
     expect(pracaDaUnidade("Goiânia Pro-GO")).toBe("goiania");
@@ -102,6 +106,17 @@ describe("concorrência: leitura semanal, guarda e quem vê", () => {
     const dono = await anunciosParaTela({ podeEditar: true, fetcher, agora: AGORA });
     expect(dono.anuncios).toHaveLength(5);
     expect(dono.paginas).toHaveLength(PAGINAS_PADRAO.length);
+  });
+
+  it("página local tirada da lista some da tela sem esperar a próxima leitura; a regra nova de inauguração vale para o já lido", async () => {
+    const { fetcher } = apifyFalsa({ itens: [...ITENS, item("Bluefit Setor Bueno T8", "𝗘𝗦𝗧𝗔𝗠𝗢𝗦 𝗖𝗛𝗘𝗚𝗔𝗡𝗗𝗢 no Setor Exemplo!")] });
+    await lerAnunciosDaSemana({ fetcher, agora: AGORA, esperar: semEspera });
+    const antes = await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(antes.anuncios.find((a: any) => /Setor Exemplo/.test(a.texto)).inauguracao).toBe(true);
+    await salvarPaginas(PAGINAS_PADRAO.filter((p: any) => p.nome !== "Bluefit Setor Bueno T8"));
+    const depois = await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(depois.anuncios.some((a: any) => a.pagina === "Bluefit Setor Bueno T8")).toBe(false);
+    expect(depois.anuncios.length).toBe(antes.anuncios.length - 2);
   });
 
   it("limite do mês, robô que falhou e lista de páginas editada", async () => {
