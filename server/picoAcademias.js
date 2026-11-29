@@ -1,7 +1,8 @@
 // Horários de pico das academias concorrentes (Estudos de ponto), pelo "Popular times" do Google Maps lido pela Apify
 // (robô compass/crawler-google-places, só a página do lugar: sem avaliações, fotos ou contatos). Pedido do dono, 28/11/2026.
 // - Para a Apify vão só os ids do Google das academias (a busca de academias da área já tem); nada de nome, endereço ou ponto estudado.
-// - Cada academia fica guardada 90 dias no Blob (estudos/pico/<id>.json), só com a curva de lotação: a mesma academia não é paga de novo.
+// - Cada lugar fica guardado 90 dias no Blob (estudos/pico/<id>.json) com a curva de lotação e, desde 29/11/2026, o nome e a posição no Google
+//   (dados públicos do estabelecimento, para a camada "Movimento da região"): o mesmo lugar não é pago de novo.
 // - Trava de custo (plano gratuito da Apify, US$ 5/mês): antes de cada busca consulta o gasto do mês na Apify e não busca se passaria de 80%;
 //   cada busca vai com teto de gasto na própria Apify. A chave (APIFY_TOKEN) fica só na Vercel e nunca vai para o navegador.
 // - A busca leva de 1 a 3 minutos: o servidor dispara e a tela pergunta de novo (acao "pico-academias" com `busca`) até terminar.
@@ -46,7 +47,7 @@ export function curvaDaSemana(hist) {
 }
 
 /** O que a tela recebe de cada academia: a curva, "sem dados" (o Google não tem) ou null (ainda não buscada / falhou). */
-const paraTela = (g) => (g ? (g.semDados ? { semDados: true } : { dias: g.dias }) : null);
+const paraTela = (g) => (g ? { ...(g.semDados ? { semDados: true } : { dias: g.dias }), ...(g.nome ? { nome: g.nome } : {}), ...(g.c ? { c: g.c } : {}) } : null);
 
 function chaveApify() {
   const t = process.env.APIFY_TOKEN;
@@ -94,7 +95,12 @@ async function guardarResultado(busca, itens, agora) {
     const it = porIdApify.get(idDaApify(id));
     if (!it) return; // não voltou da Apify (falhou ou fora do ar): fica sem guardar, dá para pedir de novo
     const dias = curvaDaSemana(it.popularTimesHistogram);
-    await gravarJson(caminho(id), dias ? { em, id, dias } : { em, id, semDados: true });
+    // o nome vai junto (o movimento da região mostra quais lugares entraram; nas academias a tela já tem o nome)
+    const nome = it.title ? String(it.title).slice(0, 120) : null;
+    // posição (a camada "Movimento da região" põe o lugar no mapa)
+    const lat = Number(it.location?.lat), lng = Number(it.location?.lng);
+    const c = Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 ? [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5] : null;
+    await gravarJson(caminho(id), { em, id, ...(dias ? { dias } : { semDados: true }), ...(nome ? { nome } : {}), ...(c ? { c } : {}) });
   }));
 }
 
@@ -121,7 +127,7 @@ export async function picoDasAcademias(pedido, { fetcher = fetch, agora = Date.n
       const token = chaveApify();
       const run = (await apify(`/actor-runs/${busca}`, { token, fetcher })).data ?? {};
       if (run.status === "SUCCEEDED") {
-        const itens = await apify(`/datasets/${run.defaultDatasetId}/items?clean=true&fields=placeId,popularTimesHistogram`, { token, fetcher });
+        const itens = await apify(`/datasets/${run.defaultDatasetId}/items?clean=true&fields=placeId,title,location,popularTimesHistogram`, { token, fetcher });
         await guardarResultado(reg, itens, agora);
         estado = "pronta";
       } else if (["FAILED", "ABORTED", "TIMED-OUT"].includes(run.status)) estado = "falhou";

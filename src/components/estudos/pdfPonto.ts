@@ -8,6 +8,8 @@ import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limita
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
 import { NOTA_HYROX } from "@/lib/hyroxAcademias";
+import { NOTA_MOVIMENTO, ROTULO_TIPO_MOVIMENTO, type RespostaMovimento, leituraDoMovimento, quadroDoMovimento } from "@/lib/movimentoRegiao";
+import { HORAS_QUADRO, ORDEM_DIAS, type PicoAcademia, linhaPico, quadroDaArea, temCurva } from "@/lib/picoAcademias";
 import { MAX_LANCAMENTOS_PDF, NOTA_LANCAMENTOS, type LancamentoNaArea, type RespostaLancamentos, precoCurto, resumoDosLancamentos } from "@/lib/lancamentosImoveis";
 import { NOTA_RECLAMACOES, type ResumoReclamacoes, leituraDasReclamacoes, queixasDaAcademia, temasDaArea } from "@/lib/reclamacoesAcademias";
 import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
@@ -58,6 +60,8 @@ export interface DadosPdfPonto {
   modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[];
     /** Frase das academias parceiras do Hyrox da região (leituraHyrox); ausente quando o buscador do Hyrox ainda não foi lido. */ hyrox?: string | null } | null;
   aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
+  /** Movimento da região (pico de shoppings, supermercados e terminais perto do ponto; só o já buscado): página depois da concorrência. */
+  movimento?: Pick<RespostaMovimento, "lugares" | "porId"> | null;
   /** Lançamentos imobiliários da área de 10 min (só o já buscado; null sem busca): página depois dos aluguéis. */
   lancamentos?: { resposta: Pick<RespostaLancamentos, "cidade" | "em" | "total" | "semCidade">; itens: LancamentoNaArea[] } | null;
   hoje?: Date;
@@ -162,6 +166,25 @@ export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: nu
   };
 }
 
+/** Página "Movimento da Região" (pedido do dono, 29/11/2026): sem lugar com horário de pico, não entra. */
+export function secaoDeMovimento(mv: NonNullable<DadosPdfPonto["movimento"]>, picosConcorrentes: Record<string, PicoAcademia | null> | null | undefined): Secao | null {
+  const q = quadroDoMovimento(mv);
+  if (!q.n) return null;
+  const conc = picosConcorrentes ? quadroDaArea(Object.values(picosConcorrentes)) : null;
+  return {
+    titulo: "Movimento da Região", novaPagina: true, linhas: [],
+    texto: [leituraDoMovimento(mv, conc?.n ? conc.media : null)],
+    grafico: {
+      tipo: "quadro", titulo: "Movimento médio de shoppings, supermercados e terminais por dia e hora",
+      linhas: ORDEM_DIAS.map((d) => NOME_DIA[d]), colunas: HORAS_QUADRO.map((h) => (h % 3 === 0 ? `${h}h` : "")),
+      valores: ORDEM_DIAS.map((d) => HORAS_QUADRO.map((h) => q.media[d][h])), nota: `Das 5h às 23h. Cor mais forte = mais movimento (média de ${q.n} ${q.n === 1 ? "lugar" : "lugares"}).`,
+    },
+    tabela: { colunas: ["Lugar", "Tipo", "Mais cheio (Google)"], larguras: [26, 12, 30], ajustar: true,
+      linhas: mv.lugares.filter((l) => mv.porId[l.id]).map((l) => { const p = mv.porId[l.id]!; return [p.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo], ROTULO_TIPO_MOVIMENTO[l.tipo], temCurva(p) ? (linhaPico(p) ?? "—").replace(/^lota /, "") : "sem horário de pico"]; }) },
+    paragrafo: NOTA_MOVIMENTO,
+  };
+}
+
 /** Página "Lançamentos Perto do Ponto" (pedido do dono, 29/11/2026): sem busca feita, não entra. */
 export function secaoDeLancamentos(lc: NonNullable<DadosPdfPonto["lancamentos"]>): Secao | null {
   if (!lc.resposta.em && !lc.resposta.semCidade) return null;
@@ -261,6 +284,8 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
         ...(cap.divideCom.length ? { grafico: { tipo: "rosca" as const, titulo: "Público do ponto", fatias: [{ rotulo: "Só do ponto", valor: Math.max(0, 1 - cap.divideCom.reduce((a, x) => a + x.parte, 0)), cor: "#c41230" }, ...cap.divideCom.map((x, i) => ({ rotulo: `Dividido com ${x.nome}`, valor: x.parte, cor: ["#f0a0ad", "#e7c3ca", "#d6d9e0"][i] ?? "#d6d9e0" }))] } } : {}),
       });
       if (mercadoP) secoes.push(...mercadoP.concorrencia);
+      const mvs = d.movimento ? secaoDeMovimento(d.movimento, d.mercado?.picos) : null;
+      if (mvs) secoes.push(mvs);
       const md = d.modalidades ? secaoDeModalidades(d.modalidades) : null;
       if (md) secoes.push(md);
       const rcl = d.reclamacoes ? secaoDeReclamacoes(d.reclamacoes) : null;
