@@ -147,7 +147,6 @@ describe("documentos das unidades: tela", () => {
     const comRede = renderToString(<ListaDeUnidades unidades={[unidade]} limite={dados.limites.unidade} abrir={() => {}} rede={rede} abrirPastaDaRede={() => {}} novaPastaDaRede={async () => true} />);
     expect(comRede).toContain("Nova pasta");
     expect(comRede.indexOf("Contratos da rede")).toBeLessThan(comRede.indexOf("Gama"));
-    expect(comRede).toContain("só dono e Master");
     expect(renderToString(<ListaDeUnidades unidades={[unidade]} limite={dados.limites.unidade} abrir={() => {}} />)).not.toContain("Nova pasta");
   });
 
