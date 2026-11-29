@@ -21,6 +21,9 @@ const BUSCA_PERDIDA_MS = 15 * 60e3;
 const ID_OK = /^places\/[A-Za-z0-9_-]{10,200}$/;
 const caminho = (id) => `estudos/reclamacoes/${String(id).replace(/^places\//, "")}.json`;
 const caminhoBusca = (runId) => `estudos/reclamacoes-buscas/${runId}.json`;
+const caminhoVazias = (id) => `estudos/reclamacoes-buscas/vazia-${String(id).replace(/^places\//, "")}.json`;
+/** Buscas seguidas sem nenhuma avaliação (com só esta academia na busca) para contar como "sem avaliações no Google". */
+export const BUSCAS_VAZIAS = 2;
 const guardadoValido = (g, agora) => g && agora - Date.parse(g.em) < VALIDADE_DIAS * 864e5;
 
 /** Temas (perguntas do Jev): uma condição por pergunta. Testado com reclamações reais de Goiânia em 29/11/2026 (horário, segurança e falta de
@@ -115,12 +118,16 @@ async function guardarResultado(busca, itens, agora, opcoes) {
   const em = new Date(agora).toISOString();
   // a busca trouxe avaliações de outras academias e nenhuma desta: ela não tem avaliação no Google (academia nova). Guarda isso por 90 dias,
   // senão seria pedida de novo a cada abertura (visto em Goiânia, 29/11/2026). Se a busca não trouxe nada de ninguém, foi falha: não guarda.
+  // Quando a busca era só desta academia e não trouxe nada, não dá para saber se falhou ou se ela não tem avaliação: na 2ª busca seguida
+  // sem nada, conta como "sem avaliações" (antes disso, ela era pedida de novo a cada abertura; visto em Goiânia, 29/11/2026).
   const algumaVeio = porId.size > 0;
   await Promise.all(busca.ids.map(async (id) => {
     const lista = porId.get(idDaApify(id)) ?? [];
     if (guardadoValido(await lerJson(caminho(id)), agora)) return;
     if (!lista.length) {
-      if (algumaVeio) await gravarJson(caminho(id), { em, id, semAvaliacoes: true, nota: null, total: 0, lidas: 0, reclamacoes: 0, classificadas: 0, temas: {}, manutencao: {} });
+      const vazias = algumaVeio ? null : ((await lerJson(caminhoVazias(id)))?.vezes ?? 0) + 1;
+      if (vazias != null && vazias < BUSCAS_VAZIAS) { await gravarJson(caminhoVazias(id), { vezes: vazias, em }); return; }
+      await gravarJson(caminho(id), { em, id, semAvaliacoes: true, nota: null, total: 0, lidas: 0, reclamacoes: 0, classificadas: 0, temas: {}, manutencao: {} });
       return;
     }
     const resumo = await resumoDaAcademia(lista, { agora, ...opcoes });

@@ -118,6 +118,19 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     expect(pedidos).toHaveLength(n);
   });
 
+  it("academia sozinha na busca, sem nada duas vezes seguidas: vira 'sem avaliações' (não é pedida a cada abertura)", async () => {
+    const { fetcher } = apifyFalsa({ itens: [] });
+    const so = [ids[1]];
+    const rodada = async (agora: number) => {
+      await mem.apagar("estudos/reclamacoes-buscas/RunAvalia123.json");
+      await reclamacoesDasAcademias({ ids: so, iniciar: true }, { fetcher, agora, classificar: classificarFalso });
+      await reclamacoesDasAcademias({ ids: so, busca: "RunAvalia123" }, { fetcher, agora, classificar: classificarFalso });
+      return reclamacoesDasAcademias({ ids: so, busca: "RunAvalia123" }, { fetcher, agora, classificar: classificarFalso });
+    };
+    expect((await rodada(AGORA)).porId[ids[1]]).toBeNull(); // 1ª vez: pode ter sido falha
+    expect((await rodada(AGORA + 864e5)).porId[ids[1]]).toMatchObject({ semAvaliacoes: true }); // 2ª vez seguida: sem avaliações
+  });
+
   it("busca que não trouxe nada de ninguém é falha: nada é guardado e as academias continuam faltando", async () => {
     const { fetcher } = apifyFalsa({ itens: [] });
     await reclamacoesDasAcademias({ ids, iniciar: true }, { fetcher, agora: AGORA, classificar: classificarFalso });
