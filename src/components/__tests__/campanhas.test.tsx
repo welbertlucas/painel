@@ -38,7 +38,7 @@ describe("investimento do Meta no mês", () => {
     expect(investimentoDoMes(undefined, null)).toBeNull();
   });
   it("antes de carregar mostra o estado de espera, sem quebrar", () => {
-    expect(renderToString(<InvestimentoMeta unit={null} month="2026-11" />)).toContain("Investimento no Meta");
-    expect(renderToString(<InvestimentoMeta unit={INSTITUCIONAL} month="2026-11" />)).toContain("Investimento no Meta");
+    expect(renderToString(<InvestimentoMeta unit={null} month="2026-11" />)).toContain("Alcance, cliques e vendas online");
+    expect(renderToString(<InvestimentoMeta unit={INSTITUCIONAL} month="2026-11" />)).toContain("Alcance, cliques e vendas online");
   });
 });

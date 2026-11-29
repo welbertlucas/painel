@@ -76,7 +76,10 @@ export function anuncioDoItem(it, paginas) {
   const doTexto = pracaDoTexto(`${titulo ?? ""} ${texto}`);
   const praca = cad && cad.praca !== "nacional" ? cad.praca : doTexto ?? "nacional";
   const inicio = Number(it?.start_date);
+  // números do anúncio e da página na Biblioteca de Anúncios (públicos): a tela monta o link para o original
+  const soDigitos = (x) => (/^\d{5,25}$/.test(String(x ?? "")) ? String(x) : null);
   return {
+    id: soDigitos(it?.ad_archive_id), paginaId: soDigitos(it?.page_id),
     pagina, rede: redeDaPagina(pagina) ?? redeDaPagina(cad?.nome ?? ""), praca, nacional: !cad || cad.praca === "nacional",
     titulo, texto, desde: Number.isFinite(inicio) && inicio > 0 ? new Date(inicio * 1000).toISOString().slice(0, 10) : null,
     precos: precosDoTexto(`${titulo ?? ""} ${texto}`), inauguracao: ehInauguracao(`${titulo ?? ""} ${texto}`),
