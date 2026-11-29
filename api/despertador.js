@@ -2,11 +2,13 @@
 // na hora. Existe porque o agendador do próprio GitHub atrasa de 8 a 10 horas (novembro/2026), enquanto o "rodar agora"
 // (workflow_dispatch) começa em segundos. O trabalho pesado continua no GitHub: leva horas, mais que uma função da Vercel.
 //
-// GET /api/despertador?rotina=evo-sync | meta-sync | resumo-diario | backup-usuarios
+// GET /api/despertador?rotina=evo-sync | meta-sync | resumo-diario | backup-usuarios | academias-novas (esta roda aqui mesmo, sem o GitHub)
 // Só a Vercel chama: ela manda "Authorization: Bearer <CRON_SECRET>". Variáveis (Vercel, produção):
 //   CRON_SECRET            segredo que a própria Vercel envia nas chamadas agendadas
 //   GITHUB_DISPATCH_TOKEN  chave do GitHub com permissão só de "Actions: leitura e escrita" neste repositório
 import { timingSafeEqual } from "node:crypto";
+import { vigiarAcademias } from "../server/academiasNovas.js";
+import { COORDENADAS_UNIDADES, UNIT_NAMES } from "../server/units.js";
 
 const REPO = "welbertlucas/worldgym-dashboard";
 export const ROTINAS = {
@@ -27,6 +29,13 @@ function autorizado(header) {
 export default async function handler(req, res) {
   if (!autorizado(req.headers.authorization)) return res.status(401).json({ error: "não autorizado" });
   const rotina = String(req.query.rotina ?? "");
+  // academias novas perto das unidades (1º de cada mês): poucas consultas ao Google, roda aqui mesmo, sem o GitHub
+  if (rotina === "academias-novas") {
+    const unidades = Object.entries(UNIT_NAMES).map(([id, nome]) => ({ id, nome, c: COORDENADAS_UNIDADES[id] })).filter((u) => u.c);
+    const r = await vigiarAcademias(unidades);
+    console.log(`despertador: academias-novas ${JSON.stringify(r)}`);
+    return res.status(200).json({ ok: true, rotina, ...r });
+  }
   const arquivo = ROTINAS[rotina];
   if (!arquivo) return res.status(400).json({ error: `rotina desconhecida: ${rotina}` });
   const token = process.env.GITHUB_DISPATCH_TOKEN;

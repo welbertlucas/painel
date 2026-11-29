@@ -16,6 +16,10 @@
     {
       "path": "/api/despertador?rotina=backup-usuarios",
       "schedule": "20 6 * * *"
+    },
+    {
+      "path": "/api/despertador?rotina=academias-novas",
+      "schedule": "15 11 1 * *"
     }
   ],
   "rewrites": [

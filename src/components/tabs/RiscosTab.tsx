@@ -11,6 +11,7 @@ import { Chip, Segmentos } from "@/components/DateFilter";
 import { formatMonthLong } from "@/data/periods";
 import { dashboardData } from "@/data/dashboardData";
 import { KpiGaugeCard } from "@/components/executiva/KpiGaugeCard";
+import { AcademiasNovas } from "@/components/AcademiasNovas";
 
 const SEVERIDADES = [["all", "Todas"], ["critical", "Crítico"], ["attention", "Atenção"], ["info", "Informativo"]] as const;
 
@@ -110,6 +111,7 @@ export function RiscosTab({ alerts: todos, evalMonth, unit = null }: { alerts: A
           <li>Unidades com menos de 3 meses de histórico não entram nos alertas de variação.</li>
         </ul>
       </details>
+      <AcademiasNovas unit={unit} />
     </div>
   );
 }
