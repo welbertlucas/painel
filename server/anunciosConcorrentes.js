@@ -35,6 +35,8 @@ const caminhoSemana = (dia) => `marketing/concorrencia/semana-${dia}.json`;
 const CAMINHO_ANDAMENTO = "marketing/concorrencia/andamento.json";
 
 const sem = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+/** Nome de página para comparar: só letras e números (o nome na Meta pode vir com espaço especial, caractere invisível ou letra estilizada). */
+const nomeChave = (t) => sem(String(t ?? "").normalize("NFKC")).replace(/[^a-z0-9]/g, "");
 /** A praça de uma unidade da rede pelo nome (Salvador Pro-BA -> salvador; Goiânia Pro-GO -> goiania; as outras, DF e Entorno). */
 export const pracaDaUnidade = (nome) => (/salvador|-ba\b/i.test(nome) ? "salvador" : /goi[aâ]nia/i.test(nome) ? "goiania" : "df");
 export const redeDaPagina = (nome) => REDES.find((r) => sem(nome).replace(/\s/g, "").includes(sem(r).replace(/\s/g, ""))) ?? null;
@@ -60,7 +62,7 @@ export function anuncioDoItem(it, paginas) {
   const texto = String(it?.snapshot?.body?.text ?? it?.["snapshot.body.text"] ?? "").replace(/\s+\n/g, "\n").trim().slice(0, 1200);
   const titulo = String(it?.snapshot?.title ?? it?.["snapshot.title"] ?? "").trim().slice(0, 160) || null;
   if (!pagina || (!texto && !titulo)) return null;
-  const cad = paginas.find((p) => sem(p.nome) === sem(pagina) || sem(p.nome) === sem(it?.input));
+  const cad = paginas.find((p) => nomeChave(p.nome) === nomeChave(pagina) || nomeChave(p.nome) === nomeChave(it?.input));
   const doTexto = pracaDoTexto(`${titulo ?? ""} ${texto}`);
   const praca = cad && cad.praca !== "nacional" ? cad.praca : doTexto ?? "nacional";
   const inicio = Number(it?.start_date);
@@ -181,10 +183,10 @@ export async function anunciosParaTela({ pracas = null, podeEditar = false, fetc
   const ultima = await lerJson(CAMINHO_ULTIMA);
   const permitidas = pracas ? new Set(pracas) : null;
   const paginas = await paginasMonitoradas();
-  const locais = new Set(paginas.filter((p) => p.praca !== "nacional").map((p) => sem(p.nome)));
+  const locais = new Set(paginas.filter((p) => p.praca !== "nacional").map((p) => nomeChave(p.nome)));
   const anuncios = (ultima?.anuncios ?? [])
     // página local que saiu da lista: some da tela já (sem esperar a próxima leitura)
-    .filter((a) => a.nacional || locais.has(sem(a.pagina)))
+    .filter((a) => a.nacional || locais.has(nomeChave(a.pagina)))
     // a regra de inauguração vale também para o que já foi lido
     .map((a) => ({ ...a, inauguracao: ehInauguracao(`${a.titulo ?? ""} ${a.texto}`) }))
     .filter((a) => !permitidas || a.praca === "nacional" || permitidas.has(a.praca));
