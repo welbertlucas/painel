@@ -296,15 +296,36 @@ export function usePoisNoMapa(mapa: { L: Leaflet; mapa: import("leaflet").Map } 
   }, [mapa, res, modo]);
 }
 
-/** Horários, reputação e serviços das academias (sob pedido): botão, resumo da área e a explicação das fontes. */
-function ServicosDaArea({ res, aoMudar }: { res: ResultadoPois; aoMudar?: (r: ResultadoPois) => void }) {
+/**
+ * Horários, reputação e serviços das academias: resumo da área e a explicação das fontes.
+ * modo "botao" (estudo da unidade): busca sob pedido. "auto" (estudo de ponto, quem faz estudos): busca sozinha ao abrir, uma vez por área
+ * (pedido do dono, 28/11/2026; cada academia fica guardada 90 dias e o limite de 900 consultas do mês continua no servidor). "leitura": só o já buscado.
+ */
+export type ModoServicos = "botao" | "auto" | "leitura";
+function ServicosDaArea({ res, aoMudar, modo = "botao" }: { res: ResultadoPois; aoMudar?: (r: ResultadoPois) => void; modo?: ModoServicos }) {
   const [progresso, setProgresso] = useState<[number, number] | null>(null);
   const [erro, setErro] = useState("");
+  const tentou = useRef("");
   const buscar = async () => {
     if (!aoMudar) return;
     setErro(""); setProgresso([0, 0]);
     try { aoMudar(await carregarServicos(res, (f, t) => setProgresso([f, t]))); } catch (e) { setErro((e as Error).message); } finally { setProgresso(null); }
   };
+  const chaveArea = `${res.c[0]},${res.c[1]},${res.raioKm},${res.lugares.length}`;
+  useEffect(() => {
+    // uma tentativa por área: se falhar (Google fora do ar, limite do mês), não fica tentando em volta
+    if (modo !== "auto" || res.servicosCarregados || !aoMudar || tentou.current === chaveArea) return;
+    tentou.current = chaveArea;
+    buscar();
+  }, [modo, chaveArea, res.servicosCarregados]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!res.servicosCarregados && modo !== "botao") return (
+    <div className="mb-4 rounded-xl bg-muted/50 px-3 py-2.5 text-xs text-muted-foreground">
+      {modo === "auto" && (progresso || !erro)
+        ? `Buscando horários, notas e modalidades das concorrentes…${progresso?.[1] ? ` ${progresso[0]} de ${progresso[1]}` : ""}`
+        : modo === "auto" ? null : "Horários, notas e modalidades das concorrentes ainda não foram buscados nesta área."}
+      {erro && <p className="text-destructive">{erro}</p>}
+    </div>
+  );
   if (!res.servicosCarregados) return (
     <div className="mb-4 rounded-xl border-2 border-primary/40 bg-primary/5 px-4 py-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -416,14 +437,14 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
 }
 
 /** Seção do estudo com a contagem e a lista numerada (a mesma ordem dos números no mapa). */
-export function SecaoPois({ res, aoMudar, podeBuscarPico = false }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços (botão "Ver horários e serviços"). */ aoMudar?: (r: ResultadoPois) => void; /** Mostra o botão que busca horários de pico na Apify (gasta saldo: só quem faz estudos). */ podeBuscarPico?: boolean }) {
+export function SecaoPois({ res, aoMudar, podeBuscarPico = false, modoServicos = "botao" }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços. */ aoMudar?: (r: ResultadoPois) => void; /** Mostra o botão que busca horários de pico na Apify (gasta saldo: só quem faz estudos). */ podeBuscarPico?: boolean; /** Como os horários e serviços são buscados (ver ServicosDaArea). */ modoServicos?: ModoServicos }) {
   const [picos, setPicos] = useState<Record<string, PicoAcademia | null>>({});
   const cat = CATEGORIAS_POIS.find((c) => c.id === res.categoria);
   const total = totalPois(res);
   const redes = [...new Set(res.lugares.map((l) => l.rede).filter((r): r is string => !!r && r !== "World Gym"))];
   return (
     <Secao icone={MapPinned} titulo={`${rotuloPois(res)} ${ondePois(res)}`} className="lg:col-span-2">
-      {res.categoria === "academias" && <ServicosDaArea res={res} aoMudar={aoMudar} />}
+      {res.categoria === "academias" && <ServicosDaArea res={res} aoMudar={aoMudar} modo={modoServicos} />}
       {res.categoria === "academias" && <PicoDaArea res={res} picos={picos} setPicos={setPicos} podeBuscar={podeBuscarPico} />}
       <div className="grid gap-4 sm:grid-cols-[180px_minmax(0,1fr)]">
         <div className="text-center">

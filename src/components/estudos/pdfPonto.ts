@@ -7,6 +7,7 @@ import { nomeDoArquivo, nomeLegivelDoArquivo, ALT_FOTO_MAPA, type Grafico } from
 import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limitarSemCenso, compararComParecidas, leituraParecidas, ESTACIONAMENTO, PARTICIPACAO_CANVA, SITUACAO_POPULACAO, SITUACAO_VAGAS, VEREDITO_ROTULO, meses, populacaoCanva, reais, vereditoFinal, fraseUnidadesProximas, type Freio, type Captacao, type Fator, type Ponto, type Premissas, type Resultado, type SituacaoPopulacao, type SituacaoVagas, type UnidadeEstudo } from "@/lib/estudoPonto";
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
+import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
 import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
 
@@ -48,6 +49,8 @@ export interface DadosPdfPonto {
   comparacao?: { foto: string | null };
   itensImovel: { k: keyof Ponto["imovel"]; rotulo: string }[];
   /** Imóveis de 800 m² ou mais para alugar na área do ponto aberto (só o já buscado; null sem busca): página depois do imóvel. */
+  /** Modalidades procuradas na cidade do ponto aberto (só o já buscado; null sem busca): página depois da concorrência. */
+  modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[] } | null;
   aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
   hoje?: Date;
 }
@@ -103,6 +106,22 @@ export function graficoDeParecidas(provavel: number, itens: { nome: string; vend
     { rotulo: "Este ponto (previsto)", valor: provavel, texto: fmtReais(provavel), destaque: true },
     ...itens.filter((i) => i.vendas).map((i) => ({ rotulo: i.nome.length > 24 ? `${i.nome.slice(0, 23)}…` : i.nome, valor: i.vendas as number, texto: fmtReais(i.vendas as number) })),
   ] };
+}
+
+/** Página "Modalidades Procuradas" (pedido do dono, 28/11/2026): sem busca feita, não entra. */
+export function secaoDeModalidades(m: NonNullable<DadosPdfPonto["modalidades"]>): Secao | null {
+  if (!m.resposta.em || !m.linhas.length) return null;
+  const marca = (l: LinhaModalidade) => [l.oportunidade ? "oportunidade" : "", l.emAlta ? "em alta" : ""].filter(Boolean).join(", ");
+  return {
+    titulo: "Modalidades Procuradas", novaPagina: true, linhas: [],
+    texto: leituraDeModalidades(m.resposta, m.linhas),
+    grafico: { tipo: "barras", titulo: `Buscas por mês no Google em ${m.resposta.cidade}`, itens: m.linhas.filter((l) => l.buscas > 0).map((l) => ({ rotulo: l.rotulo.replace(" / hidroginástica", "").replace(" / ginástica", ""), valor: l.buscas, texto: num(l.buscas), destaque: l.oportunidade })) },
+    tabela: {
+      colunas: ["Modalidade", "Buscas/mês", "Por mil hab.", "Tendência", "Oferta na área", "Leitura"], larguras: [15, 7.5, 7.5, 7, 9, 9],
+      linhas: m.linhas.map((l) => [l.rotulo, num(l.buscas), l.porMil == null ? "—" : l.porMil.toLocaleString("pt-BR"), l.tendencia ?? "—", l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? "não medido" : "não buscado", marca(l)]),
+    },
+    paragrafo: `${NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina.`,
+  };
 }
 
 /** Página "Aluguéis Próximos" (pedido do dono, 28/11/2026): sem busca feita, não entra. */
@@ -204,6 +223,8 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
         ...(cap.divideCom.length ? { grafico: { tipo: "rosca" as const, titulo: "Público do ponto", fatias: [{ rotulo: "Só do ponto", valor: Math.max(0, 1 - cap.divideCom.reduce((a, x) => a + x.parte, 0)), cor: "#c41230" }, ...cap.divideCom.map((x, i) => ({ rotulo: `Dividido com ${x.nome}`, valor: x.parte, cor: ["#f0a0ad", "#e7c3ca", "#d6d9e0"][i] ?? "#d6d9e0" }))] } } : {}),
       });
       if (mercadoP) secoes.push(...mercadoP.concorrencia);
+      const md = d.modalidades ? secaoDeModalidades(d.modalidades) : null;
+      if (md) secoes.push(md);
       if (r) secoes.push({
         titulo: "Estimativa de Faturamento", novaPagina: true, linhas: [], faixa: `Modelo direcionado: ${modelo}`,
         texto: [`Os três cenários usam as vendas por m² das unidades maduras da rede: o pessimista é o quartil inferior, o provável é a mediana e o otimista é o quartil superior. A meta é o que paga o investimento em ${anos} anos.`],
