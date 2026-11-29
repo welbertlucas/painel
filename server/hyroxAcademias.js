@@ -30,7 +30,8 @@ const guardadoValido = (g, agora) => g?.em && Array.isArray(g.academias) && agor
 export const enderecoHyrox = ([lat, lng]) => `https://hyrox-training-finder.hyrox.com/gyms?lat=${lat.toFixed(2)}&lng=${lng.toFixed(2)}&label=Regiao`;
 export const entradaDoRoboHyrox = (r) => ({
   startUrls: [{ url: enderecoHyrox(r) }], crawlerType: "playwright:firefox", maxCrawlPages: 1, maxCrawlDepth: 0, maxResults: 1,
-  dynamicContentWaitSecs: 10, saveMarkdown: false, saveHtml: false, saveFiles: false, saveScreenshots: false, removeCookieWarnings: true,
+  // a lista chega depois do resto da página (na 1ª busca real o robô leu antes dela aparecer): espera os itens; sem academia nenhuma, segue
+  dynamicContentWaitSecs: 15, softWaitForSelector: "main li h3", saveMarkdown: false, saveHtml: false, saveFiles: false, saveScreenshots: false, removeCookieWarnings: true,
   useSitemaps: false, respectRobotsTxtFile: false, proxyConfiguration: { useApifyProxy: true },
 });
 
@@ -40,7 +41,13 @@ export const entradaDoRoboHyrox = (r) => ({
  * Devolve { raioKm, total, academias: [{ nome, cep, cidade, km }] } ou null quando a página não trouxe a lista.
  */
 export function lerPaginaHyrox(texto) {
-  const linhas = String(texto ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  const brutas = String(texto ?? "").split("\n").map((l) => l.trim()).filter(Boolean);
+  // a página às vezes põe a distância numa linha só dela ("1,1 km"): junta com a linha do CEP
+  const linhas = [];
+  for (const l of brutas) {
+    if (/^\d+(?:[.,]\d+)?\s*(mi|km)$/i.test(l) && linhas.length && !/(radius|within)/i.test(linhas[linhas.length - 1])) linhas[linhas.length - 1] += ` ${l}`;
+    else linhas.push(l);
+  }
   const i = linhas.findIndex((l) => /^(\d+)\s+gyms?\s+within\s+(\d+(?:[.,]\d+)?)\s*(mi|km)$/i.test(l));
   if (i < 0) return /no gyms|0 gyms/i.test(texto ?? "") ? { raioKm: 25, total: 0, academias: [] } : null;
   const [, total, raio, unidade] = linhas[i].match(/^(\d+)\s+gyms?\s+within\s+(\d+(?:[.,]\d+)?)\s*(mi|km)$/i);

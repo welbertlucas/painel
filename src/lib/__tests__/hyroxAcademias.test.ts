@@ -53,6 +53,10 @@ describe("Hyrox: leitura da página e cruzamento pelo nome", () => {
       ["CROSSFIT OMEGA", "44444-640", "Cidade Teste", 24.1],
     ]);
     expect(lerPaginaHyrox("2 gyms within 25 km\nGym A\n55555-000, Lugar3,4 km\nGym B\n55555-001, Lugar12 km")!.academias.map((a: any) => a.km)).toEqual([3.4, 12]);
+    // formato em km, com a distância numa linha só dela (como a página aparece lida do Brasil)
+    const emKm = "Regiao\nRadius: 25 km\nAll gyms\n3 gyms within 25 km\nAlfa Studio LTDA\n11111240, Cidade Teste\n1,1 km\nBETA CROSS\n22222-100, cidade teste\n3,4 km\nGAMA HYROX\n33333-157, Outra Cidade\n15 km";
+    expect(lerPaginaHyrox(emKm)!.academias.map((a: any) => [a.nome, a.cidade, a.km])).toEqual([["Alfa Studio LTDA", "Cidade Teste", 1.1], ["BETA CROSS", "cidade teste", 3.4], ["GAMA HYROX", "Outra Cidade", 15]]);
+    expect(entradaDoRoboHyrox([-10.35, -40.1]).softWaitForSelector).toBe("main li h3");
     expect(lerPaginaHyrox("Bairro\nNo gyms found")).toEqual({ raioKm: 25, total: 0, academias: [] });
     expect(lerPaginaHyrox("página fora do ar")).toBeNull();
   });
