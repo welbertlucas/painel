@@ -17,7 +17,8 @@ import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
 import { montarPdfPonto } from "@/components/estudos/pdfPonto";
 import { SecaoAluguel, aluguelGuardado } from "@/components/estudos/aluguel";
 import { rankingDeImoveis } from "@/lib/aluguelImoveis";
-import { SecaoModalidades, modalidadesGuardadas, ofertaDasConcorrentes } from "@/components/estudos/modalidades";
+import { SecaoModalidades, hyroxGuardado, modalidadesGuardadas, ofertaDasConcorrentes, ofertaHyroxDaArea } from "@/components/estudos/modalidades";
+import { leituraHyrox } from "@/lib/hyroxAcademias";
 import { tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
 import { MapaRede } from "@/components/estudos/MapaRede";
 import { MapaUnidade } from "@/components/estudos/MapaUnidade";
@@ -480,8 +481,12 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
       const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
       // modalidades procuradas na cidade: só o já buscado (sem custo), com a oferta das concorrentes da área
-      const respModalidades = atual ? await modalidadesGuardadas(atual.c) : null;
-      const modalidades = respModalidades?.em ? { resposta: respModalidades, linhas: tabelaDeModalidades(respModalidades, ofertaDasConcorrentes(poisUso)) } : null;
+      const [respModalidades, respHyrox] = atual ? await Promise.all([modalidadesGuardadas(atual.c), hyroxGuardado(atual.c)]) : [null, null];
+      const hx = ofertaHyroxDaArea(poisUso, respHyrox);
+      const modalidades = respModalidades?.em ? {
+        resposta: respModalidades, linhas: tabelaDeModalidades(respModalidades, ofertaDasConcorrentes(poisUso), hx),
+        hyrox: respHyrox?.em ? leituraHyrox(respHyrox, hx) : null,
+      } : null;
       const aluguel = atual && area10 && respAluguel ? { resposta: respAluguel, ...rankingDeImoveis(respAluguel.imoveis, { c: atual.c, m2: atual.m2, dentro: (la, ln) => dentroDaArea(la, ln, area10) }), aluguelDoEstudoM2: atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null } : null;
       const mercado = atual && area10 ? (semCenso
         ? { perfil: null, renda: null, potencial: null, densidade: null, pois: poisUso, picos, fotos, semCenso: true }
