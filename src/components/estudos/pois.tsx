@@ -368,7 +368,7 @@ export async function picosGuardados(res: ResultadoPois | null): Promise<Record<
   try { return ((await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids })) as RespostaPico).porId ?? null; } catch { return null; }
 }
 
-/** Horários de pico das concorrentes: lê o que já foi buscado (sem custo) e, para quem faz estudos, o botão que busca o resto na Apify. */
+/** Horários de pico das concorrentes: lê o que já foi buscado (sem custo) e, para quem faz estudos, busca o resto na Apify sozinho. */
 function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; picos: Record<string, PicoAcademia | null>; setPicos: (f: (p: Record<string, PicoAcademia | null>) => Record<string, PicoAcademia | null>) => void; podeBuscar: boolean }) {
   const ids = alvoDoPico(res);
   const chave = ids.join(",");
@@ -377,10 +377,16 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
   const [aviso, setAviso] = useState("");
   const [erro, setErro] = useState("");
   const juntar = (j: RespostaPico) => { setPicos((p) => ({ ...p, ...j.porId })); setFaltam(j.faltam); };
+  const tentou = useRef("");
   useEffect(() => {
     if (!ids.length) return;
     let vivo = true;
-    postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids }).then((j) => { if (vivo) juntar(j as RespostaPico); }).catch(() => { /* sem o guardado: o botão continua */ });
+    postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids }).then((j) => {
+      if (!vivo) return;
+      juntar(j as RespostaPico);
+      // automático para quem faz estudos (pedido do dono, 29/11/2026): faltando academias, busca sozinho uma vez por área aberta
+      if (podeBuscar && (j as RespostaPico).faltam > 0 && tentou.current !== chave) { tentou.current = chave; buscar(); }
+    }).catch(() => { /* sem o guardado: tenta na próxima abertura */ });
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave, res.c[0], res.c[1], res.raioKm]);
@@ -396,7 +402,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
         j = (await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids, busca: j.busca })) as RespostaPico;
         juntar(j);
       }
-      if (j.estado === "falhou") setErro("A busca na Apify não terminou. Tente de novo em instantes; o que já veio continua guardado.");
+      if (j.estado === "falhou") setErro("A busca na Apify não terminou. Ela será tentada de novo na próxima vez que o estudo for aberto; o que já veio continua guardado.");
       if (semSaldo || j.semSaldo) setAviso(`Limite do mês da Apify quase no fim (o Atlas usa até 80%): ${j.faltam} ${j.faltam === 1 ? "academia ficou" : "academias ficaram"} sem busca. Dá para buscar de novo quando o mês renovar${j.renovaEm ? ` (${new Date(j.renovaEm).toLocaleDateString("pt-BR")})` : ""}.`);
     } catch (e) { setErro((e as Error).message); } finally { setBuscando(false); }
   };
@@ -413,7 +419,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
           <p className="text-sm font-semibold text-foreground">Quando as concorrentes lotam</p>
           <p className="text-xs text-muted-foreground">Horário de pico do Google das {ids.length} academias mais próximas{n ? `: ${n} com dados` : ""}{faltam ? `, ${faltam} ainda sem busca` : ""}.</p>
         </div>
-        {podeBuscar && faltam ? <Button onClick={buscar} disabled={buscando}>{buscando ? "Buscando… (1 a 3 min)" : "Ver horários de pico"}</Button> : null}
+        {buscando ? <span className="text-xs text-muted-foreground">Buscando os horários de pico (1 a 3 min)…</span> : null}
       </div>
       {erro && <p className="mt-2 text-xs text-destructive">{erro}</p>}
       {aviso && <p className="mt-2 rounded-md bg-warning/10 px-2 py-1.5 text-[12px] text-foreground">{aviso}</p>}
@@ -437,7 +443,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
 }
 
 /** Seção do estudo com a contagem e a lista numerada (a mesma ordem dos números no mapa). */
-export function SecaoPois({ res, aoMudar, podeBuscarPico = false, modoServicos = "botao" }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços. */ aoMudar?: (r: ResultadoPois) => void; /** Mostra o botão que busca horários de pico na Apify (gasta saldo: só quem faz estudos). */ podeBuscarPico?: boolean; /** Como os horários e serviços são buscados (ver ServicosDaArea). */ modoServicos?: ModoServicos }) {
+export function SecaoPois({ res, aoMudar, podeBuscarPico = false, modoServicos = "botao" }: { res: ResultadoPois; /** Recebe o resultado com horários e serviços. */ aoMudar?: (r: ResultadoPois) => void; /** Busca sozinho os horários de pico que faltam na Apify (gasta saldo: só quem faz estudos). */ podeBuscarPico?: boolean; /** Como os horários e serviços são buscados (ver ServicosDaArea). */ modoServicos?: ModoServicos }) {
   const [picos, setPicos] = useState<Record<string, PicoAcademia | null>>({});
   const cat = CATEGORIAS_POIS.find((c) => c.id === res.categoria);
   const total = totalPois(res);
