@@ -1,19 +1,14 @@
 // Seção "Aluguéis próximos" do estudo de ponto: preenche sozinha (como as academias concorrentes) quando quem faz estudos abre o estudo
 // e a cidade não tem busca completa dos últimos 30 dias (sem botão de buscar de novo: decisão do dono, 28/11/2026); quem só consulta vê o que já foi buscado. Pedido do dono, 28/11/2026.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { API_BASE, authFetch } from "@/lib/auth";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import { dentroDaArea, type Geometria } from "@/lib/estudoPonto";
 import { type RespostaAluguel, rankingDeImoveis, resumoDoAluguel } from "@/lib/aluguelImoveis";
 
-const postEstudos = async (corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as RespostaAluguel;
-};
+const postEstudos = async (corpo: object) => postEstudosComFila<RespostaAluguel>(corpo);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Imóveis já guardados da cidade do ponto (para o PDF): só lê, nunca dispara busca na Apify. */

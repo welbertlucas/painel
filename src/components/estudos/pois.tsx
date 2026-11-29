@@ -1,6 +1,7 @@
 // Academias concorrentes (e outros lugares) no mapa dos estudos, como no Mapfry: busca por categoria num raio em volta do ponto, com o NOME de cada
 // lugar sempre visível no mapa (para print e PDF), sem precisar clicar. Etiquetas que se sobrepõem somem até aproximar o zoom;
 // grandes redes têm prioridade. Modo "Números + lista" para quando há lugares demais. Longe (zoom de cidade), agrupa com o número.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useRef, useState } from "react";
 import { Pilula } from "@/components/ui/pilula";
 import { Button } from "@/components/ui/button";
@@ -60,12 +61,7 @@ export async function buscarPois(c: [number, number], raioKm: number, categoria:
 
 /** Quantas academias, das mais próximas, têm horário e serviços buscados (cada uma é uma consulta ao Google, guardada por 90 dias). */
 export const MAX_SERVICOS = 80;
-const postEstudos = async (corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j;
-};
+const postEstudos = async (corpo: object) => postEstudosComFila<any>(corpo); // eslint-disable-line @typescript-eslint/no-explicit-any
 const chaveLugar = (l: { nome: string; c: [number, number] }) => `${l.nome}|${l.c[0].toFixed(5)},${l.c[1].toFixed(5)}`;
 /**
  * Horários, nota e serviços das academias concorrentes (sem as World Gym), das mais próximas até MAX_SERVICOS, em lotes de 15.

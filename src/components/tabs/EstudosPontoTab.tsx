@@ -611,7 +611,9 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
         <div ref={mapaEl} className="absolute inset-0" aria-label="Mapa do estudo de ponto" />
         {(avisoCenso || (semCenso && carregandoCenso)) && !(adicionando || verRua || achado) && (
           <div role="status" className="absolute left-1/2 top-3 z-[456] max-w-[calc(100%-34rem)] -translate-x-1/2 rounded-lg bg-foreground px-3 py-1.5 text-center text-xs text-background shadow max-lg:bottom-20 max-lg:top-auto max-lg:max-w-[calc(100%-1.5rem)]">
-            {carregandoCenso ? "Buscando o Censo desta região…" : `Sem dados do Censo nesta região: as camadas de população, renda, idade e consumo ficam vazias.${editavel ? " Para buscar o Censo da cidade, abra a aba Estudo." : ""}`}
+            {carregandoCenso ? "Buscando o Censo desta região…"
+              : editavel && atual ? <PedirCenso c={atual.c} aoChegar={recarregarCenso} automatico compacto />
+              : "Sem dados do Censo nesta região: as camadas de população, renda, idade e consumo ficam vazias."}
           </div>
         )}
         {(adicionando || verRua || achado) && (
@@ -698,7 +700,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 <p className="text-sm font-semibold">Este estudo está sem os dados do Censo da cidade</p>
                 <p className="text-foreground/80">Moradores, renda, idade, potencial de consumo e divisão com a rede não foram medidos: a venda prevista sai só do tamanho do imóvel e das vendas por m² da rede, e o parecer não passa de "com condicionantes".{editavel ? " Busque o Censo para completar o estudo." : ""}</p>
               </div>
-              {editavel && atual && <PedirCenso c={atual.c} aoChegar={recarregarCenso} />}
+              {editavel && atual && <PedirCenso c={atual.c} aoChegar={recarregarCenso} automatico />}
             </div>
           )}
           <Faixa tom={vf === "aprovado" ? "bom" : vf === "atencao" ? "atencao" : "ruim"}>

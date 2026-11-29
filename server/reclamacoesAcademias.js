@@ -103,6 +103,8 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
   });
   const j = await r.json().catch(() => null);
   const motivo = j?.error ? ` (Apify: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (Apify: erro ${r.status})`;
+  // a conta gratuita da Apify roda no máximo 5 buscas ao mesmo tempo: a tela espera e tenta de novo sozinha (429), sem mostrar erro
+  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroReclamacoes("A Apify está com outras buscas em andamento; esta começa em seguida.", 429);
   if (!r.ok || !j) throw new ErroReclamacoes(`A Apify não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
   return j;
 }
