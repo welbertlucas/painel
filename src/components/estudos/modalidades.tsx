@@ -7,7 +7,7 @@ import { Dumbbell } from "lucide-react";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import { MAX_SERVICOS, type ResultadoPois } from "@/components/estudos/pois";
 import { resumoServicos } from "@/lib/servicosAcademias";
-import { NOTA_MODALIDADES, type RespostaModalidades, leituraDeModalidades, tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
+import { NOTA_MODALIDADES, type RespostaModalidades, avisoDaAdiada, leituraDeModalidades, tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
 import { NOTA_HYROX, type RespostaHyrox, leituraHyrox, ofertaHyrox } from "@/lib/hyroxAcademias";
 
 const postEstudos = async <T = RespostaModalidades,>(corpo: object) => postEstudosComFila<T>(corpo);
@@ -43,6 +43,9 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
   const [erro, setErro] = useState("");
   const chave = `${c[0].toFixed(4)},${c[1].toFixed(4)}`;
   const vivo = useRef(0);
+  // "Buscar agora" (busca adiada pelo limite de 1 cidade por dia): pede de novo sem fechar o estudo
+  const [tentativa, setTentativa] = useState(0);
+  const [, setRelogio] = useState(0); // só para redesenhar quando der o horário
 
   useEffect(() => {
     setRes(null); setErro("");
@@ -63,7 +66,17 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
       } catch (e) { if (vivo.current === id) setErro((e as Error).message); }
     })();
     return () => { vivo.current++; };
-  }, [chave, podeBuscar]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chave, podeBuscar, tentativa]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // busca adiada: quando der o horário de liberar, a tela troca o aviso e mostra o botão sem precisar recarregar
+  useEffect(() => {
+    if (!res?.adiada || !res.tentarEm) return;
+    const falta = Date.parse(res.tentarEm) - Date.now();
+    if (!(falta > 0)) return;
+    const t = setTimeout(() => setRelogio((n) => n + 1), Math.min(falta + 1000, 2 ** 31 - 1));
+    return () => clearTimeout(t);
+  }, [res?.adiada, res?.tentarEm]);
+  const adiada = res?.adiada ? avisoDaAdiada(res.cidade, res.tentarEm, Date.now()) : null;
 
   // academias parceiras do Hyrox da região: busca à parte (outro robô, sem o limite de 1 por dia), no mesmo jeito automático
   const [hyrox, setHyrox] = useState<RespostaHyrox | null>(null);
@@ -124,7 +137,11 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
           </div>}
           <p className="mt-2 text-[11px] text-muted-foreground">{NOTA_MODALIDADES} Lutas incluem quem procura escola de luta; natação depende de piscina. {NOTA_HYROX}</p>
         </>
-        : res?.adiada ? <p className="text-sm text-muted-foreground">A busca das modalidades de {res.cidade} fica para amanhã: o plano gratuito da Apify faz uma cidade nova por dia. Ela será feita sozinha na próxima vez que o estudo for aberto.</p>
+        : adiada ? <div>
+          <p className="text-sm text-muted-foreground">{adiada.texto}</p>
+          {podeBuscar && adiada.liberada && <button type="button" onClick={() => { setRes(null); setTentativa((n) => n + 1); }}
+            className="mt-2 rounded-md bg-primary px-3 py-1.5 text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90">Buscar agora</button>}
+        </div>
         : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): a busca das modalidades fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res ? <p className="text-sm text-muted-foreground">As modalidades de {res.cidade} ainda não foram buscadas.</p>
         : !erro ? <p className="text-sm text-muted-foreground">Carregando…</p> : null}
