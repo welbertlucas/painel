@@ -76,6 +76,10 @@ interface PropsMapa {
 function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, iniciarAdicionando, comparando, voltar, salvo, editavel, carregandoCenso, recarregarCenso }: PropsMapa) {
   const [lente, setLente] = useState<Lente>("captacao");
   const cartaoAberto = useRef<string | null>(null);
+  /** Quantas vezes cada pino foi arrastado: o endereço que chega atrasado de um arrasto antigo não vale. */
+  const arrasto = useRef<Record<string, number>>({});
+  /** O pino da busca foi arrastado e o endereço da posição nova está sendo buscado. */
+  const [buscandoEndereco, setBuscandoEndereco] = useState(false);
   // o mapa vai do topo dele até o fim da tela, sem precisar rolar
   const caixaMapa = useRef<HTMLDivElement>(null);
   const alturaMapa = useAlturaAteOFim(caixaMapa, 480, 0);
@@ -295,8 +299,15 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       // clicar num ponto que não estava escolhido redesenha o mapa: o cartão reabre no pino novo depois do redesenho
       if (cartaoAberto.current === p.id) { cartaoAberto.current = null; setTimeout(() => mk.openPopup(), 0); }
       mk.on("click", () => { if (p.id !== atualId) cartaoAberto.current = p.id; setAtualId(p.id); });
-      // arrastou: o endereço guardado deixa de valer
-      mk.on("dragend", () => { const ll = mk.getLatLng(); mudar(p.id, { c: [ll.lat, ll.lng], endereco: undefined }); setAtualId(p.id); });
+      // arrastou: o endereço guardado deixa de valer e o da posição nova é buscado na hora (pedido do dono, 29/11/2026)
+      mk.on("dragend", () => {
+        const ll = mk.getLatLng(), c: [number, number] = [ll.lat, ll.lng], vez = (arrasto.current[p.id] = (arrasto.current[p.id] ?? 0) + 1);
+        mudar(p.id, { c, endereco: undefined }); setAtualId(p.id);
+        enderecoDaPosicao(c).then((e) => {
+          // só vale se o pino não foi arrastado de novo enquanto buscava
+          if (e && arrasto.current[p.id] === vez) mudar(p.id, { endereco: e.slice(0, 160), regiao: enderecoCurto(e).slice(0, 60) });
+        }).catch(() => { /* sem endereço: fica o "Buscar o endereço" do estudo */ });
+      });
     });
     if (rua) L.marker(rua, { icon: L.divIcon({ className: "", iconSize: [14, 14], iconAnchor: [7, 7], html: '<div style="width:14px;height:14px;border-radius:50%;background:#f59e0b;border:2px solid #fff"></div>' }) }).addTo(camadas);
     if (lente !== "rede") desenharDeslocamento(L, camadas, areas);
@@ -311,14 +322,22 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
     if (!m || !achado) return;
     // o pino da busca também se arrasta (para acertar a posição antes de estudar) e se apaga pelo cartão
     const mk = m.L.marker(achado.c, { zIndexOffset: 3000, draggable: editavel, icon: pino(m.L, "#1b2130", 34) })
-      .bindTooltip(`${achado.endereco && achado.endereco !== "Coordenadas digitadas" ? achado.endereco : achado.nome}${editavel ? "<br/><em>Arraste para ajustar a posição</em>" : ""}`, { direction: "top", offset: [0, -30] })
+      .bindTooltip(`${achado.endereco && achado.endereco !== "Coordenadas digitadas" ? achado.endereco : achado.nome}${buscandoEndereco ? "<br/><em>Buscando o endereço…</em>" : editavel ? "<br/><em>Arraste para ajustar a posição</em>" : ""}`, { direction: "top", offset: [0, -30] })
       .bindPopup(() => cartaoDoLugar(achado.nome || "Endereço buscado", achado.c, achado.endereco === "Coordenadas digitadas" ? null : achado.endereco, "Posição escolhida no mapa.", undefined,
         [{ rotulo: "Apagar este pino", perigo: true, aoClicar: () => { m.mapa.closePopup(); setAchado(null); } }]), { offset: [0, -28], minWidth: 240, maxWidth: 300, className: "cartao-pino" })
       .addTo(m.mapa);
     // arrastou: a posição muda e o endereço da busca deixa de valer (ao estudar, o endereço da posição nova é buscado)
-    mk.on("dragend", () => { const ll = mk.getLatLng(); const c: [number, number] = [ll.lat, ll.lng]; setAchado({ nome: textoDasCoordenadas(c), endereco: "", c }); });
+    // e o endereço da posição nova é buscado na hora (pedido do dono, 29/11/2026); sem resposta, ficam as coordenadas
+    mk.on("dragend", () => {
+      const ll = mk.getLatLng(); const c: [number, number] = [ll.lat, ll.lng];
+      setAchado({ nome: textoDasCoordenadas(c), endereco: "", c }); setBuscandoEndereco(true);
+      enderecoDaPosicao(c).then((e) => {
+        setAchado((a) => (a && a.c[0] === c[0] && a.c[1] === c[1] && e ? { nome: enderecoCurto(e), endereco: e, c } : a));
+      }).catch(() => null).finally(() => setBuscandoEndereco(false));
+    });
+    if (buscandoEndereco) mk.openTooltip();
     return () => { mk.remove(); };
-  }, [achado, desenho]);
+  }, [achado, desenho, buscandoEndereco]);
   const estudarSugestao = (sg: Sugestao, i: number, endereco?: string | null) => {
     if (!atual) return;
     const agora = new Date().toISOString();
