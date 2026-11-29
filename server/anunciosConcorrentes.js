@@ -16,12 +16,22 @@ export const POR_PAGINA = 15, MAX_ANUNCIOS = 450;
 export const CUSTO_MAX = MAX_ANUNCIOS * 0.00015 + 0.02;
 export const SEMANAS_GUARDADAS = 26;
 export const PRACAS = { nacional: "Nacional", df: "DF e Entorno", goiania: "Goiânia", salvador: "Salvador" };
-export const REDES = ["Smart Fit", "Bluefit", "Panobianco", "Selfit", "Skyfit", "Bio Ritmo"];
+export const REDES = ["Smart Fit", "Bluefit", "Panobianco", "Selfit", "Skyfit", "Bio Ritmo", "Ironberg", "Gaviões", "Engenharia do Corpo", "Evolve", "Corpo e Saúde", "Bodytech", "Companhia Athletica", "Unique", "SynC"];
 
-/** Lista aprovada pelo dono em 29/11/2026 (montada na Biblioteca de Anúncios). */
+/** Lista aprovada pelo dono em 29/11/2026 (montada na Biblioteca de Anúncios). Ironberg pedida pelo dono em 29/11/2026:
+ *  "Ironberg CT" é a página da marca; a de Brasília anuncia as unidades do DF (Águas Claras, Sudoeste). */
 export const PAGINAS_PADRAO = [
   { nome: "Smart Fit", praca: "nacional" }, { nome: "Bluefit", praca: "nacional" }, { nome: "Panobianco Academia", praca: "nacional" },
   { nome: "Selfit", praca: "nacional" }, { nome: "Skyfit", praca: "nacional" }, { nome: "Bio Ritmo", praca: "nacional" },
+  { nome: "Ironberg CT", praca: "nacional" }, { nome: "Ironberg Brasília I - A Maior Academia do Mundo", praca: "df" },
+  // redes acrescentadas pelo dono em 29/11/2026 (páginas achadas na Biblioteca de Anúncios; só as das nossas praças e a da marca)
+  { nome: "Academia Gaviões 24h (Oficial)", praca: "nacional" }, { nome: "Academia Gaviões 24Hs - Gama", praca: "df" },
+  { nome: "Engenharia Do Corpo", praca: "nacional" }, { nome: "Engenharia do Corpo Ceilândia - DF", praca: "df" },
+  { nome: "Engenharia do Corpo Vicente Pires", praca: "df" }, { nome: "Engenharia do Corpo Goiânia T7", praca: "goiania" },
+  { nome: "Academia Evolve", praca: "df" },
+  { nome: "Corpo e Saúde Academias", praca: "df" }, { nome: "Corpo e Saude Qe40", praca: "df" }, { nome: "Academia Corpo e Saúde-AL", praca: "df" },
+  { nome: "Bodytech", praca: "nacional" }, { nome: "Companhia Athletica - Brasilia", praca: "df" },
+  { nome: "Unique Athletic Resort", praca: "df" }, { nome: "Sync", praca: "df" }, { nome: "SynC Sudoeste", praca: "df" },
   { nome: "Skyfit Academia - DF Avenida Sul", praca: "df" }, { nome: "SkyFit Parque Brasília", praca: "df" },
   { nome: "skyfitcpt.brasilia.vendas", praca: "df" }, { nome: "Panobianco I Sobradinho", praca: "df" }, { nome: "Panobianco Taguatinga Sul", praca: "df" },
   { nome: "Bluefit Setor Bueno T8", praca: "goiania" }, { nome: "Skyfit Academia - Goiânia 2", praca: "goiania" }, { nome: "Skyfit Academia - Unidade Goiânia T-63", praca: "goiania" },
