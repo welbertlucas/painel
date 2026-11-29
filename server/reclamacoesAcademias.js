@@ -87,7 +87,7 @@ export async function resumoDaAcademia(itens, { agora = Date.now(), classificar 
   };
 }
 
-const paraTela = (g) => (g ? { nota: g.nota, total: g.total, lidas: g.lidas, reclamacoes: g.reclamacoes, classificadas: g.classificadas, temas: g.temas, manutencao: g.manutencao } : null);
+const paraTela = (g) => (g ? { nota: g.nota, total: g.total, lidas: g.lidas, reclamacoes: g.reclamacoes, classificadas: g.classificadas, temas: g.temas, manutencao: g.manutencao, ...(g.semAvaliacoes ? { semAvaliacoes: true } : {}) } : null);
 
 function chaveApify() {
   const t = process.env.APIFY_TOKEN;
@@ -113,9 +113,16 @@ async function guardarResultado(busca, itens, agora, opcoes) {
   const porId = new Map();
   for (const it of Array.isArray(itens) ? itens : []) if (it?.placeId) { const k = String(it.placeId); if (!porId.has(k)) porId.set(k, []); porId.get(k).push(it); }
   const em = new Date(agora).toISOString();
+  // a busca trouxe avaliações de outras academias e nenhuma desta: ela não tem avaliação no Google (academia nova). Guarda isso por 90 dias,
+  // senão seria pedida de novo a cada abertura (visto em Goiânia, 29/11/2026). Se a busca não trouxe nada de ninguém, foi falha: não guarda.
+  const algumaVeio = porId.size > 0;
   await Promise.all(busca.ids.map(async (id) => {
     const lista = porId.get(idDaApify(id)) ?? [];
-    if (!lista.length || guardadoValido(await lerJson(caminho(id)), agora)) return;
+    if (guardadoValido(await lerJson(caminho(id)), agora)) return;
+    if (!lista.length) {
+      if (algumaVeio) await gravarJson(caminho(id), { em, id, semAvaliacoes: true, nota: null, total: 0, lidas: 0, reclamacoes: 0, classificadas: 0, temas: {}, manutencao: {} });
+      return;
+    }
     const resumo = await resumoDaAcademia(lista, { agora, ...opcoes });
     if (resumo.classificadas < resumo.reclamacoes) return;
     await gravarJson(caminho(id), { em, id, ...resumo });
