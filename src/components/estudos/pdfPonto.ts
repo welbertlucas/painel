@@ -8,6 +8,7 @@ import { DECISAO_ROTULO, PARECER_ROTULO, aplicarFreios, vereditoComFatia, limita
 import { PENETRACAO_MERCADO, picoDoPdf, resumoMercado, secoesDeMercado, separarConcorrencia, type DadosMercado } from "@/components/estudos/pdfUnidade";
 import { NOME_DIA, picoDaArea } from "@/lib/picoAcademias";
 import { NOTA_HYROX } from "@/lib/hyroxAcademias";
+import { MAX_LANCAMENTOS_PDF, NOTA_LANCAMENTOS, type LancamentoNaArea, type RespostaLancamentos, precoCurto, resumoDosLancamentos } from "@/lib/lancamentosImoveis";
 import { NOTA_RECLAMACOES, type ResumoReclamacoes, leituraDasReclamacoes, queixasDaAcademia, temasDaArea } from "@/lib/reclamacoesAcademias";
 import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
 import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
@@ -57,6 +58,8 @@ export interface DadosPdfPonto {
   modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[];
     /** Frase das academias parceiras do Hyrox da região (leituraHyrox); ausente quando o buscador do Hyrox ainda não foi lido. */ hyrox?: string | null } | null;
   aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
+  /** Lançamentos imobiliários da área de 10 min (só o já buscado; null sem busca): página depois dos aluguéis. */
+  lancamentos?: { resposta: Pick<RespostaLancamentos, "cidade" | "em" | "total" | "semCidade">; itens: LancamentoNaArea[] } | null;
   hoje?: Date;
 }
 
@@ -156,6 +159,20 @@ export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: nu
       linhas: al.itens.slice(0, MAX_NO_PDF).map((i, k) => [String(k + 1), [i.rua, i.bairro].filter(Boolean).join(", ") || "—", i.tipo, `${num(i.area)} m²`, i.tamanhoCerto ? "certo" : "", `R$ ${num(i.aluguel)}`, `R$ ${num(i.porM2)}`, i.km.toLocaleString("pt-BR")]),
     } } : {}),
     paragrafo: `Ordem: primeiro os imóveis com tamanho perto do imóvel estudado (até 30% a mais ou a menos de ${num(m2)} m²), depois o menor aluguel por m².${al.itens.length > MAX_NO_PDF ? ` A tabela mostra os {n} primeiros de ${al.itens.length}.` : ""} Preço pedido no anúncio, não o valor fechado. Fonte: ZAP Imóveis / Viva Real, lidos pelo Atlas.`,
+  };
+}
+
+/** Página "Lançamentos Perto do Ponto" (pedido do dono, 29/11/2026): sem busca feita, não entra. */
+export function secaoDeLancamentos(lc: NonNullable<DadosPdfPonto["lancamentos"]>): Secao | null {
+  if (!lc.resposta.em && !lc.resposta.semCidade) return null;
+  return {
+    titulo: "Lançamentos Perto do Ponto", novaPagina: true, linhas: [],
+    texto: [resumoDosLancamentos(lc.resposta, lc.itens)],
+    ...(lc.itens.length ? { tabela: {
+      colunas: ["Lançamento", "Bairro", "A partir de", "Menor planta", "km", "No ZAP desde"], larguras: [14, 12, 8, 7, 4, 8], ajustar: true,
+      linhas: lc.itens.slice(0, MAX_LANCAMENTOS_PDF).map((l) => [l.nome, l.bairro ?? "—", precoCurto(l.preco), l.area ? `${l.area} m²` : "—", l.km.toLocaleString("pt-BR"), l.desde ? new Date(`${l.desde}T12:00:00`).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }) : "—"]),
+    } } : {}),
+    paragrafo: `${NOTA_LANCAMENTOS}${lc.itens.length > MAX_LANCAMENTOS_PDF ? ` A tabela mostra os ${MAX_LANCAMENTOS_PDF} mais perto de ${lc.itens.length}.` : ""}`,
   };
 }
 
@@ -284,6 +301,8 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
       });
       const al = d.aluguel ? secaoDeAluguel(d.aluguel, p.m2) : null;
       if (al) secoes.push(al);
+      const lc = d.lancamentos ? secaoDeLancamentos(d.lancamentos) : null;
+      if (lc) secoes.push(lc);
       if (d.sugestoes) secoes.push({
         titulo: "Recomendação de Localização", novaPagina: true, linhas: [], texto: [textoSugestoes(d.sugestoes, "ponto", p.nome)], nota: LIMITES_SUGESTAO,
         ...(d.fotoSugestoes ? { foto: { dados: d.fotoSugestoes, legenda: `Pino com letra: o ponto estudado. Pinos cinza numerados: posições sugeridas (mesma numeração da tabela). Pinos vermelhos pequenos: World Gym.${d.temArea ? ` Linha azul-marinho: área de até ${d.minutos} min de carro do ponto.` : ""}` }, altFoto: ALT_FOTO_MAPA } : {}),

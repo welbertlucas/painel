@@ -16,6 +16,8 @@ import { Building2, Calculator, Gavel, ListChecks, Pencil, Store, TrendingUp } f
 import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
 import { montarPdfPonto } from "@/components/estudos/pdfPonto";
 import { SecaoAluguel, aluguelGuardado } from "@/components/estudos/aluguel";
+import { SecaoLancamentos, lancamentosGuardados } from "@/components/estudos/lancamentos";
+import { lancamentosNaArea } from "@/lib/lancamentosImoveis";
 import { rankingDeImoveis } from "@/lib/aluguelImoveis";
 import { SecaoModalidades, hyroxGuardado, modalidadesGuardadas, ofertaDasConcorrentes, ofertaHyroxDaArea } from "@/components/estudos/modalidades";
 import { leituraHyrox } from "@/lib/hyroxAcademias";
@@ -483,6 +485,9 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const reclamacoes = atual && area10 ? await reclamacoesGuardadas(poisUso) : null;
       // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
       const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
+      // lançamentos imobiliários na área: só o já buscado (sem custo); vai para a página "Lançamentos Perto do Ponto"
+      const respLanc = atual && area10 ? await lancamentosGuardados(atual.c) : null;
+      const lancamentos = atual && area10 && respLanc ? { resposta: respLanc, itens: lancamentosNaArea(respLanc.lancamentos, { c: atual.c, dentro: (la, ln) => dentroDaArea(la, ln, area10) }).itens } : null;
       // modalidades procuradas na cidade: só o já buscado (sem custo), com a oferta das concorrentes da área
       const [respModalidades, respHyrox] = atual ? await Promise.all([modalidadesGuardadas(atual.c), hyroxGuardado(atual.c)]) : [null, null];
       const hx = ofertaHyroxDaArea(poisUso, respHyrox);
@@ -501,7 +506,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const enderecosSugestoes = sugestoes?.sugestoes.length ? await Promise.all(sugestoes.sugestoes.map((sg) => enderecoDaPosicao(sg.c))) : [];
       await gerarPdfDoEstudo(comFotosDaRegiao(montarPdfPonto({
         premissas: dados.premissas!, minutos: MINUTOS_PADRAO, temArea: !!area10, atualId: atual?.id ?? null, mercado, semCenso, fatorPadrao: !!atual && !semCenso && usaFatorPadrao(atual.c),
-        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, modalidades, reclamacoes,
+        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, lancamentos, modalidades, reclamacoes,
         populacao: pop && moradores10 != null ? { ...pop, moradores: moradores10 } : null,
         ticket: ex?.ticket ?? null, alunos: ex?.alunos ?? null, vagas: ex?.vagas ?? null,
         faixaFatia, freios, alunosRede,
@@ -779,6 +784,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
               </Nota></div>}
             </Secao>
             <SecaoAluguel c={atual.c} m2={atual.m2} area={area10} podeBuscar={editavel} aluguelDoEstudoM2={atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null} />
+            <SecaoLancamentos c={atual.c} area={area10} podeBuscar={editavel} />
             {compParec && compParec.itens.length > 0 && (
               <Secao icone={Store} titulo="Unidades parecidas na rede" className="lg:col-span-2">
                 <Nota>{leituraParecidas(compParec)}</Nota>
