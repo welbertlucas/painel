@@ -44,6 +44,17 @@ describe("concorrência: leitura dos anúncios", () => {
     expect(pracaDaUnidade("Salvador Pro-BA")).toBe("salvador");
     expect(pracaDaUnidade("Goiânia Pro-GO")).toBe("goiania");
     expect(pracaDaUnidade("Taguatinga")).toBe("df");
+    // Ironberg (pedido do dono): página da marca como nacional e a de Brasília no DF
+    expect(anuncioDoItem(item("Ironberg Brasília I - A Maior Academia do Mundo", "Matrícula isenta na unidade nova."), PAGINAS_PADRAO)).toMatchObject({ rede: "Ironberg", praca: "df", nacional: false });
+    expect(anuncioDoItem(item("Ironberg CT", "Treino sério."), PAGINAS_PADRAO)).toMatchObject({ rede: "Ironberg", praca: "nacional", nacional: true });
+    // redes locais acrescentadas pelo dono
+    expect(anuncioDoItem(item("Engenharia do Corpo Goiânia T7", "Plano Start."), PAGINAS_PADRAO)).toMatchObject({ rede: "Engenharia do Corpo", praca: "goiania", nacional: false });
+    expect(anuncioDoItem(item("Corpo e Saude Qe40", "Venha treinar."), PAGINAS_PADRAO)).toMatchObject({ rede: "Corpo e Saúde", praca: "df" });
+    expect(anuncioDoItem(item("Academia Gaviões 24Hs - Gama", "Black Gaviões."), PAGINAS_PADRAO)).toMatchObject({ rede: "Gaviões", praca: "df" });
+    expect(anuncioDoItem(item("SynC Sudoeste", "Em breve, no Sudoeste."), PAGINAS_PADRAO)).toMatchObject({ rede: "SynC", praca: "df" });
+    expect(anuncioDoItem(item("Companhia Athletica - Brasilia", "Black Friday."), PAGINAS_PADRAO)).toMatchObject({ rede: "Companhia Athletica", praca: "df" });
+    expect(anuncioDoItem(item("Bodytech", "Natação na Bodytech."), PAGINAS_PADRAO)).toMatchObject({ rede: "Bodytech", nacional: true });
+    expect(anuncioDoItem(item("Academia Evolve", "Nova unidade."), PAGINAS_PADRAO)).toMatchObject({ rede: "Evolve", praca: "df", inauguracao: true });
   });
 
   it("versões repetidas viram uma (com a data mais antiga); a tela separa inaugurações, promoções locais e campanhas nacionais", () => {
