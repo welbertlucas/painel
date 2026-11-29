@@ -161,6 +161,8 @@ const Index = () => {
   /** Abre um menu (`id`) ou um submenu dele (`id/aba`, ex.: "gerencial/notas"). */
   const changeTab = (id: string) => {
     const [tela, sub] = enderecoAtual(id).split("/");
+    // clicou no menu em que já está: avisa a tela (os Estudos de ponto voltam para a lista de estudos)
+    if (tela === activeTab) window.dispatchEvent(new CustomEvent("atlas:mesmo-menu", { detail: tela }));
     setActiveTab(tela);
     setSubAba(sub ?? null);
     try { if (window.location.hash !== `#${enderecoAtual(id)}`) window.history.pushState(null, "", `#${enderecoAtual(id)}`); } catch { /* navegador sem histórico: segue sem guardar */ }
