@@ -3,6 +3,8 @@ import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { carregarCampanhas, INSTITUCIONAL, type FotoCampanhas } from "@/data/campanhas";
 import { getDataByMonth } from "@/data/dashboardData";
 import { alertasMeta, LIMITES_META, type AlertaMeta } from "../../server/alertasMeta.js";
+import { gruposDeAlertas } from "@/data/marketingPainel";
+import { cn } from "@/lib/utils";
 
 const hojeBrasilia = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
 const mesAnterior = (ym: string) => { const [a, m] = ym.split("-").map(Number); return m === 1 ? `${a - 1}-12` : `${a}-${String(m - 1).padStart(2, "0")}`; };
@@ -35,8 +37,11 @@ export function AlertasMeta({ unit }: { unit: string | null }) {
     const todos = alertasMeta({ campanhas: foto.campanhas, metaMes: foto.meses?.[ym], metaAnterior: foto.meses?.[ant], evoMes: getDataByMonth(ym), evoAnterior: getDataByMonth(ant), hoje, historico: foto.meses });
     return alertasDaEscolha(todos, unit).sort((a, b) => (a.gravidade === b.gravidade ? a.quem.localeCompare(b.quem, "pt-BR") : a.gravidade === "critico" ? -1 : 1));
   }, [foto, unit]);
+  const grupos = useMemo(() => gruposDeAlertas(lista), [lista]);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const escolhido = grupos.find((g) => g.titulo === aberto) ?? null;
   const titulo = "Alertas do tráfego pago";
-  const subtitle = <>{unit ?? "Rede"} • hoje</>;
+  const subtitle = <>{unit ?? "Rede"} • hoje{lista.length ? ` • ${lista.length} ${lista.length === 1 ? "alerta" : "alertas"}` : ""}</>;
   if (foto === undefined) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Carregando…</ChartEmpty></ChartCard>;
   if (!foto?.geradoEm) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Os alertas aparecem depois da primeira leitura diária do Meta.</ChartEmpty></ChartCard>;
   return (
@@ -44,19 +49,35 @@ export function AlertasMeta({ unit }: { unit: string | null }) {
       {lista.length === 0 ? (
         <p className="rounded-lg bg-success/10 px-3 py-2.5 text-sm text-foreground">Nenhum alerta no tráfego pago {unit ? (unit === INSTITUCIONAL ? "da conta Institucional" : `de ${unit}`) : "da rede"} hoje.</p>
       ) : (
-        <ul className="space-y-2" aria-label="Alertas do tráfego pago, os críticos primeiro">
-          {lista.map((a, i) => (
-            <li key={`${a.quem}-${a.titulo}-${a.campanha ?? ""}-${i}`} className="rounded-lg border border-border bg-card px-3 py-2.5">
-              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${a.gravidade === "critico" ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"}`}>{a.gravidade === "critico" ? "Crítico" : "Atenção"}</span>
-                <span className="font-medium text-foreground">{a.titulo}</span>
-                {!unit && <span className="text-xs text-muted-foreground">· {a.quem}</span>}
-              </p>
-              <p className="mt-1 text-sm text-foreground">{a.fato}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground"><span className="font-medium">O que fazer:</span> {a.acao}</p>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* um quadrado por tipo de alerta; clicar abre a lista daquele tipo (pedido do dono, 29/11/2026: a lista longa ficava no topo) */}
+          <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4" aria-label="Alertas por tipo">
+            {grupos.map((g) => (
+              <li key={g.titulo}>
+                <button type="button" aria-pressed={aberto === g.titulo} onClick={() => setAberto(aberto === g.titulo ? null : g.titulo)}
+                  className={cn("flex h-full w-full flex-col gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors hover:border-foreground/30", aberto === g.titulo ? "border-foreground bg-secondary/60" : "border-border bg-card")}>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", g.critico ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning")}>{g.critico ? "Crítico" : "Atenção"}</span>
+                    <span className="font-display text-2xl font-semibold leading-none tabular-nums text-foreground">{g.n}</span>
+                  </span>
+                  <span className="text-sm font-medium text-foreground">{g.titulo}</span>
+                  {!unit && <span className="line-clamp-2 text-xs text-muted-foreground">{g.unidades.slice(0, 4).join(", ")}{g.unidades.length > 4 ? ` e mais ${g.unidades.length - 4}` : ""}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {escolhido ? (
+            <ul className="mt-3 space-y-2" aria-label={`Alertas: ${escolhido.titulo}`}>
+              {escolhido.alertas.map((a, i) => (
+                <li key={`${a.quem}-${a.campanha ?? ""}-${i}`} className="rounded-lg border border-border bg-card px-3 py-2.5">
+                  {!unit && <p className="text-xs font-medium text-muted-foreground">{a.quem}</p>}
+                  <p className="text-sm text-foreground">{a.fato}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground"><span className="font-medium">O que fazer:</span> {a.acao}</p>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="mt-2 text-xs text-muted-foreground">Clique num tipo de alerta para ver as unidades, o que aconteceu e o que fazer.</p>}
+        </>
       )}
       <details className="mt-3 text-xs text-muted-foreground">
         <summary className="cursor-pointer select-none hover:text-foreground">Como os alertas são calculados</summary>

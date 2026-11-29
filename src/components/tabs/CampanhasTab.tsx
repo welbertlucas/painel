@@ -11,6 +11,8 @@ import { AlertasMeta } from "@/components/AlertasMeta";
 import { EvolucaoMeta } from "@/components/EvolucaoMeta";
 import { CampanhasDoMes } from "@/components/CampanhasDoMes";
 import { RankingAnuncios } from "@/components/RankingAnuncios";
+import { FaixaMeta, UnidadesMeta } from "@/components/marketing/PainelMeta";
+import { FaixaAnuncios, ObjetivosCampanhas } from "@/components/marketing/PainelAnuncios";
 import { ContatosPorHorario } from "@/components/ContatosPorHorario";
 import { INSTITUCIONAL } from "@/data/campanhas";
 import { unidadesProprias } from "@/lib/auth";
@@ -51,17 +53,26 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
           {aba === "campanhas" && <ChipMes id="trafego-mes" rotulo="Mês do investimento" value={mes} months={meses} onChange={setMes} />}
         </div>}
       </div>
+      {/* Campanhas e Anúncios no mesmo estilo da aba Instagram (pedido do dono, 29/11/2026): faixa de números, cartões, quadros lado a lado */}
       {aba === "campanhas" && <>
+        <FaixaMeta unit={unit} month={mes} />
         <AlertasMeta unit={unit} />
-        <InvestimentoMeta unit={unit} month={mes} />
-        <CustoPorContatoUnidades unit={unit} month={mes} />
+        {!unit && <div id="mkt-unidades" className="scroll-mt-4 empty:hidden"><UnidadesMeta unit={unit} month={mes} /></div>}
+        <div className={unit ? "space-y-6" : "grid items-start gap-6 xl:grid-cols-2"}>
+          {!unit && <div id="mkt-custo" className="scroll-mt-4"><CustoPorContatoUnidades unit={unit} month={mes} /></div>}
+          <div id="mkt-evolucao" className="scroll-mt-4"><EvolucaoMeta unit={unit} month={mes} /></div>
+        </div>
         <CampanhasDoMes unit={unit} month={mes} />
-        <EvolucaoMeta unit={unit} month={mes} />
+        <div id="mkt-detalhes" className="scroll-mt-4"><InvestimentoMeta unit={unit} month={mes} /></div>
       </>}
       {aba === "anuncios" && <>
-        <RankingAnuncios unit={unit} />
-        <ContatosPorHorario unit={unit} />
-        <CampanhasNoAr unit={unit} />
+        <FaixaAnuncios unit={unit} />
+        <div id="mkt-galeria" className="scroll-mt-4"><RankingAnuncios unit={unit} /></div>
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <div id="mkt-horario" className="scroll-mt-4"><ContatosPorHorario unit={unit} /></div>
+          <div id="mkt-objetivo" className="scroll-mt-4"><ObjetivosCampanhas unit={unit} /></div>
+        </div>
+        <div id="mkt-no-ar" className="scroll-mt-4"><CampanhasNoAr unit={unit} /></div>
       </>}
       {aba === "instagram" && instagram}
       {aba === "influenciadores" && influenciadores}

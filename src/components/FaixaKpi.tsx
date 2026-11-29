@@ -11,6 +11,16 @@ export interface ItemKpi {
   /** Logo abaixo do número: variação, gráfico pequeno... */
   extra?: ReactNode;
   detalhe?: ReactNode;
+  /** Clicar no item (ex.: rolar até a parte da tela que detalha o número). Sem isto, o item não é clicável. */
+  aoClicar?: () => void;
+  /** Texto para quem usa leitor de tela, quando o item é clicável (ex.: "Ver as inaugurações"). */
+  dicaClique?: string;
+}
+
+/** Rola a tela até o elemento com esse id (o cabeçalho fixo fica acima por causa do scroll-mt do alvo). */
+export function rolarPara(...ids: string[]) {
+  const alvo = ids.map((id) => document.getElementById(id)).find(Boolean);
+  alvo?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /**
@@ -22,14 +32,25 @@ export function FaixaKpi({ itens, rotulo }: { itens: ItemKpi[]; rotulo: string }
     <section aria-label={rotulo} className="card-surface overflow-hidden p-0">
       {/* As margens negativas escondem a linha do último item de cada fila, qualquer que seja o número de colunas. */}
       <ul className="-mb-px -mr-px grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(10.5rem, 1fr))" }}>
-        {itens.map((i) => (
-          <li key={i.id} className="min-w-0 border-b border-r border-border px-5 py-4">
+        {itens.map((i) => {
+          const conteudo = <>
             <p className="flex items-start gap-1.5 text-xs leading-snug text-muted-foreground">{i.icone && <span className="mt-px shrink-0">{i.icone}</span>}<span>{i.rotulo}</span></p>
             <p className="mt-1.5 font-display text-[2rem] font-semibold leading-none tracking-tight text-foreground tabular-nums">{i.valor}</p>
             {i.extra && <div className="mt-2">{i.extra}</div>}
             {i.detalhe && <p className="mt-1.5 text-xs text-muted-foreground">{i.detalhe}</p>}
-          </li>
-        ))}
+          </>;
+          return (
+            <li key={i.id} className="min-w-0 border-b border-r border-border">
+              {i.aoClicar
+                ? <button type="button" onClick={i.aoClicar} aria-label={i.dicaClique ? `${i.rotulo}: ${i.valor}. ${i.dicaClique}` : undefined} title={i.dicaClique}
+                    className="group block h-full w-full px-5 py-4 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+                    {conteudo}
+                    {i.dicaClique && <span className="mt-1.5 block text-[11px] font-medium text-primary opacity-70 group-hover:opacity-100">{i.dicaClique} ↓</span>}
+                  </button>
+                : <div className="px-5 py-4">{conteudo}</div>}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -37,16 +58,17 @@ export function FaixaKpi({ itens, rotulo }: { itens: ItemKpi[]; rotulo: string }
 
 const numero = (n: number) => n.toLocaleString("pt-BR");
 
-/** Variação com seta: verde quando sobe, vermelho quando desce. `valor` null = ainda sem histórico para comparar. */
-export function Delta({ valor, formatar = numero, sufixo = "", titulo, semHistorico = "sem histórico ainda" }: {
-  valor: number | null; formatar?: (n: number) => string; sufixo?: string; titulo?: string; semHistorico?: string;
+/** Variação com seta: verde quando sobe, vermelho quando desce (`bomQuandoCai`: o contrário, para custo). `valor` null = ainda sem histórico. */
+export function Delta({ valor, formatar = numero, sufixo = "", titulo, semHistorico = "sem histórico ainda", bomQuandoCai = false }: {
+  valor: number | null; formatar?: (n: number) => string; sufixo?: string; titulo?: string; semHistorico?: string; bomQuandoCai?: boolean;
 }) {
   if (valor == null) return <span className="text-xs text-muted-foreground">{semHistorico}</span>;
   const sobe = valor > 0;
   const igual = valor === 0;
+  const bom = bomQuandoCai ? !sobe : sobe;
   const Seta = sobe ? ArrowUpRight : ArrowDownRight;
   return (
-    <span title={titulo} className={cn("inline-flex items-center gap-0.5 text-xs font-medium tabular-nums", igual ? "text-muted-foreground" : sobe ? "text-success" : "text-destructive")}>
+    <span title={titulo} className={cn("inline-flex items-center gap-0.5 text-xs font-medium tabular-nums", igual ? "text-muted-foreground" : bom ? "text-success" : "text-destructive")}>
       {!igual && <Seta className="h-3.5 w-3.5" aria-hidden />}
       {sobe ? "+" : valor < 0 ? "−" : ""}{formatar(Math.abs(valor))}{sufixo}
     </span>

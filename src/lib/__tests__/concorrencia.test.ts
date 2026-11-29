@@ -30,7 +30,9 @@ const ITENS = [
 describe("concorrência: leitura dos anúncios", () => {
   it("praça, rede, preços e inauguração; só dados públicos do anúncio", () => {
     const a = anuncioDoItem({ ...ITENS[4], reach_estimate: 1000, page_profile_uri: "x" }, PAGINAS_PADRAO);
-    expect(a).toEqual({ pagina: "Bluefit Setor Bueno T8", rede: "Bluefit", praca: "goiania", nacional: false, titulo: null, texto: "1º mês por R$ 9,90 no Gold Plus. Demais meses R$ 189,90.", desde: "2026-11-18", precos: ["R$ 9,90", "R$ 189,90"], inauguracao: false });
+    expect(a).toEqual({ id: null, paginaId: null, pagina: "Bluefit Setor Bueno T8", rede: "Bluefit", praca: "goiania", nacional: false, titulo: null, texto: "1º mês por R$ 9,90 no Gold Plus. Demais meses R$ 189,90.", desde: "2026-11-18", precos: ["R$ 9,90", "R$ 189,90"], inauguracao: false });
+    expect(anuncioDoItem({ ...ITENS[4], ad_archive_id: "1137116429236320", page_id: "1664980053750788" }, PAGINAS_PADRAO)).toMatchObject({ id: "1137116429236320", paginaId: "1664980053750788" });
+    expect(anuncioDoItem({ ...ITENS[4], ad_archive_id: "javascript:alert(1)" }, PAGINAS_PADRAO).id).toBeNull();
     expect(anuncioDoItem(ITENS[2], PAGINAS_PADRAO)).toMatchObject({ rede: "Panobianco", praca: "df", nacional: true, inauguracao: true });
     expect(anuncioDoItem(ITENS[3], PAGINAS_PADRAO)).toMatchObject({ praca: "nacional", inauguracao: true });
     expect(anuncioDoItem(item("Bluefit", ""), PAGINAS_PADRAO)).toBeNull();
