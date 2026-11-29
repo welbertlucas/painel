@@ -80,7 +80,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
   beforeEach(() => { mem = memoria(); definirArmazem(mem); process.env.APIFY_TOKEN = "token-de-teste"; process.env.OPENROUTER_API_KEY = "chave-de-teste"; });
   afterEach(() => { definirArmazem(null); delete process.env.APIFY_TOKEN; delete process.env.OPENROUTER_API_KEY; });
 
-  function apifyFalsa({ usado = 0.8 } = {}) {
+  function apifyFalsa({ usado = 0.8, itens = null as unknown[] | null } = {}) {
     const pedidos: { url: string; corpo?: any }[] = [];
     let conferencias = 0;
     const fetcher = async (url: string, op: any = {}) => {
@@ -89,7 +89,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
       if (url.endsWith("/users/me/limits")) return ok({ data: { limits: { maxMonthlyUsageUsd: 5 }, current: { monthlyUsageUsd: usado }, monthlyUsageCycle: { endAt: "2026-11-30T23:59:59.999Z" } } });
       if (url.includes("/acts/compass~Google-Maps-Reviews-Scraper/runs")) return ok({ data: { id: "RunAvalia123" } });
       if (url.includes("/actor-runs/RunAvalia123")) return ok({ data: { status: ++conferencias >= 2 ? "SUCCEEDED" : "RUNNING", defaultDatasetId: "DadosAvalia", usageTotalUsd: 0.02 } });
-      if (url.includes("/datasets/DadosAvalia/items")) return ok([avaliacao(id(1), 1, "Muito cheia à noite", 20), avaliacao(id(1), 2, "Vestiário sujo e aparelho quebrado", 40)]);
+      if (url.includes("/datasets/DadosAvalia/items")) return ok(itens ?? [avaliacao(id(1), 1, "Muito cheia à noite", 20), avaliacao(id(1), 2, "Vestiário sujo e aparelho quebrado", 40)]);
       return { ok: false, status: 404, json: async () => ({}) };
     };
     return { fetcher, pedidos };
@@ -107,13 +107,24 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     const r = await reclamacoesDasAcademias({ ids, busca: "RunAvalia123" }, { fetcher, agora: AGORA, classificar: classificarFalso });
     expect(r.estado).toBe("pronta");
     expect(r.porId[ids[0]]).toMatchObject({ classificadas: 2, temas: expect.objectContaining({ lotacao: 1, limpeza: 1, aparelhos: 1 }) });
-    expect(r.porId[ids[1]]).toBeNull(); // a Apify não trouxe nada dela: não vira "sem reclamação", fica para a próxima abertura
-    expect(r.faltam).toBe(1);
+    // a busca trouxe avaliações da outra e nenhuma desta: academia sem avaliação no Google, guardada assim (não é pedida de novo)
+    expect(r.porId[ids[1]]).toMatchObject({ semAvaliacoes: true, reclamacoes: 0 });
+    expect(r.faltam).toBe(0);
+    expect(temasDaArea([r.porId[ids[0]], r.porId[ids[1]]]).academias).toBe(1);
     expect(JSON.stringify([...mem.m.values()])).not.toMatch(/cheia|Vestiário/);
     // guardado: a academia lida não é buscada de novo por 90 dias
     const n = pedidos.length;
     expect((await reclamacoesDasAcademias({ ids: [ids[0]], iniciar: true }, { fetcher, agora: AGORA + 89 * 864e5 })).faltam).toBe(0);
     expect(pedidos).toHaveLength(n);
+  });
+
+  it("busca que não trouxe nada de ninguém é falha: nada é guardado e as academias continuam faltando", async () => {
+    const { fetcher } = apifyFalsa({ itens: [] });
+    await reclamacoesDasAcademias({ ids, iniciar: true }, { fetcher, agora: AGORA, classificar: classificarFalso });
+    await reclamacoesDasAcademias({ ids, busca: "RunAvalia123" }, { fetcher, agora: AGORA, classificar: classificarFalso });
+    const r = await reclamacoesDasAcademias({ ids, busca: "RunAvalia123" }, { fetcher, agora: AGORA, classificar: classificarFalso });
+    expect(r).toMatchObject({ estado: "pronta", faltam: 2 });
+    expect([...mem.m.keys()].filter((k) => k.startsWith("estudos/reclamacoes/"))).toHaveLength(0);
   });
 
   it("o Jev fora do ar no meio: a academia não é guardada (senão viraria 'nenhuma reclamação' por 90 dias)", async () => {
@@ -123,7 +134,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     const r = await reclamacoesDasAcademias({ ids, busca: "RunAvalia123" }, { fetcher, agora: AGORA, classificar: async () => null });
     expect(r.estado).toBe("pronta");
     expect(r.porId[ids[0]]).toBeNull();
-    expect(r.faltam).toBe(2);
+    expect(r.faltam).toBe(1); // a outra ficou como "sem avaliações no Google"
   });
 
   it("sem a chave do Jev não paga as avaliações (e a tela mostra 'não ligada', sem erro); limite do mês; ids inválidos", async () => {
@@ -154,6 +165,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     const base = { nota: 4, total: 10, lidas: 3, manutencao: {} };
     expect(queixasDaAcademia({ ...base, reclamacoes: 0, classificadas: 0, temas: {} })).toMatch(/nenhuma reclamação com texto/);
     expect(queixasDaAcademia({ ...base, reclamacoes: 2, classificadas: 2, temas: { lotacao: 0 } })).toBe("reclamações sobre outros assuntos");
+    expect(queixasDaAcademia({ ...base, reclamacoes: 0, classificadas: 0, temas: {}, semAvaliacoes: true })).toBe("sem avaliações no Google");
     const { gerarPdfDoEstudo } = await import("@/lib/estudoPdf");
     const blob = (await gerarPdfDoEstudo({ arquivo: "r.pdf", cabecalho: "Estudo de ponto", foto: null, paginas: [{ titulo: "Ponto", subtitulo: "x", numeros: [], secoes: [s] }] }, "blob")) as Blob;
     expect(blob.size).toBeGreaterThan(1000);
