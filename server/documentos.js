@@ -15,7 +15,9 @@ export class ErroDocumentos extends Error {
   constructor(msg, status = 400) { super(msg); this.status = status; }
 }
 
-const ID_DA_UNIDADE = Object.fromEntries(Object.entries(UNIT_NAMES).map(([id, nome]) => [nome, id]));
+/** Pastas da tela inicial (fora das unidades): só o dono e o Master veem e criam (decisão do dono, 29/11/2026). Guardadas em `documentos/rede/`. */
+export const REDE_DOCUMENTOS = "Rede";
+const ID_DA_UNIDADE = { ...Object.fromEntries(Object.entries(UNIT_NAMES).map(([id, nome]) => [nome, id])), [REDE_DOCUMENTOS]: "rede" };
 const indiceDe = (nome) => `${PASTA_DOCUMENTOS}/${ID_DA_UNIDADE[nome]}/indice.json`;
 const caminhoDe = (nome, id) => `${PASTA_DOCUMENTOS}/${ID_DA_UNIDADE[nome]}/arquivos/${id}`;
 
@@ -23,7 +25,7 @@ const caminhoDe = (nome, id) => `${PASTA_DOCUMENTOS}/${ID_DA_UNIDADE[nome]}/arqu
 export function unidadesDosDocumentos(sessao) {
   if (sessao?.verDocumentos !== true) return [];
   const todas = Object.values(UNIT_NAMES);
-  if (sessao.papel === "dono" || sessao.papel === "master") return todas;
+  if (sessao.papel === "dono" || sessao.papel === "master") return [...todas, REDE_DOCUMENTOS];
   return todas.filter((n) => (sessao.unidades ?? []).includes(n));
 }
 
@@ -98,7 +100,7 @@ export async function enviarArquivo(sessao, { unidade, nome, pastaId }, bytes, {
   if (!comeca(bytes, tipo.assinatura)) throw new ErroDocumentos("o conteúdo não é do tipo que o nome diz");
 
   // O que cada unidade já ocupa, para os limites da unidade e da rede
-  const indices = await Promise.all(Object.values(UNIT_NAMES).map(async (u) => [u, await lerIndice(u)]));
+  const indices = await Promise.all([...Object.values(UNIT_NAMES), REDE_DOCUMENTOS].map(async (u) => [u, await lerIndice(u)]));
   const indice = indices.find(([u]) => u === unidade)[1];
   if (usoDe(indice) + bytes.length > LIMITES.unidade) throw new ErroDocumentos(`o espaço da unidade (${LIMITES.unidade / MB} MB) acabou; fale com o dono do Atlas`, 413);
   if (indices.reduce((t, [, i]) => t + usoDe(i), 0) + bytes.length > LIMITES.rede) throw new ErroDocumentos("o espaço total de documentos do Atlas acabou; fale com o dono do Atlas", 413);

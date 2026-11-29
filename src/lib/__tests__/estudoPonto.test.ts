@@ -271,6 +271,16 @@ describe("lista de estudos", () => {
     expect(html).toContain("Galpão Teste"); expect(html).toContain("Recusado"); expect(html).toContain("aprovam"); expect(html).toContain("com condicionantes");
     expect(renderToString(createElement(ListaEstudos, { dados, pontos: [], abrir: () => {}, novo: () => {}, comparar: () => {} }))).toContain("Nenhum estudo ainda");
   });
+  it("ponto fora da malha com o Censo da cidade chegando: mostra Calculando, não um valor que vai mudar", () => {
+    const dados = { disponivel: true, premissas: PREMISSAS, vendasPorM2: { low: FAIXA, pro: null }, unidades, censo: { rk: 0.3, celulas: [] }, pontos: [] };
+    const props = { dados, pontos: [base("a", { nome: "Ponto Longe" })], abrir: () => {}, novo: () => {}, comparar: () => {} };
+    const chegando = renderToString(createElement(ListaEstudos, { ...props, carregandoCenso: true }));
+    expect(chegando).toContain("Calculando…");
+    expect(chegando).not.toContain("payback");
+    const pronto = renderToString(createElement(ListaEstudos, props));
+    expect(pronto).not.toContain("Calculando…");
+    expect(pronto).toContain("payback");
+  });
 });
 
 describe("tela dos estudos de ponto", () => {

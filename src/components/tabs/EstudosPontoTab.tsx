@@ -130,8 +130,10 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   const pronto = true;
   // ajuste da previsão pelo lugar (só com Censo na região do ponto e unidades maduras suficientes do modelo)
   const ajusteDe = (p: Ponto) => (foraDaMalhaDoCenso(p.c, dados.censo) ? null : ajusteDeCaptacao(p, dados.premissas!, dados.censo, dados.unidades!));
-  const avaliar = (p: Ponto) => (dados.vendasPorM2![p.modelo] ? avaliarPonto(p, dados.premissas!, dados.vendasPorM2![p.modelo]!, ajusteDe(p)?.fator ?? 1) : null);
-  const resultados = useMemo(() => new Map(pontos.map((p) => [p.id, avaliar(p)])), [pontos, dados]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ponto fora da malha com o Censo da cidade ainda chegando: sem conta, senão o valor aparece sem o ajuste do lugar e muda segundos depois (29/11/2026)
+  const avaliar = (p: Ponto) => (carregandoCenso && foraDaMalhaDoCenso(p.c, dados.censo) ? null
+    : dados.vendasPorM2![p.modelo] ? avaliarPonto(p, dados.premissas!, dados.vendasPorM2![p.modelo]!, ajusteDe(p)?.fator ?? 1) : null);
+  const resultados = useMemo(() => new Map(pontos.map((p) => [p.id, avaliar(p)])), [pontos, dados, carregandoCenso]); // eslint-disable-line react-hooks/exhaustive-deps
   // pontos fora da malha do Censo (ex.: Jataí-GO, antes de o município ser gerado): zero moradores é falta de dado, e o parecer não passa de "com condicionantes"
   const semCensoPorPonto = useMemo(() => new Map(todos.map((p) => [p.id, foraDaMalhaDoCenso(p.c, dados.censo)])), [todos, dados.censo]);
   // ticket sugerido, alunos e vagas de cada ponto (estacionamento insuficiente reprova: critério eliminatório)
@@ -656,6 +658,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       {atual && pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoReclamacoes pois={pois} podeBuscar={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoSugestoes res={sugestoes} tipo="ponto" nome={atual.nome} aoEstudar={editavel ? estudarSugestao : undefined} /></div>}
 
+      {atual && !r && carregandoCenso && semCenso && <p role="status" className="rounded-2xl border bg-white px-4 py-3 text-sm text-muted-foreground">Calculando a previsão de vendas com o Censo da cidade…</p>}
       {/* estudo do ponto escolhido, no padrão do estudo de geomarketing */}
       {atual && r && (
         <fieldset disabled={!editavel} className="space-y-4">

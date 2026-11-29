@@ -4,23 +4,65 @@ import { Button } from "@/components/ui/button";
 import { SectionTitle } from "@/components/SectionTitle";
 import {
   EXTENSOES, type Arquivo, type DadosDocumentos, type UnidadeDocumentos, apagarDocumento, baixarArquivo, caminhoDaPasta, carregarDocumentos,
-  conteudoDaPasta, criarPasta, enviarArquivo, problemaDoArquivo, tamanhoLegivel,
+  REDE_DOCUMENTOS, conteudoDaPasta, criarPasta, enviarArquivo, problemaDoArquivo, tamanhoLegivel,
 } from "@/lib/documentos";
 
 const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 const daParaVer = (a: Arquivo) => a.tipo === "application/pdf" || a.tipo.startsWith("image/");
 const campo = "h-9 rounded-md border border-border bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
-/** As unidades da pessoa, com quanto cada uma já guardou. */
-export function ListaDeUnidades({ unidades, limite, abrir }: { unidades: UnidadeDocumentos[]; limite: number; abrir: (nome: string) => void }) {
+/** Quantos arquivos há dentro de uma pasta (com as subpastas). */
+function arquivosNaPasta(u: UnidadeDocumentos, id: string): number {
+  const filhas = u.pastas.filter((p) => p.paiId === id).map((p) => p.id);
+  return u.arquivos.filter((a) => a.pastaId === id).length + filhas.reduce((t, f) => t + arquivosNaPasta(u, f), 0);
+}
+
+/** Botão "Nova pasta" com o campo do nome (o mesmo da pasta da unidade). */
+function BotaoNovaPasta({ criar, desativado }: { criar: (nome: string) => Promise<boolean>; desativado?: boolean }) {
+  const [criando, setCriando] = useState(false);
+  const [nome, setNome] = useState("");
+  if (!criando) return <Button variant="outline" disabled={desativado} onClick={() => setCriando(true)}><FolderPlus className="mr-1.5 h-4 w-4" aria-hidden />Nova pasta</Button>;
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {unidades.map((u) => (
-        <button key={u.nome} type="button" onClick={() => abrir(u.nome)} className="card-surface flex flex-col gap-1.5 px-4 py-3 text-left transition hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="flex items-center gap-2 text-sm font-semibold"><Folder className="h-4 w-4 text-primary" aria-hidden />{u.nome}</span>
-          <span className="text-xs text-muted-foreground">{u.arquivos.length === 0 ? "Nenhum arquivo" : `${u.arquivos.length} ${u.arquivos.length === 1 ? "arquivo" : "arquivos"} · ${tamanhoLegivel(u.usado)} de ${tamanhoLegivel(limite)}`}</span>
-        </button>
-      ))}
+    <form className="flex items-center gap-2" onSubmit={async (e) => { e.preventDefault(); if (await criar(nome)) { setNome(""); setCriando(false); } }}>
+      <input autoFocus value={nome} onChange={(e) => setNome(e.target.value)} maxLength={60} placeholder="Nome da pasta" aria-label="Nome da pasta" className={campo} />
+      <Button type="submit" disabled={!nome.trim()}>Criar</Button>
+      <Button type="button" variant="ghost" onClick={() => { setCriando(false); setNome(""); }}>Cancelar</Button>
+    </form>
+  );
+}
+
+/** As unidades da pessoa, com quanto cada uma já guardou. Para o dono e o Master, antes delas, as pastas da tela inicial e o botão "Nova pasta". */
+export function ListaDeUnidades({ unidades, limite, abrir, rede, abrirPastaDaRede, novaPastaDaRede, ocupado }: {
+  unidades: UnidadeDocumentos[]; limite: number; abrir: (nome: string) => void;
+  rede?: UnidadeDocumentos; abrirPastaDaRede?: (id: string) => void; novaPastaDaRede?: (nome: string) => Promise<boolean>; ocupado?: string | null;
+}) {
+  const pastasDaRede = rede ? conteudoDaPasta(rede, null).pastas : [];
+  return (
+    <div className="space-y-3">
+      {rede && novaPastaDaRede && (
+        <div className="flex flex-wrap items-center gap-2">
+          <BotaoNovaPasta criar={novaPastaDaRede} desativado={Boolean(ocupado)} />
+          <span className="text-xs text-muted-foreground">As pastas criadas aqui ficam fora das unidades e só o dono e o Master veem (por exemplo, Contratos da rede).</span>
+        </div>
+      )}
+      {ocupado && <p role="status" className="text-sm text-muted-foreground">{ocupado}</p>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {rede && pastasDaRede.map((p) => {
+          const n = arquivosNaPasta(rede, p.id);
+          return (
+            <button key={p.id} type="button" onClick={() => abrirPastaDaRede?.(p.id)} className="card-surface flex flex-col gap-1.5 border-primary/30 bg-primary/5 px-4 py-3 text-left transition hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <span className="flex items-center gap-2 text-sm font-semibold"><Folder className="h-4 w-4 text-primary" aria-hidden />{p.nome}</span>
+              <span className="text-xs text-muted-foreground">{n === 0 ? "Nenhum arquivo" : `${n} ${n === 1 ? "arquivo" : "arquivos"}`} · só dono e Master</span>
+            </button>
+          );
+        })}
+        {unidades.map((u) => (
+          <button key={u.nome} type="button" onClick={() => abrir(u.nome)} className="card-surface flex flex-col gap-1.5 px-4 py-3 text-left transition hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <span className="flex items-center gap-2 text-sm font-semibold"><Folder className="h-4 w-4 text-primary" aria-hidden />{u.nome}</span>
+            <span className="text-xs text-muted-foreground">{u.arquivos.length === 0 ? "Nenhum arquivo" : `${u.arquivos.length} ${u.arquivos.length === 1 ? "arquivo" : "arquivos"} · ${tamanhoLegivel(u.usado)} de ${tamanhoLegivel(limite)}`}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -47,11 +89,13 @@ export function PastaAberta({ u, dados, pastaId, ocupado, abrirPasta, voltar, no
   const caminho = caminhoDaPasta(u.pastas, pastaId);
   const { pastas, arquivos } = conteudoDaPasta(u, pastaId);
   const podeSubpasta = caminho.length < dados.limites.niveis;
+  const ehRede = u.nome === REDE_DOCUMENTOS;
   return (
     <div className="space-y-3">
       <nav aria-label="Caminho da pasta" className="flex flex-wrap items-center gap-1 text-sm">
-        {voltar && <><button type="button" onClick={voltar} className="text-muted-foreground underline-offset-2 hover:underline">Unidades</button><ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden /></>}
-        <button type="button" onClick={() => abrirPasta(null)} className={caminho.length ? "text-muted-foreground underline-offset-2 hover:underline" : "font-semibold"}>{u.nome}</button>
+        {/* nas pastas da tela inicial (área da rede) o caminho começa em "Documentos", sem um nível "Rede" no meio */}
+        {voltar && <><button type="button" onClick={voltar} className="text-muted-foreground underline-offset-2 hover:underline">{ehRede ? "Documentos" : "Unidades"}</button>{!ehRede && <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />}</>}
+        {!ehRede && <button type="button" onClick={() => abrirPasta(null)} className={caminho.length ? "text-muted-foreground underline-offset-2 hover:underline" : "font-semibold"}>{u.nome}</button>}
         {caminho.map((p, i) => (
           <span key={p.id} className="flex items-center gap-1"><ChevronRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
             <button type="button" onClick={() => abrirPasta(p.id)} className={i === caminho.length - 1 ? "font-semibold" : "text-muted-foreground underline-offset-2 hover:underline"}>{p.nome}</button></span>
@@ -72,7 +116,7 @@ export function PastaAberta({ u, dados, pastaId, ocupado, abrirPasta, voltar, no
         )}
         <span className="ml-auto text-xs text-muted-foreground">{tamanhoLegivel(u.usado)} de {tamanhoLegivel(dados.limites.unidade)} usados</span>
       </div>
-      <p className="text-xs text-muted-foreground">PDF, JPG, PNG, Word ou Excel, até {tamanhoLegivel(dados.limites.arquivo)} cada. Guarde aqui os documentos da unidade; documentos de alunos não entram.</p>
+      <p className="text-xs text-muted-foreground">PDF, JPG, PNG, Word ou Excel, até {tamanhoLegivel(dados.limites.arquivo)} cada. {ehRede ? "Pasta da rede: só o dono e o Master veem." : "Guarde aqui os documentos da unidade; documentos de alunos não entram."}</p>
       {ocupado && <p role="status" className="text-sm text-muted-foreground">{ocupado}</p>}
 
       {pastas.length === 0 && arquivos.length === 0 ? (
@@ -129,10 +173,12 @@ export function DocumentosTab() {
   const titulo = <SectionTitle level="page">Documentos</SectionTitle>;
   if (falha) return <section className="space-y-4">{titulo}<p className="card-surface p-6 text-sm text-muted-foreground">{falha}</p></section>;
   if (!dados) return <section className="space-y-4">{titulo}<p className="text-sm text-muted-foreground">Carregando os documentos…</p></section>;
-  if (dados.unidades.length === 0) return <section className="space-y-4">{titulo}<p className="card-surface p-6 text-sm text-muted-foreground">Nenhuma unidade liberada para você. Fale com o dono do Atlas.</p></section>;
+  if (dados.unidades.filter((x) => x.nome !== REDE_DOCUMENTOS).length === 0) return <section className="space-y-4">{titulo}<p className="card-surface p-6 text-sm text-muted-foreground">Nenhuma unidade liberada para você. Fale com o dono do Atlas.</p></section>;
 
-  const so = dados.unidades.length === 1;
-  const u = so ? dados.unidades[0] : dados.unidades.find((x) => x.nome === unidade) ?? null;
+  const rede = dados.unidades.find((x) => x.nome === REDE_DOCUMENTOS);
+  const dasUnidades = dados.unidades.filter((x) => x.nome !== REDE_DOCUMENTOS);
+  const so = dasUnidades.length === 1 && !rede;
+  const u = so ? dasUnidades[0] : dados.unidades.find((x) => x.nome === unidade) ?? null;
 
   const enviar = (u: UnidadeDocumentos, arquivos: File[]) => void fazer("Enviando…", async () => {
     const problemas: string[] = [];
@@ -163,9 +209,11 @@ export function DocumentosTab() {
     <section className="space-y-4">
       {titulo}
       {erro && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erro}</p>}
-      {!u ? <ListaDeUnidades unidades={dados.unidades} limite={dados.limites.unidade} abrir={(n) => { setUnidade(n); setPastaId(null); setErro(null); }} /> : (
+      {!u ? <ListaDeUnidades unidades={dasUnidades} limite={dados.limites.unidade} abrir={(n) => { setUnidade(n); setPastaId(null); setErro(null); }} ocupado={ocupado}
+        rede={rede} abrirPastaDaRede={(id) => { setUnidade(REDE_DOCUMENTOS); setPastaId(id); setErro(null); }}
+        novaPastaDaRede={(nome) => fazer("Criando a pasta…", async () => { await criarPasta(REDE_DOCUMENTOS, nome, null); await recarregar(); })} /> : (
         <PastaAberta key={`${u.nome}/${pastaId}`} u={u} dados={dados} pastaId={pastaId} ocupado={ocupado}
-          abrirPasta={(id) => { setPastaId(id); setErro(null); }} voltar={so ? undefined : () => { setUnidade(null); setPastaId(null); setErro(null); }}
+          abrirPasta={(id) => { if (id === null && u.nome === REDE_DOCUMENTOS) setUnidade(null); setPastaId(id); setErro(null); }} voltar={so ? undefined : () => { setUnidade(null); setPastaId(null); setErro(null); }}
           novaPasta={(nome) => fazer("Criando a pasta…", async () => { await criarPasta(u.nome, nome, pastaId); await recarregar(); })}
           enviar={(f) => enviar(u, f)} ver={(a) => ver(u, a)} baixar={(a) => baixar(u, a)} apagar={(id, nome) => apagar(u, id, nome)} />
       )}
