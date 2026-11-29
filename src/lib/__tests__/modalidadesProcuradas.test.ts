@@ -80,7 +80,11 @@ describe("modalidades procuradas: termos, tabela e leitura", () => {
     expect(t.find((l) => l.id === "hyrox")!.oportunidade).toBe(false); // oferta não medida
     const texto = leituraDeModalidades({ cidade: "Cidade Grande", em: "2026-11-28T12:00:00Z", ...comVolumes() }, t).join(" ");
     expect(texto).toMatch(/^Em Cidade Grande, as modalidades mais buscadas no Google por mês são lutas \(8\.750\), pilates \(3\.800\) e cross \(3\.040\); a palavra "academia" tem 22\.200 buscas/);
-    expect(texto).toMatch(/Oportunidade: lutas e natação \/ hidroginástica têm muita procura para pouca oferta: 1\.750 buscas por mês para cada concorrente que oferece e 2\.460 buscas por mês para cada concorrente que oferece \(nenhuma oferece\)/);
+    expect(texto).toMatch(/Oportunidade: lutas e natação \/ hidroginástica têm muita procura para pouca oferta, pelo menos o dobro do comum entre as modalidades da área\. Buscas por mês para cada concorrente que oferece: 1\.750 em lutas e 2\.460 em natação \/ hidroginástica, nenhuma oferece\./);
+    expect(texto.match(/para cada concorrente que oferece/g)).toHaveLength(1); // sem a repetição (correção pedida pelo dono, 29/11/2026)
+    // uma oportunidade só: a frase curta de sempre
+    const uma = leituraDeModalidades({ cidade: "Cidade Grande", em: "2026-11-28T12:00:00Z", ...comVolumes() }, t.map((l) => ({ ...l, oportunidade: l.id === "lutas" })));
+    expect(uma.join(" ")).toMatch(/Oportunidade: lutas tem muita procura para pouca oferta: 1\.750 buscas por mês para cada concorrente que oferece, pelo menos o dobro/);
     expect(texto).toMatch(/Em alta: hyrox/);
     // com oferta parecida em todas, nenhuma se destaca
     const iguais = tabelaDeModalidades(comVolumes(), { consultadas: 80, porServico: { lutas: 30, pilates: 13, cross: 10, natacao: 8, bike: 7, danca: 4, yoga: 3, funcional: 2, coletivas: 1 } });
