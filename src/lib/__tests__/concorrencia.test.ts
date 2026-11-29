@@ -119,6 +119,14 @@ describe("concorrência: leitura semanal, guarda e quem vê", () => {
     expect(depois.anuncios.length).toBe(antes.anuncios.length - 2);
   });
 
+  it("nome da página na Meta com espaço especial ou caractere invisível continua sendo a mesma página da lista", async () => {
+    const nomeMeta = "Skyfit Academia\u00a0- DF\u200b Avenida Sul";
+    expect(anuncioDoItem(item(nomeMeta, "Pague 3 meses e treine 4."), PAGINAS_PADRAO)).toMatchObject({ praca: "df", nacional: false });
+    const { fetcher } = apifyFalsa({ itens: [item(nomeMeta, "Pague 3 meses e treine 4.")] });
+    await lerAnunciosDaSemana({ fetcher, agora: AGORA, esperar: semEspera });
+    expect((await anunciosParaTela({ fetcher, agora: AGORA })).anuncios).toHaveLength(1);
+  });
+
   it("limite do mês, robô que falhou e lista de páginas editada", async () => {
     expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ usado: 3.99 }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: false, motivo: "limite do mês da Apify" });
     expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ status: "FAILED" }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: true, estado: "falhou" });
