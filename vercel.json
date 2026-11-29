@@ -20,6 +20,10 @@
     {
       "path": "/api/despertador?rotina=academias-novas",
       "schedule": "15 11 1 * *"
+    },
+    {
+      "path": "/api/despertador?rotina=anuncios-concorrentes",
+      "schedule": "0 11 * * 2"
     }
   ],
   "rewrites": [

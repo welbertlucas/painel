@@ -4,10 +4,13 @@
 // GET /api/instagram?influenciadores=1 -> { influenciadores, perfis } (cadastro e perfil público; unidades só os seus)
 // GET /api/instagram?perfil=<@> -> foto pequena do perfil de um influenciador que a pessoa vê (JPEG)
 // POST /api/instagram { acao: "criar" | "atualizar" | "remover", ... } -> dono e Master em qualquer unidade; unidades só nas suas (ver server/influenciadores.js)
+// GET /api/instagram?concorrencia=1 -> { em, anuncios, podeEditar, paginas? } (Marketing > Concorrência: dono e Master tudo; unidades, nacional + a própria praça)
+// POST /api/instagram?concorrencia=1 { paginas } -> troca a lista de páginas monitoradas (só o dono)
 import { loadInstagram, loadMidiaInstagram } from "../server/store.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { filtrarInstagram, filtrarInfluenciadores } from "../server/visibilidade.js";
 import { tratarInfluenciadores } from "../server/influenciadores.js";
+import { ErroConcorrencia, anunciosParaTela, pracaDaUnidade, salvarPaginas } from "../server/anunciosConcorrentes.js";
 
 const TTL_MS = 10 * 60 * 1000;
 let memo = null;
@@ -22,6 +25,23 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
   const sessao = await exigirLogin(req, res);
   if (!sessao) return;
+  // Anúncios das concorrentes (Marketing > Concorrência). Também nesta rota, para não criar mais uma função na Vercel.
+  if (req.query?.concorrencia !== undefined) {
+    try {
+      const dono = sessao.papel === "dono";
+      if (req.method === "POST") {
+        if (!dono) return res.status(403).json({ error: "só o dono troca as páginas monitoradas" });
+        const corpo = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body ?? {});
+        return res.status(200).json({ paginas: await salvarPaginas(corpo.paginas) });
+      }
+      const pracas = sessao.papel === "unidades" ? [...new Set((sessao.unidades ?? []).map(pracaDaUnidade))] : null;
+      res.setHeader("Cache-Control", "private, no-store");
+      return res.status(200).json(await anunciosParaTela({ pracas, podeEditar: dono }));
+    } catch (e) {
+      if (e instanceof ErroConcorrencia) return res.status(e.status).json({ error: e.message });
+      return res.status(500).json({ error: String(e?.message ?? e) });
+    }
+  }
   // Cadastro dos influenciadores (Marketing > Influenciadores). Fica nesta rota para não criar mais uma função na Vercel.
   if (req.method === "POST" || req.query?.influenciadores !== undefined || req.query?.perfil !== undefined) return tratarInfluenciadores(req, res, sessao, filtrarInfluenciadores, { imagem: loadMidiaInstagram });
   try {

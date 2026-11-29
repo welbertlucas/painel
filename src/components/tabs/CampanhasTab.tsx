@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ConcorrenciaTab } from "@/components/tabs/ConcorrenciaTab";
 import { Abas, abaAtiva } from "@/components/Abas";
 import { SUBMENUS } from "@/components/nav";
 import { ChipMes, ChipUnidade } from "@/components/DateFilter";
@@ -38,13 +39,14 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
     anuncios: "Os anúncios que trazem contato mais barato, os horários dos contatos e as campanhas que estão veiculando. A conta Institucional fica separada das unidades",
     instagram: "Seguidores, ritmo de postagem, stories e feed do Instagram das unidades, da unidade escolhida no alto à direita (na rede, todas as contas, inclusive a Institucional)",
     influenciadores: "Os contratos dos influenciadores da rede: o @, a unidade e quanto de stories, feed e reels foi combinado por mês. Segue a unidade escolhida no alto à direita",
+    concorrencia: "O que as grandes redes estão anunciando no Facebook e no Instagram: inaugurações nas nossas praças, promoções locais com preço e campanhas nacionais. Lido toda terça",
   };
   return (
     <div className="space-y-6">
       <div className="space-y-3">
         <SectionTitle hint={dicas[aba]}>Marketing</SectionTitle>
         <Abas tela="campanhas" titulo="Marketing" abas={ABAS_MARKETING} ativa={aba} onChange={onAba} />
-        {aba !== "instagram" && aba !== "influenciadores" && <div role="group" aria-label="Filtros do tráfego pago" className="flex flex-wrap items-center gap-2">
+        {aba !== "instagram" && aba !== "influenciadores" && aba !== "concorrencia" && <div role="group" aria-label="Filtros do tráfego pago" className="flex flex-wrap items-center gap-2">
           <ChipUnidade id="trafego-unidade" value={unit} units={units} onChange={setUnit} extras={veInstitucional && <option value={INSTITUCIONAL}>Institucional (conta da rede)</option>} />
           {aba === "campanhas" && <ChipMes id="trafego-mes" rotulo="Mês do investimento" value={mes} months={meses} onChange={setMes} />}
         </div>}
@@ -63,6 +65,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
       </>}
       {aba === "instagram" && instagram}
       {aba === "influenciadores" && influenciadores}
+      {aba === "concorrencia" && <ConcorrenciaTab />}
     </div>
   );
 }
