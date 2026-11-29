@@ -1,7 +1,7 @@
 // Controles dos mapas dos estudos, no arranjo do Mapfry: busca de endereço no alto à direita, painel de camadas no alto à esquerda
 // (com a legenda da camada aberta) e barra horizontal embaixo à direita (mapa/satélite, Street View e zoom).
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, Eye, EyeOff, Layers, Ruler, Search, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, Eye, EyeOff, Layers, Ruler, Search, X } from "lucide-react";
 import { API_BASE, authFetch } from "@/lib/auth";
 import { IconeBoneco } from "@/components/estudos/StreetView";
 import { TOKEN_MAPBOX, URL_MB_CLARO_MINI, URL_MB_RUAS_MINI, URL_OSM, URL_SAT, lerCoordenadas, textoDasCoordenadas, type Fundo } from "@/components/estudos/mapaComum";
@@ -281,13 +281,20 @@ export function useAlturaAteOFim(el: React.RefObject<HTMLElement | null>, minimo
  * fica por cima dele: no canto de cima à esquerda, o cartão com a volta, o título, a troca Mapa/Estudo e as ações. O resultado do estudo
  * fica na vista "Estudo", em página normal. O mapa não é desmontado ao trocar de vista (só escondido), para não perder o que está nele.
  */
-export function TelaDeMapa({ caixaRef, altura, titulo, subtitulo, navegacao, acoes, vista, setVista, temEstudo = true, mapa, estudo, painel }: {
+export function TelaDeMapa({ caixaRef, altura, titulo, subtitulo, navegacao, acoes, vista, setVista, temEstudo = true, mapa, estudo, painel, botoesNaDireita = false, voltar }: {
   caixaRef: React.RefObject<HTMLDivElement>; altura: number | undefined;
   titulo: ReactNode; subtitulo?: ReactNode; navegacao?: ReactNode; acoes?: ReactNode;
   vista: "mapa" | "estudo"; setVista: (v: "mapa" | "estudo") => void; temEstudo?: boolean;
   mapa: ReactNode; estudo?: ReactNode;
   /** Painel de camadas (com naColuna), embaixo do cartão do título, na mesma coluna e com a mesma largura. */
   painel?: ReactNode;
+  /**
+   * Estudo de ponto (pedido do dono, 28/11/2026): à esquerda fica só o nome do estudo, em cima das camadas; a volta, a troca Mapa/Estudo e as
+   * ações vão para um cartão logo abaixo da busca de endereço, à direita (abaixo, e não ao lado, para não bater nos avisos do topo do mapa).
+   */
+  botoesNaDireita?: boolean;
+  /** Só com botoesNaDireita: botão de voltar (seta como a do Safari) no cartão do nome, à esquerda, no lugar de "Todos os estudos". */
+  voltar?: () => void;
 }) {
   const troca = temEstudo && (
     <div className="flex rounded-lg bg-muted p-0.5 text-[12px] font-medium" role="tablist" aria-label="Mapa ou estudo">
@@ -308,6 +315,40 @@ export function TelaDeMapa({ caixaRef, altura, titulo, subtitulo, navegacao, aco
       {acoes && <div className="flex flex-wrap items-center gap-1.5">{acoes}</div>}
     </div>
   );
+  if (botoesNaDireita) {
+    // nome do estudo com o botão de voltar à esquerda, separado por um traço, como o cartão do Mapfry (pedido do dono, 28/11/2026)
+    const nome = (
+      <div className="pointer-events-auto flex w-full items-center gap-2.5 rounded-xl border bg-white/95 px-2 py-2 shadow-lg backdrop-blur">
+        {voltar && <>
+          <button type="button" onClick={voltar} title="Todos os estudos" aria-label="Voltar para todos os estudos"
+            className="flex h-9 w-9 flex-none items-center justify-center rounded-lg border bg-white text-foreground/80 transition-colors hover:bg-muted hover:text-foreground">
+            <ChevronLeft className="h-5 w-5" strokeWidth={2.5} aria-hidden />
+          </button>
+          <span className="h-8 w-px flex-none bg-border" aria-hidden />
+        </>}
+        <div className="min-w-0 flex-1 pr-1">
+          {subtitulo && <p className="truncate text-[11px] leading-tight text-muted-foreground">{subtitulo}</p>}
+          <h2 className="line-clamp-2 font-display text-lg font-medium leading-tight">{titulo}</h2>
+        </div>
+      </div>
+    );
+    const botoes = (navegacao || troca || acoes) && (
+      <div className="pointer-events-auto flex w-full flex-wrap items-center gap-1.5 rounded-xl border bg-white/95 px-2.5 py-2 shadow-lg backdrop-blur">{navegacao}{troca}{acoes}</div>
+    );
+    return (
+      <div className="-mx-3 !-mt-4 sm:-mx-6 sm:!-mt-6 lg:-mx-8">
+        <div ref={caixaRef} style={{ height: altura }} className={`relative isolate min-h-[480px] overflow-hidden bg-muted ${vista === "estudo" ? "hidden" : ""}`}>
+          {mapa}
+          <div className="pointer-events-none absolute bottom-20 left-3 top-3 z-[457] flex w-64 max-w-[calc(100%-1.5rem)] flex-col gap-2">{nome}{painel}</div>
+          {/* logo abaixo da busca de endereço (h-11 no topo): a lista de endereços da busca abre por cima deste cartão */}
+          <div className="pointer-events-none absolute right-3 top-[3.75rem] z-[458] w-72 max-w-[calc(100%-1.5rem)]">{botoes}</div>
+        </div>
+        {vista === "estudo" && <div className="space-y-4 px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
+          <div className="flex flex-wrap items-start gap-3"><div className="w-72 max-w-full">{nome}</div><div className="w-auto max-w-full">{botoes}</div></div>{estudo}
+        </div>}
+      </div>
+    );
+  }
   return (
     <div className="-mx-3 !-mt-4 sm:-mx-6 sm:!-mt-6 lg:-mx-8">
       <div ref={caixaRef} style={{ height: altura }} className={`relative isolate min-h-[480px] overflow-hidden bg-muted ${vista === "estudo" ? "hidden" : ""}`}>

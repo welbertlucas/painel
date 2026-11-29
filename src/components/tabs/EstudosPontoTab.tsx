@@ -489,12 +489,12 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   };
 
   return (
-    <TelaDeMapa caixaRef={caixaMapa} altura={alturaMapa} vista={vista} setVista={setVista} temEstudo={pontos.length > 0}
+    <TelaDeMapa caixaRef={caixaMapa} altura={alturaMapa} vista={vista} setVista={setVista} temEstudo={pontos.length > 0} botoesNaDireita
       subtitulo={comparando ? `Comparando ${pontos.length} pontos` : "Estudo de ponto"}
       titulo={atual ? <NomeDoEstudo letra={letra(Math.max(0, pontos.findIndex((p) => p.id === atual.id)))} nome={atual.nome} editavel={editavel && !comparando} salvar={(n) => mudar(atual.id, { nome: n })} /> : "Novo estudo"}
-      navegacao={<Button variant="outline" size="sm" className="h-7 px-2 text-[12px]" onClick={voltar}>Todos os estudos</Button>}
+      voltar={voltar}
       acoes={<>
-        {editavel && <Button size="sm" className="h-7 px-2.5 text-[12px]" variant={adicionando ? "secondary" : "outline"} onClick={() => { setVista("mapa"); setAdicionando((a) => !a); }} aria-pressed={adicionando}>{adicionando ? "Clique no mapa…" : "Adicionar ponto"}</Button>}
+        {/* sem "Adicionar ponto" aqui: ponto novo nasce de "Novo estudo" na lista (pedido do dono, 28/11/2026) */}
         <Button size="sm" className="h-7 px-2.5 text-[12px]" onClick={exportar} disabled={gerando || carregandoCenso || !pontos.length}>{gerando ? "Gerando…" : "Exportar PDF"}</Button>
         {falhaAcademias && !pois && !buscandoAcademias && <span role="alert" className="text-[11px] font-medium text-red-700">Não consegui buscar as academias concorrentes. <button type="button" className="underline" onClick={() => { buscouAuto.current = ""; setFalhaAcademias(false); buscarAcademias().then((res) => { if (res) setPois(res); else setFalhaAcademias(true); }); }}>Tentar de novo</button></span>}
         {avisoPdf && <span role="alert" className="text-[11px] font-medium text-red-700">{avisoPdf}</span>}
@@ -562,7 +562,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
           })}
         </div>
       ) : (
-        <p className="rounded-2xl border bg-white p-5 text-sm text-muted-foreground">{editavel ? "Clique em \u201c+ Adicionar ponto\u201d e depois no mapa onde fica o imóvel. A conta aparece aqui." : "Nenhum ponto neste estudo."}</p>
+        <p className="rounded-2xl border bg-white p-5 text-sm text-muted-foreground">{editavel ? "Busque o endereço ou clique no mapa onde fica o imóvel. A conta aparece aqui." : "Nenhum ponto neste estudo."}</p>
       )}
 
       {pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoPois res={pois} aoMudar={setPois} podeBuscarPico={editavel} /></div>}
@@ -816,6 +816,12 @@ export function EstudosPontoTab() {
   const [pontos, setPontos] = useState<Ponto[]>([]);
   const [salvo, setSalvo] = useState<"" | "salvando" | "salvo" | "erro">("");
   const [visao, setVisao] = useState<Visao>({ tela: "lista" });
+  // clicar de novo em "Estudos de ponto" no menu da esquerda volta para a lista de estudos (pedido do dono, 28/11/2026)
+  useEffect(() => {
+    const aoMenu = (e: Event) => { if ((e as CustomEvent<string>).detail === "estudos-de-ponto") setVisao({ tela: "lista" }); };
+    window.addEventListener("atlas:mesmo-menu", aoMenu);
+    return () => window.removeEventListener("atlas:mesmo-menu", aoMenu);
+  }, []);
   const primeiraCarga = useRef(true);
   // mostrando os dados da última vez enquanto a resposta nova não chega: só consulta, para nenhuma mudança ser apagada pela resposta nova
   const [atualizando, setAtualizando] = useState(false);
