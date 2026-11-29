@@ -218,13 +218,14 @@ export function ListaEstudos({ dados, pontos, abrir, novo, comparar, editavel = 
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: r ? COR_PINO[r.veredito] : "#c9ced8" }} aria-hidden />
                     <p className="min-w-0 flex-1 truncate text-[13px] font-semibold">{p.nome}</p>
-                    {r && <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${PILULA_VEREDITO[r.veredito]}`}>{VEREDITO_ROTULO[r.veredito]}</span>}
+                    {r && !(semCenso && carregandoCenso) && <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${PILULA_VEREDITO[r.veredito]}`}>{VEREDITO_ROTULO[r.veredito]}</span>}
                     <input type="checkbox" checked={sel.has(p.id)} onClick={(e) => e.stopPropagation()} onChange={() => alternar(p.id)} title="Marcar para comparar no mapa" aria-label={`Selecionar ${p.nome} para comparar`} className="h-3.5 w-3.5 accent-primary" />
                   </div>
                   <p className="truncate text-[11px] text-muted-foreground">{p.endereco ? p.endereco.replace(/,\s*\d{5}(-\d{3})?/, "").replace(/,\s*Brasil$/, "") : regiao || "sem região"} · {NOME_MODELO[p.modelo]} · {p.m2.toLocaleString("pt-BR")} m²</p>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[15px] font-semibold tabular-nums">{r ? reais(r.provavel) : "—"}<span className="ml-1 text-[11px] font-normal text-muted-foreground">por mês{real != null ? ` · real ${reais(real)}` : ""}</span></span>
-                    <span className="text-[11px] tabular-nums text-muted-foreground">{p.origem?.aluguel ? `aluguel ${reais(p.origem.aluguel)} · ` : "sem aluguel · "}{r ? `payback ${meses(r.payback)}` : ""}</span>
+                    {/* fora da malha do Censo, a conta sem o Censo da cidade dá outro valor: espera ele chegar (pedido do dono, 29/11/2026) */}
+                    <span className="text-[15px] font-semibold tabular-nums">{semCenso && carregandoCenso ? <span className="text-[13px] font-normal text-muted-foreground">Calculando…</span> : r ? reais(r.provavel) : "—"}<span className="ml-1 text-[11px] font-normal text-muted-foreground">por mês{real != null ? ` · real ${reais(real)}` : ""}</span></span>
+                    <span className="text-[11px] tabular-nums text-muted-foreground">{p.origem?.aluguel ? `aluguel ${reais(p.origem.aluguel)} · ` : "sem aluguel · "}{r && !(semCenso && carregandoCenso) ? `payback ${meses(r.payback)}` : ""}</span>
                   </div>
                   {semCenso && !carregandoCenso && (
                     // sem o Censo da cidade a venda sai só do m² (dois imóveis do mesmo tamanho dão o mesmo valor): o card avisa (pedido do dono, 26/11/2026)

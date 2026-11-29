@@ -10,7 +10,8 @@ import { AvisoMesFechado } from "@/components/AvisoMesFechado";
 import { Chip, Segmentos } from "@/components/DateFilter";
 import { formatMonthLong } from "@/data/periods";
 import { dashboardData } from "@/data/dashboardData";
-import { KpiGaugeCard } from "@/components/executiva/KpiGaugeCard";
+import { FaixaKpi, type ItemKpi, rolarPara } from "@/components/FaixaKpi";
+import { AlertOctagon, AlertTriangle, Building2, Info } from "lucide-react";
 import { AcademiasNovas } from "@/components/AcademiasNovas";
 
 const SEVERIDADES = [["all", "Todas"], ["critical", "Crítico"], ["attention", "Atenção"], ["info", "Informativo"]] as const;
@@ -35,23 +36,16 @@ export function RiscosTab({ alerts: todos, evalMonth, unit = null }: { alerts: A
         {evalMonth ? <>Cada mês fechado é comparado ao anterior.</> : "Ainda não há mês fechado para avaliar."}{" "}
         Cada item separa o <b>fato</b> (calculado dos dados do EVO e da planilha) das <b>hipóteses</b> (causas a verificar — o dashboard não conhece as causas).
       </p>
-      <div className="card-surface overflow-hidden" role="group" aria-label="Alertas por severidade">
-        <div className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-3">
-          {([
-            ["critical", "Críticos", "bad"],
-            ["attention", "Atenção", "warn"],
-            ["info", "Informativos", "neutral"],
-          ] as const).map(([sv, label, tone]) => {
-            const n = count(sv);
-            const share = alerts.length ? n / alerts.length : 0;
-            return (
-              <KpiGaugeCard key={sv} title={label} value={String(n)} fill={share} marker={null} tone={tone}
-                details={[{ text: `${Math.round(share * 100)}% de ${alerts.length} ${alerts.length === 1 ? "item" : "itens"}`, tone: "neutral" }]} />
-            );
-          })}
-        </div>
-      </div>
-      <div role="group" aria-label="Filtros de alertas" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
+      {/* faixa de números no estilo do Marketing (pedido do dono, 29/11/2026): clicar filtra a lista e rola até ela */}
+      <FaixaKpi rotulo="Alertas por severidade" itens={([
+        ["critical", "Críticos", <AlertOctagon key="c" className="h-3.5 w-3.5" aria-hidden />, "Ver os críticos"],
+        ["attention", "Atenção", <AlertTriangle key="a" className="h-3.5 w-3.5" aria-hidden />, "Ver os em atenção"],
+        ["info", "Informativos", <Info key="i" className="h-3.5 w-3.5" aria-hidden />, "Ver os informativos"],
+      ] as const).map(([sv, label, icone, dica]): ItemKpi => {
+        const n = count(sv);
+        return { id: sv, rotulo: label, valor: String(n), icone, detalhe: `${alerts.length ? Math.round((n / alerts.length) * 100) : 0}% de ${alerts.length} ${alerts.length === 1 ? "item" : "itens"}`, aoClicar: () => { setSev(sv); rolarPara("riscos-lista"); }, dicaClique: dica };
+      }).concat(unit ? [] : [{ id: "unidades", rotulo: "Unidades com alerta", valor: String(new Set(alerts.filter((x) => x.unit !== "Rede").map((x) => x.unit)).size), icone: <Building2 className="h-3.5 w-3.5" aria-hidden />, detalhe: "Com ao menos um item", aoClicar: () => { setSev("all"); setModo("unidade"); rolarPara("riscos-lista"); }, dicaClique: "Ver por unidade" }])} />
+      <div id="riscos-lista" role="group" aria-label="Filtros de alertas" className="scroll-mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:gap-3">
         <div className="min-w-0 lg:w-60">
           <Chip
             id="filtro-severidade"

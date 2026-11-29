@@ -7,6 +7,8 @@ export interface UnidadeDocumentos { nome: string; pastas: Pasta[]; arquivos: Ar
 export interface Limites { arquivo: number; unidade: number; niveis: number }
 export interface DadosDocumentos { unidades: UnidadeDocumentos[]; limites: Limites; podeApagar: boolean }
 
+/** Área das pastas da tela inicial (só dono e Master; o servidor só a manda para eles). Mesmo nome de server/documentos.js. */
+export const REDE_DOCUMENTOS = "Rede";
 export const EXTENSOES = [".pdf", ".jpg", ".jpeg", ".png", ".docx", ".xlsx"];
 const MB = 1024 * 1024;
 

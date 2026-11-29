@@ -39,6 +39,20 @@ describe("documentos das unidades: servidor", () => {
     expect((await lerDocumentos(gama)).podeApagar).toBe(false);
   });
 
+  it("pastas da tela inicial (área da rede): só dono e Master veem e criam; unidade nunca", async () => {
+    expect(unidadesDosDocumentos(dono)).toContain("Rede");
+    expect(unidadesDosDocumentos(master)).toContain("Rede");
+    expect(unidadesDosDocumentos(gama)).not.toContain("Rede");
+    const pasta = await criarPasta(dono, { unidade: "Rede", nome: "Contratos da rede" });
+    await enviarArquivo(master, { unidade: "Rede", nome: "contrato.pdf", pastaId: pasta.id }, pdf());
+    expect([...memoria.keys()].some((k) => k.startsWith("documentos/rede/"))).toBe(true);
+    const daRede = (await lerDocumentos(dono)).unidades.find((u: { nome: string }) => u.nome === "Rede");
+    expect(daRede.pastas.map((p: { nome: string }) => p.nome)).toEqual(["Contratos da rede"]);
+    expect((await lerDocumentos(gama)).unidades.map((u: { nome: string }) => u.nome)).toEqual(["Gama"]);
+    await expect(criarPasta(gama, { unidade: "Rede", nome: "X" })).rejects.toMatchObject({ status: 403 });
+    await expect(baixarArquivo(gama, { unidade: "Rede", id: "x" })).rejects.toMatchObject({ status: 403 });
+  });
+
   it("quem é de uma unidade não envia, não baixa nem cria pasta em outra", async () => {
     const a = await enviarArquivo(dono, { unidade: "Ceilândia", nome: "contrato.pdf" }, pdf());
     await expect(baixarArquivo(gama, { unidade: "Ceilândia", id: a.id })).rejects.toThrow(/permissão/);
@@ -126,6 +140,15 @@ describe("documentos das unidades: tela", () => {
     expect(html).not.toContain("Apagar");
     expect(tela(true)).toContain("Apagar alvara.pdf");
     expect(renderToString(<ListaDeUnidades unidades={[unidade]} limite={dados.limites.unidade} abrir={nada} />)).toContain("Gama");
+  });
+
+  it("tela inicial: para o dono, Nova pasta e as pastas da rede antes das unidades; sem a área da rede, sem o botão", () => {
+    const rede = { nome: "Rede", usado: 0, pastas: [{ id: "r1", nome: "Contratos da rede", paiId: null, criadoPor: "A", criadoEm: "2026-11-29T12:00:00Z" }], arquivos: [] };
+    const comRede = renderToString(<ListaDeUnidades unidades={[unidade]} limite={dados.limites.unidade} abrir={() => {}} rede={rede} abrirPastaDaRede={() => {}} novaPastaDaRede={async () => true} />);
+    expect(comRede).toContain("Nova pasta");
+    expect(comRede.indexOf("Contratos da rede")).toBeLessThan(comRede.indexOf("Gama"));
+    expect(comRede).toContain("só dono e Master");
+    expect(renderToString(<ListaDeUnidades unidades={[unidade]} limite={dados.limites.unidade} abrir={() => {}} />)).not.toContain("Nova pasta");
   });
 
   it("avisa antes de enviar o que não cabe", () => {
