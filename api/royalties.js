@@ -21,6 +21,7 @@
 //     POST { acao: "fotos-rua", c } -> fotos do Street View em volta da posição, para o último slide do PDF (mesma regra de acesso dos pois).
 //     POST { acao: "pico-academias", c, raioKm, ids, iniciar?, busca? } -> horários de pico das academias (Apify, guardados 90 dias); iniciar só quem faz estudos.
 //     POST { acao: "reclamacoes-academias", c, raioKm, ids, iniciar?, busca? } -> temas das reclamações nas avaliações do Google das concorrentes (Apify + Jev, só contagens, 90 dias); iniciar só quem faz estudos.
+//     POST { acao: "academias-novas" } -> academias que apareceram no Google a até 2 km das unidades (rotina mensal); unidade vê só as próprias.
 //     POST { acao: "imoveis-aluguel", c, iniciar?, busca? } -> imóveis de 800 m² ou mais para alugar na cidade do ponto (ZAP pela Apify, guardados 30 dias); iniciar só quem faz estudos.
 //     POST { acao: "modalidades-cidade", c, iniciar?, busca? } -> buscas por mês de cada modalidade na cidade do ponto (Google Ads pela Apify, guardadas 90 dias); iniciar só quem faz estudos.
 //     POST { acao: "hyrox-academias", c, iniciar?, busca? } -> academias parceiras do Hyrox perto do ponto (buscador oficial pela Apify, guardadas 90 dias); iniciar só quem faz estudos.
@@ -43,6 +44,7 @@ import { ErroAluguel, imoveisParaAlugar } from "../server/aluguelImoveis.js";
 import { ErroModalidades, modalidadesDaCidade } from "../server/modalidadesCidade.js";
 import { ErroHyrox, hyroxPerto } from "../server/hyroxAcademias.js";
 import { ErroReclamacoes, reclamacoesDasAcademias } from "../server/reclamacoesAcademias.js";
+import { ErroAcademiasNovas, avisosDeAcademiasNovas } from "../server/academiasNovas.js";
 import { lerAlunosHex } from "../server/alunosHex.js";
 import { ErroFichas, lerFichas, salvarFicha } from "../server/fichas.js";
 import { ErroDocumentos, apagarDocumento, baixarArquivo, criarPasta, enviarArquivo, lerDocumentos } from "../server/documentos.js";
@@ -101,6 +103,10 @@ async function estudos(req, res, sessao) {
     if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
     if (c.iniciar && !podeEditar(sessao)) return res.status(403).json({ error: "só quem faz estudos de ponto pode buscar as academias Hyrox" });
     return res.status(200).json(await hyroxPerto(c));
+  }
+  // Academias novas perto das unidades (tela de Alertas): todos os perfis veem; quem tem acesso por unidade, só as próprias
+  if (c.acao === "academias-novas") {
+    return res.status(200).json(await avisosDeAcademiasNovas({ unidadesPermitidas: modoDe(sessao) === "unidade" ? (sessao.unidades ?? []) : null }));
   }
   if (c.acao === "endereco-posicao") {
     if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
@@ -340,7 +346,7 @@ export default async function handler(req, res) {
     if (!dados) return res.status(200).json({ disponivel: false });
     return res.status(200).json({ disponivel: true, ...dados });
   } catch (e) {
-    if (e instanceof ErroQualidade || e instanceof ErroEscalas || e instanceof ErroObras || e instanceof ErroFichas || e instanceof ErroDocumentos || e instanceof ErroEstudos || e instanceof ErroPois || e instanceof ErroServicos || e instanceof ErroPico || e instanceof ErroAluguel || e instanceof ErroModalidades || e instanceof ErroHyrox || e instanceof ErroReclamacoes || e instanceof ErroDeslocamento || e instanceof ErroFotosRua || e instanceof ErroCensoMun || e instanceof ErroCensoPedido) return res.status(e.status).json({ error: e.message });
+    if (e instanceof ErroQualidade || e instanceof ErroEscalas || e instanceof ErroObras || e instanceof ErroFichas || e instanceof ErroDocumentos || e instanceof ErroEstudos || e instanceof ErroPois || e instanceof ErroServicos || e instanceof ErroPico || e instanceof ErroAluguel || e instanceof ErroModalidades || e instanceof ErroHyrox || e instanceof ErroReclamacoes || e instanceof ErroAcademiasNovas || e instanceof ErroDeslocamento || e instanceof ErroFotosRua || e instanceof ErroCensoMun || e instanceof ErroCensoPedido) return res.status(e.status).json({ error: e.message });
     return res.status(503).json({ error: `não consegui ler ${modulo === "juridico" ? "o jurídico" : modulo === "qualidade" ? "a qualidade" : modulo === "estudos" ? "os estudos de ponto" : modulo === "escalas" ? "as escalas" : modulo === "obras" ? "as obras" : modulo === "fichas" ? "as fichas das unidades" : modulo === "documentos" ? "os documentos" : "os royalties"} agora` });
   }
 }
