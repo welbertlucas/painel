@@ -19,6 +19,7 @@ import { SecaoAluguel, aluguelGuardado } from "@/components/estudos/aluguel";
 import { rankingDeImoveis } from "@/lib/aluguelImoveis";
 import { SecaoModalidades, hyroxGuardado, modalidadesGuardadas, ofertaDasConcorrentes, ofertaHyroxDaArea } from "@/components/estudos/modalidades";
 import { leituraHyrox } from "@/lib/hyroxAcademias";
+import { SecaoReclamacoes, reclamacoesGuardadas } from "@/components/estudos/reclamacoes";
 import { tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
 import { MapaRede } from "@/components/estudos/MapaRede";
 import { MapaUnidade } from "@/components/estudos/MapaUnidade";
@@ -478,6 +479,8 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       setLente(lenteAntes);
       // horário de pico das concorrentes: só o que já foi buscado (sem custo); vai para a página "Quando as Concorrentes Lotam"
       const picos = atual && area10 ? await picosGuardados(poisUso) : null;
+      // reclamações nas avaliações das concorrentes do top 10: só o já buscado (sem custo); vai para a página "O que os Alunos Reclamam"
+      const reclamacoes = atual && area10 ? await reclamacoesGuardadas(poisUso) : null;
       // imóveis para alugar na área: só o que já foi buscado (sem custo); vai para a página "Aluguéis Próximos"
       const respAluguel = atual && area10 ? await aluguelGuardado(atual.c) : null;
       // modalidades procuradas na cidade: só o já buscado (sem custo), com a oferta das concorrentes da área
@@ -498,7 +501,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const enderecosSugestoes = sugestoes?.sugestoes.length ? await Promise.all(sugestoes.sugestoes.map((sg) => enderecoDaPosicao(sg.c))) : [];
       await gerarPdfDoEstudo(comFotosDaRegiao(montarPdfPonto({
         premissas: dados.premissas!, minutos: MINUTOS_PADRAO, temArea: !!area10, atualId: atual?.id ?? null, mercado, semCenso, fatorPadrao: !!atual && !semCenso && usaFatorPadrao(atual.c),
-        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, modalidades,
+        fotoCaptacao: fotoCap, fotoRede, fotoSugestoes, sugestoes, enderecosSugestoes, comparacao: { foto: fotoGeral }, itensImovel: ITENS, aluguel, modalidades, reclamacoes,
         populacao: pop && moradores10 != null ? { ...pop, moradores: moradores10 } : null,
         ticket: ex?.ticket ?? null, alunos: ex?.alunos ?? null, vagas: ex?.vagas ?? null,
         faixaFatia, freios, alunosRede,
@@ -596,6 +599,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
 
       {pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoPois res={pois} aoMudar={setPois} podeBuscarPico={editavel} modoServicos={editavel ? "auto" : "leitura"} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoModalidades c={atual.c} pois={pois} podeBuscar={editavel} /></div>}
+      {atual && pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoReclamacoes pois={pois} podeBuscar={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoSugestoes res={sugestoes} tipo="ponto" nome={atual.nome} aoEstudar={editavel ? estudarSugestao : undefined} /></div>}
 
       {/* estudo do ponto escolhido, no padrão do estudo de geomarketing */}
