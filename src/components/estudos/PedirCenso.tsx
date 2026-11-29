@@ -40,7 +40,9 @@ export function andamentoDoPedido(desde: number, agora: number) {
   return { min: Math.floor(min), parte: Math.min(0.95, min / ESTIMATIVA_MIN), previsto: desde + ESTIMATIVA_MIN * 60_000, atrasado: min > ESTIMATIVA_MIN };
 }
 
-export function PedirCenso({ c, aoChegar }: { c: [number, number]; /** Busca o Censo de novo (já deve ter chegado). */ aoChegar: () => void }) {
+export function PedirCenso({ c, aoChegar, automatico = false, compacto = false }: { c: [number, number]; /** Busca o Censo de novo (já deve ter chegado). */ aoChegar: () => void;
+  /** Pede sozinho ao abrir (pedido do dono, 29/11/2026): quem faz estudos não precisa clicar; o servidor não repete o pedido da mesma área. */ automatico?: boolean;
+  /** Uma linha só, para o aviso escuro em cima do mapa. */ compacto?: boolean }) {
   const [fase, setFase] = useState<"ocioso" | "enviando" | "aguardando" | "desistiu">(() => (pedidoEmAndamento(c) ? "aguardando" : "ocioso"));
   const [erro, setErro] = useState("");
   const desde = useRef(pedidoEmAndamento(c) ?? 0);
@@ -68,6 +70,28 @@ export function PedirCenso({ c, aoChegar }: { c: [number, number]; /** Busca o C
       desde.current = em; gravarPedido(c, em); setFase("aguardando");
     } catch (e) { setErro((e as Error).message); setFase("ocioso"); }
   };
+  // automático: pede uma vez ao abrir (não pede de novo depois de "desistiu": aí fica o botão)
+  const pediuSozinho = useRef("");
+  useEffect(() => {
+    const k = `${c[0].toFixed(4)},${c[1].toFixed(4)}`;
+    if (!automatico || fase !== "ocioso" || pediuSozinho.current === k) return;
+    pediuSozinho.current = k;
+    void pedir();
+  }, [automatico, c[0], c[1]]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (compacto) {
+    if (fase === "aguardando") {
+      const a = andamentoDoPedido(desde.current, Math.max(agora, desde.current));
+      return <span role="status">Baixando o Censo desta cidade: {a.atrasado ? `${a.min} min, passando do normal` : `${a.min} de cerca de ${ESTIMATIVA_MIN} min (previsto para umas ${hora(a.previsto)})`}. O estudo se completa sozinho quando chegar.</span>;
+    }
+    if (fase === "enviando") return <span role="status">Pedindo o Censo desta cidade…</span>;
+    return (
+      <span className="flex flex-wrap items-center justify-center gap-2">
+        <span>{fase === "desistiu" ? "O Censo desta cidade ainda não chegou: pode ter dado problema na rotina." : "Sem dados do Censo nesta região: as camadas de população, renda, idade e consumo ficam vazias."}</span>
+        <Button size="sm" variant="secondary" className="h-7 px-2.5 text-[12px]" onClick={pedir}>{fase === "desistiu" ? "Pedir de novo" : "Buscar o Censo desta cidade"}</Button>
+        {erro && <span className="text-red-300">{erro}</span>}
+      </span>
+    );
+  }
   if (fase === "aguardando") {
     const a = andamentoDoPedido(desde.current, Math.max(agora, desde.current));
     return (

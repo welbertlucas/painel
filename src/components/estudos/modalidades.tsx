@@ -1,21 +1,16 @@
 // Seção "Modalidades procuradas" do estudo de ponto: buscas por mês de cada modalidade na cidade, ao lado da oferta das concorrentes da área.
 // Preenche sozinha quando quem faz estudos abre o estudo e a cidade não tem busca dos últimos 90 dias; quem só consulta vê o já buscado.
 // Pedido do dono, 28/11/2026.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dumbbell } from "lucide-react";
-import { API_BASE, authFetch } from "@/lib/auth";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import { MAX_SERVICOS, type ResultadoPois } from "@/components/estudos/pois";
 import { resumoServicos } from "@/lib/servicosAcademias";
 import { NOTA_MODALIDADES, type RespostaModalidades, leituraDeModalidades, tabelaDeModalidades } from "@/lib/modalidadesProcuradas";
 import { NOTA_HYROX, type RespostaHyrox, leituraHyrox, ofertaHyrox } from "@/lib/hyroxAcademias";
 
-const postEstudos = async <T = RespostaModalidades,>(corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as T;
-};
+const postEstudos = async <T = RespostaModalidades,>(corpo: object) => postEstudosComFila<T>(corpo);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Modalidades já guardadas da cidade do ponto (para o PDF): só lê, nunca dispara busca na Apify. */

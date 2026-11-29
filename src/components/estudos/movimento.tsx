@@ -1,19 +1,14 @@
 // Seção "Movimento da região" do estudo de ponto: horário de pico de shoppings, supermercados e terminais perto do ponto, ao lado do pico
 // das concorrentes. Busca sozinha para quem faz estudos (uma vez por ponto); quem só consulta vê o já buscado. Pedido do dono, 29/11/2026.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity } from "lucide-react";
-import { API_BASE, authFetch } from "@/lib/auth";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import { picosGuardados, type ResultadoPois } from "@/components/estudos/pois";
 import { HORAS_QUADRO, NOME_DIA, ORDEM_DIAS, type PicoAcademia, linhaPico, quadroDaArea, temCurva } from "@/lib/picoAcademias";
 import { NOTA_MOVIMENTO, ROTULO_TIPO_MOVIMENTO, type RespostaMovimento, leituraDoMovimento, quadroDoMovimento } from "@/lib/movimentoRegiao";
 
-const postEstudos = async (corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as RespostaMovimento;
-};
+const postEstudos = async (corpo: object) => postEstudosComFila<RespostaMovimento>(corpo);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Movimento já guardado da área (para o PDF): só lê, nunca dispara busca. */

@@ -1,19 +1,14 @@
 // Seção "Lançamentos perto do ponto" do estudo de ponto: preenche sozinha (como os aluguéis) quando quem faz estudos abre o estudo e a cidade
 // não tem busca dos últimos 30 dias; quem só consulta vê o que já foi buscado. Pedido do dono, 29/11/2026.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { API_BASE, authFetch } from "@/lib/auth";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import { dentroDaArea, type Geometria } from "@/lib/estudoPonto";
 import { NOTA_LANCAMENTOS, type RespostaLancamentos, lancamentosNaArea, precoCurto, resumoDosLancamentos } from "@/lib/lancamentosImoveis";
 
-const postEstudos = async (corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as RespostaLancamentos;
-};
+const postEstudos = async (corpo: object) => postEstudosComFila<RespostaLancamentos>(corpo);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Lançamentos já guardados da cidade do ponto (para o PDF): só lê, nunca dispara busca na Apify. */

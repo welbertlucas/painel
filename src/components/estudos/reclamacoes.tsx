@@ -1,18 +1,13 @@
 // Seção "O que os alunos reclamam" do estudo de ponto: temas das reclamações nas avaliações do Google das concorrentes do top 10.
 // Busca sozinha para quem faz estudos (uma vez por área aberta); quem só consulta vê o já buscado. Pedido do dono, 29/11/2026.
+import { postEstudosComFila } from "@/lib/estudosApi";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MessageSquareWarning } from "lucide-react";
-import { API_BASE, authFetch } from "@/lib/auth";
 import { Nota, Secao } from "@/components/estudos/blocos";
 import type { ResultadoPois } from "@/components/estudos/pois";
 import { NOTA_RECLAMACOES, type RespostaReclamacoes, alvoDasReclamacoes, leituraDasReclamacoes, queixasDaAcademia, temasDaArea } from "@/lib/reclamacoesAcademias";
 
-const postEstudos = async (corpo: object) => {
-  const r = await authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error ?? "Não consegui buscar agora.");
-  return j as RespostaReclamacoes;
-};
+const postEstudos = async (corpo: object) => postEstudosComFila<RespostaReclamacoes>(corpo);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const pedidoDe = (pois: ResultadoPois) => ({ acao: "reclamacoes-academias", c: pois.c, raioKm: pois.raioKm, ids: alvoDasReclamacoes(pois.lugares).map((l) => l.id!) });
 
