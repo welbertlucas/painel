@@ -11,6 +11,7 @@ on:
       - Atualizar campanhas do Meta
       - Atualizar Instagram das unidades
       - Atualizar jurídico
+      - Preço das concorrentes (estudos de ponto)
       - Deploy para GitHub Pages
     types: [completed]
 
