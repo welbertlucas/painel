@@ -71,7 +71,7 @@ describe("despertador da Vercel (api/despertador)", () => {
 
   it("vercel.json agenda as rotinas nos horários de Brasília (UTC-3)", () => {
     const porRotina = Object.fromEntries(vercel.crons.map((c: { path: string; schedule: string }) => [new URL(c.path, "http://x").searchParams.get("rotina"), c.schedule]));
-    expect(porRotina).toEqual({ "evo-sync": "37 3 * * *", "meta-sync": "30 9 * * *", "resumo-diario": "47 9 * * *", "backup-usuarios": "20 6 * * *", "academias-novas": "15 11 1 * *", "anuncios-concorrentes": "0 11 * * 2" }); // academias novas: dia 1º, 08h15 de Brasília
+    expect(porRotina).toEqual({ "evo-sync": "37 3 * * *", "meta-sync": "30 9 * * *", "resumo-diario": "47 9 * * *", "backup-usuarios": "20 6 * * *", "academias-novas": "15 11 1 * *", "anuncios-concorrentes": "0 11 * * 2", "instagram-concorrentes": "30 11 * * 2" }); // academias novas: dia 1º, 08h15 de Brasília
   });
 });
 

@@ -4,13 +4,14 @@
 // GET /api/instagram?influenciadores=1 -> { influenciadores, perfis } (cadastro e perfil público; unidades só os seus)
 // GET /api/instagram?perfil=<@> -> foto pequena do perfil de um influenciador que a pessoa vê (JPEG)
 // POST /api/instagram { acao: "criar" | "atualizar" | "remover", ... } -> dono e Master em qualquer unidade; unidades só nas suas (ver server/influenciadores.js)
-// GET /api/instagram?concorrencia=1 -> { em, anuncios, podeEditar, paginas? } (Marketing > Concorrência: dono e Master tudo; unidades, nacional + a própria praça)
+// GET /api/instagram?concorrencia=1 -> { em, anuncios, podeEditar, paginas?, instagram: { em, anteriorEm, perfis } } (Marketing > Concorrência: dono e Master tudo; unidades, nacional + a própria praça)
 // POST /api/instagram?concorrencia=1 { paginas } -> troca a lista de páginas monitoradas (só o dono)
 import { loadInstagram, loadMidiaInstagram } from "../server/store.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { filtrarInstagram, filtrarInfluenciadores } from "../server/visibilidade.js";
 import { tratarInfluenciadores } from "../server/influenciadores.js";
 import { ErroConcorrencia, anunciosParaTela, pracaDaUnidade, salvarPaginas } from "../server/anunciosConcorrentes.js";
+import { instagramParaTela } from "../server/instagramConcorrentes.js";
 
 const TTL_MS = 10 * 60 * 1000;
 let memo = null;
@@ -36,7 +37,9 @@ export default async function handler(req, res) {
       }
       const pracas = sessao.papel === "unidades" ? [...new Set((sessao.unidades ?? []).map(pracaDaUnidade))] : null;
       res.setHeader("Cache-Control", "private, no-store");
-      return res.status(200).json(await anunciosParaTela({ pracas, podeEditar: dono }));
+      // Instagram das concorrentes (pedido do dono, 30/11/2026): se falhar, os anúncios aparecem do mesmo jeito
+      const [anuncios, instagram] = await Promise.all([anunciosParaTela({ pracas, podeEditar: dono }), instagramParaTela({ pracas }).catch(() => null)]);
+      return res.status(200).json({ ...anuncios, instagram });
     } catch (e) {
       if (e instanceof ErroConcorrencia) return res.status(e.status).json({ error: e.message });
       return res.status(500).json({ error: String(e?.message ?? e) });

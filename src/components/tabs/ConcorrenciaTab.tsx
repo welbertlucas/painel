@@ -2,6 +2,7 @@
 // Layout no estilo da aba Instagram (pedido do dono, 29/11/2026): faixa de números, um cartão por rede, preço de entrada e tipo de oferta,
 // anúncios em destaque. Tudo leva ao anúncio original na Biblioteca. Dono e Master veem tudo; unidades, as campanhas nacionais e a
 // própria praça. Só o dono troca a lista de páginas monitoradas.
+// Seção "No Instagram" (pedido do dono, 30/11/2026): perfis públicos das redes, em components/ConcorrenciaInstagram.tsx.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ExternalLink, Flag, Megaphone, Plus, Sparkles, Store, Tag, X } from "lucide-react";
 import { API_BASE, authFetch } from "@/lib/auth";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import { FaixaKpi, type ItemKpi, rolarPara } from "@/components/FaixaKpi";
 import { cn } from "@/lib/utils";
+import { ConcorrenciaInstagram } from "@/components/ConcorrenciaInstagram";
 import {
   type AnuncioConcorrente, type CartaoConcorrente, type OrdemConcorrentes, type PaginaMonitorada, type Praca, type RespostaConcorrencia, type TipoOferta,
   ROTULO_OFERTA, ROTULO_ORDEM_CONCORRENTES, ROTULO_PRACA, anunciosEmDestaque, cartoesDaConcorrencia, filtrarAnuncios, linkDaPagina, linkDoAnuncio,
@@ -299,8 +301,10 @@ export function ConcorrenciaTab() {
           </section>)}
       </>}
 
+      <ConcorrenciaInstagram dados={res.instagram} praca={praca} />
+
       {res.podeEditar && res.paginas && <EditarPaginas paginas={res.paginas} salvar={salvar} />}
-      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre a Biblioteca de Anúncios da Meta, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. Fonte: Biblioteca de Anúncios da Meta.</p>
+      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre a Biblioteca de Anúncios da Meta, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. Fonte: Biblioteca de Anúncios da Meta. No Instagram, só o que o perfil mostra a qualquer visitante (seguidores, legendas e totais de curtidas e comentários dos posts recentes); nada de quem curtiu ou comentou.</p>
     </div>
   );
 }
