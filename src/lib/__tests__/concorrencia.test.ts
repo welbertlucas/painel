@@ -141,7 +141,7 @@ describe("concorrência: leitura semanal, guarda e quem vê", () => {
   });
 
   it("limite do mês, robô que falhou e lista de páginas editada", async () => {
-    expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ usado: 3.99 }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: false, motivo: "limite do mês da Apify" });
+    expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ usado: 3.99 }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: false, motivo: "limite de buscas do mês" });
     expect(await lerAnunciosDaSemana({ fetcher: apifyFalsa({ status: "FAILED" }).fetcher, agora: AGORA, esperar: semEspera })).toMatchObject({ rodou: true, estado: "falhou" });
     expect(await concluirLeitura({ fetcher: apifyFalsa().fetcher, agora: AGORA })).toEqual({ estado: "nenhuma" });
     expect(await salvarPaginas([{ nome: "Bluefit", praca: "nacional" }, { nome: "bluefit", praca: "nacional" }, { nome: "Nova Página", praca: "goiania" }])).toEqual([{ nome: "Bluefit", praca: "nacional" }, { nome: "Nova Página", praca: "goiania" }]);

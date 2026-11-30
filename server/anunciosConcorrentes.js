@@ -126,7 +126,7 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
     method: metodo, headers: { Authorization: `Bearer ${token}`, ...(corpo ? { "Content-Type": "application/json" } : {}) }, ...(corpo ? { body: JSON.stringify(corpo) } : {}),
   });
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j) throw new ErroConcorrencia(`A Apify não respondeu agora (erro ${r.status}).`, 502);
+  if (!r.ok || !j) throw new ErroConcorrencia(`O serviço de busca não respondeu agora (erro ${r.status}).`, 502);
   return j;
 }
 export const entradaDoRoboAnuncios = (paginas) => ({
@@ -156,10 +156,10 @@ export async function lerAnunciosDaSemana({ fetcher = fetch, agora = Date.now(),
   if (!forcar && ultima?.em && agora - Date.parse(ultima.em) < 6 * 864e5) return { rodou: false, motivo: "já lida esta semana" };
   const token = chaveApify();
   const { folga } = await folgaDoMes({ token, fetcher });
-  if (folga < CUSTO_MAX) return { rodou: false, motivo: "limite do mês da Apify" };
+  if (folga < CUSTO_MAX) return { rodou: false, motivo: "limite de buscas do mês" };
   const paginas = await paginasMonitoradas();
   const run = (await apify(`/acts/${ROBO_ANUNCIOS}/runs?maxTotalChargeUsd=1&timeout=300`, { token, fetcher, metodo: "POST", corpo: entradaDoRoboAnuncios(paginas) })).data;
-  if (!run?.id) throw new ErroConcorrencia("A Apify não começou a leitura agora.", 502);
+  if (!run?.id) throw new ErroConcorrencia("A leitura não começou agora.", 502);
   await gravarJson(CAMINHO_ANDAMENTO, { em: new Date(agora).toISOString(), busca: run.id, paginas });
   for (let i = 0; i < 10; i++) {
     await esperar(5000);

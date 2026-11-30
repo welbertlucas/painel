@@ -300,7 +300,7 @@ export function ConcorrenciaTab() {
       </>}
 
       {res.podeEditar && res.paginas && <EditarPaginas paginas={res.paginas} salvar={salvar} />}
-      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre a Biblioteca de Anúncios da Meta, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. Fonte: Biblioteca de Anúncios da Meta, lida pela Apify.</p>
+      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre a Biblioteca de Anúncios da Meta, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. Fonte: Biblioteca de Anúncios da Meta.</p>
     </div>
   );
 }
