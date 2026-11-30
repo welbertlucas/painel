@@ -4,7 +4,7 @@ import { createElement } from "react";
 // @ts-expect-error módulos JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulos JS do servidor
-import { PAGINAS_PADRAO, anuncioDoItem, ehInauguracao, anunciosParaTela, concluirLeitura, entradaDoRoboAnuncios, juntarRepetidos, lerAnunciosDaSemana, pracaDaUnidade, pracaDoTexto, precosDoTexto, salvarPaginas } from "../../../server/anunciosConcorrentes.js";
+import { CAMPOS_DO_ROBO, PAGINAS_PADRAO, anuncioDoItem, completarCodigos, ehInauguracao, anunciosParaTela, concluirLeitura, entradaDoRoboAnuncios, juntarRepetidos, lerAnunciosDaSemana, pracaDaUnidade, pracaDoTexto, precosDoTexto, salvarPaginas } from "../../../server/anunciosConcorrentes.js";
 import { blocosDaConcorrencia, pedacosComPreco } from "@/lib/concorrencia";
 
 // Textos dos anúncios INVENTADOS (os nomes das redes e páginas são públicos). A Apify é simulada.
@@ -85,7 +85,11 @@ describe("concorrência: leitura semanal, guarda e quem vê", () => {
       if (url.endsWith("/users/me/limits")) return ok({ data: { limits: { maxMonthlyUsageUsd: 5 }, current: { monthlyUsageUsd: usado }, monthlyUsageCycle: { endAt: "2026-12-31T23:59:59.999Z" } } });
       if (url.includes("/acts/jmlp~meta-ad-library-scraper/runs")) return ok({ data: { id: "RunAnuncios1" } });
       if (url.includes("/actor-runs/RunAnuncios1")) return ok({ data: { status, defaultDatasetId: "DadosAnuncios", usageTotalUsd: 0.02 } });
-      if (url.includes("/datasets/DadosAnuncios/items")) return ok(itens);
+      // como a Apify de verdade: só devolve os campos pedidos (o teste antigo devolvia tudo e deixou passar a falta do número do anúncio)
+      if (url.includes("/datasets/DadosAnuncios/items")) {
+        const campos = new URL(url).searchParams.get("fields")?.split(",");
+        return ok(campos ? itens.map((it: any) => Object.fromEntries(Object.entries(it).filter(([k]) => campos.includes(k)))) : itens);
+      }
       return { ok: false, status: 404, json: async () => ({}) };
     };
     return { fetcher, pedidos };
@@ -108,6 +112,35 @@ describe("concorrência: leitura semanal, guarda e quem vê", () => {
     expect(t2.anuncios.filter((a: any) => a.novo).map((a: any) => a.pagina)).toEqual(["Skyfit Academia - Egas"]);
     expect([...mem.m.keys()].filter((k) => k.startsWith("marketing/concorrencia/semana-"))).toHaveLength(2);
     expect(JSON.stringify([...mem.m.values()])).not.toMatch(/reach_estimate|page_profile/);
+  });
+
+  it("guarda o número do anúncio e da página (a tela monta o link 'Ver o anúncio original')", async () => {
+    expect(CAMPOS_DO_ROBO.split(",")).toEqual(expect.arrayContaining(["ad_archive_id", "page_id"]));
+    const comNumero = ITENS.map((it, i) => ({ ...it, ad_archive_id: String(1000000000 + i), page_id: "2000000000" }));
+    const { fetcher } = apifyFalsa({ itens: comNumero });
+    await lerAnunciosDaSemana({ fetcher, agora: AGORA, esperar: semEspera });
+    const t = await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(t.anuncios.every((a: any) => /^\d+$/.test(a.id) && a.paginaId === "2000000000")).toBe(true);
+  });
+
+  it("leitura guardada antes da correção ganha os números uma vez só, lendo de novo o resultado do robô (sem rodar o robô)", async () => {
+    const semNumero = juntarRepetidos(ITENS.map((it) => anuncioDoItem(it, PAGINAS_PADRAO)).filter(Boolean)).map((a: any) => ({ ...a, id: null, paginaId: null, novo: false }));
+    const em = new Date(AGORA - 864e5).toISOString();
+    mem.m.set("marketing/concorrencia/ultima.json", { em, anuncios: semNumero });
+    mem.m.set("marketing/concorrencia/andamento.json", { em, busca: "RunAnuncios1", paginas: PAGINAS_PADRAO, terminada: true, estado: "pronta" });
+    const comNumero = ITENS.map((it, i) => ({ ...it, ad_archive_id: String(1000000000 + i), page_id: "2000000000" }));
+    const { fetcher, pedidos } = apifyFalsa({ itens: comNumero });
+    const t = await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(t.anuncios.every((a: any) => a.id)).toBe(true);
+    expect(pedidos.some((p) => p.url.includes("/runs?"))).toBe(false); // não disparou o robô (só leu o resultado guardado, sem custo)
+    const n = pedidos.length;
+    await anunciosParaTela({ fetcher, agora: AGORA });
+    expect(pedidos.length).toBe(n); // segunda abertura: nada mais na Apify
+    expect((mem.m.get("marketing/concorrencia/andamento.json") as any)).toMatchObject({ codigos: true, codigosCompletados: 5 });
+    // anúncio que já tem número fica como está; texto que não está no resultado fica sem
+    const { anuncios, completados } = completarCodigos([{ ...semNumero[0], id: "999999999" }, { ...semNumero[1], texto: "outro texto" }], comNumero, PAGINAS_PADRAO);
+    expect(completados).toBe(0);
+    expect(anuncios.map((a: any) => a.id)).toEqual(["999999999", null]);
   });
 
   it("unidade vê o nacional e a própria praça; só o dono recebe a lista de páginas", async () => {

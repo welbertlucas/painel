@@ -47,11 +47,14 @@ function CartaoAnuncio({ a, mostrarPagina = true }: { a: AnuncioConcorrente; mos
   const longo = a.texto.length > 260;
   const texto = aberto || !longo ? a.texto : `${a.texto.slice(0, 260)}…`;
   const preco = menorPrecoDoAnuncio(a);
+  const link = linkDoAnuncio(a.id);
   return (
     <li className="card-surface flex min-w-0 flex-col gap-2 p-4 text-[12.5px]">
       <div className="flex flex-wrap items-center gap-1.5"><EtiquetasOferta a={a} /><span className="rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-muted-foreground">{ROTULO_PRACA[a.praca]}</span>{a.novo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-medium text-primary">Novo na semana</span>}</div>
       <div className="min-w-0">
-        {mostrarPagina && <p className="truncate text-sm font-semibold text-foreground">{a.pagina}</p>}
+        {mostrarPagina && (link
+          ? <a href={link} target="_blank" rel="noopener noreferrer" title="Abrir o anúncio na Biblioteca de Anúncios da Meta" className="block truncate text-sm font-semibold text-foreground underline-offset-2 hover:underline">{a.pagina}</a>
+          : <p className="truncate text-sm font-semibold text-foreground">{a.pagina}</p>)}
         <p className="text-[11px] text-muted-foreground">{a.desde ? `No ar desde ${dataCurta(a.desde)}` : ""}{a.versoes > 1 ? ` · ${a.versoes} versões` : ""}</p>
       </div>
       {preco != null && <p className="font-display text-2xl font-semibold leading-none tabular-nums text-destructive">{reais(preco)}</p>}
@@ -59,7 +62,7 @@ function CartaoAnuncio({ a, mostrarPagina = true }: { a: AnuncioConcorrente; mos
       <p className="whitespace-pre-line text-foreground/90">{pedacosComPreco(texto).map((p, i) => (p.preco ? <mark key={i} className="rounded bg-warning/15 px-0.5 font-semibold text-foreground">{p.t}</mark> : <span key={i}>{p.t}</span>))}</p>
       <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-1">
         {longo && <button type="button" onClick={() => setAberto((x) => !x)} className="text-[11.5px] font-medium underline underline-offset-2">{aberto ? "Mostrar menos" : "Ler tudo"}</button>}
-        <LinkBiblioteca href={linkDoAnuncio(a.id)}>Ver o anúncio original</LinkBiblioteca>
+        <LinkBiblioteca href={link}>Ver o anúncio original</LinkBiblioteca>
       </div>
     </li>
   );
