@@ -42,7 +42,6 @@ export function ListaDeUnidades({ unidades, limite, abrir, rede, abrirPastaDaRed
       {rede && novaPastaDaRede && (
         <div className="flex flex-wrap items-center gap-2">
           <BotaoNovaPasta criar={novaPastaDaRede} desativado={Boolean(ocupado)} />
-          <span className="text-xs text-muted-foreground">As pastas criadas aqui ficam fora das unidades e só o dono e o Master veem (por exemplo, Contratos da rede).</span>
         </div>
       )}
       {ocupado && <p role="status" className="text-sm text-muted-foreground">{ocupado}</p>}
