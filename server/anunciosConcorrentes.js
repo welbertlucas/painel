@@ -134,6 +134,46 @@ export const entradaDoRoboAnuncios = (paginas) => ({
   maxAds: MAX_ANUNCIOS, maxAdsPerTarget: POR_PAGINA, keywordFallback: false,
 });
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Campos pedidos ao resultado do robô. ad_archive_id e page_id são os números do anúncio e da página na Biblioteca de Anúncios: sem eles a tela
+ *  não monta o link "Ver o anúncio original" (ficaram de fora até 30/11/2026). */
+export const CAMPOS_DO_ROBO = "page_name,input,start_date,snapshot,ad_archive_id,page_id";
+
+/** Põe o número do anúncio e da página nos anúncios guardados sem eles, juntando pelo mesmo texto (as versões repetidas viram um anúncio só). */
+export function completarCodigos(anuncios, itens, paginas) {
+  const porChave = new Map();
+  for (const it of Array.isArray(itens) ? itens : []) {
+    const a = anuncioDoItem(it, paginas);
+    if (a?.id && !porChave.has(chaveDoAnuncio(a))) porChave.set(chaveDoAnuncio(a), a);
+  }
+  let completados = 0;
+  const lista = (anuncios ?? []).map((a) => {
+    if (a.id) return a;
+    const achado = porChave.get(chaveDoAnuncio(a));
+    if (!achado) return a;
+    completados++;
+    return { ...a, id: achado.id, paginaId: a.paginaId ?? achado.paginaId };
+  });
+  return { anuncios: lista, completados };
+}
+/**
+ * Uma vez só: a leitura guardada antes da correção não tem os números dos anúncios. O resultado do robô fica 7 dias na Apify e lê-lo não custa
+ * nada, então a primeira abertura da tela busca de novo só esses dois campos e completa a última leitura (e a da semana).
+ */
+async function recuperarCodigos({ fetcher, agora }) {
+  const andamento = await lerJson(CAMINHO_ANDAMENTO);
+  if (!andamento?.busca || andamento.estado !== "pronta" || andamento.codigos || agora - Date.parse(andamento.em) > 6 * 864e5) return;
+  const ultima = await lerJson(CAMINHO_ULTIMA);
+  if (!ultima?.anuncios?.some((a) => !a.id)) { await gravarJson(CAMINHO_ANDAMENTO, { ...andamento, codigos: true }); return; }
+  const token = chaveApify();
+  const run = (await apify(`/actor-runs/${andamento.busca}`, { token, fetcher })).data ?? {};
+  if (!run.defaultDatasetId) return;
+  const itens = await apify(`/datasets/${run.defaultDatasetId}/items?clean=true&fields=${CAMPOS_DO_ROBO}`, { token, fetcher });
+  const { anuncios, completados } = completarCodigos(ultima.anuncios, itens, andamento.paginas ?? (await paginasMonitoradas()));
+  const nova = { ...ultima, anuncios };
+  await gravarJson(CAMINHO_ULTIMA, nova);
+  if (ultima.em) await gravarJson(caminhoSemana(ultima.em.slice(0, 10)), nova);
+  await gravarJson(CAMINHO_ANDAMENTO, { ...andamento, codigos: true, codigosCompletados: completados });
+}
 
 /** Guarda o resultado de uma leitura terminada: a semana e a "última", marcando o que é novo em relação à semana anterior. */
 async function guardarLeitura(itens, paginas, agora) {
@@ -181,9 +221,9 @@ export async function concluirLeitura({ fetcher = fetch, agora = Date.now() } = 
     return { estado: "falhou" };
   }
   if (run.status !== "SUCCEEDED") { await gravarJson(CAMINHO_ANDAMENTO, { ...andamento, terminada: true, estado: "falhou" }); return { estado: "falhou" }; }
-  const itens = await apify(`/datasets/${run.defaultDatasetId}/items?clean=true&fields=page_name,input,start_date,snapshot`, { token, fetcher });
+  const itens = await apify(`/datasets/${run.defaultDatasetId}/items?clean=true&fields=${CAMPOS_DO_ROBO}`, { token, fetcher });
   const semana = await guardarLeitura(itens, andamento.paginas ?? (await paginasMonitoradas()), agora);
-  await gravarJson(CAMINHO_ANDAMENTO, { ...andamento, terminada: true, estado: "pronta", anuncios: semana.anuncios.length, custoUsd: Number(run.usageTotalUsd ?? 0) || null });
+  await gravarJson(CAMINHO_ANDAMENTO, { ...andamento, terminada: true, estado: "pronta", codigos: true, anuncios: semana.anuncios.length, custoUsd: Number(run.usageTotalUsd ?? 0) || null });
   return { estado: "pronta", anuncios: semana.anuncios.length };
 }
 
@@ -193,6 +233,7 @@ export async function concluirLeitura({ fetcher = fetch, agora = Date.now() } = 
  */
 export async function anunciosParaTela({ pracas = null, podeEditar = false, fetcher = fetch, agora = Date.now() } = {}) {
   try { await concluirLeitura({ fetcher, agora }); } catch { /* a leitura pendente fica para a próxima abertura */ }
+  try { await recuperarCodigos({ fetcher, agora }); } catch { /* sem os números, a tela só fica sem o link; tenta de novo na próxima abertura */ }
   const ultima = await lerJson(CAMINHO_ULTIMA);
   const permitidas = pracas ? new Set(pracas) : null;
   const paginas = await paginasMonitoradas();
