@@ -145,8 +145,8 @@ export function secaoDeReclamacoes(rc: NonNullable<DadosPdfPonto["reclamacoes"]>
     texto: [leituraDasReclamacoes(area)],
     ...(area.temas.length ? { grafico: { tipo: "barras" as const, titulo: "Reclamações por tema", itens: area.temas.map((t) => ({ rotulo: t.rotulo, valor: t.n, texto: `${t.n} (${t.parte}%)` })) } } : {}),
     tabela: {
-      colunas: ["Academia", "Nota", "Avaliações", "Reclamações", "Principais queixas"], larguras: [11, 4, 5, 5, 14],
-      linhas: rc.alvo.filter((l) => rc.porId[l.id!]).map((l) => { const r = rc.porId[l.id!]!; return [`${l.nome}${l.rede ? " (rede)" : ""}`, r.nota != null ? r.nota.toLocaleString("pt-BR") : "—", num(r.total), String(r.classificadas), queixasDaAcademia(r)]; }),
+      colunas: ["Academia", "Nota", "Avaliações", "Reclamações", "Principais queixas"], larguras: [15, 3, 4.5, 5, 12.5],
+      linhas: rc.alvo.filter((l) => rc.porId[l.id!]).map((l) => { const r = rc.porId[l.id!]!; return [`${l.nome}${l.rede ? " (rede)" : ""}`, r.nota != null ? r.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "—", num(r.total), String(r.classificadas), queixasDaAcademia(r)]; }),
     },
     paragrafo: NOTA_RECLAMACOES,
   };
@@ -159,7 +159,7 @@ export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: nu
     titulo: "Aluguéis Próximos", novaPagina: true, linhas: [],
     texto: [resumoDoAluguel(al.resposta, al.itens, al.semLocal, al.aluguelDoEstudoM2)],
     ...(al.itens.length ? { tabela: {
-      colunas: ["Nº", "Onde", "Tipo", "Área", "Tamanho", "Aluguel", "Por m²", "km"], larguras: [3, 24, 10, 7, 6.5, 8.5, 6, 4.5], ajustar: true,
+      colunas: ["Nº", "Onde", "Tipo", "Área", "Tamanho", "Aluguel", "Por m²", "km"], larguras: [3, 22.5, 10, 7, 8, 8.5, 6, 4.5], ajustar: true,
       linhas: al.itens.slice(0, MAX_NO_PDF).map((i, k) => [String(k + 1), [i.rua, i.bairro].filter(Boolean).join(", ") || "—", i.tipo, `${num(i.area)} m²`, i.tamanhoCerto ? "certo" : "", `R$ ${num(i.aluguel)}`, `R$ ${num(i.porM2)}`, i.km.toLocaleString("pt-BR")]),
     } } : {}),
     paragrafo: `Ordem: primeiro os imóveis com tamanho perto do imóvel estudado (até 30% a mais ou a menos de ${num(m2)} m²), depois o menor aluguel por m².${al.itens.length > MAX_NO_PDF ? ` A tabela mostra os {n} primeiros de ${al.itens.length}.` : ""} Preço pedido no anúncio, não o valor fechado. Fonte: ZAP Imóveis / Viva Real, lidos pelo Atlas.`,

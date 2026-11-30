@@ -88,6 +88,18 @@ export interface ConteudoPdf {
   fotosDaRegiao?: { titulo: string; subtitulo?: string; fotos: Figura[]; nota: string }[];
 }
 
+/**
+ * Texto de célula de tabela que não cabe na coluna leva reticências, sem invadir a coluna ao lado (pedido do dono, 30/11/2026: nomes de
+ * academia passavam por cima da nota). O final entre parênteses sem números, como "(rede)", é mantido. Número nunca é cortado.
+ */
+export function cortarParaCaber(s: string, larg: number, medir: (x: string) => number): string {
+  if (medir(s) <= larg || /^[\d.,%\s\u2212\u2014-]*$/.test(s)) return s;
+  const fimEntre = / \([^()\d]+\)$/.exec(s)?.[0] ?? "";
+  let base = s.slice(0, s.length - fimEntre.length).trimEnd();
+  while (base.length > 1 && medir(`${base}…${fimEntre}`) > larg) base = base.slice(0, -1).trimEnd();
+  return `${base}…${fimEntre}`;
+}
+
 async function comoDados(url: string): Promise<string | null> {
   if (typeof fetch === "undefined" || typeof FileReader === "undefined") return null;
   try {
@@ -304,12 +316,19 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
     const porBloco = Math.ceil(tb.linhas.length / blocos), hl = 5.2;
     // a última coluna vai à direita só quando é número (km, %, contagem)
     const numerica = tb.linhas.length > 0 && tb.linhas.every((l) => /^[\d.,%\s\u2212-]*$/.test(l[l.length - 1] ?? ""));
+    const caber = (s: string, larg: number) => cortarParaCaber(s, larg, (x) => doc.getTextWidth(x));
     const cab = () => {
       for (let b = 0; b < blocos; b++) {
         const x0 = L + b * (bw + gapB);
         doc.setFillColor(...VERMELHO); doc.rect(x0, y, bw, 6.4, "F");
-        fonte("negrito", 8); doc.setTextColor(255, 255, 255);
-        let x = x0; tb.colunas.forEach((c, j) => { const dir = numerica && j === tb.colunas.length - 1 && j > 0; doc.text(t(c), dir ? x + cw[j] - 1.5 : x + 1.5, y + 4.4, dir ? { align: "right" } : undefined); x += cw[j]; });
+        doc.setTextColor(255, 255, 255);
+        let x = x0; tb.colunas.forEach((c, j) => {
+          const dir = numerica && j === tb.colunas.length - 1 && j > 0;
+          // título largo demais para a coluna fica com letra menor, sem encostar no título ao lado
+          fonte("negrito", 8); const larg = doc.getTextWidth(t(c)), espaco = cw[j] - 3;
+          if (larg > espaco) fonte("negrito", Math.max(6, (8 * espaco) / larg));
+          doc.text(t(c), dir ? x + cw[j] - 1.5 : x + 1.5, y + 4.4, dir ? { align: "right" } : undefined); x += cw[j];
+        });
       }
       y += 7.4;
     };
@@ -328,10 +347,8 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
           fonte("corpo", 8); doc.setTextColor(...TEXTO);
           let x = x0;
           linha.forEach((c, j) => {
-            const partes = doc.splitTextToSize(t(c), cw[j] - 2) as string[];
             const dir = numerica && j === linha.length - 1 && j > 0;
-            // número (primeira coluna e coluna numérica) nunca é cortado; texto que não cabe leva reticências
-            const txt = j === 0 || dir ? t(c) : partes.length > 1 ? `${partes[0].trimEnd()}…` : partes[0];
+            const txt = dir ? t(c) : caber(t(c), cw[j] - 3);
             doc.text(txt, dir ? x + cw[j] - 1.5 : x + 1.5, y + 3.5, dir ? { align: "right" } : undefined); x += cw[j];
           });
         }
