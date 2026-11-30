@@ -115,7 +115,7 @@ export function PastaAberta({ u, dados, pastaId, ocupado, abrirPasta, voltar, no
         )}
         <span className="ml-auto text-xs text-muted-foreground">{tamanhoLegivel(u.usado)} de {tamanhoLegivel(dados.limites.unidade)} usados</span>
       </div>
-      <p className="text-xs text-muted-foreground">PDF, JPG, PNG, Word ou Excel, até {tamanhoLegivel(dados.limites.arquivo)} cada. {ehRede ? "Pasta da rede: só o dono e o Master veem." : "Guarde aqui os documentos da unidade; documentos de alunos não entram."}</p>
+      <p className="text-xs text-muted-foreground">PDF, JPG, PNG, Word ou Excel, até {tamanhoLegivel(dados.limites.arquivo)} cada. {ehRede ? "" : "Guarde aqui os documentos da unidade; documentos de alunos não entram."}</p>
       {ocupado && <p role="status" className="text-sm text-muted-foreground">{ocupado}</p>}
 
       {pastas.length === 0 && arquivos.length === 0 ? (
