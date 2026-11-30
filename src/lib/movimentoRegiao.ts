@@ -33,7 +33,7 @@ export function leituraDoMovimento(r: Pick<RespostaMovimento, "lugares" | "porId
   }
   return t.join(" ");
 }
-export const NOTA_MOVIMENTO = "Horário de pico do Google Maps (100 = a hora mais cheia de cada lugar na semana): movimento relativo, não número de pessoas. Lugares: os 2 shoppings, 2 supermercados e 2 terminais ou estações mais relevantes no Google perto do ponto. Shopping e supermercado lotam em horário de compra, que não é o de treino: serve de complemento ao pico das concorrentes. Fonte: Google Maps, lido pela Apify.";
+export const NOTA_MOVIMENTO = "Horário de pico do Google Maps (100 = a hora mais cheia de cada lugar na semana): movimento relativo, não número de pessoas. Lugares: os 2 shoppings, 2 supermercados e 2 terminais ou estações mais relevantes no Google perto do ponto. Shopping e supermercado lotam em horário de compra, que não é o de treino: serve de complemento ao pico das concorrentes. Fonte: Google Maps.";
 
 /** Movimento de um lugar numa hora: média de seg a sex (dia útil) ou o sábado, de 0 a 100 do pico dele. null sem curva. */
 export function movimentoNaHora(p: PicoAcademia | null | undefined, dia: "util" | "sabado", hora: number): number | null {

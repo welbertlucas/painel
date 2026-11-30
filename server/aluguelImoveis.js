@@ -98,10 +98,10 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
     method: metodo, headers: { Authorization: `Bearer ${token}`, ...(corpo ? { "Content-Type": "application/json" } : {}) }, ...(corpo ? { body: JSON.stringify(corpo) } : {}),
   });
   const j = await r.json().catch(() => null);
-  const motivo = j?.error ? ` (Apify: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (Apify: erro ${r.status})`;
+  const motivo = j?.error ? ` (detalhe: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (detalhe: erro ${r.status})`;
   // a conta gratuita da Apify roda no máximo 5 buscas ao mesmo tempo: a tela espera e tenta de novo sozinha (429), sem mostrar erro
-  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroAluguel("A Apify está com outras buscas em andamento; esta começa em seguida.", 429);
-  if (!r.ok || !j) throw new ErroAluguel(`A Apify não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
+  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroAluguel("O serviço de busca está com outras buscas em andamento; esta começa em seguida.", 429);
+  if (!r.ok || !j) throw new ErroAluguel(`O serviço de busca não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
   return j;
 }
 
@@ -170,7 +170,7 @@ export async function imoveisParaAlugar(pedido, { fetcher = fetch, agora = Date.
   for (const url of urls) {
     try {
       const run = (await apify(`/acts/${ROBO_ALUGUEL}/runs?maxTotalChargeUsd=${TETO_ROBO}&timeout=300`, { token, fetcher, metodo: "POST", corpo: entradaDoRoboAluguel(url) })).data;
-      if (!run?.id) throw new ErroAluguel("A Apify não começou a busca agora.", 502);
+      if (!run?.id) throw new ErroAluguel("A busca não começou agora.", 502);
       runs.push(run.id);
     } catch (e) {
       if (!runs.length) throw e; // nenhuma começou: a tela mostra o erro

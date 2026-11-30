@@ -60,10 +60,10 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
   });
   const j = await r.json().catch(() => null);
   // o motivo que a Apify dá (tipo e mensagem do erro) vai junto: não traz a chave
-  const motivo = j?.error ? ` (Apify: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (Apify: erro ${r.status})`;
+  const motivo = j?.error ? ` (detalhe: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (detalhe: erro ${r.status})`;
   // a conta gratuita da Apify roda no máximo 5 buscas ao mesmo tempo: a tela espera e tenta de novo sozinha (429), sem mostrar erro
-  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroPico("A Apify está com outras buscas em andamento; esta começa em seguida.", 429);
-  if (!r.ok || !j) throw new ErroPico(`A Apify não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
+  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroPico("O serviço de busca está com outras buscas em andamento; esta começa em seguida.", 429);
+  if (!r.ok || !j) throw new ErroPico(`O serviço de busca não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
   return j;
 }
 
@@ -71,7 +71,7 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
 export async function folgaDoMes({ token, fetcher = fetch }) {
   const d = (await apify("/users/me/limits", { token, fetcher })).data;
   const limite = Number(d?.limits?.maxMonthlyUsageUsd), usado = Number(d?.current?.monthlyUsageUsd);
-  if (!Number.isFinite(limite) || !Number.isFinite(usado) || limite <= 0) throw new ErroPico("Não deu para conferir o saldo da Apify agora.", 502);
+  if (!Number.isFinite(limite) || !Number.isFinite(usado) || limite <= 0) throw new ErroPico("Não deu para conferir o saldo de buscas agora.", 502);
   return { folga: Math.max(0, limite * PARTE_DO_LIMITE - usado), renovaEm: d?.monthlyUsageCycle?.endAt ?? null };
 }
 
@@ -152,7 +152,7 @@ export async function picoDasAcademias(pedido, { fetcher = fetch, agora = Date.n
   if (cabem < 1) return { ...resposta, semSaldo: true, renovaEm };
   const lote = faltam.slice(0, cabem);
   const run = (await apify(`/acts/${ROBO}/runs?maxTotalChargeUsd=${tetoDaBusca(lote.length)}&timeout=600`, { token, fetcher, metodo: "POST", corpo: entradaDoRobo(lote.map(idDaApify)) })).data;
-  if (!run?.id) throw new ErroPico("A Apify não começou a busca agora.", 502);
+  if (!run?.id) throw new ErroPico("A busca não começou agora.", 502);
   await gravarJson(caminhoBusca(run.id), { em: new Date(agora).toISOString(), ids: lote, terminada: false });
   return { ...resposta, busca: run.id, estado: "rodando", ...(cabem < faltam.length ? { semSaldo: true, renovaEm } : {}) };
 }

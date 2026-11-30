@@ -53,7 +53,7 @@ export function SecaoLancamentos({ c, area, podeBuscar }: { c: [number, number];
       {!area ? <p className="text-sm text-muted-foreground">A lista aparece quando a área de 10 min de carro do ponto estiver pronta.</p>
         : res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Buscando os lançamentos imobiliários da cidade (leva até 2 minutos)…</p>
         : res && (res.em || res.semCidade) ? <Nota>{resumoDosLancamentos(res, itens)}</Nota>
-        : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): os lançamentos ficam para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
+        : res?.semSaldo ? <p className="text-sm text-warning">Limite mensal de buscas do Atlas quase no fim: os lançamentos ficam para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res ? <p className="text-sm text-muted-foreground">Ainda não houve busca de lançamentos nesta cidade.</p>
         : !erro ? <p className="text-sm text-muted-foreground">Carregando…</p> : null}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}

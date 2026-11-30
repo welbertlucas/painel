@@ -65,7 +65,7 @@ export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2 }: { c
         : rodando ? <p className="text-sm text-muted-foreground">Buscando imóveis de 800 m² ou mais para alugar na cidade (leva até 2 minutos)…</p>
         : res && (res.em || res.semCidade) ? <Nota>{resumoDoAluguel(res, itens, semLocal, aluguelDoEstudoM2)}</Nota>
         : res && !podeBuscar ? <p className="text-sm text-muted-foreground">Ainda não houve busca de imóveis para alugar nesta cidade.</p> : null}
-      {res?.semSaldo && <p className="mt-2 text-[12px] text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): {res.em ? "a lista pode estar incompleta" : "a busca não foi feita"}. Dá para buscar de novo quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>}
+      {res?.semSaldo && <p className="mt-2 text-[12px] text-warning">Limite mensal de buscas do Atlas quase no fim: {res.em ? "a lista pode estar incompleta" : "a busca não foi feita"}. Dá para buscar de novo quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}
       {mostrar.length > 0 && (
         <div className="mt-3 overflow-x-auto">

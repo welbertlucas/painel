@@ -398,8 +398,8 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
         j = (await postEstudos({ acao: "pico-academias", c: res.c, raioKm: res.raioKm, ids, busca: j.busca })) as RespostaPico;
         juntar(j);
       }
-      if (j.estado === "falhou") setErro("A busca na Apify não terminou. Ela será tentada de novo na próxima vez que o estudo for aberto; o que já veio continua guardado.");
-      if (semSaldo || j.semSaldo) setAviso(`Limite do mês da Apify quase no fim (o Atlas usa até 80%): ${j.faltam} ${j.faltam === 1 ? "academia ficou" : "academias ficaram"} sem busca. Dá para buscar de novo quando o mês renovar${j.renovaEm ? ` (${new Date(j.renovaEm).toLocaleDateString("pt-BR")})` : ""}.`);
+      if (j.estado === "falhou") setErro("A busca não terminou. Ela será tentada de novo na próxima vez que o estudo for aberto; o que já veio continua guardado.");
+      if (semSaldo || j.semSaldo) setAviso(`Limite mensal de buscas do Atlas quase no fim: ${j.faltam} ${j.faltam === 1 ? "academia ficou" : "academias ficaram"} sem busca. Dá para buscar de novo quando o mês renovar${j.renovaEm ? ` (${new Date(j.renovaEm).toLocaleDateString("pt-BR")})` : ""}.`);
     } catch (e) { setErro((e as Error).message); } finally { setBuscando(false); }
   };
   if (!ids.length) return null;
@@ -430,7 +430,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
           </table>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {pico.util ? `Hora mais cheia da área em dia útil: ${NOME_DIA[pico.util.dia]} às ${pico.util.hora}h` : ""}{pico.sabado != null ? `; no sábado, ${pico.sabado}h` : ""}.
-            {" "}Cor mais forte = mais perto do pico. Cada academia conta pelo próprio pico (100 = a hora mais cheia dela na semana): não é número de pessoas e não compara o tamanho de uma com outra.{semDados ? ` ${semDados} sem horário de pico no Google.` : ""} Fonte: Google Maps, lido pela Apify.
+            {" "}Cor mais forte = mais perto do pico. Cada academia conta pelo próprio pico (100 = a hora mais cheia dela na semana): não é número de pessoas e não compara o tamanho de uma com outra.{semDados ? ` ${semDados} sem horário de pico no Google.` : ""} Fonte: Google Maps.
           </p>
         </div>
       )}

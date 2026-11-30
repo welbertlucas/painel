@@ -89,18 +89,18 @@ export function leituraDeModalidades(r: Pick<RespostaModalidades, "cidade" | "em
   if (total < VOLUME_BAIXO) t.push(`Os volumes desta cidade são baixos (${num(total)} buscas por mês somando as modalidades) e o Google arredonda números pequenos: a leitura serve só como indicação.`);
   return t;
 }
-export const NOTA_MODALIDADES = "Buscas por mês no Google da cidade inteira (o Google não divulga por bairro), somando os jeitos de buscar de cada modalidade; mostram interesse, não matrícula garantida. \"Oferta\" é o que foi encontrado nas concorrentes mais próximas (nome, site e Google): nem toda academia mostra as modalidades, então pouca oferta quer dizer pouca oferta encontrada. \"Oportunidade\": pelo menos 500 buscas por mês e, para cada concorrente que oferece, o dobro ou mais de buscas do que o comum entre as modalidades da área. Fonte: Planejador de Palavras-chave do Google Ads, lido pela Apify; moradores: Censo 2022 (IBGE).";
+export const NOTA_MODALIDADES = "Buscas por mês no Google da cidade inteira (o Google não divulga por bairro), somando os jeitos de buscar de cada modalidade; mostram interesse, não matrícula garantida. \"Oferta\" é o que foi encontrado nas concorrentes mais próximas (nome, site e Google): nem toda academia mostra as modalidades, então pouca oferta quer dizer pouca oferta encontrada. \"Oportunidade\": pelo menos 500 buscas por mês e, para cada concorrente que oferece, o dobro ou mais de buscas do que o comum entre as modalidades da área. Fonte: Planejador de Palavras-chave do Google Ads; moradores: Censo 2022 (IBGE).";
 
 /** Aviso da busca adiada (limite do robô: 1 cidade nova por dia, que vira às 00:00 UTC = 21h de Brasília). Pedido do dono, 29/11/2026.
  *  `liberada` diz se o horário já passou (aí a tela mostra o botão "Buscar agora"). */
 export function avisoDaAdiada(cidade: string | undefined, tentarEm: string | undefined, agora = Date.now()) {
   const onde = cidade ? ` de ${cidade}` : "";
   const t = tentarEm ? Date.parse(tentarEm) : NaN;
-  if (!Number.isFinite(t)) return { texto: `A busca das modalidades${onde} fica para amanhã: o plano gratuito da Apify faz uma cidade nova por dia.`, liberada: false };
-  if (agora >= t) return { texto: `A busca das modalidades${onde} já pode ser feita: o limite de uma cidade nova por dia do plano gratuito da Apify foi renovado.`, liberada: true };
+  if (!Number.isFinite(t)) return { texto: `A busca das modalidades${onde} fica para amanhã: o Atlas busca uma cidade nova por dia.`, liberada: false };
+  if (agora >= t) return { texto: `A busca das modalidades${onde} já pode ser feita: o limite de uma cidade nova por dia foi renovado.`, liberada: true };
   const fuso = { timeZone: "America/Sao_Paulo" } as const;
   const dia = (ms: number) => new Date(ms).toLocaleDateString("pt-BR", fuso);
   const hora = Number(new Date(t).toLocaleString("en-US", { ...fuso, hour: "numeric", hourCycle: "h23" }));
   const quando = dia(t) === dia(agora) ? "hoje" : dia(t) === dia(agora + 864e5) ? "amanhã" : `em ${dia(t)}`;
-  return { texto: `A busca das modalidades${onde} libera ${quando} às ${hora}h: o plano gratuito da Apify faz uma cidade nova por dia. Depois desse horário, use o botão abaixo ou abra o estudo de novo.`, liberada: false };
+  return { texto: `A busca das modalidades${onde} libera ${quando} às ${hora}h: o Atlas busca uma cidade nova por dia. Depois desse horário, use o botão abaixo ou abra o estudo de novo.`, liberada: false };
 }

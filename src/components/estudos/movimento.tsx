@@ -63,9 +63,9 @@ export function SecaoMovimento({ pois, res, erro, podeBuscar }: { pois: Resultad
   return (
     <Secao icone={Activity} titulo="Movimento da região" className="lg:col-span-2">
       {res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Buscando o horário de pico de shoppings, supermercados e terminais perto do ponto (1 a 3 minutos)…</p>
-        : res?.semSaldo && !q?.n ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): o movimento da região fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
+        : res?.semSaldo && !q?.n ? <p className="text-sm text-warning">Limite mensal de buscas do Atlas quase no fim: o movimento da região fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res && (res.lugares.length > 0 || podeBuscar) ? <Nota>{leituraDoMovimento(res, mediaConc)}</Nota>
-        : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): o movimento da região fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
+        : res?.semSaldo ? <p className="text-sm text-warning">Limite mensal de buscas do Atlas quase no fim: o movimento da região fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res ? <p className="text-sm text-muted-foreground">O movimento da região ainda não foi buscado para este ponto.</p>
         : !erro ? <p className="text-sm text-muted-foreground">Carregando…</p> : null}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}

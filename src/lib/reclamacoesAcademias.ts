@@ -59,4 +59,4 @@ export function leituraDasReclamacoes(area: ReturnType<typeof temasDaArea>) {
   const topo = area.temas.slice(0, 3).map((t) => `${t.rotulo.toLowerCase()} (${t.parte}%)`);
   return `Nas ${area.academias} concorrentes consultadas, ${area.classificadas} reclamações dos últimos 24 meses (notas de 1 a 3 com texto). As queixas mais comuns: ${lista(topo)}. Cada reclamação pode tocar em mais de um tema.`;
 }
-export const NOTA_RECLAMACOES = "Avaliações do Google das concorrentes do top 10 (academias de rede primeiro, depois as academias de musculação mais próximas), as 15 piores de cada uma, só dos últimos 24 meses. Cada reclamação (nota 1 a 3 com texto) é separada por tema pelo Jev; só as contagens ficam guardadas, nunca o texto nem quem escreveu. Fonte: Google Maps, lido pela Apify.";
+export const NOTA_RECLAMACOES = "Avaliações do Google das concorrentes do top 10 (academias de rede primeiro, depois as academias de musculação mais próximas), as 15 piores de cada uma, só dos últimos 24 meses. Cada reclamação (nota 1 a 3 com texto) é separada por tema pelo Jev; só as contagens ficam guardadas, nunca o texto nem quem escreveu. Fonte: Google Maps.";

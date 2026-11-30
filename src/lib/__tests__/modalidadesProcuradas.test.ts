@@ -210,4 +210,16 @@ describe("API e PDF: modalidades procuradas", () => {
     const blob = (await gerarPdfDoEstudo({ arquivo: "m.pdf", cabecalho: "Estudo de ponto", foto: null, paginas: [{ titulo: "Ponto", subtitulo: "x", numeros: [], secoes: [s] }] }, "blob")) as Blob;
     expect(blob.size).toBeGreaterThan(1000);
   });
+
+  it("PDF: a nota de rodapé fica na mesma página da tabela, mesmo com o Hyrox (pedido do dono, 30/11/2026)", async () => {
+    const { secaoDeModalidades } = await import("@/components/estudos/pdfPonto");
+    const { gerarPdfDoEstudo } = await import("@/lib/estudoPdf");
+    const r = { cidade: "Cidade Grande", em: "2026-11-28T12:00:00Z", ...comVolumes() };
+    const linhas = tabelaDeModalidades(r, { consultadas: 80, porServico: { lutas: 3, pilates: 3, cross: 1, natacao: 2, bike: 2, danca: 4, yoga: 1, funcional: 4, coletivas: 4 } }, { n: 1, de: 80 });
+    const hyrox = "1 academia parceira oficial do Hyrox a 2,1 km da região (Academia Teste Um), e mais 2 entre 5 e 10 km (Academia Teste Dois e Academia Teste Três); a procura está subindo na cidade e a oferta ainda é pequena perto do ponto, então vale olhar o espaço para treino funcional de estação com calma na visita.";
+    const s = secaoDeModalidades({ resposta: r, linhas, hyrox })!;
+    const blob = (await gerarPdfDoEstudo({ arquivo: "m.pdf", cabecalho: "Estudo de ponto", foto: null, paginas: [{ titulo: "Ponto", subtitulo: "x", numeros: [], secoes: [s] }] }, "blob")) as Blob;
+    const paginas = (await blob.text()).match(/\/Type \/Page\b(?!s)/g)?.length;
+    expect(paginas).toBe(2); // a página "Ponto" e a de Modalidades, sem uma terceira só com a nota
+  });
 });

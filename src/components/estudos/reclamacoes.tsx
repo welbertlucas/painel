@@ -86,7 +86,7 @@ export function SecaoReclamacoes({ pois, podeBuscar }: { pois: ResultadoPois | n
           <p className="mt-2 text-[11px] text-muted-foreground">{NOTA_RECLAMACOES}</p>
         </>
         : res?.semChave ? <p className="text-sm text-muted-foreground">A leitura das avaliações das concorrentes ainda não foi ligada no servidor.</p>
-        : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): as avaliações ficam para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
+        : res?.semSaldo ? <p className="text-sm text-warning">Limite mensal de buscas do Atlas quase no fim: as avaliações ficam para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res ? <p className="text-sm text-muted-foreground">As avaliações das concorrentes desta área ainda não foram buscadas.</p>
         : !erro ? <p className="text-sm text-muted-foreground">Carregando…</p> : null}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}
