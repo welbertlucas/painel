@@ -2,13 +2,14 @@
 // na hora. Existe porque o agendador do próprio GitHub atrasa de 8 a 10 horas (novembro/2026), enquanto o "rodar agora"
 // (workflow_dispatch) começa em segundos. O trabalho pesado continua no GitHub: leva horas, mais que uma função da Vercel.
 //
-// GET /api/despertador?rotina=evo-sync | meta-sync | resumo-diario | backup-usuarios | academias-novas | anuncios-concorrentes (estas duas rodam aqui mesmo, sem o GitHub)
+// GET /api/despertador?rotina=evo-sync | meta-sync | resumo-diario | backup-usuarios | academias-novas | anuncios-concorrentes | instagram-concorrentes (estas três rodam aqui mesmo, sem o GitHub)
 // Só a Vercel chama: ela manda "Authorization: Bearer <CRON_SECRET>". Variáveis (Vercel, produção):
 //   CRON_SECRET            segredo que a própria Vercel envia nas chamadas agendadas
 //   GITHUB_DISPATCH_TOKEN  chave do GitHub com permissão só de "Actions: leitura e escrita" neste repositório
 import { timingSafeEqual } from "node:crypto";
 import { vigiarAcademias } from "../server/academiasNovas.js";
 import { lerAnunciosDaSemana } from "../server/anunciosConcorrentes.js";
+import { lerInstagramDaSemana } from "../server/instagramConcorrentes.js";
 import { COORDENADAS_UNIDADES, UNIT_NAMES } from "../server/units.js";
 
 const REPO = "welbertlucas/worldgym-dashboard";
@@ -35,6 +36,12 @@ export default async function handler(req, res) {
     const unidades = Object.entries(UNIT_NAMES).map(([id, nome]) => ({ id, nome, c: COORDENADAS_UNIDADES[id] })).filter((u) => u.c);
     const r = await vigiarAcademias(unidades);
     console.log(`despertador: academias-novas ${JSON.stringify(r)}`);
+    return res.status(200).json({ ok: true, rotina, ...r });
+  }
+  // Instagram das concorrentes (toda terça, meia hora depois dos anúncios): uma leitura na Apify, aqui mesmo, sem o GitHub
+  if (rotina === "instagram-concorrentes") {
+    const r = await lerInstagramDaSemana();
+    console.log(`despertador: instagram-concorrentes ${JSON.stringify(r)}`);
     return res.status(200).json({ ok: true, rotina, ...r });
   }
   // anúncios das concorrentes (toda terça): uma leitura na Apify, aqui mesmo, sem o GitHub

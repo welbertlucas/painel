@@ -1,5 +1,7 @@
 // Marketing > Concorrência: tipos e agrupamentos da tela (sem React). O servidor está em server/anunciosConcorrentes.js. Pedido do dono, 29/11/2026.
 
+import type { InstagramConcorrencia } from "@/lib/instagramConcorrentes";
+
 export type Praca = "nacional" | "df" | "goiania" | "salvador";
 export interface AnuncioConcorrente {
   /** Números do anúncio e da página na Biblioteca de Anúncios (ausentes nas leituras antigas). */
@@ -8,7 +10,7 @@ export interface AnuncioConcorrente {
   precos: string[]; inauguracao: boolean; versoes: number; novo: boolean;
 }
 export interface PaginaMonitorada { nome: string; praca: Praca }
-export interface RespostaConcorrencia { em: string | null; anuncios: AnuncioConcorrente[]; podeEditar: boolean; paginas?: PaginaMonitorada[] }
+export interface RespostaConcorrencia { em: string | null; anuncios: AnuncioConcorrente[]; podeEditar: boolean; paginas?: PaginaMonitorada[]; instagram?: InstagramConcorrencia | null }
 
 export const ROTULO_PRACA: Record<Praca, string> = { nacional: "Nacional", df: "DF e Entorno", goiania: "Goiânia", salvador: "Salvador" };
 
