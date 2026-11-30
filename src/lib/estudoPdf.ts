@@ -431,7 +431,13 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
       }
       if (paragrafo) {
         fonte("corpo", 8.5); doc.setTextColor(...CINZA);
-        const ls = doc.splitTextToSize(t(paragrafo), W); cabe(ls.length * 4 + 2); doc.text(ls, L, y + 3.5); y += ls.length * 4 + 2;
+        // a nota da seção fica na mesma página da tabela (pedido do dono, 30/11/2026: a nota de Modalidades Procuradas ia sozinha para a
+        // página seguinte): pode descer até perto da linha do rodapé e, se ainda faltar espaço, usa letra um pouco menor
+        const LIMITE_NOTA = 279;
+        let lh = 4, ls = doc.splitTextToSize(t(paragrafo), W) as string[];
+        if (y + ls.length * lh + 2 > LIMITE_NOTA) { fonte("corpo", 7.5); lh = 3.4; ls = doc.splitTextToSize(t(paragrafo), W) as string[]; }
+        if (y + ls.length * lh + 2 > LIMITE_NOTA) { novaPagina(); fonte("corpo", 8.5); lh = 4; ls = doc.splitTextToSize(t(paragrafo), W) as string[]; }
+        doc.setTextColor(...CINZA); doc.text(ls, L, y + 3.5); y += ls.length * lh + 2;
       }
       if (s.nota) { y += 2; nota(s.nota); }
     }

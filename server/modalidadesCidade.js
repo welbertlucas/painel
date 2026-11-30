@@ -1,5 +1,5 @@
 // Modalidades procuradas na cidade do ponto (Estudos de ponto): buscas por mês no Google de cada modalidade, pelo Planejador de Palavras-chave
-// do Google Ads, lido pela Apify (robô steadyfetch/keyword-search-volume-scraper). Pedido do dono, 28/11/2026.
+// do Google Ads (robô steadyfetch/keyword-search-volume-scraper). Pedido do dono, 28/11/2026.
 // - Para a Apify vão só a cidade e a lista fixa de termos. Nunca o ponto estudado: a cidade sai da posição pelo Mapbox.
 // - Moradores da cidade: API pública do IBGE (Censo 2022), para a conta "a cada mil moradores".
 // - Cada cidade fica guardada 90 dias no Blob (estudos/modalidades/<uf>-<cidade>.json). O Google atualiza esses números uma vez por mês.
@@ -93,10 +93,10 @@ async function apify(caminhoApi, { token, fetcher, metodo = "GET", corpo } = {})
     method: metodo, headers: { Authorization: `Bearer ${token}`, ...(corpo ? { "Content-Type": "application/json" } : {}) }, ...(corpo ? { body: JSON.stringify(corpo) } : {}),
   });
   const j = await r.json().catch(() => null);
-  const motivo = j?.error ? ` (Apify: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (Apify: erro ${r.status})`;
+  const motivo = j?.error ? ` (detalhe: ${String(j.error.type ?? "").slice(0, 60)} ${String(j.error.message ?? "").slice(0, 200)})`.replace(/\s+\)/, ")") : ` (detalhe: erro ${r.status})`;
   // a conta gratuita da Apify roda no máximo 5 buscas ao mesmo tempo: a tela espera e tenta de novo sozinha (429), sem mostrar erro
-  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroModalidades("A Apify está com outras buscas em andamento; esta começa em seguida.", 429);
-  if (!r.ok || !j) throw new ErroModalidades(`A Apify não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
+  if (j?.error?.type === "concurrent-runs-limit-exceeded") throw new ErroModalidades("O serviço de busca está com outras buscas em andamento; esta começa em seguida.", 429);
+  if (!r.ok || !j) throw new ErroModalidades(`O serviço de busca não respondeu agora. Tente de novo em instantes.${motivo}`, 502);
   return j;
 }
 
@@ -155,7 +155,7 @@ export async function modalidadesDaCidade(pedido, { fetcher = fetch, agora = Dat
   const { folga, renovaEm } = await folgaDoMes({ token, fetcher });
   if (folga < CUSTO_MAX) return resposta({ semSaldo: true, renovaEm });
   const run = (await apify(`/acts/${ROBO_MODALIDADES}/runs?maxTotalChargeUsd=${TETO_ROBO}&timeout=300`, { token, fetcher, metodo: "POST", corpo: entradaDoRoboModalidades(cid) })).data;
-  if (!run?.id) throw new ErroModalidades("A Apify não começou a busca agora.", 502);
+  if (!run?.id) throw new ErroModalidades("A busca não começou agora.", 502);
   const em = new Date(agora).toISOString();
   await gravarJson(caminhoBusca(run.id), { em, chave, terminada: false });
   await gravarJson(caminhoAndamento(chave), { em, busca: run.id });

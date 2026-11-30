@@ -102,7 +102,7 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
   const oferta = useMemo(() => ofertaDasConcorrentes(pois), [pois]);
   const hx = useMemo(() => ofertaHyroxDaArea(pois, hyrox), [pois, hyrox]);
   const linhas = useMemo(() => (res?.em ? tabelaDeModalidades(res, oferta, hx) : []), [res, oferta, hx]);
-  const celulaHyrox = hyrox?.estado === "rodando" ? "buscando no Hyrox…" : hyrox?.semSaldo ? "limite do mês da Apify" : "não medido";
+  const celulaHyrox = hyrox?.estado === "rodando" ? "buscando no Hyrox…" : hyrox?.semSaldo ? "limite de buscas do mês" : "não medido";
 
   return (
     <Secao icone={Dumbbell} titulo="Modalidades procuradas" className="lg:col-span-2">
@@ -142,7 +142,7 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
           {podeBuscar && adiada.liberada && <button type="button" onClick={() => { setRes(null); setTentativa((n) => n + 1); }}
             className="mt-2 rounded-md bg-primary px-3 py-1.5 text-[12.5px] font-medium text-primary-foreground hover:bg-primary/90">Buscar agora</button>}
         </div>
-        : res?.semSaldo ? <p className="text-sm text-warning">Limite do mês da Apify quase no fim (o Atlas usa até 80%): a busca das modalidades fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
+        : res?.semSaldo ? <p className="text-sm text-warning">Limite mensal de buscas do Atlas quase no fim: a busca das modalidades fica para quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>
         : res ? <p className="text-sm text-muted-foreground">As modalidades de {res.cidade} ainda não foram buscadas.</p>
         : !erro ? <p className="text-sm text-muted-foreground">Carregando…</p> : null}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}
