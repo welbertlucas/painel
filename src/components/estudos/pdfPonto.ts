@@ -14,6 +14,7 @@ import { MAX_LANCAMENTOS_PDF, NOTA_LANCAMENTOS, type LancamentoNaArea, type Resp
 import { NOTA_RECLAMACOES, type ResumoReclamacoes, leituraDasReclamacoes, queixasDaAcademia, temasDaArea } from "@/lib/reclamacoesAcademias";
 import { NOTA_MODALIDADES, leituraDeModalidades, type LinhaModalidade, type RespostaModalidades } from "@/lib/modalidadesProcuradas";
 import { MAX_NO_PDF, resumoDoAluguel, type ImovelNoRanking, type RespostaAluguel } from "@/lib/aluguelImoveis";
+import { type RespostaPrecos, type UnidadeRede, fontePrecos, leituraPrecos, maiorMensal, menorMensal, promoDeEntrada } from "@/lib/precosRedes";
 import { LIMITES_SUGESTAO, linhasSugestoes, textoSugestoes, type ResultadoSugestoes } from "@/components/estudos/sugestoes";
 
 const pct = (x: number | null | undefined, casas = 0) => (x == null ? "—" : `${(x * 100).toLocaleString("pt-BR", { maximumFractionDigits: casas })}%`);
@@ -60,6 +61,8 @@ export interface DadosPdfPonto {
   modalidades?: { resposta: Pick<RespostaModalidades, "cidade" | "em" | "termos" | "moradores">; linhas: LinhaModalidade[];
     /** Frase das academias parceiras do Hyrox da região (leituraHyrox); ausente quando o buscador do Hyrox ainda não foi lido. */ hyrox?: string | null } | null;
   aluguel?: { resposta: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">; itens: ImovelNoRanking[]; semLocal: number; aluguelDoEstudoM2: number | null } | null;
+  /** Preço das concorrentes da área de 10 min (sites das redes, lidos toda semana; null sem leitura): página depois do ticket. */
+  precos?: { resposta: RespostaPrecos; itens: UnidadeRede[] } | null;
   /** Movimento da região (pico de shoppings, supermercados e terminais perto do ponto; só o já buscado): página depois da concorrência. */
   movimento?: Pick<RespostaMovimento, "lugares" | "porId"> | null;
   /** Lançamentos imobiliários da área de 10 min (só o já buscado; null sem busca): página depois dos aluguéis. */
@@ -149,6 +152,22 @@ export function secaoDeReclamacoes(rc: NonNullable<DadosPdfPonto["reclamacoes"]>
       linhas: rc.alvo.filter((l) => rc.porId[l.id!]).map((l) => { const r = rc.porId[l.id!]!; return [`${l.nome}${l.rede ? " (rede)" : ""}`, r.nota != null ? r.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "—", num(r.total), String(r.classificadas), queixasDaAcademia(r)]; }),
     },
     paragrafo: NOTA_RECLAMACOES,
+  };
+}
+
+/** Unidades das concorrentes que cabem na tabela da página de preços. */
+export const MAX_PRECOS_PDF = 18;
+/** Página "Preço das Concorrentes" (pedido do dono, 30/11/2026): sem nenhuma rede lida, não entra. */
+export function secaoDePrecos(pc: NonNullable<DadosPdfPonto["precos"]>, ticket: number | null, minutos: number): Secao | null {
+  if (!pc.resposta.redes.some((r) => r.em)) return null;
+  return {
+    titulo: "Preço das Concorrentes", novaPagina: true, linhas: [],
+    texto: [leituraPrecos(pc.itens, pc.resposta, ticket, `a até ${minutos} min de carro do ponto`)],
+    ...(pc.itens.length ? { tabela: {
+      colunas: ["Rede", "Unidade", "km", "Mais barato", "Mais caro", "Promoção de entrada"], larguras: [10, 14, 4, 8, 8, 17], ajustar: true,
+      linhas: pc.itens.slice(0, MAX_PRECOS_PDF).map((u) => [u.rede, `${u.nome}${u.prevenda ? " (pré-venda)" : ""}`, u.km.toLocaleString("pt-BR"), preco(menorMensal(u)), u.planos.length > 1 ? preco(maiorMensal(u)) : "—", promoDeEntrada(u) ?? "—"]),
+    } } : {}),
+    paragrafo: `${pc.itens.length > MAX_PRECOS_PDF ? `A tabela mostra as ${MAX_PRECOS_PDF} unidades mais perto do ponto, de ${pc.itens.length}. ` : ""}"Mais barato" e "Mais caro": mensalidade cheia do plano de entrada e do plano mais completo, sem a promoção do começo; a lista de planos de cada unidade está na tela do estudo. ${fontePrecos(pc.resposta)}`,
   };
 }
 
@@ -312,8 +331,10 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
           linhas: [...new Set([tk.preco, Math.round(tk.p25 / 10) * 10 - 0.1, Math.round(tk.p75 / 10) * 10 - 0.1])].sort((a, b) => a - b)
             .map((t) => [`${preco(t)}${t === tk.preco ? " (sugerido)" : ""}`, num(Math.ceil(r.meta / t)), num(Math.ceil(r.provavel / t))]),
         },
-        paragrafo: "Ticket realizado no EVO = recebido no mês ÷ clientes pagantes, média dos últimos meses fechados. O preço dos concorrentes da área não entra na conta e deve ser conferido em campo.",
+        paragrafo: `Ticket realizado no EVO = recebido no mês ÷ clientes pagantes, média dos últimos meses fechados. O preço dos concorrentes da área não entra na conta${d.precos?.resposta.redes.some((x) => x.em) ? ": está na página seguinte, para comparar" : " e deve ser conferido em campo"}.`,
       });
+      const pcs = r && d.precos ? secaoDePrecos(d.precos, tk?.preco ?? null, d.minutos) : null;
+      if (pcs) secoes.push(pcs);
       const vg = d.vagas;
       secoes.push({
         titulo: "Infraestrutura e Estacionamento", novaPagina: true, linhas: [],

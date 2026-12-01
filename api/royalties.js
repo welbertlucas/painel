@@ -22,6 +22,7 @@
 //     POST { acao: "pico-academias", c, raioKm, ids, iniciar?, busca? } -> horários de pico das academias (Apify, guardados 90 dias); iniciar só quem faz estudos.
 //     POST { acao: "reclamacoes-academias", c, raioKm, ids, iniciar?, busca? } -> temas das reclamações nas avaliações do Google das concorrentes (Apify + Jev, só contagens, 90 dias); iniciar só quem faz estudos.
 //     POST { acao: "academias-novas" } -> academias que apareceram no Google a até 2 km das unidades (rotina mensal); unidade vê só as próprias.
+//     POST { acao: "precos-redes", c, raioKm } -> mensalidade das unidades das redes concorrentes a até raioKm do ponto (sites das redes, lidos toda semana pelo GitHub); fora do modo unidade.
 //     POST { acao: "imoveis-aluguel", c, iniciar?, busca? } -> imóveis de 800 m² ou mais para alugar na cidade do ponto (ZAP pela Apify, guardados 30 dias); iniciar só quem faz estudos.
 //     POST { acao: "movimento-regiao", c, raioKm, iniciar?, busca? } -> horário de pico de shoppings, supermercados e terminais perto do ponto (Google + Apify, 90 dias); iniciar só quem faz estudos.
 //     POST { acao: "lancamentos-cidade", c, iniciar?, busca? } -> lançamentos imobiliários à venda na cidade do ponto (ZAP pela Apify, guardados 30 dias); iniciar só quem faz estudos.
@@ -36,6 +37,7 @@ import { lerRoyalties } from "../server/royalties.js";
 import { lerJuridico } from "../server/juridico.js";
 import { ErroQualidade, apagarAgenda, lerAgenda, salvarAgenda, comNotasPorGrupo, semPesosNaVisita, semPesosNoModelo, apagarLocal, criarCheckin, lerLocais, salvarLocal, apagarEnvio, apagarModelo, apagarVisita, criarPedido, decidirPedido, enviosRecentes, lerPedidos, lerPlanos, marcarPlanoFeito, validarPlano, lerSelfie, fotoDeEnvioDe, lerFoto, lerModelos, modelosDaUnidade, salvarEnvio, salvarFoto, salvarModelo, salvarVisita, visitasRecentes } from "../server/qualidade.js";
 import { UNIDADES_DA_REDE } from "../server/acesso.js";
+import { precosPerto } from "../server/precosRedes.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { enderecoDe } from "../server/freio.js";
 import { ErroEstudos, lerEstudos, modoDe, podeEditar, salvarPontos } from "../server/estudos.js";
@@ -95,6 +97,11 @@ async function estudos(req, res, sessao) {
     if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
     if (c.iniciar && !podeEditar(sessao)) return res.status(403).json({ error: "só quem faz estudos de ponto pode buscar imóveis para alugar" });
     return res.status(200).json(await imoveisParaAlugar(c));
+  }
+  // Preço das concorrentes perto do ponto (lido toda semana dos sites das redes; nada vai para fora): estudos de pontos novos, fora do modo unidade
+  if (c.acao === "precos-redes") {
+    if (modoDe(sessao) === "unidade") return res.status(403).json({ error: "sem permissão" });
+    return res.status(200).json(await precosPerto(c));
   }
   // Movimento da região por hora (shoppings, supermercados, terminais perto do ponto): mesmas regras dos aluguéis
   if (c.acao === "movimento-regiao") {
