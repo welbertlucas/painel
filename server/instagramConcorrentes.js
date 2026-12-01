@@ -64,6 +64,20 @@ export function perfilDoItem(it, cadastro) {
   };
 }
 
+// ---------- Foto de perfil das redes (pedido do dono, 30/11/2026) ----------
+// Lida pela rotina de 4 em 4 horas do Instagram (scripts/fotos-concorrentes.mjs), pelo Business Discovery da Meta, como a dos influenciadores
+// (sem Apify, sem custo). O link da foto do Instagram vence em poucos dias: fica uma cópia pequena (160 px), trocada a cada 7 dias.
+export const CAMINHO_FOTOS = "marketing/concorrencia/fotos.json";
+/** Id da foto junto das imagens do Instagram (nunca é só número: não se confunde com post ou story). */
+export const idDaFotoConcorrente = (usuario) => `concorrente-${usuario}`;
+/** Perfis que a pessoa vê: null = todas as praças (dono e Master); senão os nacionais e os dessas praças. */
+export const perfisVisiveis = (pracas) => PERFIS_PADRAO.filter((p) => !pracas || p.praca === "nacional" || pracas.includes(p.praca));
+/** Perfis com foto guardada que a pessoa pode ver: [{ usuario, rede, praca }]. */
+export async function fotosVisiveis(pracas) {
+  const g = (await lerJson(CAMINHO_FOTOS).catch(() => null)) ?? {};
+  return perfisVisiveis(pracas).filter((p) => g[p.usuario]?.foto).map(({ usuario, rede, praca }) => ({ usuario, rede, praca }));
+}
+
 export async function perfisMonitorados() {
   return PERFIS_PADRAO;
 }
@@ -145,5 +159,6 @@ export async function instagramParaTela({ pracas = null, fetcher = fetch, agora 
   const ultima = await lerJson(CAMINHO_ULTIMA);
   const permitidas = pracas ? new Set(pracas) : null;
   const perfis = (ultima?.perfis ?? []).filter((p) => USUARIO.test(p.usuario) && (!permitidas || p.praca === "nacional" || permitidas.has(p.praca)));
-  return { em: ultima?.em ?? null, anteriorEm: ultima?.anteriorEm ?? null, perfis };
+  const fotos = await fotosVisiveis(pracas).catch(() => []);
+  return { em: ultima?.em ?? null, anteriorEm: ultima?.anteriorEm ?? null, perfis, fotos };
 }

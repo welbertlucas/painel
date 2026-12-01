@@ -5,13 +5,14 @@
 // GET /api/instagram?perfil=<@> -> foto pequena do perfil de um influenciador que a pessoa vê (JPEG)
 // POST /api/instagram { acao: "criar" | "atualizar" | "remover", ... } -> dono e Master em qualquer unidade; unidades só nas suas (ver server/influenciadores.js)
 // GET /api/instagram?concorrencia=1 -> { em, anuncios, podeEditar, paginas?, instagram: { em, anteriorEm, perfis } } (Marketing > Concorrência: dono e Master tudo; unidades, nacional + a própria praça)
+// GET /api/instagram?concorrencia=1&foto=<@> -> foto pequena do perfil de uma rede concorrente que a pessoa vê (JPEG)
 // POST /api/instagram?concorrencia=1 { paginas } -> troca a lista de páginas monitoradas (só o dono)
 import { loadInstagram, loadMidiaInstagram } from "../server/store.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { filtrarInstagram, filtrarInfluenciadores } from "../server/visibilidade.js";
 import { tratarInfluenciadores } from "../server/influenciadores.js";
 import { ErroConcorrencia, anunciosParaTela, pracaDaUnidade, salvarPaginas } from "../server/anunciosConcorrentes.js";
-import { instagramParaTela } from "../server/instagramConcorrentes.js";
+import { fotosVisiveis, idDaFotoConcorrente, instagramParaTela } from "../server/instagramConcorrentes.js";
 
 const TTL_MS = 10 * 60 * 1000;
 let memo = null;
@@ -36,6 +37,15 @@ export default async function handler(req, res) {
         return res.status(200).json({ paginas: await salvarPaginas(corpo.paginas) });
       }
       const pracas = sessao.papel === "unidades" ? [...new Set((sessao.unidades ?? []).map(pracaDaUnidade))] : null;
+      // Foto de perfil de uma rede concorrente (JPEG): só de perfil da lista que a pessoa vê
+      if (req.query?.foto !== undefined) {
+        const u = String(req.query.foto);
+        const stream = (await fotosVisiveis(pracas)).some((f) => f.usuario === u) ? await loadMidiaInstagram(idDaFotoConcorrente(u)) : null;
+        if (!stream) return res.status(404).end();
+        res.setHeader("Content-Type", "image/jpeg");
+        res.setHeader("Cache-Control", "private, max-age=86400");
+        return res.status(200).send(Buffer.from(await new Response(stream).arrayBuffer()));
+      }
       res.setHeader("Cache-Control", "private, no-store");
       // Instagram das concorrentes (pedido do dono, 30/11/2026): se falhar, os anúncios aparecem do mesmo jeito
       const [anuncios, instagram] = await Promise.all([anunciosParaTela({ pracas, podeEditar: dono }), instagramParaTela({ pracas }).catch(() => null)]);

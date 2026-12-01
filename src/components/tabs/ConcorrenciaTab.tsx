@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import { FaixaKpi, type ItemKpi, rolarPara } from "@/components/FaixaKpi";
 import { cn } from "@/lib/utils";
-import { ConcorrenciaInstagram } from "@/components/ConcorrenciaInstagram";
+import { ConcorrenciaInstagram, useFotoConcorrente } from "@/components/ConcorrenciaInstagram";
+import { usuarioDaRede } from "@/lib/instagramConcorrentes";
 import {
   type AnuncioConcorrente, type CartaoConcorrente, type OrdemConcorrentes, type PaginaMonitorada, type Praca, type RespostaConcorrencia, type TipoOferta,
   ROTULO_OFERTA, ROTULO_ORDEM_CONCORRENTES, ROTULO_PRACA, anunciosEmDestaque, cartoesDaConcorrencia, filtrarAnuncios, linkDaPagina, linkDoAnuncio,
@@ -77,13 +78,16 @@ function Numero({ rotulo, valor, destaque, texto }: { rotulo: string; valor: str
   );
 }
 
-function CartaoRede({ c, maior, abrir }: { c: CartaoConcorrente; maior: number; abrir: () => void }) {
+function CartaoRede({ c, maior, abrir, usuarioFoto }: { c: CartaoConcorrente; maior: number; abrir: () => void; usuarioFoto: string | null }) {
+  const foto = useFotoConcorrente(usuarioFoto);
   const ofertaPrincipal = (Object.entries(c.ofertas) as [TipoOferta, number][]).sort((a, b) => b[1] - a[1])[0];
   const pracas = c.pracas.map((p) => ROTULO_PRACA[p]).join(", ");
   return (
     <li className="card-surface flex min-w-0 flex-col gap-4 p-4">
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-foreground">{iniciais(c.rede)}</span>
+        {foto
+          ? <img src={foto} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border" />
+          : <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-xs font-semibold text-foreground">{iniciais(c.rede)}</span>}
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">{c.rede}</p>
           <p className="truncate text-xs text-muted-foreground">{pracas} · {c.paginas.length} {c.paginas.length === 1 ? "página" : "páginas"}</p>
@@ -273,7 +277,7 @@ export function ConcorrenciaTab() {
             </div>
           </div>
           {cartoes.length
-            ? <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cartoes.map((c) => <CartaoRede key={c.rede} c={c} maior={maior} abrir={() => abrirRede(c)} />)}</ul>
+            ? <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cartoes.map((c) => <CartaoRede key={c.rede} c={c} maior={maior} abrir={() => abrirRede(c)} usuarioFoto={usuarioDaRede(res.instagram, c.rede)} />)}</ul>
             : <p className="card-surface p-4 text-sm text-muted-foreground">{soNovos ? "Nenhum anúncio novo nesta semana." : "Nenhum anúncio nesta praça."}</p>}
           <p className="text-xs text-muted-foreground">A barra de cada cartão compara a rede com a que mais anuncia. Páginas da marca e das unidades da mesma rede ficam juntas.</p>
         </section>

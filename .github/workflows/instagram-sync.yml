@@ -37,3 +37,10 @@ jobs:
           META_TOKEN_DFGO: ${{ secrets.META_TOKEN_DFGO }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
         run: node scripts/instagram-perfis.mjs
+      - name: Foto de perfil das redes concorrentes (aba Concorrência)
+        # Passo extra, como o dos influenciadores: se falhar, nada do resto muda e as telas ficam com as iniciais.
+        continue-on-error: true
+        env:
+          META_TOKEN_DFGO: ${{ secrets.META_TOKEN_DFGO }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node scripts/fotos-concorrentes.mjs
