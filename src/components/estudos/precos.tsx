@@ -51,7 +51,7 @@ export function SecaoPrecos({ c, area, ticket, rotuloArea }: { c: [number, numbe
                 <tr key={`${u.rede}|${u.id}`} className="border-b align-top last:border-0">
                   <td className="py-1.5 pr-2 font-medium">{u.rede}</td>
                   <td className="py-1.5 pr-2">{u.nome}{u.prevenda && <span className="ml-1.5 rounded bg-warning/15 px-1.5 py-0.5 text-[10.5px] font-medium text-warning">pré-venda</span>}</td>
-                  <td className="py-1.5 pr-2 text-right tabular-nums">{u.km.toLocaleString("pt-BR")} km</td>
+                  <td className="py-1.5 pr-2 text-right tabular-nums" title={u.aprox ? "Distância aproximada: a rede não publica a posição desta unidade; ela foi achada pelo endereço." : undefined}>{u.aprox ? "~" : ""}{u.km.toLocaleString("pt-BR")} km</td>
                   <td className={`py-1.5 pr-2 text-right font-semibold tabular-nums ${ticket != null && m < ticket - 0.5 ? "text-red-700" : ""}`}>{reais(m)}</td>
                   <td className="py-1.5 pr-2 text-muted-foreground">{planosOrdenados(u).map((p) => `${p.nome}: ${textoDoPlano(p)}`).join(" · ")}</td>
                   <td className="py-1.5">{u.url && <a href={u.url} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">site</a>}</td>
@@ -62,7 +62,7 @@ export function SecaoPrecos({ c, area, ticket, rotuloArea }: { c: [number, numbe
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {itens.length > LIMITE_NA_TELA && <Button size="sm" variant="outline" className="h-7 px-2.5 text-[12px]" onClick={() => setTodos((t) => !t)}>{todos ? "Mostrar menos" : `Ver as ${itens.length}`}</Button>}
-        {res && <p className="text-[11px] text-muted-foreground">{ticket != null ? "Em vermelho: plano de entrada mais barato que o ticket sugerido. " : ""}{fontePrecos(res)}</p>}
+        {res && <p className="text-[11px] text-muted-foreground">{ticket != null ? "Em vermelho: plano de entrada mais barato que o ticket sugerido. " : ""}{itens.some((u) => u.aprox) ? "~ = distância aproximada (posição achada pelo endereço). " : ""}{fontePrecos(res)}</p>}
       </div>
     </Secao>
   );

@@ -56,7 +56,7 @@ export function plano(nome, mensal, promo = null, promoTexto = null, fidelidade 
 export function unidade(id, nome, cidade, uf, c, planos, extra = {}) {
   const ps = planos.filter(Boolean);
   if (!c || !ps.length) return null;
-  return { id: String(id), nome: String(nome ?? "").trim().slice(0, 80), cidade: cidade ? titulo(cidade) : null, uf: uf ? String(uf).toUpperCase().slice(0, 2) : null, c, planos: ps, ...(extra.prevenda ? { prevenda: true } : {}), ...(extra.url ? { url: extra.url } : {}) };
+  return { id: String(id), nome: String(nome ?? "").trim().slice(0, 80), cidade: cidade ? titulo(cidade) : null, uf: uf ? String(uf).toUpperCase().slice(0, 2) : null, c, planos: ps, ...(extra.prevenda ? { prevenda: true } : {}), ...(extra.url ? { url: extra.url } : {}), ...(extra.aprox ? { aprox: true } : {}) };
 }
 
 // ---------- conversão de cada rede (puras: recebem o JSON/HTML da rede) ----------
@@ -101,13 +101,14 @@ export function skyfitDaUnidade(u, planosDaFilial) {
     const promo = num(p.valuePromotionalPeriod);
     return plano(p.siteDisplayName || titulo(p.name), anual ? p.value / meses : p.value, promo && promo > 0 ? promo : null, "período promocional", anual ? meses : null);
   });
-  return unidade(u.branchId ?? u.id, titulo(String(u.tradeName ?? u.name ?? "").replace(/^\d+\s+/, "").replace(/^skyfit academia\s*-\s*/i, "")), u.city, u.state, posicao(u.latitude, u.longitude), planos);
+  return unidade(u.branchId ?? u.id, titulo(String(u.tradeName ?? u.name ?? "").replace(/^\d+\s+/, "").replace(/^skyfit academia\s*-\s*/i, "")), u.city, u.state, posicao(u.latitude, u.longitude), planos,
+    { url: u.id ? `https://www.skyfitacademia.com/matricula?unidade=${encodeURIComponent(u.id)}` : null });
 }
 /** Panobianco: lista de unidades + /dados/{evo_id}. promo_valor (0 = grátis) vale por promo_meses. */
 export function panobiancoDaUnidade(u, dados) {
   if (!u || !dados) return null;
   const planos = (dados.planos ?? []).map((p) => plano(p.nome, p.valor, p.promo_valor, p.promo_meses > 0 ? (p.promo_valor === 0 ? `${p.promo_meses} ${p.promo_meses === 1 ? "mês grátis" : "meses grátis"}` : `por ${p.promo_meses} ${p.promo_meses === 1 ? "mês" : "meses"}`) : null));
-  return unidade(u.evo_id ?? u.id, titulo(u.internal_name || u.name), u.city, u.state, posicao(u.lat, u.lng), planos, { prevenda: !!u.is_presale, url: u.slug ? `https://www.panobiancoacademia.com.br/unidades/${u.slug}` : null });
+  return unidade(u.evo_id ?? u.id, titulo(u.internal_name || u.name), u.city, u.state, posicao(u.lat, u.lng), planos, { prevenda: !!u.is_presale, url: u.slug ? `https://www.panobiancoacademia.com.br/academias/${encodeURIComponent(u.slug)}` : null });
 }
 /** Pratique: um preço só por unidade (o "a partir de" do site), com a faixa da unidade. */
 export function pratiqueDoItem(u) {
@@ -154,8 +155,29 @@ export function pactoDoHtml(h) {
   if (!links.length) return null;
   return { un: links[0][1], k: links[0][2], planos: [...new Set(links.map((l) => Number(l[3])))] };
 }
-/** "AGUAS CLARAS | MAIS SAUDE GOLD." -> "Mais Saude Gold"; "START - RECORRENTE - ENG26" -> "Start". */
-export const nomePacto = (s) => titulo(String(s ?? "").split("|").pop().replace(/\s-\s.*$/, "").replace(/[.\s]+$/, ""));
+/** Planos escritos nos cartões da página da unidade (nome, "de R$ 120", "Por: R$ 54 No 1º mês", fidelidade), por código do checkout. Servem para o
+ *  plano que o site mostra mas o Pacto não devolve na lista (plano de campanha). */
+export function planosDosCartoes(h) {
+  const html = String(h ?? "").replace(/&amp;/g, "&");
+  const out = new Map();
+  let ant = 0;
+  for (const m of html.matchAll(/checkout\?un=\d+&k=[0-9a-f]+&pl=(\d+)/g)) {
+    const seg = html.slice(ant, m.index);
+    ant = m.index + m[0].length;
+    const nome = [...seg.matchAll(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/g)].map((x) => x[2].replace(/<[^>]+>/g, "").trim()).filter(Boolean).pop();
+    const cod = Number(m[1]);
+    if (!nome || out.has(cod)) continue;
+    const txt = seg.replace(/<(style|script)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const de = reaisDeTexto(/\bde\s*R\$\s*([\d.,]+)/i.exec(txt)?.[1]), por = /Por:\s*R\$\s*([\d.,]+)\s*(No 1º mês)?/i.exec(txt);
+    const valor = reaisDeTexto(por?.[1]);
+    if (valor == null) continue;
+    const primeiroMes = !!por[2];
+    out.set(cod, plano(nome, primeiroMes && de ? de : valor, primeiroMes && de ? valor : null, primeiroMes ? "no 1º mês" : null, num(/Fidelidade de (\d+) meses/i.exec(txt)?.[1])));
+  }
+  return out;
+}
+/** "AGUAS CLARAS | MAIS SAUDE GOLD." -> "Mais Saude Gold"; "MENSAL RECORRENTE UNIDADE 130" -> "Mensal Recorrente Unidade" (preço ou ano no fim do nome sai); "START - RECORRENTE - ENG26" -> "Start". */
+export const nomePacto = (s) => titulo(String(s ?? "").split("|").pop().replace(/\s-\s.*$/, "").replace(/[.\s]+$/, "").replace(/\s+\d{2,4}$/, ""));
 const UF_DO_ESTADO = { ACRE: "AC", ALAGOAS: "AL", AMAPA: "AP", AMAZONAS: "AM", BAHIA: "BA", CEARA: "CE", "DISTRITO FEDERAL": "DF", "ESPIRITO SANTO": "ES", GOIAS: "GO", MARANHAO: "MA",
   "MATO GROSSO": "MT", "MATO GROSSO DO SUL": "MS", "MINAS GERAIS": "MG", PARA: "PA", PARAIBA: "PB", PARANA: "PR", PERNAMBUCO: "PE", PIAUI: "PI", "RIO DE JANEIRO": "RJ", "RIO GRANDE DO NORTE": "RN",
   "RIO GRANDE DO SUL": "RS", RONDONIA: "RO", RORAIMA: "RR", "SANTA CATARINA": "SC", "SAO PAULO": "SP", SERGIPE: "SE", TOCANTINS: "TO" };
@@ -163,13 +185,84 @@ const UF_DO_ESTADO = { ACRE: "AC", ALAGOAS: "AL", AMAPA: "AP", AMAZONAS: "AM", B
 export const ufDe = (s) => { const t = String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().trim(); return /^[A-Z]{2}$/.test(t) ? t : UF_DO_ESTADO[t] ?? null; };
 /** Nome da unidade no Pacto: "CORPO E SAUDE | AGUAS CLARAS 1 Q. 301" -> "Aguas Claras 1 Q. 301"; "EC - SANTOS, SP" -> "Santos". */
 export const nomeUnidadePacto = (s) => titulo(String(s ?? "").split("|").pop().replace(/^\s*(EC|ENGENHARIA DO CORPO|CORPO E SA[UÚ]DE)\s*-\s*/i, "").replace(/\s*[,-]\s*[A-Z]{2}\s*$/i, "").trim());
-/** Pacto: unidade (com latitude e longitude) + planos; só os planos que o site mostra (a API traz também convênios). */
-export function pactoDaUnidade(un, planos, codigosDoSite, slug, url) {
+/** Nome da unidade como o site da rede escreve (o cadastro do Pacto às vezes repete o nome de outra unidade): "Centro &#8211; GO" -> "Centro";
+ *  "Vacaria, RS" -> "Vacaria". */
+export function nomeDoSite(t) {
+  const s = String(t ?? "").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&amp;/g, "&").replace(/<[^>]*>/g, "")
+    .replace(/\s*(?:[–-]|,)\s*[A-Z]{2}\s*$/, "").replace(/\s+/g, " ").trim();
+  return s && s === s.toUpperCase() ? titulo(s) : s;
+}
+/** Pacto: unidade + planos; só os planos que o site mostra (a API traz também convênios). Sem latitude e longitude no Pacto, vale `cDoEndereco`
+ *  (achada pelo endereço; fica marcada como aproximada). */
+export function pactoDaUnidade(un, planos, codigosDoSite, slug, url, cDoEndereco = null, nomeNoSite = null, cartoes = null) {
   if (!un) return null;
   const ok = new Set(codigosDoSite ?? []);
-  const ps = (planos ?? []).filter((p) => ok.has(Number(p.codigo))).map((p) => plano(nomePacto(p.nome), p.mensalidade, p.primeiraParcela, "no 1º mês", p.fidelidade));
+  const doPacto = (planos ?? []).filter((p) => ok.has(Number(p.codigo)));
+  const achados = new Set(doPacto.map((p) => Number(p.codigo)));
+  // plano que o site mostra e o Pacto não devolve: vale o que o cartão do site diz
+  const doSite = [...ok].filter((c) => !achados.has(c)).map((c) => cartoes?.get(c) ?? null);
+  const ps = [...doPacto.map((p) => plano(nomePacto(p.nome), p.mensalidade, p.primeiraParcela, "no 1º mês", p.fidelidade)), ...doSite];
   const uf = ufDe(un.estado) ?? ufDe(/,\s*([A-Z]{2})\s*$/i.exec(String(un.nome ?? ""))?.[1]);
-  return unidade(slug ?? un.codigo, nomeUnidadePacto(un.nome), un.cidade, uf, posicao(un.latitude, un.longitude), ps, { url });
+  const c = posicao(un.latitude, un.longitude);
+  return unidade(slug ?? un.codigo, nomeDoSite(nomeNoSite) || nomeUnidadePacto(un.nome), un.cidade, uf, c ?? cDoEndereco, ps, { url, aprox: !c && !!cDoEndereco });
+}
+
+// ---------- posição pelo endereço (unidade que a rede publica sem latitude e longitude) ----------
+const semAcento = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+/** CEP do mapa da página da unidade (o link do Google Maps embutido). Só desse mapa: a página lista os endereços das outras unidades também. */
+export function cepDoMapa(h) {
+  const q = /maps\.google\.[a-z.]+\/maps\?q=([^&"'<>]+)/i.exec(String(h ?? ""))?.[1];
+  if (!q) return null;
+  let t; try { t = decodeURIComponent(q.replace(/\+/g, " ")); } catch { t = q; }
+  const m = /\b(\d{2})\.?(\d{3})-?(\d{3})\b/.exec(t);
+  return m ? `${m[1]}${m[2]}-${m[3]}` : null;
+}
+/** Buscas no Nominatim, da mais precisa para a menos: o CEP, a rua que o CEP indica, a rua que a rede informa e, por último, o bairro.
+ *  Cada uma diz o que o resultado precisa ter para valer (`aceita`). */
+export function buscasDoEndereco({ rua, cidade, uf, cep, viaCep }) {
+  const cid = viaCep?.localidade || cidade, est = ufDe(viaCep?.uf || uf);
+  const base = { ...(cid ? { city: cid } : {}), ...(est ? { state: est } : {}) };
+  const alvo = { cidade: cid, uf: est, cep, bairro: viaCep?.bairro ? viaCep.bairro.replace(/\s*\(.*\)\s*$/, "") : null };
+  const out = [];
+  if (cep) out.push({ params: { postalcode: cep }, tipo: "cep", alvo });
+  if (viaCep?.logradouro && cid) out.push({ params: { street: viaCep.logradouro, ...base }, tipo: "rua", alvo });
+  if (rua && cid && semAcento(rua) !== semAcento(viaCep?.logradouro)) out.push({ params: { street: String(rua).replace(/,?\s*s\/n\b.*$/i, "").trim(), ...base }, tipo: "rua", alvo });
+  if (alvo.bairro && cid) out.push({ params: { q: `${alvo.bairro}, ${cid}${est ? ` - ${est}` : ""}` }, tipo: "bairro", alvo });
+  return out;
+}
+/** O resultado do Nominatim vale para a busca? CEP: o mesmo CEP no mesmo estado. Rua: na cidade pedida (evita rua de mesmo nome noutra cidade;
+ *  no DF a "cidade" do Nominatim é a região administrativa, então Brasília não casa com rua de outra região). Bairro: um bairro com esse nome exato
+ *  (não um lugar qualquer que tenha a palavra no nome), na cidade ou, no DF, no Distrito Federal. */
+export function aceita(r, { tipo, alvo }) {
+  const a = r?.address ?? {};
+  const mesmo = (x, y) => !!x && !!y && semAcento(x) === semAcento(y);
+  const noEstado = !alvo.uf || ufDe(a.state) === alvo.uf;
+  const naCid = Object.values(a).some((v) => mesmo(v, alvo.cidade));
+  if (tipo === "cep") return mesmo(String(a.postcode ?? "").replace(/\D/g, ""), String(alvo.cep ?? "").replace(/\D/g, "")) && noEstado;
+  if (tipo === "rua") return naCid && noEstado;
+  if (tipo === "bairro") return [a.suburb, a.neighbourhood, a.quarter, a.city_district].some((v) => mesmo(v, alvo.bairro)) && noEstado && (naCid || alvo.uf === "DF");
+  return false;
+}
+const UA_GEO = "worldgym-dashboard/1.0 (precos de concorrentes, uso interno)";
+let filaGeo = Promise.resolve();
+/** Posição de um endereço pelo Nominatim (OpenStreetMap; gratuito, sem chave), um pedido por segundo como ele pede. Endereço público da academia da rede. */
+export function posicaoPeloEndereco(end, { fetcher = fetch } = {}) {
+  const tarefa = filaGeo.then(async () => {
+    const cep = String(end.cep ?? "").replace(/\D/g, "");
+    let viaCep = null;
+    if (cep.length === 8) { try { viaCep = await baixar(`https://viacep.com.br/ws/${cep}/json/`, { fetcher, tentativas: 2 }); } catch { /* sem o ViaCEP, segue com o resto */ } }
+    if (viaCep?.erro) viaCep = null;
+    for (const busca of buscasDoEndereco({ ...end, cep: cep.length === 8 ? `${cep.slice(0, 5)}-${cep.slice(5)}` : null, viaCep })) {
+      await espera(1100);
+      let r = null;
+      try { r = await baixar(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&countrycodes=br&addressdetails=1&${new URLSearchParams(busca.params)}`, { fetcher, tentativas: 2, headers: { "User-Agent": UA_GEO } }); } catch { continue; }
+      const x = (Array.isArray(r) ? r : []).find((y) => posicao(y.lat, y.lon) && aceita(y, busca));
+      if (x) return posicao(x.lat, x.lon);
+    }
+    return null;
+  });
+  filaGeo = tarefa.catch(() => null);
+  return tarefa;
 }
 
 // ---------- leitura (rede) ----------
@@ -265,11 +358,15 @@ export const LEITORES = {
 async function lerPacto(urlLista, o) {
   const lista = ((await baixar(urlLista, o)) ?? []).filter((x) => x?.link && x?.slug && !/em breve/i.test(x?.title?.rendered ?? ""));
   return emLotes(lista, 3, async (x) => {
-    const p = pactoDoHtml(await baixar(x.link, { ...o, json: false }));
+    const html = await baixar(x.link, { ...o, json: false });
+    const p = pactoDoHtml(html);
     if (!p) return null;
     const api = `https://app.pactosolucoes.com.br/api/prest/v2/vendas/${p.k}`;
     const [un, pl] = await Promise.all([baixar(`${api}/unidade/${p.un}`, o), baixar(`${api}/planos/${p.un}`, o)]);
-    return pactoDaUnidade(un?.return, pl?.return, p.planos, x.slug, x.link);
+    const u = un?.return;
+    // algumas unidades vêm do Pacto sem latitude e longitude: acha pelo endereço (o CEP do mapa do site vale mais que o do Pacto, que às vezes está trocado)
+    const cDoEndereco = u && !posicao(u.latitude, u.longitude) ? await posicaoPeloEndereco({ rua: u.endereco, cidade: u.cidade, uf: ufDe(u.estado), cep: cepDoMapa(html) ?? u.cep }, o) : null;
+    return pactoDaUnidade(u, pl?.return, p.planos, x.slug, x.link, cDoEndereco, x.title?.rendered, planosDosCartoes(html));
   });
 }
 
