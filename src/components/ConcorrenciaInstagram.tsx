@@ -1,7 +1,7 @@
 // Marketing > Concorrência > "No Instagram": os perfis das redes concorrentes no mesmo molde da aba Instagram (faixa de números, um cartão
 // por conta com o @, seguidores em destaque e os números embaixo) e as ofertas mais recentes. Lido toda terça (server/instagramConcorrentes.js).
 // Pedido do dono, 30/11/2026: seguir o layout das abas Instagram e Influenciadores.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Heart, Megaphone, MessageCircle, Percent, Repeat, Users } from "lucide-react";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { Delta, FaixaKpi, type ItemKpi, rolarPara } from "@/components/FaixaKpi";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { type Praca, ROTULO_PRACA } from "@/lib/concorrencia";
 import {
   type InstagramConcorrencia, type OrdemInstagram, type PerfilConcorrente, type PostConcorrente, type ResumoDoPerfil, ROTULO_ORDEM_INSTAGRAM,
-  filtrarPerfis, linkDoPerfil, linkDoPost, ofertasRecentes, ordenarResumos, porcento, resumoDoPerfil,
+  filtrarPerfis, fotoDaConcorrente, linkDoPerfil, linkDoPost, ofertasRecentes, ordenarResumos, porcento, resumoDoPerfil, temFoto,
 } from "@/lib/instagramConcorrentes";
 
 const int = (n: number | null | undefined) => (n == null ? "—" : Math.round(n).toLocaleString("pt-BR"));
@@ -37,13 +37,27 @@ function ArrobaComLink({ usuario }: { usuario: string }) {
     : <p className="truncate text-sm font-semibold text-foreground">@{usuario}</p>;
 }
 
+/** Foto de perfil guardada do @ (null enquanto carrega ou quando não há): os cartões mostram a inicial até chegar. */
+export function useFotoConcorrente(usuario: string | null) {
+  const [foto, setFoto] = useState<string | null>(null);
+  useEffect(() => {
+    setFoto(null);
+    if (!usuario) return;
+    let vivo = true;
+    fotoDaConcorrente(usuario).then((u) => vivo && setFoto(u));
+    return () => { vivo = false; };
+  }, [usuario]);
+  return foto;
+}
+
 /** Um perfil concorrente: inicial, @, rede e praça, situação do último post, seguidores com a variação da semana e os números dos posts recentes. */
-function CartaoDoPerfil({ r }: { r: ResumoDoPerfil }) {
+function CartaoDoPerfil({ r, comFoto }: { r: ResumoDoPerfil; comFoto: boolean }) {
   const sit = situacaoDoUltimoPost(r.diasDesdeUltimo);
+  const foto = useFotoConcorrente(comFoto ? r.perfil.usuario : null);
   return (
     <li className="card-surface flex min-w-0 flex-col gap-4 p-4">
       <div className="flex items-start gap-3">
-        <Avatar foto={null} nome={r.perfil.rede} />
+        <Avatar foto={foto} nome={r.perfil.rede} />
         <div className="min-w-0 flex-1">
           <ArrobaComLink usuario={r.perfil.usuario} />
           <p title={quemE(r.perfil)} className="truncate text-xs text-muted-foreground">{quemE(r.perfil)}</p>
@@ -64,11 +78,12 @@ function CartaoDoPerfil({ r }: { r: ResumoDoPerfil }) {
   );
 }
 
-function CartaoNaoLido({ p }: { p: PerfilConcorrente }) {
+function CartaoNaoLido({ p, comFoto }: { p: PerfilConcorrente; comFoto: boolean }) {
+  const foto = useFotoConcorrente(comFoto ? p.usuario : null);
   return (
     <li className="card-surface flex min-w-0 flex-col gap-3 p-4">
       <div className="flex items-start gap-3">
-        <Avatar foto={null} nome={p.rede} />
+        <Avatar foto={foto} nome={p.rede} />
         <div className="min-w-0 flex-1">
           <ArrobaComLink usuario={p.usuario} />
           <p className="truncate text-xs text-muted-foreground">{quemE(p)}</p>
@@ -144,8 +159,8 @@ export function ConcorrenciaInstagram({ dados, praca }: { dados: InstagramConcor
                   </div>)}
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {lidos.map((r) => <CartaoDoPerfil key={r.perfil.usuario} r={r} />)}
-                {falhas.map((p) => <CartaoNaoLido key={p.usuario} p={p} />)}
+                {lidos.map((r) => <CartaoDoPerfil key={r.perfil.usuario} r={r} comFoto={temFoto(dados, r.perfil.usuario)} />)}
+                {falhas.map((p) => <CartaoNaoLido key={p.usuario} p={p} comFoto={temFoto(dados, p.usuario)} />)}
               </ul>
               <p className="text-xs text-muted-foreground">Contas pelos 12 posts mais recentes de cada perfil. Engajamento é a mediana de curtidas mais comentários de cada post, dividida pelos seguidores: serve para comparar perfis grandes e pequenos. Ofertas são os posts que citam preço, desconto, matrícula ou campanha (Black Friday e parecidas), lidos pela legenda com regras fixas. Em vermelho, o perfil que ficou mais de 7 dias sem postar.</p>
             </div>

@@ -4,8 +4,8 @@ import { createElement } from "react";
 // @ts-expect-error módulos JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulos JS do servidor
-import { PERFIS_PADRAO, custoMaximo, entradaDoRoboInstagram, instagramParaTela, lerInstagramDaSemana, perfilDoItem, postDoItem } from "../../../server/instagramConcorrentes.js";
-import { ehPostDeOferta, filtrarPerfis, linkDoPerfil, linkDoPost, numeroCurto, ofertasRecentes, ordenarResumos, resumoDoPerfil, type PerfilConcorrente } from "@/lib/instagramConcorrentes";
+import { CAMINHO_FOTOS, PERFIS_PADRAO, fotosVisiveis, idDaFotoConcorrente, custoMaximo, entradaDoRoboInstagram, instagramParaTela, lerInstagramDaSemana, perfilDoItem, postDoItem } from "../../../server/instagramConcorrentes.js";
+import { usuarioDaRede, temFoto, ehPostDeOferta, filtrarPerfis, linkDoPerfil, linkDoPost, numeroCurto, ofertasRecentes, ordenarResumos, resumoDoPerfil, type PerfilConcorrente } from "@/lib/instagramConcorrentes";
 import { ConcorrenciaInstagram } from "@/components/ConcorrenciaInstagram";
 
 // Legendas e números INVENTADOS (os @ das redes são públicos). A Apify é simulada.
@@ -143,5 +143,32 @@ describe("Instagram das concorrentes: contas da tela", () => {
     expect(html).toContain("Ofertas no Instagram");
     expect(html).toContain("https://www.instagram.com/p/Cod1abc/");
     expect(renderToString(createElement(ConcorrenciaInstagram, { dados: null, praca: null }))).toContain("A primeira leitura do Instagram acontece na terça de manhã.");
+  });
+});
+
+describe("Instagram das concorrentes: foto de perfil das redes", () => {
+  let mem: ReturnType<typeof memoria>;
+  beforeEach(() => { mem = memoria(); definirArmazem(mem); });
+  afterEach(() => { definirArmazem(null); });
+
+  it("só entrega a foto de perfil que a pessoa vê (unidade: os nacionais e a própria praça), com a rede de cada uma", async () => {
+    expect(idDaFotoConcorrente("smartfit")).toBe("concorrente-smartfit"); // nunca só número: não se confunde com post ou story
+    mem.m.set(CAMINHO_FOTOS, { smartfit: { foto: true, fotoEm: "2026-11-30T12:00:00Z" }, ironbergbrasilia: { foto: true }, engenhariadocorpogoianiat7: { foto: true }, bioritmo: { foto: false, tentouEm: "x" } });
+    expect((await fotosVisiveis(null)).map((f: any) => f.usuario)).toEqual(["smartfit", "ironbergbrasilia", "engenhariadocorpogoianiat7"]);
+    expect(await fotosVisiveis(["goiania"])).toEqual([{ usuario: "smartfit", rede: "Smart Fit", praca: "nacional" }, { usuario: "engenhariadocorpogoianiat7", rede: "Engenharia do Corpo", praca: "goiania" }]);
+    // a tela recebe as fotos mesmo antes da primeira leitura dos posts
+    expect((await instagramParaTela({ pracas: ["df"] })).fotos.map((f: any) => f.usuario)).toEqual(["smartfit", "ironbergbrasilia"]);
+  });
+
+  it("cada rede usa a foto do perfil nacional; sem ele, a de uma unidade; sem foto, fica a inicial", () => {
+    const dados = { em: null, anteriorEm: null, perfis: [], fotos: [
+      { usuario: "ironbergbrasilia", rede: "Ironberg", praca: "df" as const }, { usuario: "ironberg_ct", rede: "Ironberg", praca: "nacional" as const },
+      { usuario: "engenhariadocorpoceilandiadf", rede: "Engenharia do Corpo", praca: "df" as const }] };
+    expect(usuarioDaRede(dados, "Ironberg")).toBe("ironberg_ct");
+    expect(usuarioDaRede(dados, "engenharia do corpo")).toBe("engenhariadocorpoceilandiadf");
+    expect(usuarioDaRede(dados, "Smart Fit")).toBeNull();
+    expect(usuarioDaRede(null, "Smart Fit")).toBeNull();
+    expect(temFoto(dados, "ironberg_ct")).toBe(true);
+    expect(temFoto(dados, "smartfit")).toBe(false);
   });
 });
