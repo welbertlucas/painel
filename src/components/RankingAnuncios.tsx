@@ -14,15 +14,16 @@ function Miniatura({ src, nome, className }: { src: string | null; nome: string;
   return <img src={src} alt={`Criativo do anúncio ${nome}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setErro(true)} className={cn("bg-secondary object-cover", className)} />;
 }
 
-/** Cartão da galeria (no estilo de "Posts que mais engajaram" do Instagram): a imagem, a posição e o custo por contato em destaque. */
+/** Cartão da galeria (no estilo de "Posts que mais engajaram" do Instagram): a imagem, a posição e o custo por contato. Todos do mesmo tamanho
+ *  (o 1º só ganha a etiqueta vermelha); antes o 1º ocupava duas colunas e duas linhas e ficava enorme (dono, 30/11/2026). */
 function CartaoGaleria({ a, pos, mostrarUnidade, grande }: { a: Anuncio & { custo: number }; pos: number; mostrarUnidade: boolean; grande: boolean }) {
   const contatos = contatosDoAnuncio(a);
   const taxa = ctr(a.cliques30d, a.impressoes30d);
   return (
-    <li className={cn("min-w-0", grande && "col-span-2 lg:row-span-2")}>
+    <li className="min-w-0">
       <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card">
-        <div className={cn("relative", grande && "lg:min-h-[14rem] lg:flex-1")}>
-          <Miniatura src={a.imagem} nome={a.nome} className={cn("w-full aspect-square", grande && "lg:absolute lg:inset-0 lg:aspect-auto lg:h-full")} />
+        <div className="relative">
+          <Miniatura src={a.imagem} nome={a.nome} className="w-full aspect-square" />
           <span className={cn("absolute left-2 top-2 flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-display text-sm font-semibold", grande ? "bg-primary text-primary-foreground" : "bg-black/65 text-white")}>{pos}º</span>
         </div>
         <div className="space-y-1 p-3">
@@ -62,7 +63,7 @@ export function RankingAnuncios({ unit }: { unit: string | null }) {
   return (
     <ChartCard title={titulo} subtitle={subtitle}>
       {r.melhores.length ? (
-        <ol className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5" aria-label="Anúncios com o contato mais barato, do mais barato para o mais caro">
+        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7" aria-label="Anúncios com o contato mais barato, do mais barato para o mais caro">
           {r.melhores.slice(0, 7).map((a, i) => <CartaoGaleria key={a.id} a={a} pos={i + 1} mostrarUnidade={!unit} grande={i === 0} />)}
         </ol>
       ) : <p className="text-sm text-muted-foreground">Nenhum anúncio com {MIN_CONTATOS} contatos ou mais no período.</p>}
