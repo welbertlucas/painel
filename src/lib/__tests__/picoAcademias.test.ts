@@ -32,7 +32,7 @@ const semana = (): Semana => Array.from({ length: 7 }, (_, d) => Array.from({ le
 const histograma = (s: Semana) => Object.fromEntries(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((k, d) => [k, s[d].map((v, h) => ({ hour: h, occupancyPercent: v }))]));
 
 /** Apify de mentira: saldo usado, uma busca que termina na segunda conferência e o que foi pedido. */
-function apifyFalsa({ usado = 0.06, limite = 5 } = {}) {
+function apifyFalsa({ usado = 0.06, limite = 5, itens = null as unknown[] | null } = {}) {
   const pedidos: { url: string; metodo: string; corpo?: any }[] = [];
   let conferencias = 0;
   const fetcher = async (url: string, op: any = {}) => {
@@ -41,6 +41,7 @@ function apifyFalsa({ usado = 0.06, limite = 5 } = {}) {
     if (url.endsWith("/users/me/limits")) return ok({ data: { limits: { maxMonthlyUsageUsd: limite }, current: { monthlyUsageUsd: usado }, monthlyUsageCycle: { endAt: "2026-11-30T23:59:59.999Z" } } });
     if (url.includes("/acts/compass~crawler-google-places/runs")) return ok({ data: { id: "RunExemplo123" } });
     if (url.includes("/actor-runs/RunExemplo123")) return ok({ data: { status: ++conferencias >= 2 ? "SUCCEEDED" : "RUNNING", defaultDatasetId: "DadosExemplo", usageTotalUsd: 0.012 } });
+    if (url.includes("/datasets/DadosExemplo/items") && itens) return ok(itens);
     if (url.includes("/datasets/DadosExemplo/items")) return ok([{ placeId: idDaApify(A), title: "Academia Exemplo", location: { lat: -10.123456, lng: -40.654321 }, popularTimesHistogram: histograma(semana()) }, { placeId: idDaApify(B), popularTimesHistogram: null }]);
     return { ok: false, status: 404, json: async () => ({}) };
   };
@@ -105,6 +106,34 @@ describe("horários de pico: busca, trava de saldo e guardado", () => {
     const antes = pedidos.length;
     expect((await picoDasAcademias({ ids: [A, B], iniciar: true }, { fetcher })).busca).toBeUndefined();
     expect(pedidos.length).toBe(antes);
+  });
+
+  it("academia que não volta da Apify não é pedida de novo a cada abertura (antes gastava saldo toda vez)", async () => {
+    // a busca trouxe A e não B (lugar fechado): B fica "sem dados" já, e a próxima abertura não chama a Apify
+    const g = apifyFalsa({ itens: [{ placeId: idDaApify(A), popularTimesHistogram: histograma(semana()) }] });
+    await picoDasAcademias({ ids: [A, B], iniciar: true }, { fetcher: g.fetcher });
+    await picoDasAcademias({ ids: [A, B], busca: "RunExemplo123" }, { fetcher: g.fetcher });
+    const r = await picoDasAcademias({ ids: [A, B], busca: "RunExemplo123" }, { fetcher: g.fetcher });
+    expect(r.porId[B]).toEqual({ semDados: true });
+    expect(r.faltam).toBe(0);
+    const antes = g.pedidos.length;
+    expect((await picoDasAcademias({ ids: [A, B], iniciar: true }, { fetcher: g.fetcher })).busca).toBeUndefined();
+    expect(g.pedidos.length).toBe(antes);
+  });
+
+  it("busca que não trouxe nada de ninguém pode ter sido falha: só na 2ª vazia seguida a academia conta como sem dados", async () => {
+    const rodar = async () => {
+      const g = apifyFalsa({ itens: [] });
+      await picoDasAcademias({ ids: [B], iniciar: true }, { fetcher: g.fetcher });
+      await picoDasAcademias({ ids: [B], busca: "RunExemplo123" }, { fetcher: g.fetcher }); // ainda rodando
+      await picoDasAcademias({ ids: [B], busca: "RunExemplo123" }, { fetcher: g.fetcher }); // terminou sem trazer nada
+      mem.m.delete("estudos/pico-buscas/RunExemplo123.json"); // a próxima busca usa o mesmo número de mentira
+    };
+    await rodar();
+    expect((await picoDasAcademias({ ids: [B] }, { fetcher: apifyFalsa().fetcher })).faltam).toBe(1); // 1ª vazia: ainda pode pedir de novo
+    await rodar();
+    const r = await picoDasAcademias({ ids: [B] }, { fetcher: apifyFalsa().fetcher });
+    expect(r).toMatchObject({ faltam: 0, porId: { [B]: { semDados: true } } });
   });
 
   it("não busca se passaria de 80% do limite do mês; com pouca folga, busca só o que cabe", async () => {

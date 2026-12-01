@@ -25,6 +25,9 @@ const ID_OK = /^places\/[A-Za-z0-9_-]{10,200}$/;
 export const idDaApify = (id) => { const s = String(id ?? "").replace(/^places\//, ""); return /^[CG]hIJ[A-Za-z0-9_-]{23}$/.test(s) ? s : null; };
 const caminho = (id) => `estudos/pico/${String(id).replace(/^places\//, "")}.json`;
 const caminhoBusca = (runId) => `estudos/pico-buscas/${runId}.json`;
+const caminhoVazias = (id) => `estudos/pico-buscas/vazia-${String(id).replace(/^places\//, "")}.json`;
+/** Buscas seguidas que terminam sem trazer nada de ninguém até a academia contar como "sem dados" (a mesma regra das reclamações). */
+export const BUSCAS_VAZIAS = 2;
 const guardadoValido = (g, agora) => g && agora - Date.parse(g.em) < VALIDADE_DIAS * 864e5;
 
 /** Dias como o Google Maps/Apify chamam, na ordem domingo = 0 ... sábado = 6. */
@@ -88,14 +91,26 @@ export const entradaDoRobo = (ids) => ({
 export const TETO_MINIMO = 0.5;
 export const tetoDaBusca = (n) => Math.max(TETO_MINIMO, Math.round(n * CUSTO_POR_ACADEMIA * 1.5 * 1000) / 1000);
 
-/** Grava o resultado de uma busca terminada: cada academia pedida fica com a curva ou com "sem dados". */
+/**
+ * Grava o resultado de uma busca terminada: cada academia pedida fica com a curva ou com "sem dados".
+ * Academia que não voltou da Apify (lugar fechado ou que o Google não acha mais): antes ficava sem guardar e era pedida de novo a cada abertura
+ * do estudo, gastando saldo toda vez (corrigido em 30/11/2026, como já era nas reclamações). Agora:
+ * - a busca trouxe outras academias e não esta: guarda "sem dados" por 90 dias;
+ * - a busca não trouxe nada de ninguém (pode ter sido falha): só na 2ª busca seguida assim ela conta como "sem dados".
+ */
 async function guardarResultado(busca, itens, agora) {
   const porIdApify = new Map();
   for (const it of Array.isArray(itens) ? itens : []) if (it?.placeId) porIdApify.set(String(it.placeId), it);
   const em = new Date(agora).toISOString();
+  const algumaVeio = porIdApify.size > 0;
   await Promise.all(busca.ids.map(async (id) => {
     const it = porIdApify.get(idDaApify(id));
-    if (!it) return; // não voltou da Apify (falhou ou fora do ar): fica sem guardar, dá para pedir de novo
+    if (!it) {
+      const vazias = algumaVeio ? null : ((await lerJson(caminhoVazias(id)))?.vezes ?? 0) + 1;
+      if (vazias != null && vazias < BUSCAS_VAZIAS) { await gravarJson(caminhoVazias(id), { vezes: vazias, em }); return; }
+      await gravarJson(caminho(id), { em, id, semDados: true, naoVoltou: true });
+      return;
+    }
     const dias = curvaDaSemana(it.popularTimesHistogram);
     // o nome vai junto (o movimento da região mostra quais lugares entraram; nas academias a tela já tem o nome)
     const nome = it.title ? String(it.title).slice(0, 120) : null;
