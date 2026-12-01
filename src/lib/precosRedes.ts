@@ -3,7 +3,7 @@
 import type { Geometria } from "@/lib/estudoPonto";
 
 export interface PlanoRede { nome: string; mensal: number; promo: number | null; promoTexto: string | null; fidelidade: number | null }
-export interface UnidadeRede { id: string; rede: string; nome: string; cidade: string | null; uf: string | null; c: [number, number]; km: number; planos: PlanoRede[]; prevenda?: boolean; url?: string }
+export interface UnidadeRede { id: string; rede: string; nome: string; cidade: string | null; uf: string | null; c: [number, number]; km: number; planos: PlanoRede[]; prevenda?: boolean; url?: string; /** Posição achada pelo endereço (a rede não publica latitude e longitude). */ aprox?: boolean }
 export interface RedeLida { id: string; rede: string; site: string; em: string | null; total: number }
 export interface RespostaPrecos { redes: RedeLida[]; unidades: UnidadeRede[] }
 
@@ -22,7 +22,13 @@ export const maiorMensal = (u: Pick<UnidadeRede, "planos">) => Math.max(...u.pla
 /** A promoção de entrada mais barata da unidade, curta ("R$ 49,90 no 1º mês"), ou null. */
 export function promoDeEntrada(u: Pick<UnidadeRede, "planos">) {
   const p = u.planos.filter((x) => x.promo != null).sort((a, b) => a.promo! - b.promo!)[0];
-  return p ? `${p.promo === 0 ? `grátis${p.promoTexto ? ":" : ""}` : reais(p.promo!)}${p.promoTexto ? ` ${p.promoTexto.toLowerCase()}` : ""}` : null;
+  return p ? textoDaPromo(p) : null;
+}
+/** A promoção de entrada em texto: "R$ 9,90 no 1º mês", "1º mês grátis" ou "grátis: pague em março" (sem repetir "grátis" quando a rede já diz). */
+function textoDaPromo(p: Pick<PlanoRede, "promo" | "promoTexto">) {
+  const t = p.promoTexto?.toLowerCase() ?? "";
+  if (p.promo === 0) return !t ? "grátis" : /gr[aá]tis/.test(t) ? t : `grátis: ${t}`;
+  return `${reais(p.promo!)}${t ? ` ${t}` : ""}`;
 }
 /** Planos do mais barato para o mais caro. */
 export const planosOrdenados = (u: Pick<UnidadeRede, "planos">) => u.planos.slice().sort((a, b) => a.mensal - b.mensal);
@@ -34,7 +40,7 @@ const mediana = (xs: number[]) => {
 };
 export const reais = (v: number) => `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 /** "R$ 129,90 (R$ 99,90 nos 2 primeiros meses)" ou "R$ 129,90". */
-export const textoDoPlano = (p: PlanoRede) => `${reais(p.mensal)}${p.promo != null ? ` (${p.promo === 0 ? `grátis${p.promoTexto ? `: ${p.promoTexto.toLowerCase()}` : ""}` : `${reais(p.promo)}${p.promoTexto ? ` ${p.promoTexto.toLowerCase()}` : ""}`})` : ""}`;
+export const textoDoPlano = (p: PlanoRede) => `${reais(p.mensal)}${p.promo != null ? ` (${textoDaPromo(p)})` : ""}`;
 
 export interface ResumoPrecos {
   unidades: number; redes: string[]; menor: number | null; maior: number | null; mediana: number | null;
@@ -70,7 +76,9 @@ export function leituraPrecos(itens: UnidadeRede[], res: RespostaPrecos, ticket:
   if (!lidas.length) return "Os preços das redes ainda não foram lidos. A primeira leitura roda na próxima quarta-feira.";
   if (!itens.length) return `Nenhuma unidade ${lidas.length === 1 ? `da ${lidas[0].rede}` : `das ${lidas.length} redes acompanhadas`} fica ${rotuloArea}.`;
   const r = resumoPrecos(itens, ticket);
-  const faixa = r.menor === r.maior ? `${reais(r.menor!)}` : `de ${reais(r.menor!)} a ${reais(r.maior!)} (metade abaixo de ${reais(r.mediana!)})`;
+  // o valor do meio só ajuda com 4 unidades ou mais e quando fica entre o menor e o maior
+  const meio = r.unidades >= 4 && r.mediana != null && r.mediana > r.menor! + 0.5 && r.mediana < r.maior! - 0.5 ? ` (valor do meio: ${reais(r.mediana)})` : "";
+  const faixa = r.menor === r.maior ? `${reais(r.menor!)}` : `de ${reais(r.menor!)} a ${reais(r.maior!)}${meio}`;
   const partes = [`${r.unidades === 1 ? "Uma unidade" : `${r.unidades} unidades`} ${r.redes.length === 1 ? `da ${r.redes[0]}` : `de ${r.redes.length} redes (${r.redes.join(", ")})`} ${r.unidades === 1 ? "fica" : "ficam"} ${rotuloArea}. O plano mais barato de cada uma custa ${faixa} por mês, sem contar a promoção do começo.`];
   if (ticket != null) {
     const un = (n: number) => (n === 1 ? "1 unidade" : `${n} unidades`);

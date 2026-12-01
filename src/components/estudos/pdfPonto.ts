@@ -165,9 +165,9 @@ export function secaoDePrecos(pc: NonNullable<DadosPdfPonto["precos"]>, ticket: 
     texto: [leituraPrecos(pc.itens, pc.resposta, ticket, `a até ${minutos} min de carro do ponto`)],
     ...(pc.itens.length ? { tabela: {
       colunas: ["Rede", "Unidade", "km", "Mais barato", "Mais caro", "Promoção de entrada"], larguras: [10, 14, 4, 8, 8, 17], ajustar: true,
-      linhas: pc.itens.slice(0, MAX_PRECOS_PDF).map((u) => [u.rede, `${u.nome}${u.prevenda ? " (pré-venda)" : ""}`, u.km.toLocaleString("pt-BR"), preco(menorMensal(u)), u.planos.length > 1 ? preco(maiorMensal(u)) : "—", promoDeEntrada(u) ?? "—"]),
+      linhas: pc.itens.slice(0, MAX_PRECOS_PDF).map((u) => [u.rede, `${u.nome}${u.prevenda ? " (pré-venda)" : ""}`, `${u.aprox ? "~" : ""}${u.km.toLocaleString("pt-BR")}`, preco(menorMensal(u)), u.planos.length > 1 ? preco(maiorMensal(u)) : "—", promoDeEntrada(u) ?? "—"]),
     } } : {}),
-    paragrafo: `${pc.itens.length > MAX_PRECOS_PDF ? `A tabela mostra as ${MAX_PRECOS_PDF} unidades mais perto do ponto, de ${pc.itens.length}. ` : ""}"Mais barato" e "Mais caro": mensalidade cheia do plano de entrada e do plano mais completo, sem a promoção do começo; a lista de planos de cada unidade está na tela do estudo. ${fontePrecos(pc.resposta)}`,
+    paragrafo: `${pc.itens.length > MAX_PRECOS_PDF ? `A tabela mostra as ${MAX_PRECOS_PDF} unidades mais perto do ponto, de ${pc.itens.length}. ` : ""}"Mais barato" e "Mais caro": mensalidade cheia do plano de entrada e do plano mais completo, sem a promoção do começo; a lista de planos de cada unidade está na tela do estudo. ${pc.itens.slice(0, MAX_PRECOS_PDF).some((u) => u.aprox) ? "~ = distância aproximada: a rede não publica a posição da unidade, achada pelo endereço. " : ""}${fontePrecos(pc.resposta)}`,
   };
 }
 
