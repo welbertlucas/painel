@@ -2,7 +2,7 @@ import { buscarFotosDaRua, comFotosDaRegiao, paginaDeFotos } from "@/components/
 import "leaflet/dist/leaflet.css";
 import { Pilula } from "@/components/ui/pilula";
 import { Button } from "@/components/ui/button";
-import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { API_BASE, authFetch, getToken, getVerComo } from "@/lib/auth";
 import { ListaEstudos } from "@/components/estudos/ListaEstudos";
 import { useCensoCompleto, usaFatorPadrao } from "@/components/estudos/censoMunicipio";
@@ -79,6 +79,14 @@ interface PropsMapa {
   carregandoCenso: boolean;
   /** Busca o Censo dos municípios de novo (depois de pedir o de uma cidade nova). */
   recarregarCenso: () => void;
+}
+
+/**
+ * Trava os campos de um trecho do estudo. Quem só preenche o aluguel (Master) tem o painel liberado e o resto travado por partes,
+ * porque um campo dentro de um fieldset desligado não volta a funcionar. "contents" não muda o layout.
+ */
+function Trava({ ativa, children }: { ativa: boolean; children: ReactNode }) {
+  return <fieldset disabled={ativa} className="contents">{children}</fieldset>;
 }
 
 /** O mapa do estudo: painel com os pontos (todos, ou só os escolhidos para comparar), a conta e a decisão; lentes e ferramentas. */
@@ -687,7 +695,8 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       {atual && !r && carregandoCenso && semCenso && <p role="status" className="rounded-2xl border bg-white px-4 py-3 text-sm text-muted-foreground">Calculando a previsão de vendas com o Censo da cidade…</p>}
       {/* estudo do ponto escolhido, no padrão do estudo de geomarketing */}
       {atual && r && (
-        <fieldset disabled={!editavel} className="space-y-4">
+        <fieldset disabled={!editavel && !consultaAluguel} className="flex flex-col gap-4">
+          <Trava ativa={!editavel}>
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-white px-4 py-3">
             <EnderecoDoPonto endereco={atual.endereco} editavel={editavel} buscar={async () => {
               const e = await enderecoDaPosicao(atual.c);
@@ -736,8 +745,10 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
             Parecer do Atlas: {PARECER_ROTULO[vf ?? r.veredito]} · payback {meses(r.payback)}{ex?.vagas?.situacao === "insuficiente" ? " · estacionamento insuficiente" : ""}
           </Faixa>
           {atual && !semCenso && usaFatorPadrao(atual.c) && <Nota><b>Renda estimada com o fator nacional.</b> Para passar da renda do responsável à renda do domicílio, o estado desta cidade ainda não tem o fator próprio, então vale o padrão do país (1,50). A renda e o consumo podem variar uns 3%.</Nota>}
+          </Trava>
 
           <div className="grid gap-4 lg:grid-cols-2">
+            <Trava ativa={!editavel}>
             <Secao icone={TrendingUp} titulo="Estimativa de vendas">
               <Destaque valor={reais(r.provavel)} rotulo="vendas por mês com a unidade madura" tom={r.veredito === "aprovado" ? "bom" : r.veredito === "atencao" ? "atencao" : "ruim"} />
               <Regua r={r} />
@@ -815,6 +826,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 </div>
               </details>
             </Secao>
+            </Trava>
             <Secao icone={Building2} titulo="O imóvel">
               {(editavel || consultaAluguel || atual.origem) && (() => {
                 const alug = atual.origem?.aluguel ?? null;
@@ -843,6 +855,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                   {atual.origem?.obs ? <p className="mt-1 text-muted-foreground">{atual.origem.obs}</p> : null}
                 </div>;
               })()}
+              <Trava ativa={!editavel}>
               <div className="flex flex-wrap gap-1.5">
                 {ITENS.map((it) => (
                   <Pilula key={it.k} ativo={atual.imovel[it.k]} onClick={() => mudar(atual.id, { imovel: { ...atual.imovel, [it.k]: !atual.imovel[it.k] } })}>{it.rotulo}</Pilula>
@@ -861,7 +874,9 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 Para {ex.alunos?.toLocaleString("pt-BR")} alunos o ponto precisa de {ex.vagas.min} a {ex.vagas.max} vagas (8% a 12% no mesmo horário, 20% a 30% de carro).{" "}
                 {ex.vagas.situacao === "sem-dado" ? "Informe as vagas: estacionamento é critério eliminatório." : `Informadas: ${ex.vagas.informadas}, ${SITUACAO_VAGAS[ex.vagas.situacao]}${ex.vagas.situacao === "insuficiente" ? ": o ponto não é aprovado" : ""}.`}
               </Nota></div>}
+              </Trava>
             </Secao>
+            <Trava ativa={!editavel}>
             <SecaoPrecos c={atual.c} area={area10} ticket={ex?.ticket?.preco ?? null} rotuloArea={`a até ${MINUTOS_PADRAO} min de carro do ponto`} />
             <SecaoAluguel c={atual.c} m2={atual.m2} area={area10} podeBuscar={editavel} aluguelDoEstudoM2={atual.origem?.aluguel && atual.m2 ? atual.origem.aluguel / atual.m2 : null} />
             <SecaoLancamentos c={atual.c} area={area10} podeBuscar={editavel} />
@@ -882,10 +897,13 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 <p className="mt-2 text-[11px] text-muted-foreground">Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km (Censo 2022). O ponto tem {Math.round(compParec.alvo.pop / 1000).toLocaleString("pt-BR")} mil moradores{compParec.alvo.renda ? ` e renda média de R$ ${Math.round(compParec.alvo.renda).toLocaleString("pt-BR")}` : ""} a até 2 km.</p>
               </Secao>
             )}
+            </Trava>
           </div>
+          <Trava ativa={!editavel}>
           <div className="flex justify-end text-xs text-muted-foreground">
             {editavel ? <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" onClick={() => { if (window.confirm(`Remover o ${atual.nome}?`)) remover(atual.id); }}>Remover ponto {letra(idx)}</Button> : <span>Só consulta</span>}
           </div>
+          </Trava>
         </fieldset>
       )}
       </div>}
