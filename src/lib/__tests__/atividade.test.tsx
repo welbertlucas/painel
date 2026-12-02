@@ -56,7 +56,8 @@ describe("marca d'água", () => {
     expect(h).toContain("maria@exemplo.com");
     expect(h).toContain("pointer-events-none");
     expect(h).toContain("data-marca-dagua");
-    expect(h).not.toMatch(/class="(?:[^"]*\s)?hidden[\s"]/); // aparece também na tela, não só na impressão
+    expect(h).toMatch(/class="(?:[^"]*\s)?hidden[\s"]/); // na tela não aparece (pedido do dono)
+    expect(h).toContain("print:block"); // só na impressão e no PDF
     expect(renderToString(<MarcaDagua email="" />)).toBe("");
   });
 });
