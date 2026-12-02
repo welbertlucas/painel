@@ -167,7 +167,7 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
   for (const s of vendas) {
     const nome = UNIT_NAMES[s.idBranch];
     if (!nome || s.removed) continue;
-    const u = (por[nome] ??= { novosContratos: 0, vendasContratos: 0, vendasManuais: 0, vendasRecorrentes: 0, vendasOnlineContratos: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0, _planos: new Map(), _vendedores: new Map(), _familias: new Map(), _avulsos: new Map(), _taxas: new Map(), tipoVenda: { novo: [0, 0], remat: [0, 0], renov: [0, 0], auto: [0, 0] }, duracaoVenda: [0, 0, 0, 0, 0], vendasDia: Array(dias).fill(0), semanas: Array.from({ length: dias > 28 ? 5 : 4 }, () => ({ novosContratos: 0, vendasContratos: 0, contratos: 0, valorContratos: 0, totalVendas: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0 })) });
+    const u = (por[nome] ??= { novosContratos: 0, vendasContratos: 0, vendasManuais: 0, vendasRecorrentes: 0, vendasOnlineContratos: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0, _planos: new Map(), _vendedores: new Map(), _familias: new Map(), _avulsos: new Map(), _taxas: new Map(), _vouchers: new Map(), tipoVenda: { novo: [0, 0], remat: [0, 0], renov: [0, 0], auto: [0, 0] }, duracaoVenda: [0, 0, 0, 0, 0], vendasDia: Array(dias).fill(0), semanas: Array.from({ length: dias > 28 ? 5 : 4 }, () => ({ novosContratos: 0, vendasContratos: 0, contratos: 0, valorContratos: 0, totalVendas: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0 })) });
     const dia = Number(String(s.saleDate ?? "").slice(8, 10));
     const sem = dia >= 1 && dia <= dias ? u.semanas[semanaDoDia(dia) - 1] : null; // semana do mês (relatórios semanais)
     for (const i of s.saleItens || []) {
@@ -205,6 +205,14 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
           const av = u._vendedores.get(vend) ?? [0, 0];
           u._vendedores.set(vend, [av[0] + 1, av[1] + v]);
         }
+      }
+      // Vouchers: contratos vendidos com voucher (fora a recorrência automática), pelo código em maiúsculas
+      // ("cupom10" e "CUPOM10" são o mesmo): quantas vendas, quanto foi cobrado, a mensalidade contratada e o desconto dado.
+      if (i.idMembership && i.voucher && !ehRecorrencia(s)) {
+        const k = String(i.voucher).trim().toUpperCase();
+        const a = u._vouchers.get(k) ?? [0, 0, 0, 0];
+        a[0] += 1; a[1] += i.saleValue || 0; a[2] += i.valueNextMonth || 0; a[3] += i.discount || 0;
+        u._vouchers.set(k, a);
       }
       const cat = categoriaItem(i);
       // Diária vendida como contrato conta como diária, não como contrato novo.
@@ -251,6 +259,11 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
     delete u._familias;
     delete u._avulsos;
     delete u._taxas;
+    // Vouchers usados: [código, vendas, cobrado na venda, mensalidade contratada, desconto], os 15 mais usados; e o total do mês.
+    const vou = [...u._vouchers].map(([n, [q, c, m, d]]) => [n, q, round2(c), round2(m), round2(d)]);
+    u.vouchersUsados = vou.sort((a, b) => b[1] - a[1] || b[3] - a[3] || a[0].localeCompare(b[0])).slice(0, 15);
+    u.vouchersResumo = [vou.reduce((n, [, q]) => n + q, 0), round2(vou.reduce((n, [, , c]) => n + c, 0)), round2(vou.reduce((n, [, , , m]) => n + m, 0)), round2(vou.reduce((n, [, , , , d]) => n + d, 0)), vou.length];
+    delete u._vouchers;
   }
   return por;
 }
