@@ -2,6 +2,7 @@ import { Abertura, seguirComAbeturaAzul } from "@/components/Abertura";
 import { type ComponentType, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { RevenueChart } from "@/components/RevenueChart";
 import { MarcaDagua } from "@/components/MarcaDagua";
+import { Kairos } from "@/components/Kairos";
 import { registrarTela } from "@/lib/atividade";
 import { FaturamentoProjecao } from "@/components/FaturamentoProjecao";
 import { VendasPorDia } from "@/components/VendasPorDia";
@@ -278,6 +279,7 @@ const Index = () => {
     <UnitNavProvider value={openUnit}>
     <div className="min-h-screen bg-background lg:flex">
       <MarcaDagua />
+      <Kairos onAbrirTela={changeTab} />
       <Sidebar
         active={activeTab}
         onChange={changeTab}

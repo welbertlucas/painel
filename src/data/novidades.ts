@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-02-kairos", data: "2026-12-02", tipo: "novo", publico: "todos", autora: AUTORA, artigo: "kairos",
+    titulo: "Kairós, o assistente do Atlas",
+    texto: "O botão vermelho no canto de baixo da tela abre o Kairós. Escreva sua dúvida, como \"onde vejo as vendas de diárias?\" ou \"por que o faturamento é diferente do EVO?\", e ele responde com o trecho da Central de ajuda sobre o assunto, com um botão que leva direto à tela certa. Quando não souber, ele avisa e anota a pergunta para a ajuda ser completada.",
+  },
+  {
     id: "2026-11-26-servicos-concorrentes", data: "2026-11-26", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "estudos-de-ponto", artigo: "estudos-de-ponto-unidade",
     titulo: "Estudos de ponto: horários e serviços das academias concorrentes",
     texto: "Embaixo da lista das academias concorrentes, o botão Ver horários e serviços mostra quem abre 24 horas e no domingo, o horário da área, a nota no Google e as modalidades que foi possível encontrar pelo nome e pelo site de cada academia, como cross, lutas, dança, pilates, piscina e Wellhub. Quando nada é encontrado, aparece \"não foi possível encontrar outras modalidades\". O PDF do estudo ganhou uma página com esses dados.",
