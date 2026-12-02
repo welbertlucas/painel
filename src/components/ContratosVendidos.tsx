@@ -212,3 +212,42 @@ export function TaxasCobradas({ total, monthLabel, partial, unitLabel }: { total
     </ChartCard>
   );
 }
+
+/** Vouchers usados nos contratos vendidos do mês (sem a recorrência automática): os mais usados, com o cobrado na venda e a mensalidade contratada. */
+export function VouchersUsados({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
+  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  if (total.vouchersUsados === undefined) return <ChartCard title="Vouchers usados" subtitle={subtitle}><ChartEmpty>Os vouchers deste mês aparecem depois da próxima atualização das vendas do EVO.</ChartEmpty></ChartCard>;
+  const lista = total.vouchersUsados.slice(0, TOP);
+  if (!lista.length) return <ChartCard title="Vouchers usados" subtitle={subtitle}><ChartEmpty>Nenhum contrato foi vendido com voucher neste mês.</ChartEmpty></ChartCard>;
+  const [vendas, , mensal, desconto] = total.vouchersResumo ?? [0, 0, 0, 0];
+  const base = total.vendasContratos ?? 0;
+  const maior = lista[0][1] || 1;
+  return (
+    <ChartCard
+      title="Vouchers usados"
+      subtitle={subtitle}
+      headline={
+        <div className="flex flex-wrap gap-x-10 gap-y-3">
+          <HeadlineStat label="Contratos com voucher" value={`${vendas.toLocaleString("pt-BR")}${base > 0 ? ` (${pct(vendas, base)} dos vendidos)` : ""}`} swatch={<span className="h-2 w-2 rounded-full bg-foreground" />} />
+          <HeadlineStat label="Mensalidades contratadas" value={moeda(mensal)} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />
+          <HeadlineStat label="Desconto dado na venda" value={moeda(desconto)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/35" />} />
+        </div>
+      }
+    >
+      <ol className="space-y-3" aria-label="Vouchers mais usados">
+        {lista.map(([nome, q, cobrado, m, d], k) => (
+          <li key={nome} className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1">
+            <span className="text-sm font-semibold tabular-nums text-muted-foreground">{k + 1}º</span>
+            <span className="truncate text-sm font-medium text-foreground" title={nome}>{nome}</span>
+            <span className="text-sm font-semibold tabular-nums text-foreground">{q.toLocaleString("pt-BR")} {q === 1 ? "venda" : "vendas"}</span>
+            <div className="col-span-2 col-start-2 h-2 rounded-full bg-secondary" aria-hidden>
+              <div className="h-full rounded-full bg-foreground/70" style={{ width: `${Math.max((q / maior) * 100, 1.5)}%` }} />
+            </div>
+            <span className="col-span-2 col-start-2 text-xs tabular-nums text-muted-foreground">Cobrado {moeda(cobrado)} · mensalidade {moeda(m)} · desconto {moeda(d)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-xs text-muted-foreground">Contratos vendidos com voucher no mês (matrícula, rematrícula e renovação feitas na recepção ou no site; a recorrência automática do cartão fica de fora). Cobrado é o que entrou no dia da venda, mensalidade é o valor que passa a ser cobrado a partir do mês seguinte e desconto é o que o voucher tirou na venda. O mesmo código com letras maiúsculas e minúsculas conta como um só.</p>
+    </ChartCard>
+  );
+}

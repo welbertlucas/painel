@@ -217,6 +217,10 @@ export interface UnitData {
   taxasCobradas?: [string, number, number][];
   /** Todas as cobranças avulsas do mês: [valor total, multas de cancelamento (quantidade), multas (valor)]. */
   taxasResumo?: number[];
+  /** Vouchers usados em contratos vendidos no mês (sem a recorrência automática): [código, vendas, cobrado na venda, mensalidade contratada, desconto]. */
+  vouchersUsados?: [string, number, number, number, number][];
+  /** Total do mês com voucher: [vendas, cobrado na venda, mensalidade contratada, desconto, vouchers diferentes]. */
+  vouchersResumo?: number[];
   /** Entradas na catraca no mês por dia da semana × hora (7 × 24, domingo primeiro), entradas por dia do mês, total e pessoas diferentes. */
   calor?: number[];
   entradasDia?: number[];
@@ -519,7 +523,7 @@ export async function syncDashboardDataFromSheets(): Promise<{
 export interface EvoMonth {
   month: string;
   generatedAt?: string;
-  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
+  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
 }
 
 function emptyUnit(name: string): UnitData {
@@ -587,6 +591,18 @@ function juntarRanking(listas: ([string, number, number][] | undefined)[], porVa
   const k = porValor ? 2 : 1, k2 = porValor ? 1 : 2;
   return [...por].map(([n, [q, v]]) => [n, q, Math.round(v * 100) / 100] as [string, number, number]).sort((a, b) => b[k] - a[k] || b[k2] - a[k2]).slice(0, limite);
 }
+
+/** Junta os vouchers de várias unidades pelo código (os 15 mais usados): [código, vendas, cobrado, mensalidade, desconto]. */
+export function somarVouchers(us: Pick<UnitData, "vouchersUsados">[], limite = 15): [string, number, number, number, number][] {
+  const por = new Map<string, [number, number, number, number]>();
+  for (const u of us) for (const [n, q, c, m, d] of u.vouchersUsados ?? []) { const a = por.get(n) ?? [0, 0, 0, 0]; por.set(n, [a[0] + q, a[1] + c, a[2] + m, a[3] + d]); }
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  return [...por].map(([n, [q, c, m, d]]) => [n, q, r2(c), r2(m), r2(d)] as [string, number, number, number, number])
+    .sort((a, b) => b[1] - a[1] || b[3] - a[3] || a[0].localeCompare(b[0])).slice(0, limite);
+}
+/** Soma o total com voucher das unidades; "vouchers diferentes" vira a soma por unidade (o mesmo código em duas unidades conta duas vezes). */
+export const somarVouchersResumo = (us: Pick<UnitData, "vouchersResumo">[]) =>
+  [0, 1, 2, 3, 4].map((i) => Math.round(us.reduce((n, u) => n + (u.vouchersResumo?.[i] ?? 0), 0) * 100) / 100);
 
 /** Junta os planos mais vendidos de várias unidades pelo nome do plano. */
 export const somarContratosVendidos = (us: Pick<UnitData, "contratosVendidos">[]) => juntarRanking(us.map((u) => u.contratosVendidos));
@@ -962,6 +978,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       if (e.perfilOport !== undefined) unit.perfilOport = e.perfilOport;
       if (e.contratosVendidos !== undefined) { unit.contratosVendidos = e.contratosVendidos; unit.familiasVendidas = e.familiasVendidas && incluirWg90(reagruparFamilias(e.familiasVendidas), e.tipoVenda); unit.tipoVenda = e.tipoVenda; unit.duracaoVenda = e.duracaoVenda; }
       if (e.produtosVendidos !== undefined) { unit.produtosVendidos = reagruparProdutos(e.produtosVendidos); unit.taxasCobradas = e.taxasCobradas; unit.taxasResumo = e.taxasResumo; }
+      if (e.vouchersUsados !== undefined) { unit.vouchersUsados = e.vouchersUsados; unit.vouchersResumo = e.vouchersResumo; }
       if (e.formasPagamento !== undefined) unit.formasPagamento = e.formasPagamento;
       if (e.notas !== undefined) unit.notas = e.notas;
       if (e.bandeirasCartao !== undefined) unit.bandeirasCartao = normalizarNomes(e.bandeirasCartao, nomeBandeira);
@@ -1081,6 +1098,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
         : {}),
       ...(md.units.some((u) => u.produtosVendidos !== undefined) ? { produtosVendidos: somarProdutosVendidos(md.units), ...(md.units.some((u) => u.taxasCobradas) ? { taxasCobradas: somarTaxasCobradas(md.units), taxasResumo: [0, 1, 2].map((i) => Math.round(md.units.reduce((n, u) => n + (u.taxasResumo?.[i] ?? 0), 0) * 100) / 100) } : {}) } : {}),
       ...(md.units.some((u) => u.calor !== undefined) ? somarEntradas(md.units) : {}),
+      ...(md.units.some((u) => u.vouchersUsados !== undefined) ? { vouchersUsados: somarVouchers(md.units), vouchersResumo: somarVouchersResumo(md.units) } : {}),
       ...(md.units.some((u) => u.formasPagamento !== undefined) ? { formasPagamento: somarFormas(md.units) } : {}),
       ...(md.units.some((u) => u.notas !== undefined) ? { notas: somarNotas(md.units) } : {}),
       ...(md.units.some((u) => u.bandeirasCartao !== undefined) ? { bandeirasCartao: somarMapas(md.units.map((u) => u.bandeirasCartao)) } : {}),
