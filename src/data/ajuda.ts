@@ -59,6 +59,10 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "Digite na busca do menu o nome da tela ou o assunto que procura, como \"churn\", \"nota\", \"catraca\" ou \"saldo devedor\". A busca mostra a tela e a aba certas.",
     "Use as setas para escolher e Enter para abrir.",
   ]),
+  a("comecando", "kairos", "Kairós, o assistente do Atlas", "O botão vermelho no canto de baixo da tela.", [
+    "Clique no botão vermelho no canto de baixo, à direita, e escreva sua dúvida, como \"onde vejo as vendas de diárias?\" ou \"por que o faturamento é diferente do EVO?\". O Kairós responde com o trecho da Central de ajuda que trata do assunto, com um botão para abrir a tela certa e outro para ler o artigo inteiro.",
+    "Ele conhece o que está escrito nesta Central de ajuda, só sobre as telas que você pode ver, e não olha os números da sua unidade. Quando não souber responder, ele avisa e anota a pergunta para a ajuda ser completada.",
+  ], { atualizadoEm: "2026-12-02" }),
   a("comecando", "mes-em-andamento", "Mês em andamento", "Os números do mês atual são parciais.", [
     "O mês que ainda não terminou mostra o que aconteceu até agora. Por isso o faturamento, as vendas e os pagamentos dos clientes parecem menores do que nos meses fechados.",
     "Para comparar de forma justa, os alertas do mês em andamento olham o mesmo dia dos meses anteriores. As Metas mostram a projeção de fechamento no ritmo atual.",
@@ -91,7 +95,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   a("telas", "tela-gerencial", "Gerencial", "Vendas, oportunidades, receitas complementares, recebimentos, inadimplência e notas fiscais (o antigo Comercial e o antigo Financeiro, num menu só).", [
     "Vendas: contratos vendidos, novos contratos, cancelamentos, vendas online e conversão; vendas por dia, projeção de fechamento, os 10 planos mais vendidos e os vendedores que mais vendem (contratos novos e rematrículas, com o valor; cada unidade vê os nomes só da própria equipe).",
     "Oportunidades: de onde vêm, o perfil, o tempo até fechar e os consultores que mais convertem. Na tabela por unidade, a coluna \"De cadastros antigos\" mostra quem se cadastrou em meses anteriores e fechou neste mês; ela não entra na taxa de conversão.",
-    "Receitas complementares: diárias, personal, brinquedoteca, WG Plus, Pro+, camisetas e coqueteleiras.",
+    "Receitas complementares: as vendas de diárias, personal, brinquedoteca, WG Plus, Pro+, camisetas e coqueteleiras.",
     "Recebimentos: ticket médio e adimplentes, a previsão de faturamento em duas linhas (vendido até agora e quanto deve fechar o mês, pela curva de vendas dos 3 meses anteriores até o mesmo dia) e o histórico; formas de pagamento, bandeiras de cartão e taxas cobradas. No cartão, o gateway (Stone, Rede, Cielo...) mostra quanto entrou por cada um, quantas cobranças foram e o ticket; quando o EVO informa, também as taxas e quanto elas pesam no recebido. Esse percentual é a taxa que o EVO registrou, não a cobrada no extrato da operadora; a cobrança sem taxa registrada entra como zero, e por isso o card diz em quantos % das cobranças há taxa registrada (abaixo de 90% o número fica marcado como incompleto).",
     "Inadimplência: o histórico, as cobranças de cartão recusadas, o saldo devedor por unidade e o perfil de quem está em atraso.",
     "Notas fiscais: notas emitidas no mês por unidade.",
@@ -334,6 +338,9 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   a("dono", "dono-atualizar", "Atualizar da planilha", "O botão de setas no cabeçalho.", [
     "O botão de setas no cabeçalho busca de novo a planilha de metas e os números guardados, sem esperar a atualização automática.",
   ]),
+  a("dono", "dono-kairos", "Kairós: perguntas sem resposta", "O que o assistente não soube responder.", [
+    "O Kairós responde com os textos desta Central de ajuda, no próprio navegador, sem serviço de fora e sem custo. As perguntas que ele não soube responder ficam no fim da página inicial da Central de ajuda, em Perguntas que o Kairós não soube responder, com o nome de quem perguntou e quando (as 200 mais recentes). Escrever um artigo ou um parágrafo sobre o assunto ensina o Kairós a responder.",
+  ], { atualizadoEm: "2026-12-02" }),
   a("dono", "dono-ajuda-novidades", "Central de ajuda e novidades só para você", "O que fica fora da vista dos outros usuários.", [
     "Artigos e novidades sobre controles seus (usuários, atividade, uso do plano, avisos de rotinas) só aparecem para você. Os outros usuários veem só o uso das telas.",
   ]),
