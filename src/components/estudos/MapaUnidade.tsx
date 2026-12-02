@@ -1,7 +1,7 @@
 import "leaflet/dist/leaflet.css";
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CREDITO_DO_MAPA, camadaRuas, ZOOMS_DO_SATELITE, gradienteArco, aplicarFundo, bolinha, cartaoDoLugar, primeiraComImagem, carregarLeaflet, fotoEnquadrada, gradienteRampa, pausa, pinoUnidade, type Fundo, type Leaflet } from "@/components/estudos/mapaComum";
+import { CREDITO_DO_MAPA, camadaRuas, zoomsDoSatelite, gradienteArco, aplicarFundo, bolinha, cartaoDoLugar, primeiraComImagem, carregarLeaflet, fotoEnquadrada, gradienteRampa, pausa, pinoUnidade, type Fundo, type Leaflet, camadaSatelite } from "@/components/estudos/mapaComum";
 import { StreetView } from "@/components/estudos/StreetView";
 import { BarraMapa, PainelCamadas, TelaDeMapa, useAlturaAteOFim } from "@/components/estudos/controlesMapa";
 import { LEGENDA_DESLOCAMENTO, areaOficial, desenharDeslocamento, limitesDaArea, raioQueCobre, useDeslocamento, useReferenciaPopulacao } from "@/components/estudos/deslocamento";
@@ -184,7 +184,7 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
       const mapa = L.map(el.current, { zoomControl: false, preferCanvas: true, scrollWheelZoom: true, wheelPxPerZoomLevel: 90 }).setView(u?.c ?? [-15.8, -47.9], 13);
       mapa.attributionControl.setPrefix(CREDITO_DO_MAPA);
       const ruas = camadaRuas(L).addTo(mapa);
-      const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19, attribution: "Imagens © Esri", crossOrigin: "anonymous" });
+      const sat = camadaSatelite(L, mapa);
       ref.current = { L, mapa, camadas: L.layerGroup().addTo(mapa), ruas, sat };
       setPronto(true);
     });
@@ -300,7 +300,7 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
       const temIdade = !!dados.censo?.celulas.some((c) => c[5]?.length), temDom = !!dados.censo?.celulas.some((c) => c[4]);
       const temRendaTotal = !!dados.censo?.celulas.some((c) => c[4] && c[8]), temComercio = !!dados.censo?.celulas.some((c) => c[10] !== undefined);
       const fotos = {
-        sat: await primeiraComImagem(ZOOMS_DO_SATELITE, (z) => foto("limpa", { centro: u.c as [number, number], zoom: z }, true)),
+        sat: await primeiraComImagem(await zoomsDoSatelite(u.c as [number, number]), (z) => foto("limpa", { centro: u.c as [number, number], zoom: z }, true)),
         alunos: calorAlunos ? await foto("alunos", { limites: areaAlunos }) : null, // sem a contagem por CEP a camada só lista bairros: sem foto no PDF
         oportunidade: lacuna ? await foto("oportunidade", { limites: areaAlunos }) : null,
         pessoas: area10 && dados.censo ? await foto("pessoas", { limites: areaLim }) : null,
