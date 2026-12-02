@@ -184,6 +184,32 @@ export function modoDe(sessao) {
 }
 export const podeEditar = (sessao) => modoDe(sessao) === "completo";
 
+/**
+ * Aluguel pedido do anúncio de um ponto. O Master só consulta os estudos, mas pode preencher este campo (pedido do dono, 02/12/2026);
+ * quem faz estudos também. Mexe só no aluguel, no arquivo do autor do ponto. 0 apaga o aluguel.
+ */
+export async function salvarAluguel(id, valor, sessao) {
+  const modo = modoDe(sessao);
+  if (modo !== "completo" && modo !== "consulta") throw new ErroEstudos("Sem permissão para mudar o aluguel.", 403);
+  const n = Math.round(Number(valor));
+  if (!Number.isFinite(n) || n < 0 || n >= 5e6) throw new ErroEstudos("Aluguel inválido.");
+  const visivel = (await lerPontos(sessao)).find((p) => p?.id === id);
+  if (!visivel) throw new ErroEstudos("Ponto não encontrado.", 404);
+  const arquivo = arquivoDePontos(visivel.autor?.id ?? autorDe(sessao).id);
+  const d = (await lerJson(arquivo)) ?? {};
+  const lista = Array.isArray(d.pontos) ? [...d.pontos] : [];
+  const i = lista.findIndex((p) => p?.id === id);
+  if (i < 0) throw new ErroEstudos("Ponto não encontrado.", 404);
+  const origem = { ...(lista[i].origem ?? {}) };
+  if (n > 0) origem.aluguel = n; else delete origem.aluguel;
+  const em = new Date().toISOString();
+  const resto = { ...lista[i] };
+  delete resto.origem;
+  lista[i] = { ...resto, ...(Object.keys(origem).length ? { origem } : {}), atualizadoEm: em };
+  await gravarJson(arquivo, { ...d, pontos: lista, em, por: autorDe(sessao).id });
+  return lista[i];
+}
+
 /** O m² acima do limite conta só uma parte (mesma regra da tela). */
 const m2Efetivo = (m2, p) => (!p?.limiteM2 || m2 <= p.limiteM2 ? m2 : p.limiteM2 + (m2 - p.limiteM2) * (p.pesoAcima ?? 1));
 /** O que o modelo preveria para cada unidade em operação, pelo m² dela e as vendas por m² da rede. */

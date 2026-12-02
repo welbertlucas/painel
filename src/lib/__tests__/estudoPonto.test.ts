@@ -14,7 +14,7 @@ import { areasGuardadas, chaveDoDeslocamento } from "../../../server/deslocament
 // @ts-expect-error módulo JS da função serverless
 import { sessaoDe } from "../../../api/_auth.js";
 // @ts-expect-error módulo JS do servidor
-import { ErroEstudos, lerEstudos, lerPontos, modoDe, podeEditar, pontoValido, reguaPorM2, salvarPontos, unidadesDoEstudo, arquivoDePontos, ARQUIVO_PREMISSAS } from "../../../server/estudos.js";
+import { ErroEstudos, lerEstudos, lerPontos, modoDe, podeEditar, pontoValido, reguaPorM2, salvarAluguel, salvarPontos, unidadesDoEstudo, arquivoDePontos, ARQUIVO_PREMISSAS } from "../../../server/estudos.js";
 
 // Números INVENTADOS: as premissas reais ficam só no Blob privado (o repositório é público).
 const PREMISSAS: Premissas = {
@@ -819,5 +819,36 @@ describe("bolhas dos bairros", () => {
     const tres = fraseDosBairros([{ nome: "A", n: 40 }, { nome: "B", n: 40 }, { nome: "C", n: 20 }]);
     expect(tres).toContain("80% dos alunos moram em A e B"); expect(tres).toContain("o outro bairro soma 20%");
     expect(fraseDosBairros([{ nome: "A", n: 30 }, { nome: "B", n: 30 }, { nome: "C", n: 30 }, { nome: "D", n: 10 }])).toContain("90% dos alunos moram em A, B e C"); // no máximo 3 nomes
+  });
+});
+
+describe("aluguel do anúncio: o Master também preenche", () => {
+  const memoria = () => {
+    const m = new Map<string, unknown>();
+    return { m, async ler(c: string) { return (m.get(c) as unknown) ?? null; }, async gravar(c: string, d: unknown) { m.set(c, structuredClone(d)); }, async listar(pre: string) { return [...m.keys()].filter((k) => k.startsWith(pre)); } };
+  };
+  const DONO = { id: "dono1", nome: "Dono", papel: "dono" }, MASTER = { id: "ana", nome: "Ana", papel: "master" }, UNID = { id: "beto", nome: "Beto", papel: "unidades" };
+  type Arq = { pontos: { id: string; nome: string; m2: number; origem?: { aluguel?: number; obs?: string } }[] };
+
+  it("grava só o aluguel no arquivo do autor, sem mexer no resto do estudo", async () => {
+    const mem = memoria(); definirArmazem(mem);
+    const [p] = await salvarPontos([{ c: [-15.8, -47.9], m2: 1200, nome: "Ponto inventado", origem: { obs: "nota" } }], DONO);
+    const r = await salvarAluguel(p.id, 25000.4, MASTER);
+    expect(r.origem).toEqual({ obs: "nota", aluguel: 25000 });
+    const arq = mem.m.get(arquivoDePontos("dono1")) as Arq;
+    expect(arq.pontos[0]).toMatchObject({ nome: "Ponto inventado", m2: 1200, origem: { aluguel: 25000, obs: "nota" } });
+    expect(mem.m.has(arquivoDePontos("ana"))).toBe(false); // não copia o estudo para o arquivo do Master
+    await salvarAluguel(p.id, 0, MASTER); // zero apaga o aluguel e mantém o resto da origem
+    expect((mem.m.get(arquivoDePontos("dono1")) as Arq).pontos[0].origem).toEqual({ obs: "nota" });
+  });
+
+  it("acesso de unidade não muda, valor inválido e ponto inexistente dão erro", async () => {
+    const mem = memoria(); definirArmazem(mem);
+    const [p] = await salvarPontos([{ c: [-15.8, -47.9], m2: 1200, nome: "Outro ponto" }], DONO);
+    await expect(salvarAluguel(p.id, 1000, UNID)).rejects.toMatchObject({ status: 403 });
+    await expect(salvarAluguel(p.id, -5, MASTER)).rejects.toBeInstanceOf(ErroEstudos);
+    await expect(salvarAluguel(p.id, 6e6, MASTER)).rejects.toBeInstanceOf(ErroEstudos);
+    await expect(salvarAluguel("nao-existe", 1000, MASTER)).rejects.toMatchObject({ status: 404 });
+    expect((mem.m.get(arquivoDePontos("dono1")) as Arq).pontos[0].origem).toBeUndefined();
   });
 });
