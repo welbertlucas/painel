@@ -1,0 +1,3 @@
+# Atlas é uso interno: nenhum buscador ou robô de IA deve indexar.
+User-agent: *
+Disallow: /
