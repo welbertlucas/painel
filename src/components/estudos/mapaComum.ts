@@ -376,6 +376,13 @@ export const textoDasCoordenadas = (c: [number, number]) => `${c[0].toFixed(6)},
  */
 export const ehAvisoSemImagem = (desvio: number, saturacao: number) => desvio < 12 && saturacao < 0.03;
 
+/**
+ * Parte da foto que entra na medida do aviso cinza: só o mapa, sem a faixa de créditos de baixo (desde 25/11/2026 a foto leva a
+ * faixa branca com texto escuro, que sozinha empurrava o desvio do aviso cinza para cima de 12 e fazia o aviso passar por foto).
+ * Corta os 12% de baixo, com folga para a faixa (cerca de 4% da altura).
+ */
+export const areaMedidaDaFoto = (largura: number, altura: number) => ({ x: 0, y: 0, w: largura, h: Math.round(altura * 0.88) });
+
 /** A foto (data URL) é só o aviso cinza do Esri? Em caso de dúvida (imagem não abre), devolve false. */
 export async function fotoSemImagem(dataUrl: string | null): Promise<boolean> {
   if (!dataUrl || typeof document === "undefined") return false;
@@ -385,7 +392,10 @@ export async function fotoSemImagem(dataUrl: string | null): Promise<boolean> {
     const c = document.createElement("canvas"); c.width = c.height = 64;
     const x = c.getContext("2d");
     if (!x) return false;
-    x.drawImage(img, 0, 0, 64, 64);
+    // encolhe pela média (e não pegando um pixel aqui e outro ali), para o texto do aviso e o pino não pesarem demais na medida
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+    const r = areaMedidaDaFoto(img.naturalWidth || img.width, img.naturalHeight || img.height);
+    x.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, 64, 64);
     const d = x.getImageData(0, 0, 64, 64).data;
     let soma = 0, soma2 = 0, cor = 0; const n = d.length / 4;
     for (let i = 0; i < d.length; i += 4) {

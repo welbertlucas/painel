@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fatoresDe, foraDaMalhaDoCenso, parecerDoPonto, type Censo } from "@/lib/estudoPonto";
 import { secoesDeMercado } from "@/components/estudos/pdfUnidade";
-import { ehAvisoSemImagem } from "@/components/estudos/mapaComum";
+import { areaMedidaDaFoto, ehAvisoSemImagem } from "@/components/estudos/mapaComum";
 
 // Ponto fora da malha do Censo do Atlas (visto em 24/11/2026, estudo em Jataí-GO): zero moradores é falta de dado, não a realidade.
 const censo: Censo = { rk: 0.2, celulas: [[-16.0, -48.0, 500, 3000, 180], [-16.01, -48.01, 800, 4000, 300]] };
@@ -47,6 +47,15 @@ describe("foto de satélite sem imagem (Esri)", () => {
     expect(ehAvisoSemImagem(40.2, 0.196)).toBe(false); // Jataí no zoom 17
     expect(ehAvisoSemImagem(34.8, 0.186)).toBe(false);
     expect(ehAvisoSemImagem(47.4, 0.119)).toBe(false); // Gama
+  });
+  it("mede só o mapa, sem a faixa de créditos de baixo (que fazia o aviso cinza passar por foto)", () => {
+    // foto do PDF: 900 px com escala 2; a faixa de créditos tem cerca de 4% da altura e fica fora da medida
+    expect(areaMedidaDaFoto(1800, 1800)).toEqual({ x: 0, y: 0, w: 1800, h: 1584 });
+    const faixa = Math.round(18 * 2 * 1.9); // fonte de 18 px (900/50) na escala 2, faixa de 1,9 fonte
+    expect(areaMedidaDaFoto(1800, 1800).h).toBeLessThanOrEqual(1800 - faixa);
+    // aviso cinza medido com a faixa de créditos e encolhido pixel a pixel: passava do limite (desvio 13,1); sem a faixa, 6
+    expect(ehAvisoSemImagem(13.1, 0.001)).toBe(false);
+    expect(ehAvisoSemImagem(6.0, 0)).toBe(true);
   });
 });
 
