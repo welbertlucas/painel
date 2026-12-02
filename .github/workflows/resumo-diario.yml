@@ -36,7 +36,7 @@ jobs:
             echo "enviar=true" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.horario.outputs.enviar == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - if: steps.horario.outputs.enviar == 'true'
         uses: actions/setup-node@v4
         with:
