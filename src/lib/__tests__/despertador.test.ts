@@ -51,7 +51,7 @@ describe("despertador da Vercel (api/despertador)", () => {
     await despertador(req("evo-sync", "Bearer segredo-cron"), r);
     expect(r.code).toBe(200);
     expect(chamadas).toHaveLength(1);
-    expect(chamadas[0].url).toBe("https://api.github.com/repos/welbertlucas/worldgym-dashboard/actions/workflows/evo-sync.yml/dispatches");
+    expect(chamadas[0].url).toBe("https://api.github.com/repos/welbertlucas/painel/actions/workflows/evo-sync.yml/dispatches");
     expect(chamadas[0].init.method).toBe("POST");
     expect(chamadas[0].init.headers.Authorization).toBe("Bearer token-github");
     expect(JSON.parse(chamadas[0].init.body)).toEqual({ ref: "main" });

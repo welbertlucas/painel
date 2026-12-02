@@ -8,7 +8,7 @@ import { randomBytes } from "node:crypto";
 import { apagarCaminho, gravarJson, lerJson } from "./armazem.js";
 import { ARQUIVO_INDICE_CENSO_MUN, pertoDosBlocos } from "./censoMunicipio.js";
 
-export const REPO = "welbertlucas/worldgym-dashboard";
+export const REPO = "welbertlucas/painel";
 export const WORKFLOW_CENSO = "censo-municipio.yml";
 export const UFS = ["AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"];
 export const ehCodigoDePedido = (c) => typeof c === "string" && /^[0-9a-f]{20}$/.test(c);
