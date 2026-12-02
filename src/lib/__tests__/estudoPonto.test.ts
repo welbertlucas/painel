@@ -842,6 +842,16 @@ describe("aluguel do anúncio: o Master também preenche", () => {
     expect((mem.m.get(arquivoDePontos("dono1")) as Arq).pontos[0].origem).toEqual({ obs: "nota" });
   });
 
+  it("o Master liberado a fazer estudos preenche o aluguel do estudo de outra pessoa", async () => {
+    const mem = memoria(); definirArmazem(mem);
+    const MASTER_ESTUDOS = { ...MASTER, verEstudos: true };
+    expect(modoDe(MASTER_ESTUDOS)).toBe("completo");
+    const [p] = await salvarPontos([{ c: [-15.8, -47.9], m2: 1200, nome: "Ponto do dono" }], DONO);
+    await salvarAluguel(p.id, 18000, MASTER_ESTUDOS);
+    expect((mem.m.get(arquivoDePontos("dono1")) as Arq).pontos[0].origem).toEqual({ aluguel: 18000 });
+    expect(mem.m.has(arquivoDePontos("ana"))).toBe(false);
+  });
+
   it("acesso de unidade não muda, valor inválido e ponto inexistente dão erro", async () => {
     const mem = memoria(); definirArmazem(mem);
     const [p] = await salvarPontos([{ c: [-15.8, -47.9], m2: 1200, nome: "Outro ponto" }], DONO);

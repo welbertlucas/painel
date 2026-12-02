@@ -87,8 +87,11 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   const cartaoAberto = useRef<string | null>(null);
   /** Quantas vezes cada pino foi arrastado: o endereço que chega atrasado de um arrasto antigo não vale. */
   const arrasto = useRef<Record<string, number>>({});
-  /** O Master não edita o estudo, mas preenche o aluguel do anúncio: grava só esse campo, um instante depois da última tecla. */
-  const consultaAluguel = dados.modo === "consulta";
+  /**
+   * Quem não edita este estudo, mas preenche o aluguel do anúncio: o Master só de consulta e o Master liberado a fazer estudos
+   * olhando o estudo de outra pessoa. Grava só esse campo, um instante depois da última tecla (o servidor confere a permissão).
+   */
+  const consultaAluguel = !editavel && (dados.modo === "consulta" || (dados.modo === "completo" && salvo !== "atualizando" && salvo !== "erro-atualizar"));
   const timerAluguel = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [salvoAluguel, setSalvoAluguel] = useState<"" | "salvando" | "salvo" | "erro">("");
   const mudarAluguelConsulta = (id: string, n: number) => {
