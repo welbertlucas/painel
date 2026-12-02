@@ -61,6 +61,16 @@ function Outros({ lista, abrir, titulo }: { lista: RespostaKairos["outros"]; abr
   );
 }
 
+/** Ícone do botão: balão de conversa branco com um sorriso no vermelho do Atlas (no molde dos chats de atendimento). */
+function BalaoSorrindo() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className="h-8 w-8">
+      <path d="M9 6.5h14a4.5 4.5 0 0 1 4.5 4.5v9.5a4.5 4.5 0 0 1-4.5 4.5h-1.2l.9 3.8-5-3.8H9a4.5 4.5 0 0 1-4.5-4.5V11A4.5 4.5 0 0 1 9 6.5Z" fill="white" />
+      <path d="M11.8 16.2q4.2 3.6 8.4 0" stroke="hsl(var(--primary))" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export function Kairos({ onAbrirTela }: { onAbrirTela: (destino: string) => void }) {
   const [aberto, setAberto] = useState(false);
   const [visto, setVisto] = useState(() => { try { return localStorage.getItem(VISTO) === "1"; } catch { return true; } });
@@ -139,8 +149,9 @@ export function Kairos({ onAbrirTela }: { onAbrirTela: (destino: string) => void
         </section>
       )}
       <button type="button" onClick={abrirConversa} aria-expanded={aberto} aria-label={aberto ? "Fechar o Kairós" : "Abrir o Kairós, assistente do Atlas"} title="Kairós, assistente do Atlas"
-        className="relative grid h-14 w-14 place-items-center overflow-visible rounded-full bg-primary text-primary-foreground shadow-lg ring-[3px] ring-primary ring-offset-2 ring-offset-white transition-transform hover:scale-105 active:scale-95">
-        {aberto ? <X className="h-6 w-6" /> : <img src={foto} alt="" aria-hidden className="h-full w-full rounded-full object-cover" />}
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:bg-primary/90 active:scale-95">
+        {/* o botão é de conversa (pedido do dono, 02/12/2026): a foto do Kairós fica só dentro da janela */}
+        {aberto ? <X className="h-6 w-6" /> : <BalaoSorrindo />}
         {!visto && !aberto && <span aria-hidden className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />}
       </button>
     </div>
