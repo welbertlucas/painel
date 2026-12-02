@@ -19,8 +19,8 @@ const POLITICA = [
 ].join("; ");
 
 export default defineConfig({
-  // GitHub Pages serve em /worldgym-dashboard/; na Vercel (VERCEL=1 no build) o site fica na raiz.
-  base: process.env.VERCEL ? "/" : "/worldgym-dashboard/",
+  // GitHub Pages serve em /painel/; na Vercel (VERCEL=1 no build) o site fica na raiz.
+  base: process.env.VERCEL ? "/" : "/painel/",
   plugins: [
     react(),
     // Só no build: no desenvolvimento o Vite injeta script inline (recarga a quente) e a política o bloquearia.

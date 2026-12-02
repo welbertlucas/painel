@@ -12,7 +12,7 @@ import { lerAnunciosDaSemana } from "../server/anunciosConcorrentes.js";
 import { lerInstagramDaSemana } from "../server/instagramConcorrentes.js";
 import { COORDENADAS_UNIDADES, UNIT_NAMES } from "../server/units.js";
 
-const REPO = "welbertlucas/worldgym-dashboard";
+const REPO = "welbertlucas/painel";
 export const ROTINAS = {
   "evo-sync": "evo-sync.yml",
   "meta-sync": "meta-sync.yml",
