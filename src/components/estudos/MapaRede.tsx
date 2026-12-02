@@ -2,7 +2,7 @@
 import "leaflet/dist/leaflet.css";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { CREDITO_DO_MAPA, pino, camadaRuas, aplicarFundo, carregarLeaflet, pinoUnidade, URL_SAT, type Fundo, type Leaflet } from "@/components/estudos/mapaComum";
+import { CREDITO_DO_MAPA, pino, camadaRuas, aplicarFundo, carregarLeaflet, pinoUnidade, type Fundo, type Leaflet, camadaSatelite } from "@/components/estudos/mapaComum";
 import { BarraMapa, TelaDeMapa, useAlturaAteOFim } from "@/components/estudos/controlesMapa";
 import { StreetView } from "@/components/estudos/StreetView";
 import { DECISAO_ROTULO, reais, type Ponto, type UnidadeEstudo } from "@/lib/estudoPonto";
@@ -48,7 +48,7 @@ export function MapaRede({ unidades, abrir, voltar, pontos = [], abrirPonto }: {
       const mapa = L.map(el.current, { zoomControl: false, scrollWheelZoom: true, wheelPxPerZoomLevel: 90 }).setView([-15.8, -47.9], 5);
       mapa.attributionControl.setPrefix(CREDITO_DO_MAPA);
       const ruas = camadaRuas(L).addTo(mapa);
-      const sat = L.tileLayer(URL_SAT, { maxZoom: 19, attribution: "Imagens © Esri", crossOrigin: "anonymous" });
+      const sat = camadaSatelite(L, mapa);
       ref.current = { L, mapa, grupo: L.featureGroup().addTo(mapa), ruas, sat };
       setPronto(true);
     });

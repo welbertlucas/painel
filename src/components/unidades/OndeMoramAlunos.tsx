@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import type { UnitData } from "@/data/dashboardData";
 import { somarBairros, type MapaDados, type Pino } from "@/data/mapaAlunos";
-import { CREDITO_DO_MAPA, URL_SAT, camadaRuas, carregarLeaflet, fraseDosBairros, gradienteArco, pinoUnidade, raioDaBolha, type Leaflet } from "@/components/estudos/mapaComum";
+import { CREDITO_DO_MAPA, camadaRuas, carregarLeaflet, fraseDosBairros, gradienteArco, pinoUnidade, raioDaBolha, type Leaflet, camadaSatelite } from "@/components/estudos/mapaComum";
 import { BarraMapa } from "@/components/estudos/controlesMapa";
 import { StreetView } from "@/components/estudos/StreetView";
 import { desenharDemanda } from "@/components/estudos/camadasCenso";
@@ -85,7 +85,7 @@ function Mapa({ bairros, pinos, inativos, calor }: { bairros: Bairro[]; pinos: P
       const mapa = L.map(el.current, { zoomControl: false, scrollWheelZoom: true, wheelPxPerZoomLevel: 90 }).setView([-15.8, -47.9], 9); // vista inicial: a barra do mapa lê o centro antes do enquadramento
       mapa.attributionControl.setPrefix(CREDITO_DO_MAPA);
       const ruas = camadaRuas(L).addTo(mapa);
-      const sat = L.tileLayer(URL_SAT, { maxZoom: 19, attribution: "Imagens © Esri", crossOrigin: "anonymous" });
+      const sat = camadaSatelite(L, mapa);
       ref.current = { L, mapa, calor: L.layerGroup().addTo(mapa), grupo: L.layerGroup().addTo(mapa), ruas, sat };
       mapa.on("zoomend", () => setZoom(mapa.getZoom()));
       setPronto(true);

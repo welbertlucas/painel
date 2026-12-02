@@ -420,3 +420,66 @@ export async function primeiraComImagem(zooms: number[], tirar: (zoom: number) =
   return null;
 }
 export const ZOOMS_DO_SATELITE = [19, 18, 17, 16];
+
+/** Azulejo (x, y) que contém o ponto no zoom z (o mesmo esquema do Leaflet e do Esri). */
+export function azulejo(lat: number, lon: number, z: number) {
+  const n = 2 ** z, la = Math.max(-85.05112878, Math.min(85.05112878, lat)) * Math.PI / 180;
+  return { x: Math.floor(((lon + 180) / 360) * n), y: Math.floor(((1 - Math.asinh(Math.tan(la)) / Math.PI) / 2) * n) };
+}
+/** Maior zoom com foto de satélite, a partir do que o Esri respondeu por zoom (true = tem foto). Sem resposta de nenhum, null. */
+export function escolherZoomComFoto(tem: Record<number, boolean | undefined>, zooms = [19, 18, 17, 16, 15]): number | null {
+  for (const z of zooms) if (tem[z] === true) return z;
+  return null;
+}
+const cacheZoomComFoto = new Map<string, Promise<number | null>>();
+/**
+ * Maior zoom (de 19 a 15) em que o Esri tem foto de satélite no ponto, pelo mapa de disponibilidade dele (tilemap). Onde não tem foto
+ * de perto, o Esri devolve o quadrado cinza "Map data not yet available" em vez de dar erro, e só o tilemap avisa. Sem resposta, null.
+ */
+export function zoomComFoto(lat: number, lon: number): Promise<number | null> {
+  const t = azulejo(lat, lon, 15), chave = `${t.x}/${t.y}`;
+  const salvo = cacheZoomComFoto.get(chave);
+  if (salvo) return salvo;
+  const busca = (async () => {
+    const tem: Record<number, boolean | undefined> = {};
+    for (const z of [19, 18, 17, 16, 15]) {
+      const a = azulejo(lat, lon, z);
+      try {
+        const r = await fetch(`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tilemap/${z}/${a.y}/${a.x}/1/1`);
+        const j = (await r.json()) as { data?: number[] };
+        tem[z] = Array.isArray(j.data) ? j.data[0] === 1 : undefined;
+      } catch { tem[z] = undefined; }
+      if (tem[z]) break;
+    }
+    return escolherZoomComFoto(tem);
+  })();
+  cacheZoomComFoto.set(chave, busca);
+  return busca;
+}
+/** Zooms da foto de satélite do PDF: começa no maior zoom com foto no ponto (o Esri avisa); sem resposta, todos. */
+export async function zoomsDoSatelite(c: [number, number]): Promise<number[]> {
+  const z = await zoomComFoto(c[0], c[1]).catch(() => null);
+  return z == null ? ZOOMS_DO_SATELITE : ZOOMS_DO_SATELITE.filter((x) => x <= z);
+}
+
+/**
+ * Camada de satélite (Esri) que, onde não há foto de perto, mostra a foto do maior zoom que existe, ampliada, em vez do quadrado
+ * cinza "Map data not yet available" (visto em cidades pequenas: zoom 19 e 18 sem foto, 17 com).
+ */
+export function camadaSatelite(L: Leaflet, mapa: import("leaflet").Map) {
+  const sat = L.tileLayer(URL_SAT, { maxZoom: 19, attribution: "Imagens © Esri", crossOrigin: "anonymous" });
+  let pedido = 0;
+  const ajustar = async () => {
+    if (!mapa.hasLayer(sat)) return;
+    const meu = ++pedido, z = Math.round(mapa.getZoom()), c = mapa.getCenter();
+    const limite = z < 16 ? null : await zoomComFoto(c.lat, c.lng);
+    if (meu !== pedido || !mapa.hasLayer(sat)) return;
+    const nativo = limite == null || limite >= 19 ? undefined : limite;
+    if (sat.options.maxNativeZoom === nativo) return;
+    sat.options.maxNativeZoom = nativo;
+    (sat as unknown as { _resetView?: () => void })._resetView?.(); // refaz os azulejos com o novo zoom nativo
+  };
+  mapa.on("moveend", ajustar);
+  sat.on("add", ajustar);
+  return sat;
+}

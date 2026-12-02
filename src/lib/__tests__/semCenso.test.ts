@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fatoresDe, foraDaMalhaDoCenso, parecerDoPonto, type Censo } from "@/lib/estudoPonto";
 import { secoesDeMercado } from "@/components/estudos/pdfUnidade";
-import { areaMedidaDaFoto, ehAvisoSemImagem } from "@/components/estudos/mapaComum";
+import { areaMedidaDaFoto, ehAvisoSemImagem, azulejo, escolherZoomComFoto } from "@/components/estudos/mapaComum";
 
 // Ponto fora da malha do Censo do Atlas (visto em 24/11/2026, estudo em Jataí-GO): zero moradores é falta de dado, não a realidade.
 const censo: Censo = { rk: 0.2, celulas: [[-16.0, -48.0, 500, 3000, 180], [-16.01, -48.01, 800, 4000, 300]] };
@@ -72,5 +72,20 @@ describe("lista de academias do PDF (3 colunas, na página da rosca)", () => {
   });
   it("a lista cabe em 3 colunas de 25 linhas, embaixo da rosca (a página é uma só)", () => {
     expect(MAX_LISTA_ACADEMIAS).toBe(75);
+  });
+});
+
+describe("zoom com foto de satélite (Esri)", () => {
+  it("calcula o azulejo do ponto como o Leaflet", () => {
+    expect(azulejo(0, 0, 1)).toEqual({ x: 1, y: 1 });
+    expect(azulejo(0, 0, 0)).toEqual({ x: 0, y: 0 });
+    expect(azulejo(-10, -50, 10)).toEqual({ x: 369, y: 540 });
+  });
+  it("fica com o maior zoom que tem foto; sem resposta de nenhum, não muda nada", () => {
+    expect(escolherZoomComFoto({ 19: false, 18: false, 17: true, 16: true })).toBe(17);
+    expect(escolherZoomComFoto({ 19: true })).toBe(19);
+    expect(escolherZoomComFoto({ 19: undefined, 18: true })).toBe(18);
+    expect(escolherZoomComFoto({})).toBeNull();
+    expect(escolherZoomComFoto({ 19: false, 18: false, 17: false, 16: false, 15: false })).toBeNull();
   });
 });
