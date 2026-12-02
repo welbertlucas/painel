@@ -3,6 +3,9 @@ name: Resumo diário por e-mail
 # Envia a cada acesso ativo o resumo das unidades dele, às 06:47 de Brasília (09:47 UTC). Quem dispara no horário é o
 # despertador da Vercel (vercel.json -> /api/despertador); o agendamento abaixo fica de reserva, porque o do GitHub atrasa
 # de 8 a 10 horas. Rodar duas vezes não duplica e-mail: quem já recebeu o resumo do dia fica de fora.
+# A reserva só envia entre 06:40 e 11:59 de Brasília. Em 02/12/2026 a reserva do dia anterior atrasou 21h30, passou da
+# meia-noite e mandou o resumo do dia às 04:18, antes do horário. Fora dessa janela ela não faz nada; o disparo à mão
+# (despertador ou botão "Run workflow") continua valendo a qualquer hora.
 on:
   schedule:
     - cron: "47 9 * * *"
@@ -20,16 +23,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Conferir o horário da reserva
+        id: horario
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          agora="$(TZ=America/Sao_Paulo date +%H%M)"
+          if [ "$EVENTO" = "schedule" ] && { [ $((10#$agora)) -lt 640 ] || [ $((10#$agora)) -ge 1200 ]; }; then
+            echo "Reserva do GitHub rodou às $agora (Brasília), fora da janela 06:40–11:59: não envia."
+            echo "enviar=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enviar=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.horario.outputs.enviar == 'true'
+        uses: actions/checkout@v4
+      - if: steps.horario.outputs.enviar == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci
+      - if: steps.horario.outputs.enviar == 'true'
+        run: npm ci
       # As regras de alerta do mês em andamento são as do Atlas (TypeScript): empacota para o Node antes do envio.
       - name: Empacotar os alertas do Atlas
+        if: steps.horario.outputs.enviar == 'true'
         continue-on-error: true
         run: npm run build:vigentes
       - name: Enviar resumos
+        if: steps.horario.outputs.enviar == 'true'
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
