@@ -13,7 +13,8 @@ const POLITICA = [
   // o mapa de satélite pergunta ao Esri em que zoom há foto (tilemap) antes de mostrar o quadrado cinza
   "connect-src 'self' https://worldgym-dashboard-sigma.vercel.app https://server.arcgisonline.com",
   // só o Street View embutido (Maps Embed API) pode ser mostrado em quadro; sem isto, o default-src bloqueava o quadro do Google (24/11/2026)
-  "frame-src https://www.google.com",
+  // e a prévia de arquivos de Documentos (o PDF baixado vira um endereço blob: local, mostrado num quadro) (02/12/2026)
+  "frame-src https://www.google.com blob:",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
