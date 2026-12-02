@@ -87,6 +87,24 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
   const cartaoAberto = useRef<string | null>(null);
   /** Quantas vezes cada pino foi arrastado: o endereço que chega atrasado de um arrasto antigo não vale. */
   const arrasto = useRef<Record<string, number>>({});
+  /** O Master não edita o estudo, mas preenche o aluguel do anúncio: grava só esse campo, um instante depois da última tecla. */
+  const consultaAluguel = dados.modo === "consulta";
+  const timerAluguel = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [salvoAluguel, setSalvoAluguel] = useState<"" | "salvando" | "salvo" | "erro">("");
+  const mudarAluguelConsulta = (id: string, n: number) => {
+    setPontos((ps) => ps.map((p) => {
+      if (p.id !== id) return p;
+      const o = { ...p.origem, ...(n > 0 ? { aluguel: n } : {}) };
+      if (n <= 0) delete o.aluguel;
+      return { ...p, origem: Object.keys(o).length ? o : undefined };
+    }));
+    setSalvoAluguel("salvando");
+    if (timerAluguel.current) clearTimeout(timerAluguel.current);
+    timerAluguel.current = setTimeout(() => {
+      authFetch(`${API_BASE}/estudos`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "aluguel", id, aluguel: n }) })
+        .then((r) => setSalvoAluguel(r.ok ? "salvo" : "erro")).catch(() => setSalvoAluguel("erro"));
+    }, 900);
+  };
   /** O pino da busca foi arrastado e o endereço da posição nova está sendo buscado. */
   const [buscandoEndereco, setBuscandoEndereco] = useState(false);
   // o mapa vai do topo dele até o fim da tela, sem precisar rolar
@@ -795,15 +813,16 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
               </details>
             </Secao>
             <Secao icone={Building2} titulo="O imóvel">
-              {(editavel || atual.origem) && (() => {
+              {(editavel || consultaAluguel || atual.origem) && (() => {
                 const alug = atual.origem?.aluguel ?? null;
                 const porM2 = alug && atual.m2 ? alug / atual.m2 : null;
                 return <div className="mb-3 rounded-lg border bg-muted/40 px-3 py-2 text-[12px]">
                   <p className="mb-1 font-medium text-foreground">Dados do anúncio</p>
-                  {editavel ? <label className="block text-muted-foreground">Aluguel pedido por mês (R$)
+                  {editavel || consultaAluguel ? <label className="block text-muted-foreground">Aluguel pedido por mês (R$)
                     <input type="number" min={0} max={4999999} step={100} inputMode="numeric" value={alug ?? ""} placeholder="não informado" aria-label="Aluguel pedido por mês"
-                      onChange={(e) => { const t = e.target.value; const n = t === "" ? 0 : Math.max(0, Math.min(4999999, Math.round(Number(t) || 0))); const o = { ...atual.origem, ...(n > 0 ? { aluguel: n } : {}) }; if (n <= 0) delete o.aluguel; mudar(atual.id, { origem: Object.keys(o).length ? o : undefined }); }}
+                      onChange={(e) => { const t = e.target.value; const n = t === "" ? 0 : Math.max(0, Math.min(4999999, Math.round(Number(t) || 0))); const o = { ...atual.origem, ...(n > 0 ? { aluguel: n } : {}) }; if (n <= 0) delete o.aluguel; if (editavel) mudar(atual.id, { origem: Object.keys(o).length ? o : undefined }); else mudarAluguelConsulta(atual.id, n); }}
                       className="mt-1 w-40 rounded-md border bg-white px-2 py-1 text-right text-sm tabular-nums text-foreground" />
+                    {!editavel && salvoAluguel && <span role="status" className={`ml-2 text-[11px] ${salvoAluguel === "erro" ? "text-red-700" : "text-muted-foreground"}`}>{salvoAluguel === "salvando" ? "salvando…" : salvoAluguel === "salvo" ? "salvo" : "não salvou, tente de novo"}</span>}
                   </label> : alug ? <p>Aluguel pedido: <b className="tabular-nums">{reais(alug)}</b> por mês</p> : null}
                   {(() => {
                     if (porM2 == null) return <p className="mt-1 text-muted-foreground">Sem o aluguel, o payback usa o custo fixo padrão da rede.</p>;

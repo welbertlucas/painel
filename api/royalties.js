@@ -40,7 +40,7 @@ import { UNIDADES_DA_REDE } from "../server/acesso.js";
 import { precosPerto } from "../server/precosRedes.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { enderecoDe } from "../server/freio.js";
-import { ErroEstudos, lerEstudos, modoDe, podeEditar, salvarPontos } from "../server/estudos.js";
+import { ErroEstudos, lerEstudos, modoDe, podeEditar, salvarAluguel, salvarPontos } from "../server/estudos.js";
 import { ErroPois, buscarPois, contarAcademias } from "../server/pois.js";
 import { ErroServicos, servicosDasAcademias } from "../server/servicosAcademias.js";
 import { ErroPico, picoDasAcademias } from "../server/picoAcademias.js";
@@ -174,6 +174,8 @@ async function estudos(req, res, sessao) {
     }
     return res.status(200).json(c.acao === "pois" ? await buscarPois(c) : c.acao === "fotos-rua" ? await fotosDaRua(c) : c.acao === "servicos-academias" ? await servicosDasAcademias(c, { permitidos: async () => new Set((await buscarPois({ c: c.c, raioKm: c.raioKm, categoria: "academias", comIds: true })).lugares.map((l) => l.id)) }) : await buscarDeslocamento(c));
   }
+  // aluguel do anúncio: o Master também preenche (o resto do estudo ele só consulta)
+  if (c.acao === "aluguel") return res.status(200).json({ ok: true, ponto: await salvarAluguel(String(c.id ?? ""), c.aluguel, sessao) });
   if (!podeEditar(sessao)) return res.status(403).json({ error: "só quem faz estudos de ponto pode salvar" });
   if (c.acao === "pontos") return res.status(200).json({ ok: true, pontos: await salvarPontos(c.pontos, sessao) });
   // Pede o Censo do município do ponto (aciona a rotina censo-municipio.yml no GitHub): só quem faz estudos de ponto
