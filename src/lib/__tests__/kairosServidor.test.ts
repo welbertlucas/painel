@@ -21,6 +21,15 @@ describe("Kairós: perguntas sem resposta", () => {
     expect(itens[0].pergunta).toHaveLength(300);
     expect(itens[1]).toMatchObject({ pergunta: "primeira pergunta", nome: "Ana" });
   });
+  it("marca a pergunta cuja resposta não ajudou", async () => {
+    const mem = memoria(); definirArmazem(mem);
+    await anotarSemResposta("onde vejo as diárias", { nome: "Ana" }, new Date("2026-12-02T12:00:00Z"), "nao-ajudou");
+    await anotarSemResposta("previsão do tempo", { nome: "Ana" }, new Date("2026-12-02T12:01:00Z"), "qualquer");
+    const itens = await lerSemResposta();
+    expect(itens[1]).toMatchObject({ pergunta: "onde vejo as diárias", naoAjudou: true });
+    expect(itens[0].naoAjudou).toBeUndefined();
+  });
+
   it("fica só com as 200 últimas", async () => {
     const mem = memoria(); definirArmazem(mem);
     mem.m.set(ARQUIVO_SEM_RESPOSTA, { itens: Array.from({ length: 200 }, (_, i) => ({ pergunta: `p${i}`, em: "", nome: "" })) });

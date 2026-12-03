@@ -245,7 +245,7 @@ export function AjudaTab({ aba, onAba, onAbrirTela }: { aba: string | null; onAb
 
 /** Só o dono: perguntas que o Kairós não soube responder, para saber o que falta escrever na ajuda. Lê quando abre. */
 function SemRespostaKairos() {
-  const [itens, setItens] = useState<{ pergunta: string; em: string; nome: string }[] | null>(null);
+  const [itens, setItens] = useState<{ pergunta: string; em: string; nome: string; naoAjudou?: boolean }[] | null>(null);
   const [erro, setErro] = useState(false);
   const carregar = () => {
     if (itens || erro) return;
@@ -254,14 +254,14 @@ function SemRespostaKairos() {
   return (
     <details className="max-w-3xl rounded-xl border border-border bg-card p-4 shadow-sm" onToggle={(e) => { if ((e.target as HTMLDetailsElement).open) carregar(); }}>
       <summary className="cursor-pointer text-[15px] font-semibold text-foreground">
-        Perguntas que o Kairós não soube responder <span className="ml-1 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">Só você vê</span>
+        Perguntas que o Kairós não soube responder ou que não ajudaram <span className="ml-1 rounded-md bg-secondary px-1.5 py-0.5 text-xs font-medium text-muted-foreground">Só você vê</span>
       </summary>
       <div className="mt-3 text-sm">
         {erro ? <p className="text-muted-foreground">Não consegui ler agora. Tente de novo mais tarde.</p>
           : !itens ? <p className="text-muted-foreground">Carregando…</p>
           : !itens.length ? <p className="text-muted-foreground">Nenhuma pergunta sem resposta até agora.</p>
           : <ul className="divide-y divide-border">{itens.map((x, i) => (
-              <li key={i} className="py-2"><p className="text-foreground">{x.pergunta}</p><p className="text-xs text-muted-foreground">{x.nome || "Sem nome"} · {new Date(x.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</p></li>
+              <li key={i} className="py-2"><p className="text-foreground">{x.pergunta}</p><p className="text-xs text-muted-foreground">{x.naoAjudou ? "Respondeu, mas não ajudou · " : "Sem resposta · "}{x.nome || "Sem nome"} · {new Date(x.em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</p></li>
             ))}</ul>}
       </div>
     </details>

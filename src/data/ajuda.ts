@@ -61,7 +61,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   ]),
   a("comecando", "kairos", "Kairós, o assistente do Atlas", "O botão vermelho no canto de baixo da tela.", [
     "Clique no botão vermelho no canto de baixo, à direita, e escreva sua dúvida, como \"onde vejo as vendas de diárias?\" ou \"por que o faturamento é diferente do EVO?\". O Kairós responde com o trecho da Central de ajuda que trata do assunto, com um botão para abrir a tela certa e outro para ler o artigo inteiro.",
-    "Ele conhece o que está escrito nesta Central de ajuda, só sobre as telas que você pode ver, e não olha os números da sua unidade. Quando não souber responder, ele avisa e anota a pergunta para a ajuda ser completada.",
+    "Ele conhece o que está escrito nesta Central de ajuda, só sobre as telas que você pode ver, e não olha os números da sua unidade. Quando não souber responder, ele avisa e anota a pergunta para a ajuda ser completada. Depois de cada resposta ele pergunta se ajudou: \"Sim, era isso\" encerra o atendimento, e \"Não\" anota a pergunta para a ajuda ser melhorada. O botão de seta circular, no topo da janela, começa uma conversa nova.",
   ], { atualizadoEm: "2026-12-02" }),
   a("comecando", "mes-em-andamento", "Mês em andamento", "Os números do mês atual são parciais.", [
     "O mês que ainda não terminou mostra o que aconteceu até agora. Por isso o faturamento, as vendas e os pagamentos dos clientes parecem menores do que nos meses fechados.",
@@ -339,7 +339,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "O botão de setas no cabeçalho busca de novo a planilha de metas e os números guardados, sem esperar a atualização automática.",
   ]),
   a("dono", "dono-kairos", "Kairós: perguntas sem resposta", "O que o assistente não soube responder.", [
-    "O Kairós responde com os textos desta Central de ajuda, no próprio navegador, sem serviço de fora e sem custo. As perguntas que ele não soube responder ficam no fim da página inicial da Central de ajuda, em Perguntas que o Kairós não soube responder, com o nome de quem perguntou e quando (as 200 mais recentes). Escrever um artigo ou um parágrafo sobre o assunto ensina o Kairós a responder.",
+    "O Kairós responde com os textos desta Central de ajuda, no próprio navegador, sem serviço de fora e sem custo. As perguntas que ele não soube responder, e as que ele respondeu mas a pessoa disse que não ajudou, ficam no fim da página inicial da Central de ajuda, em Perguntas que o Kairós não soube responder ou que não ajudaram, com o nome de quem perguntou e quando (as 200 mais recentes). Escrever um artigo ou um parágrafo sobre o assunto ensina o Kairós a responder.",
   ], { atualizadoEm: "2026-12-02" }),
   a("dono", "dono-ajuda-novidades", "Central de ajuda e novidades só para você", "O que fica fora da vista dos outros usuários.", [
     "Artigos e novidades sobre controles seus (usuários, atividade, uso do plano, avisos de rotinas) só aparecem para você. Os outros usuários veem só o uso das telas.",

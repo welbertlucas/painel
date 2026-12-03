@@ -1,8 +1,9 @@
 // Prints das telas da central de ajuda (gravados por scripts/ajuda-imagens.mjs, com números fictícios).
 // GET /api/ajuda?imagem=<nome> -> PNG (só com login)
 // Kairós (assistente do Atlas, responde no navegador com os textos da ajuda):
-//   POST /api/ajuda { semResposta: "<pergunta>" } -> anota a pergunta que ele não soube responder (quem está logado);
-//   GET /api/ajuda?semResposta=1 -> { itens: [{ pergunta, em, nome }] }, só o dono.
+//   POST /api/ajuda { semResposta: "<pergunta>", motivo?: "nao-ajudou" } -> anota a pergunta que ele não soube responder, ou cuja resposta
+//     a pessoa disse que não ajudou (quem está logado);
+//   GET /api/ajuda?semResposta=1 -> { itens: [{ pergunta, em, nome, naoAjudou? }] }, só o dono.
 import { loadImagemAjuda } from "../server/store.js";
 import { anotarSemResposta, lerSemResposta } from "../server/kairos.js";
 import { cors, exigirLogin } from "./_auth.js";
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
   const sessao = await exigirLogin(req, res);
   if (!sessao) return;
   if (req.method === "POST") {
-    try { return res.status(200).json({ ok: await anotarSemResposta(doCorpo(req).semResposta, sessao) }); }
+    try { const c = doCorpo(req); return res.status(200).json({ ok: await anotarSemResposta(c.semResposta, sessao, new Date(), c.motivo === "nao-ajudou" ? "nao-ajudou" : null) }); }
     catch { return res.status(500).json({ error: "não consegui anotar agora" }); }
   }
   if (req.query?.semResposta) {
