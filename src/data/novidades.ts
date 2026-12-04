@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-base-projetada", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "alunos/base",
+    titulo: "Alunos: com quantos alunos o mês deve fechar",
+    texto: "No mês em andamento, Alunos › Tamanho da base ganhou a Base de alunos projetada. Ela parte dos ativos de hoje, soma os novos e retornos e tira os cancelamentos e vencimentos esperados até o fim do mês, repetindo o que aconteceu nos mesmos dias dos 3 meses anteriores. Embaixo, a mesma conta feita nos 6 meses passados mostra quanto ela costuma errar, e a faixa em cima usa esse erro.",
+  },
+  {
     id: "2026-12-04-safras", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "retencao/safras",
     titulo: "Retenção: quantos dos que entraram ficam (safras)",
     texto: "A Retenção ganhou a aba Safras. Para cada mês de entrada, ela mostra quantos alunos entraram e quantos % seguiam na base no fim do próprio mês e 1, 2, 3... até 12 meses depois. Em cima, a média de quem segue depois de 3, 6 e 12 meses. Dá para ver em que mês de casa a maioria sai e se a turma de uma promoção ficou mais ou menos que as outras. Diária e aula experimental não contam como entrada.",
