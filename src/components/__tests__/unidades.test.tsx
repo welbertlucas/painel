@@ -157,6 +157,14 @@ describe("AcessosCard", () => {
     expect(html).toContain("Sem vir há mais de 15 dias");
     expect(html).toContain("8 a 15 dias");
     expect(html).toContain("16 a 30 dias");
+    expect(html).not.toContain("Alunos novos que ainda não vieram");
+  });
+  it("mostra os alunos novos que ainda não vieram, quando a foto tem o número", async () => {
+    const { AcessosCard } = await import("@/components/clientes/AcessosCard");
+    const total = { name: "Rede", faturamento: 0, recebimento: 0, acessos: [60, 10, 10, 10, 5, 5], novosSemAcesso: 3 } as never;
+    const html = renderToString(<AcessosCard total={total} month="2026-11" monthLabel="novembro de 2026" unit="Itapoã" />).replace(/<!-- -->/g, "");
+    expect(html).toContain("Alunos novos que ainda não vieram");
+    expect(html).toMatch(/>3<\/span>/);
   });
   it("sem foto, orienta", async () => {
     const { AcessosCard } = await import("@/components/clientes/AcessosCard");

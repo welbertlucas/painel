@@ -46,12 +46,15 @@ export const LIMIARES_VIGENTES = {
   conversao: { minOportunidades: 40, atencaoPP: 11, criticoPP: 16 },
   /** Alunos ativos que não vêm há 16 a 60 dias (último acesso): ainda dá para trazer de volta. Informativo até haver histórico. */
   sumidos: { minimo: 10 },
+  /** Alunos novos (1º contrato de sempre há 7 a 45 dias) que ainda não passaram na catraca: quem não começa costuma cancelar cedo.
+   *  Mínimo aprovado pelo dono em 04/12/2026; informativo até haver histórico para calibrar. */
+  novosSemAcesso: { minimo: 5 },
 } as const;
 
 export type TipoVigente = "pendencia" | "ritmo";
 export type SeveridadeVigente = "critical" | "attention" | "info";
 export type KindVigente =
-  | "inadAberta" | "cartaoRecusado" | "detratores" | "liberacoes" | "renovacao" | "sumidos"
+  | "inadAberta" | "cartaoRecusado" | "detratores" | "liberacoes" | "renovacao" | "sumidos" | "novosSemAcesso"
   | "fatRitmo" | "contratosRitmo" | "cancelRitmo" | "conversao" | "pontoFraco";
 
 export interface AlertaVigente {
@@ -79,6 +82,7 @@ export const TITULO_VIGENTE: Record<KindVigente, string> = {
   liberacoes: "Liberações sem pagamento",
   renovacao: "Renovações do mês",
   sumidos: "Alunos sem vir",
+  novosSemAcesso: "Alunos novos que ainda não vieram",
   fatRitmo: "Faturamento no ritmo do mês",
   contratosRitmo: "Novos contratos no ritmo do mês",
   cancelRitmo: "Cancelamentos acima do normal",
@@ -263,6 +267,14 @@ export function computeAlertasVigentes(
         action: "Mandar mensagem ou ligar convidando para voltar (aula, avaliação ou troca de horário). A lista sai no EVO pelo filtro de último acesso dos clientes ativos.",
       });
     }
+
+    // 6b. Alunos novos que ainda não vieram: 1º contrato de sempre há 7 a 45 dias e nenhuma passagem na catraca desde então.
+    const novos = u.novosSemAcesso;
+    if (typeof novos === "number" && novos >= L.novosSemAcesso.minimo) push({
+      unit: nome, kind: "novosSemAcesso", severity: "info", weight, tela: "catraca/frequencia",
+      fact: `${int(novos)} alunos se matricularam pela primeira vez há 7 a 45 dias e ainda não passaram na catraca.`,
+      action: "Ligar ou mandar mensagem de boas-vindas e marcar o primeiro treino ou a avaliação: quem não começa nas primeiras semanas costuma cancelar cedo. A lista não fica no Atlas (só totais): no EVO, são os clientes ativos matriculados nas últimas semanas que estão sem último acesso.",
+    });
 
     if (!comRitmo) continue;
     // ---------- ritmo (a partir do dia 10) ----------
