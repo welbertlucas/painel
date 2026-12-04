@@ -1,7 +1,7 @@
 // Alunos ativos no fim de um mês, reconstruídos do histórico de contratos do EVO.
 // Ativo no dia D = tem contrato que já começou até D, não foi cancelado até D e ainda não terminou em D.
-// Contratos aqui são tuplas [início, fim, cancelamento, status, recorrente, trancamentos] (datas AAAA-MM-DD ou null);
-// trancamentos = [[início, fim, desbloqueio antecipado]] (campo freezes do EVO).
+// Contratos aqui são tuplas [início, fim, cancelamento, status, recorrente, trancamentos, plano, idPlano] (datas AAAA-MM-DD ou null);
+// trancamentos = [[início, fim, desbloqueio antecipado]] (campo freezes do EVO); plano = nome do plano (sem espaços repetidos).
 import { fetchAll } from "./evo.js";
 import { UNIT_NAMES } from "./units.js";
 import { FAIXAS_IDADE, faixaDeIdade, generoDe } from "./perfil.js";
@@ -14,6 +14,9 @@ export const contarAtivos = (alunos, dia) => alunos.reduce((n, a) => n + (ativoN
 
 const dia10 = (x) => (x ? String(x).slice(0, 10) : null);
 
+/** Nome do plano como os outros cartões agrupam (sem espaços repetidos); sem nome vira "Sem nome". */
+export const nomePlano = (nome) => String(nome || "").trim().replace(/\s+/g, " ") || "Sem nome";
+
 // g = gênero (0 fem, 1 masc, 2 outros) e n = nascimento: só em memória, para o perfil dos cancelamentos (nunca gravados).
 export const resumoAluno = (m) => ({
   id: m.idMember,
@@ -22,6 +25,7 @@ export const resumoAluno = (m) => ({
   c: (m.memberships || []).map((c) => [
     dia10(c.startDate), dia10(c.endDate), dia10(c.cancelDate), c.membershipStatus, Boolean(c.valueNextMonth),
     (c.freezes || []).map((z) => [dia10(z.startSuspend), dia10(z.endSuspend), dia10(z.unlockDate)]),
+    nomePlano(c.name), c.idMembership ?? null,
   ]),
 });
 
@@ -127,6 +131,75 @@ export function cancelamentosPorPerfil(alunos, ym, hoje) {
     if (cancelou) { g[gi][1]++; i[ii][1]++; }
   }
   return { g, i };
+}
+
+/** Quantos meses fechados entram no cancelamento por plano e quantos planos ficam gravados por unidade (o resto vai para "Demais planos"). */
+export const MESES_POR_PLANO = 12;
+const MAX_PLANOS_CANCEL = 40;
+
+/** Mês AAAA-MM deslocado de `n` meses. */
+const somarMeses = (ym, n) => {
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+};
+
+/**
+ * Plano do aluno no dia: o contrato ativo naquele dia que começou por último (quem renovou antes do fim do contrato
+ * fica no plano novo). Devolve a tupla do contrato ou null.
+ */
+const contratoNoDia = (contratos, dia) => contratos
+  .filter(([ini, fim, cancel]) => ini && ini <= dia && !(cancel && cancel <= dia) && fim && fim >= dia)
+  .reduce((m, c) => (!m || c[0] > m[0] || (c[0] === m[0] && c[1] > m[1]) ? c : m), null);
+
+/**
+ * Cancelamento e tempo de casa por plano nos últimos `nMeses` meses FECHADOS antes de `hoje`, com as regras do churn do painel:
+ *  - ativos no início: em cada mês, quem estava ativo no dia anterior ao dia 1º conta no plano do contrato vigente naquele dia;
+ *  - cancelados: em cada mês, quem teve contrato cancelado no mês conta no plano do primeiro contrato cancelado (mesmo sem estar ativo no início);
+ *  - tempo de casa: dias desde o primeiro contrato de sempre até esse cancelamento.
+ * Somando os planos, cada mês bate com ativosIni e cancelados do movimento do mês. A taxa do plano (cancelados ÷ soma dos ativos no início)
+ * é a média mensal do período, comparável ao churn. `tipoDe(nome, idPlano)` dá o tipo do contrato (WG Local, Promoções...).
+ * Grava [nome, tipo, soma dos ativos no início, cancelados, soma dos dias de casa] por plano e o mesmo por tipo (completo, para a rede).
+ */
+export function cancelamentosPorPlano(alunos, hoje, tipoDe, nMeses = MESES_POR_PLANO) {
+  const ate = somarMeses(hoje.slice(0, 7), -1);
+  const de = somarMeses(ate, -(nMeses - 1));
+  const porPlano = new Map(); // nome -> [tipo, base, cancelados, dias]
+  const linha = (c) => {
+    const nome = c[6] ?? "Sem nome";
+    let l = porPlano.get(nome);
+    if (!l) porPlano.set(nome, (l = [tipoDe(nome, c[7] ?? null), 0, 0, 0]));
+    return l;
+  };
+  for (let k = 0; k < nMeses; k++) {
+    const ym = somarMeses(de, k);
+    const ini = `${ym}-01`;
+    const fim = diaDeCorte(ym, hoje);
+    const antes = diaAnterior(ini);
+    for (const a of alunos) {
+      const vigente = contratoNoDia(a.c, antes);
+      if (vigente) linha(vigente)[1]++;
+      const cancelado = a.c.filter(([, , cancel]) => cancel && cancel >= ini && cancel <= fim).reduce((m, c) => (!m || c[2] < m[2] ? c : m), null);
+      if (cancelado) {
+        const l = linha(cancelado);
+        l[2]++;
+        const primeiro = primeiroInicio(a);
+        if (primeiro) l[3] += Math.max(0, diasEntre(primeiro, cancelado[2]));
+      }
+    }
+  }
+  const todos = [...porPlano].map(([nome, [tipo, base, canc, dias]]) => [nome, tipo, base, canc, dias])
+    .sort((a, b) => b[2] - a[2] || b[3] - a[3] || a[0].localeCompare(b[0], "pt-BR"));
+  const planos = todos.slice(0, MAX_PLANOS_CANCEL);
+  const resto = todos.slice(MAX_PLANOS_CANCEL);
+  if (resto.length) planos.push(["Demais planos", null, ...[2, 3, 4].map((i) => resto.reduce((s, p) => s + p[i], 0))]);
+  const porTipo = new Map();
+  for (const [, tipo, base, canc, dias] of todos) {
+    const t = porTipo.get(tipo) ?? [0, 0, 0];
+    porTipo.set(tipo, [t[0] + base, t[1] + canc, t[2] + dias]);
+  }
+  const tipos = [...porTipo].map(([tipo, v]) => [tipo, ...v]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  return { de, ate, meses: nMeses, planos, tipos };
 }
 
 /** Saldo devedor em aberto no último dia do mês (ou hoje), com a parte de quem era aluno ativo naquele dia. */

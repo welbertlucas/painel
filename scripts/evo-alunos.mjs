@@ -9,7 +9,8 @@
 // Antes eram duas varreduras completas dos alunos (cerca de 75 minutos cada).
 // Uso: node --env-file=.env.local scripts/evo-alunos.mjs 2026-10 2026-11
 import { consumoEntre, consumoEvo, fetchAll, hojeBR, listBranches } from "../server/evo.js";
-import { ativoNoDia, ativosDaUnidade, resumoAluno, UNIDADES } from "../server/ativos.js";
+import { ativoNoDia, ativosDaUnidade, cancelamentosPorPlano, resumoAluno, UNIDADES } from "../server/ativos.js";
+import { catalogoEmMemoria, tipoContrato } from "../server/vendas.js";
 import { inadimplenciaPorPerfil, lerPagadores } from "../server/inadPerfil.js";
 import { titulosDeSaldo } from "../server/saldo.js";
 import { anotarOrigem, salvarMapa } from "../server/origem.js";
@@ -42,6 +43,10 @@ const tabelasCep = await lerTabelasCep(["DF", "GO", "BA"]);
 const censoDosHexagonos = Object.keys(tabelasCep).length ? await lerJson(ARQUIVO_CENSO) : null;
 const indiceHex = censoDosHexagonos?.celulas?.length ? indiceDeHexagonos(censoDosHexagonos.celulas) : null;
 console.log(indiceHex ? `Mapa por CEP: tabelas de ${Object.keys(tabelasCep).join(", ")}` : "Mapa por CEP: sem tabelas de CEP no Blob (etapa pulada)");
+
+// Catálogo de planos (preço da 1ª parcela) para o tipo de contrato do cancelamento por plano: lido uma vez, em paralelo com as unidades.
+// Se falhar, o tipo sai só pelo nome do plano (catalogoEmMemoria avisa e devolve um catálogo vazio).
+const catalogo = catalogoEmMemoria();
 
 const mapaOrigem = {};
 // Gravações (meses e mapa de bairros) uma de cada vez: com várias unidades lendo juntas, duas não gravam o mesmo arquivo ao mesmo tempo.
@@ -94,12 +99,22 @@ async function lerUnidade([id, nome]) {
   const u = fotoHoje?.units.find((x) => x.name === nome);
   if (!u) { fim(); return; }
   u.alunosEm = lidaEm;
+  const alunos = membros.map(resumoAluno);
   try {
-    u.ritmoAlunos = ritmoAlunosDoMes(membros.map(resumoAluno), hoje);
+    u.ritmoAlunos = ritmoAlunosDoMes(alunos, hoje);
   } catch (e) {
     console.log(nome, `ritmo com erro: ${e.message}`);
   }
   fase("ritmo");
+  // Cancelamento e tempo de casa por plano nos 12 meses fechados: foto da noite, só no mês corrente (a tela usa a mais recente).
+  try {
+    const cat = await catalogo;
+    u.cancelPlanos = cancelamentosPorPlano(alunos, hoje, (plano, idPlano) => tipoContrato(plano, cat.get(idPlano)?.primeira ?? null));
+    console.log(nome, `cancelamento por plano: ${u.cancelPlanos.de} a ${u.cancelPlanos.ate}, ${u.cancelPlanos.planos.length} planos`);
+  } catch (e) {
+    console.log(nome, `cancelamento por plano com erro: ${e.message}`); // não derruba o resto
+  }
+  fase("planos");
   try {
     const c = await contratosUnidade(Number(id), membros);
     Object.assign(u, c);

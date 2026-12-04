@@ -133,7 +133,7 @@ const PALAVRAS: Record<string, string> = {
   "catraca/frequencia": "frequencia entradas horarios mapa de calor dias ultimo acesso sumidos",
   "catraca/liberacoes": "liberacoes manuais entrada manual recepcao visitante sem pagamento fraude",
   "catraca/outras-unidades": "outra unidade treinam em outra fluxo entre unidades",
-  "retencao/cancelamentos": "churn cancelamentos motivos quem cancela",
+  "retencao/cancelamentos": "churn cancelamentos motivos quem cancela planos tempo de casa",
   "retencao/renovacao": "renovacao a vencer nao renovados",
   "retencao/satisfacao": "nps google reclame aqui satisfacao notas avaliacao",
   "benchmark/posicao": "benchmark ranking posicao destaques comparar unidades melhorou piorou pdf imprimir exportar",

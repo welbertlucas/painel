@@ -5,6 +5,9 @@ import { ChurnChart } from "@/components/ChurnChart";
 import { RenovacoesChart } from "@/components/RenovacoesChart";
 import { MotivosCancelamento } from "@/components/clientes/MotivosCancelamento";
 import { CancelPerfilCard } from "@/components/clientes/CancelPerfilCard";
+import { CancelPlanosCard } from "@/components/clientes/CancelPlanosCard";
+import { cancelPlanosMaisRecente } from "@/data/cancelPlanos";
+import { getAvailableUnits } from "@/data/dashboardData";
 import { NaoRenovados } from "@/components/clientes/NaoRenovados";
 import { NpsPontosDeContato } from "@/components/retencao/NpsPontosDeContato";
 import { Secao } from "@/components/unidades/Secao";
@@ -25,6 +28,7 @@ export function RetencaoTab({ ctx, month, unit, aba: pedida = null, onAba = () =
   const partial = isPartialMonth(month);
   const unitLabel = unit ?? "Rede";
   const total = ctx.cur.total;
+  const planos = aba === "cancelamentos" ? cancelPlanosMaisRecente(unit, getAvailableUnits()) : null;
   return (
     <div className="space-y-10">
       <div className="space-y-3">
@@ -32,11 +36,13 @@ export function RetencaoTab({ ctx, month, unit, aba: pedida = null, onAba = () =
         <Abas tela="retencao" titulo="Retenção" abas={ABAS_RETENCAO} ativa={aba} onChange={onAba} />
       </div>
 
-      {aba === "cancelamentos" && <Secao id="rt-cancelamentos" titulo="Cancelamentos" descricao="Quanto da base cancelou no mês (churn), a evolução nos últimos meses, quem cancela (gênero e idade), os motivos informados e quais contratos foram cancelados.">
+      {aba === "cancelamentos" && <Secao id="rt-cancelamentos" titulo="Cancelamentos" descricao="Quanto da base cancelou no mês (churn), a evolução nos últimos meses, quem cancela (gênero e idade), os motivos informados e quais planos cancelam mais, com o tempo de casa de quem saiu.">
         {/* O número do mês fica no Overview; aqui, a evolução e o detalhe */}
         <ChurnChart selectedUnit={unit} />
         <CancelPerfilCard total={total} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} />
-        <MotivosCancelamento total={total} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} porTipo={!unit} />
+        <MotivosCancelamento total={total} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} porTipo={!unit} mostrarPlanos={!planos} />
+        {/* Enquanto nenhuma unidade tem a foto (antes da 1ª carga noturna), a lista de planos cancelados continua no cartão de motivos. */}
+        {planos && <CancelPlanosCard quadro={planos} unitLabel={unitLabel} porTipo={!unit} />}
       </Secao>}
 
       {aba === "renovacao" && <Secao id="rt-renovacao" titulo="Renovação" descricao="Dos contratos de prazo fixo que venceram no mês, quantos foram renovados e quais ficaram sem renovar.">

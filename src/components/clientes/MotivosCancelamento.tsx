@@ -41,7 +41,11 @@ function Barras({ linhas, soma, rotulo, destaque }: { linhas: [string, number][]
   );
 }
 
-export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, porTipo = false }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string; porTipo?: boolean }) {
+/**
+ * Motivos de cancelamento do mês e, ao lado, os contratos cancelados. Com `mostrarPlanos` falso (o cartão "Cancelamento por plano" já tem os planos,
+ * com a taxa e o tempo de casa), fica só com os motivos, para os planos não aparecerem em duas telas.
+ */
+export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, porTipo = false, mostrarPlanos = true }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string; porTipo?: boolean; mostrarPlanos?: boolean }) {
   const motivos = total.motivosCancel;
   const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
   const soma = motivos ? Object.values(motivos).reduce((s, n) => s + n, 0) : 0;
@@ -53,7 +57,7 @@ export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, por
   const pct = (n: number) => `${((n / soma) * 100).toFixed(1).replace(".", ",")}%`;
   return (
     <ChartCard
-      title="Motivos de cancelamento e contratos cancelados"
+      title={mostrarPlanos ? "Motivos de cancelamento e contratos cancelados" : "Motivos de cancelamento"}
       subtitle={subtitle}
       headline={
         <div className="flex flex-wrap gap-x-10 gap-y-3">
@@ -62,19 +66,21 @@ export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, por
         </div>
       }
     >
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+      <div className={cn("grid grid-cols-1 gap-8", mostrarPlanos && "xl:grid-cols-2")}>
         <div>
           <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Motivos</h4>
           <Barras linhas={linhas} soma={soma} rotulo="Motivos de cancelamento, do mais para o menos frequente" destaque={INADIMPLENCIA} />
         </div>
-        <div>
+        {mostrarPlanos && <div>
           <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{porTipo ? "Contratos cancelados por tipo" : "Planos cancelados"}</h4>
           {contratos.length
             ? <Barras linhas={contratos} soma={soma} rotulo={porTipo ? "Contratos cancelados por tipo" : "Planos cancelados"} />
             : <p className="rounded-xl bg-secondary/40 px-4 py-6 text-center text-sm text-muted-foreground">Os contratos cancelados aparecem depois da próxima carga do EVO deste mês.</p>}
-        </div>
+        </div>}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Cada aluno conta uma vez no mês, pelo primeiro contrato cancelado. "Outros" reúne os motivos digitados à mão. Promoção de 1º mês, parcerias, militares e gift card aparecem como Promoções{porTipo ? "; escolha uma unidade para ver os planos pelo nome" : ""}. Só contagens: nenhum dado do aluno é guardado.</p>
+      <p className="mt-3 text-xs text-muted-foreground">{mostrarPlanos
+        ? <>Cada aluno conta uma vez no mês, pelo primeiro contrato cancelado. "Outros" reúne os motivos digitados à mão. Promoção de 1º mês, parcerias, militares e gift card aparecem como Promoções{porTipo ? "; escolha uma unidade para ver os planos pelo nome" : ""}. Só contagens: nenhum dado do aluno é guardado.</>
+        : <>Cada aluno conta uma vez no mês, pelo primeiro contrato cancelado. "Outros" reúne os motivos digitados à mão. Os planos cancelados, com a taxa e o tempo de casa, estão no cartão "Cancelamento por plano". Só contagens: nenhum dado do aluno é guardado.</>}</p>
     </ChartCard>
   );
 }
