@@ -9,6 +9,14 @@ const EVO_URL = `${API_BASE}/indicadores`;
 export interface Cobrancas { falhas: number; recuperadas: number; abertas: number; valorAberto: number; valorRecuperado: number }
 /** Média do mesmo dia nos 3 meses anteriores (server/mesmoDia.js), só no mês em andamento. Percentuais em %. */
 export interface MesmoDia { dia: number; meses: string[]; inadimplenciaPerc: number; recebidoSobreFaturado: number; cartaoSobrePrevisao: number }
+export interface CancelPlanos {
+  de: string;
+  ate: string;
+  meses: number;
+  planos: [string, string | null, number, number, number][];
+  tipos: [string, number, number, number][];
+}
+
 /** Cancelamentos e renovações até hoje no mês em andamento, contra o mesmo dia dos 3 meses anteriores (server/ritmoAlunos.js). */
 export interface RitmoAlunos {
   dia: number; cancelados: number; churnPct: number; venceram: number; naoRenovados: number; naoRenovadosPct: number; vencem7: number;
@@ -101,6 +109,12 @@ export interface UnitData {
   suspensosFim?: number;
   /** Cancelamentos do mês por gênero [fem, masc, outros] e por faixa de idade (as 8 do perfil): [ativos no início, cancelados]. */
   cancelPerfil?: { g: [number, number][]; i: [number, number][] };
+  /**
+   * Cancelamento e tempo de casa por plano nos 12 meses fechados (de/ate AAAA-MM), foto da carga da noite (só no mês em que foi tirada).
+   * planos: [nome, tipo (null em "Demais planos"), soma dos ativos no início de cada mês, cancelados, soma dos dias de casa de quem cancelou];
+   * tipos: o mesmo por tipo de contrato, completo (base da rede).
+   */
+  cancelPlanos?: CancelPlanos;
   /** Inadimplência por gênero e faixa de idade: [pagantes, devendo] em cada grupo; `fora` = pagantes sem cadastro de aluno na unidade. */
   inadPerfil?: { g: [number, number][]; i: [number, number][]; fora?: number };
   /** Saldo devedor em aberto no fim do mês (ou hoje): títulos "Balance due" do EVO não cancelados. */
@@ -525,7 +539,7 @@ export async function syncDashboardDataFromSheets(): Promise<{
 export interface EvoMonth {
   month: string;
   generatedAt?: string;
-  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
+  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
 }
 
 function emptyUnit(name: string): UnitData {
@@ -977,6 +991,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       if (e.ritmoConversao) unit.ritmoConversao = e.ritmoConversao;
       if (e.acessos !== undefined) unit.acessos = e.acessos;
       if (e.novosSemAcesso !== undefined) unit.novosSemAcesso = e.novosSemAcesso;
+      if (e.cancelPlanos !== undefined) unit.cancelPlanos = e.cancelPlanos;
       if (e.perfil !== undefined) unit.perfil = e.perfil;
       if (e.perfilOport !== undefined) unit.perfilOport = e.perfilOport;
       if (e.contratosVendidos !== undefined) { unit.contratosVendidos = e.contratosVendidos; unit.familiasVendidas = e.familiasVendidas && incluirWg90(reagruparFamilias(e.familiasVendidas), e.tipoVenda); unit.tipoVenda = e.tipoVenda; unit.duracaoVenda = e.duracaoVenda; }

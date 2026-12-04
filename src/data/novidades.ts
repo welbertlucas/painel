@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-cancelamento-por-plano", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "retencao/cancelamentos",
+    titulo: "Retenção: quais planos cancelam mais",
+    texto: "O plano com mais alunos sempre tem mais cancelamentos, então contar não basta. Em Retenção > Cancelamentos, o cartão \"Cancelamento por plano\" mostra, nos últimos 12 meses fechados, a taxa de cancelamento por mês de cada plano (a mesma conta do churn) e há quanto tempo era aluno quem cancelou. Na unidade aparecem os planos pelo nome; na rede, os tipos de contrato. A lista de planos cancelados saiu do cartão de motivos, que ficou só com os motivos do mês.",
+  },
+  {
     id: "2026-12-04-novos-sem-acesso", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "riscos/mes",
     titulo: "Alertas: alunos novos que ainda não vieram",
     texto: "Quem se matricula e não aparece nas primeiras semanas costuma cancelar cedo. O Mês em andamento ganhou o alerta \"Alunos novos que ainda não vieram\": alunos que se matricularam pela primeira vez há 7 a 45 dias e ainda não passaram na catraca. Ele aparece quando a unidade tem 5 ou mais alunos nessa situação, entra no Plano de ação e no e-mail diário. Quem volta depois de ter saído não conta, porque já conhece a academia.",
