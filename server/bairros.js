@@ -81,12 +81,40 @@ export function contarUltimoAcesso(membros, hoje) {
   return faixas;
 }
 
+/** Janela dos alunos novos que ainda não vieram: o 1º contrato de sempre começou entre 7 e 45 dias atrás (aprovado pelo dono em 04/12/2026). */
+export const JANELA_NOVOS = { de: 7, ate: 45 };
+
+/**
+ * Alunos novos que ainda não vieram: ativos hoje, com o PRIMEIRO contrato de sempre começando de 7 a 45 dias atrás e sem passar na
+ * catraca desde então (sem último acesso, ou com último acesso antes do início desse contrato). Quem volta depois de ter saído não entra:
+ * já conhece a academia. Só a contagem sai daqui.
+ */
+export function contarNovosSemAcesso(membros, hoje) {
+  const t0 = Date.parse(`${hoje}T00:00:00Z`);
+  let n = 0;
+  for (const m of membros) {
+    const c = resumoAluno(m).c;
+    if (!ativoNoDia(c, hoje)) continue;
+    const inicios = c.map(([ini]) => ini).filter(Boolean).sort();
+    const primeiro = inicios[0];
+    if (!primeiro) continue;
+    const dias = Math.round((t0 - Date.parse(`${primeiro}T00:00:00Z`)) / 86400000);
+    if (dias < JANELA_NOVOS.de || dias > JANELA_NOVOS.ate) continue;
+    const a = m.lastAccessDate?.slice(0, 10);
+    if (!a || a < primeiro) n++;
+  }
+  return n;
+}
+
 /** Uma única leitura dos alunos da unidade serve aos bairros, ao último acesso e ao perfil (gênero, idade, estado civil). */
 export async function fotoDosAlunos(idBranch, hoje, jaBaixados = null) {
   const membros = jaBaixados ?? (await fetchAll(`/members?idBranch=${idBranch}`));
   const ativos = membros.filter((m) => ativoNoDia(resumoAluno(m).c, hoje));
   const { lista: inativos, semBairro: semBairroInativos } = contarPorBairro(membros, hoje, saiuNosUltimos12Meses);
-  return { ...contarPorBairro(membros, hoje), inativos, semBairroInativos, acessos: contarUltimoAcesso(membros, hoje), perfil: perfilDosAlunos(ativos, hoje) };
+  return {
+    ...contarPorBairro(membros, hoje), inativos, semBairroInativos, acessos: contarUltimoAcesso(membros, hoje),
+    novosSemAcesso: contarNovosSemAcesso(membros, hoje), perfil: perfilDosAlunos(ativos, hoje),
+  };
 }
 
 const UA = "worldgym-dashboard/1.0 (geocodificacao de bairros, uso interno)";
@@ -179,7 +207,7 @@ export async function coordenadasDoBairro({ bairro, cidade, uf }, busca = nomina
  * bairros, quem saiu, acessos e perfil. Devolve { novos, falhou }: com falha na geocodificação a unidade fica como estava.
  */
 export async function aplicarBairros(u, foto, geo, local, busca = nominatim) {
-  const { lista, semBairro, inativos, semBairroInativos, acessos, perfil } = foto;
+  const { lista, semBairro, inativos, semBairroInativos, acessos, novosSemAcesso, perfil } = foto;
   let novos = 0;
   let falhou = false;
   const ancora = ancoraValida(local);
@@ -205,6 +233,7 @@ export async function aplicarBairros(u, foto, geo, local, busca = nominatim) {
   u.bairrosInativos = bairrosInativos;
   u.semBairroInativos = semBairroInativos + inativos.filter((b) => !geo[chaveBairro(b.bairro, b.cidade)]).reduce((s, b) => s + b.n, 0);
   u.acessos = acessos;
+  if (typeof novosSemAcesso === "number") u.novosSemAcesso = novosSemAcesso;
   u.perfil = perfil;
   u.semBairro = semBairro + lista.filter((b) => !geo[chaveBairro(b.bairro, b.cidade)]).reduce((s, b) => s + b.n, 0);
   return { novos, falhou };

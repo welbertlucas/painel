@@ -29,12 +29,29 @@ describe("bairros dos alunos", () => {
 });
 
 // @ts-expect-error módulo JS do servidor
-import { contarUltimoAcesso } from "../../../server/bairros.js";
+import { contarNovosSemAcesso, contarUltimoAcesso } from "../../../server/bairros.js";
 describe("último acesso", () => {
   it("separa os ativos em faixas pela data do último acesso", () => {
     const m = (la: string | null) => ({ ...membro("X"), lastAccessDate: la });
     const f = contarUltimoAcesso([m("2026-11-05T10:00:00"), m("2026-10-25T10:00:00"), m("2026-10-20T10:00:00"), m("2026-09-20T10:00:00"), m("2026-01-01T10:00:00"), m(null), { ...m("2026-11-05T10:00:00"), memberships: [] }], "2026-11-06");
     expect(f).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+
+  it("conta os alunos novos (1º contrato há 7 a 45 dias) que ainda não passaram na catraca", () => {
+    const c = (ini: string, fim = "2027-06-30") => ({ startDate: `${ini}T00:00:00`, endDate: `${fim}T00:00:00`, cancelDate: null, membershipStatus: "active", valueNextMonth: 1 });
+    const al = (inicios: string[], la: string | null) => ({ memberships: inicios.map((i) => c(i)), lastAccessDate: la });
+    const hoje = "2026-11-30";
+    const n = contarNovosSemAcesso([
+      al(["2026-11-10"], null), // 20 dias, nunca veio: conta
+      al(["2026-11-10"], "2025-05-01T08:00:00"), // acesso antigo, de antes do contrato: conta
+      al(["2026-10-16"], null), // 45 dias: ainda conta
+      al(["2026-11-10"], "2026-11-12T07:00:00"), // já veio
+      al(["2026-11-25"], null), // 5 dias: cedo demais
+      al(["2026-10-01"], null), // 60 dias: fora da janela
+      al(["2025-03-01", "2026-11-10"], null), // voltou depois de sair: não é aluno novo
+      { memberships: [c("2026-11-10", "2026-11-20")], lastAccessDate: null }, // não está ativo hoje
+    ], hoje);
+    expect(n).toBe(3);
   });
 });
 

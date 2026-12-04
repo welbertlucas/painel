@@ -282,7 +282,7 @@ export function vigentesDoUsuario(vigentes, nomes, papel) {
     paraFazerTipos: [...new Set(meus.filter((a) => a.severity === "info").map((a) => TIPOS_PARA_FAZER[a.kind] ?? a.title.toLowerCase()))],
   };
 }
-const TIPOS_PARA_FAZER = { inadAberta: "cobranças", cartaoRecusado: "cartões recusados", renovacao: "renovações", sumidos: "alunos sem vir", detratores: "retorno aos detratores", liberacoes: "liberações na catraca" };
+const TIPOS_PARA_FAZER = { inadAberta: "cobranças", cartaoRecusado: "cartões recusados", renovacao: "renovações", sumidos: "alunos sem vir", novosSemAcesso: "alunos novos sem vir", detratores: "retorno aos detratores", liberacoes: "liberações na catraca" };
 
 /** `alertasMeta`: alertas do tráfego pago (server/alertasMeta.js) da rede toda; cada pessoa recebe só os das unidades dela
  *  (e os da conta Institucional, se for dono ou master). */

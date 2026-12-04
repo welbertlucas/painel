@@ -91,6 +91,16 @@ describe("alertas do mês vigente", () => {
     expect(de("A", "sumidos")?.fact).toContain("150 alunos ativos não vêm à academia há 16 a 60 dias");
   });
 
+  it("alunos novos que ainda não vieram: só a partir de 5, como pendência informativa", () => {
+    const nov = mes("2026-11", [u("A", { novosSemAcesso: 7 }), u("B", { novosSemAcesso: 4 }), u("C")]);
+    const r = computeAlertasVigentes([...fechados, nov], [], { atualizadoEm: lido, now, incluirRede: false });
+    const de = (unit: string) => r.alertas.find((a) => a.unit === unit && a.kind === "novosSemAcesso");
+    expect(de("A")).toMatchObject({ severity: "info", tipo: "pendencia", tela: "catraca/frequencia", title: "Alunos novos que ainda não vieram" });
+    expect(de("A")?.fact).toBe("7 alunos se matricularam pela primeira vez há 7 a 45 dias e ainda não passaram na catraca.");
+    expect(de("B")).toBeUndefined();
+    expect(de("C")).toBeUndefined();
+  });
+
   it("conversão dos visitantes contra o mesmo dia: só com 40 ou mais visitantes", () => {
     const rc = (oportunidades: number, conversoes: number, taxa: number) => ({ dia: 15, oportunidades, conversoes, taxa, base: { meses: 3, taxa: 75 } });
     const nov = mes("2026-11", [

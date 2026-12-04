@@ -71,17 +71,65 @@ export function projecaoFaturamento(total: UnitData, month: string, partial: boo
   const vendido = total.faturamento ?? 0;
   const dia = diasFechados(month, partial, atualizadoEm);
   if (!(vendido > 0) || dia < 1) return null;
+  const { fracao, meses } = fracaoDeReferencia(month, unit, dia);
+  const estimativa = dia >= DIA_MINIMO_PROJECAO && fracao ? vendido / fracao : null;
+  return { vendido, estimativa, fracao, dia, meses };
+}
+
+const mesAnterior = (ym: string) => { let [y, m] = ym.split("-").map(Number); m -= 1; if (m === 0) { m = 12; y -= 1; } return `${y}-${String(m).padStart(2, "0")}`; };
+
+/**
+ * Parte média do mês que já estava vendida até o dia `dia` nos 3 meses anteriores a `month` que têm o Total de vendas por semana
+ * (procura até 6 meses para trás). É a régua da previsão de faturamento.
+ */
+function fracaoDeReferencia(month: string, unit: string | null, dia: number): { fracao: number | null; meses: string[] } {
   const fracoes: number[] = [], meses: string[] = [];
-  let [y, m] = month.split("-").map(Number);
+  let ym = month;
   for (let k = 0; k < 6 && fracoes.length < 3; k++) {
-    m -= 1; if (m === 0) { m = 12; y -= 1; }
-    const ym = `${y}-${String(m).padStart(2, "0")}`;
+    ym = mesAnterior(ym);
     const sem = semanasDeVendas(ym, unit);
     // mês mais curto: compara pelo mesmo dia, limitado ao fim dele
     const f = sem ? fracaoAteODia(sem, ym, Math.min(dia, diasDoMes(ym))) : null;
     if (f && f > 0) { fracoes.push(f); meses.push(ym); }
   }
-  const fracao = fracoes.length ? fracoes.reduce((a, b) => a + b, 0) / fracoes.length : null;
-  const estimativa = dia >= DIA_MINIMO_PROJECAO && fracao ? vendido / fracao : null;
-  return { vendido, estimativa, fracao, dia, meses: meses.reverse() };
+  return { fracao: fracoes.length ? fracoes.reduce((a, b) => a + b, 0) / fracoes.length : null, meses: meses.reverse() };
+}
+
+/** Dias em que a previsão dos meses passados é conferida (aprovado pelo dono em 04/12/2026). São fins de semana do mês (7 dias cada),
+ *  onde o "vendido até o dia" sai exato das vendas por semana. */
+export const DIAS_CONFERENCIA = [14, 21] as const;
+
+export interface AcertoPrevisao {
+  /** Mês fechado (AAAA-MM). */
+  mes: string;
+  /** Quanto o mês fechou: o faturamento do mês, o mesmo número do cartão Faturamento. */
+  real: number;
+  /** O que a previsão dizia em cada dia de conferência, e o erro sobre o real (positivo = previu mais do que fechou). */
+  previsoes: { dia: number; valor: number; erroPct: number }[];
+}
+
+/**
+ * Projetado × realizado: para cada um dos `n` meses fechados antes de `month`, refaz a previsão de faturamento como ela teria aparecido
+ * nos dias de conferência (mesma conta de hoje: o vendido até o dia ÷ a parte do mês que os 3 meses anteriores tinham vendido até
+ * aquele dia) e compara com o que o mês fechou. O vendido até o dia sai das vendas por semana do próprio mês. Do mais antigo ao mais recente.
+ */
+export function acertoDaPrevisao(month: string, unit: string | null, n = 6, dias: readonly number[] = DIAS_CONFERENCIA): AcertoPrevisao[] {
+  const out: AcertoPrevisao[] = [];
+  let ym = month;
+  for (let k = 0; k < n; k++) {
+    ym = mesAnterior(ym);
+    const real = (unit ? getUnitData(ym, unit) : getDataByMonth(ym)?.total)?.faturamento ?? 0;
+    const sem = semanasDeVendas(ym, unit);
+    if (!(real > 0) || !sem) continue;
+    const previsoes: AcertoPrevisao["previsoes"] = [];
+    for (const dia of dias) {
+      const feito = fracaoAteODia(sem, ym, dia);
+      const { fracao } = fracaoDeReferencia(ym, unit, dia);
+      if (!feito || !fracao) continue;
+      const valor = (real * feito) / fracao;
+      previsoes.push({ dia, valor, erroPct: (valor / real - 1) * 100 });
+    }
+    if (previsoes.length) out.push({ mes: ym, real, previsoes });
+  }
+  return out.reverse();
 }

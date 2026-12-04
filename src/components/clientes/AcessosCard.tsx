@@ -53,6 +53,12 @@ export function AcessosCard({ total, month, monthLabel, unit }: { total: UnitDat
       <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs text-muted-foreground sm:grid-cols-3">
         {FAIXAS.map((f, i) => <li key={f.rotulo} className="flex items-center gap-2"><span className={`h-2 w-2 shrink-0 rounded-full ${f.cor}`} />{f.rotulo}: <span className="font-semibold tabular-nums text-foreground">{a[i].toLocaleString("pt-BR")}</span></li>)}
       </ul>
+      {!reserva && typeof total.novosSemAcesso === "number" && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Alunos novos que ainda não vieram: <span className="font-semibold tabular-nums text-foreground">{total.novosSemAcesso.toLocaleString("pt-BR")}</span>{" "}
+          (matricularam-se pela primeira vez há 7 a 45 dias e não passaram na catraca desde então; a partir de 5 na unidade, vira alerta do mês).
+        </p>
+      )}
       {unidades.length > 0 && (
         <ul className="mt-4 space-y-2" aria-label="Alunos sem vir há mais de 15 dias por unidade, da maior para a menor parcela">
           {unidades.map((u) => (

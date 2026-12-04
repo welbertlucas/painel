@@ -6,7 +6,7 @@ import { gravarJson } from "./armazem.js";
 export const CAMPOS_DA_FOTO = [
   "faturamento", "previsaoFaturamento", "recebimento", "inadimplentes", "inadimplenciaPerc", "pagantes",
   "novosContratos", "vendasOnline", "cancelados", "ativosIni", "aVencer", "naoRenovados",
-  "oportunidades", "conversoes", "npsDetratores", "npsRespostas", "liberacoes",
+  "oportunidades", "conversoes", "npsDetratores", "npsRespostas", "liberacoes", "novosSemAcesso",
 ];
 
 /** Monta a foto de um mês: { mes, dia, units: { [nome]: { campo: valor } } }, com o valor aberto dos cartões recusados. */
