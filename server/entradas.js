@@ -23,6 +23,7 @@
 import { evoGet, fetchAll } from "./evo.js";
 import { MOTIVOS_DE_RECEITA } from "./alertasLiberacoes.js";
 import { UNIT_NAMES } from "./units.js";
+import { anotarVisita } from "./frequencia.js";
 
 const PAGE = 10000;
 
@@ -73,7 +74,7 @@ const instante = (e) => Date.parse(`${String(e.date ?? "").slice(0, 19)}Z`);
  * ("2026-11-06T18:42:10"): dia da semana (0 = domingo) e hora saem do próprio texto, sem fuso.
  * Passe os registros de um dia inteiro de uma vez: o motivo de cada liberação manual é procurado nos bloqueios da lista.
  */
-export function acumularEntradas(por, registros, dias, compradores = new Set(), origem = null) {
+export function acumularEntradas(por, registros, dias, compradores = new Set(), origem = null, visitas = null) {
   // Bloqueios por unidade + pessoa, para achar o que veio antes de cada liberação manual.
   const bloqueios = new Map();
   for (const e of registros) {
@@ -97,6 +98,8 @@ export function acumularEntradas(por, registros, dias, compradores = new Set(), 
     if (dd <= u.entradasDia.length) u.entradasDia[dd - 1] += 1;
     const quem = quemEntrou(e);
     if (quem) u._pessoas.add(quem);
+    // Frequência: dia com entrada de cada aluno, em qualquer unidade da rede (só em memória; server/frequencia.js).
+    if (visitas && e.idMember) anotarVisita(visitas, Number(e.idMember), dd);
     const casa = origem && e.idMember ? UNIT_NAMES[origem.get(e.idMember)] : null;
     if (casa && casa !== nome) {
       anotarFluxo(u._vieram, casa, quem);
@@ -138,8 +141,11 @@ export function fecharEntradas(por, comOrigem = false) {
   return out;
 }
 
-/** Entradas de um mês, do dia 1 até `ate` (AAAA-MM-DD; no mês corrente, hoje). Lê dia a dia. */
-export async function entradasDoMes(ym, ate, origem = null) {
+/**
+ * Entradas de um mês, do dia 1 até `ate` (AAAA-MM-DD; no mês corrente, hoje). Lê dia a dia.
+ * Com `visitas` (um Map vazio), anota nele os dias com entrada de cada aluno, para as faixas de frequência.
+ */
+export async function entradasDoMes(ym, ate, origem = null, visitas = null) {
   const [y, m] = ym.split("-").map(Number);
   const ultimo = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const fim = ate && ate.slice(0, 7) === ym ? Number(ate.slice(8, 10)) : ultimo;
@@ -155,7 +161,7 @@ export async function entradasDoMes(ym, ate, origem = null) {
     // Quem comprou algo no dia (venda não removida): separa o visitante que pagou a diária do que entrou sem venda.
     const vendas = doDia.some((r) => r.entryAction === "Manual Entry" && !r.idMember) ? await fetchAll(`/sales?idBranch=5&dateSaleStart=${dia}&dateSaleEnd=${dia}`) : [];
     const compradores = new Set(vendas.filter((s) => !s.removed).flatMap((s) => [s.idMember && `m${s.idMember}`, s.idProspect && `p${s.idProspect}`].filter(Boolean)));
-    acumularEntradas(por, doDia, fim, compradores, origem);
+    acumularEntradas(por, doDia, fim, compradores, origem, visitas);
   }
   return fecharEntradas(por, !!origem);
 }

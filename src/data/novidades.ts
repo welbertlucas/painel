@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-frequencia-semanal", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "catraca/frequencia",
+    titulo: "Catraca: quantas vezes por semana os alunos vêm",
+    texto: "Em Acessos na catraca > Frequência, o cartão \"Frequência semanal dos alunos\" divide os alunos ativos do mês em quatro grupos: não veio, até 2 vezes por semana, 3 a 4 e 5 ou mais, com a média de visitas por semana de quem veio. Na rede, as unidades aparecem pela parcela que não veio. Quem entrou ou saiu no meio do mês é medido só pelos dias em que esteve ativo. Nos primeiros dias do mês aparece o mês anterior.",
+  },
+  {
     id: "2026-12-04-cancelamento-por-plano", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "retencao/cancelamentos",
     titulo: "Retenção: quais planos cancelam mais",
     texto: "O plano com mais alunos sempre tem mais cancelamentos, então contar não basta. Em Retenção > Cancelamentos, o cartão \"Cancelamento por plano\" mostra, nos últimos 12 meses fechados, a taxa de cancelamento por mês de cada plano (a mesma conta do churn) e há quanto tempo era aluno quem cancelou. Na unidade aparecem os planos pelo nome; na rede, os tipos de contrato. A lista de planos cancelados saiu do cartão de motivos, que ficou só com os motivos do mês.",

@@ -5,19 +5,32 @@
 import { hojeBR } from "../server/evo.js";
 import { entradasDoMes } from "../server/entradas.js";
 import { loadMonth, saveMonth } from "../server/store.js";
-import { lerMapa } from "../server/origem.js";
+import { lerAtivos, lerMapa } from "../server/origem.js";
+import { faixasDeFrequencia } from "../server/frequencia.js";
+import { UNIT_NAMES } from "../server/units.js";
 
 const hoje = hojeBR();
 const origem = lerMapa();
 console.log(origem ? `Mapa de origem: ${origem.size.toLocaleString("pt-BR")} alunos` : "Sem mapa de origem: alunos de outras unidades ficam de fora");
+// Dias ativos de cada aluno no mês, deixados pela etapa dos alunos: sem eles, as faixas de frequência ficam como estavam.
+const ativos = lerAtivos();
+console.log(ativos ? `Frequência: dias ativos de ${Object.keys(ativos).join(", ")}` : "Sem dias ativos dos alunos: faixas de frequência ficam como estavam");
 const falhas = [];
 for (const ym of process.argv.slice(2)) {
   const t0 = Date.now();
   try {
     const month = await loadMonth(ym);
     if (!month) throw new Error("mês ainda não foi calculado; rode evo-backfill antes");
-    const por = await entradasDoMes(ym, hoje, origem);
+    const mesAtivos = ativos?.[ym];
+    const visitas = mesAtivos ? new Map() : null;
+    const por = await entradasDoMes(ym, hoje, origem, visitas);
     for (const u of month.units) if (por[u.name]) Object.assign(u, por[u.name]);
+    // Só as unidades que a etapa dos alunos leu nesta rodada; as outras ficam com as faixas da noite anterior.
+    if (mesAtivos) {
+      const faixas = faixasDeFrequencia(mesAtivos, visitas, UNIT_NAMES);
+      for (const u of month.units) if (faixas[u.name]) Object.assign(u, faixas[u.name]);
+      console.log(`${ym}: faixas de frequência de ${Object.keys(faixas).length} unidades (até ${mesAtivos.ate})`);
+    }
     month.entradasEm = new Date().toISOString();
     await saveMonth(month);
     const total = Object.values(por).reduce((s, u) => s + u.entradas, 0);

@@ -70,7 +70,7 @@ export function AcessosCard({ total, month, monthLabel, unit }: { total: UnitDat
           ))}
         </ul>
       )}
-      <p className="mt-3 text-xs text-muted-foreground">Alunos ativos de hoje, pelo último acesso registrado na catraca. A coluna da direita é a parcela sem vir há mais de 15 dias (quanto maior, mais alunos em risco de cancelar).</p>
+      <p className="mt-3 text-xs text-muted-foreground">Alunos ativos de hoje, pelo último acesso registrado na catraca. A coluna da direita é a parcela sem vir há mais de 15 dias (quanto maior, mais alunos em risco de cancelar). Diferente da "Frequência semanal", que conta quantas vezes cada aluno veio no mês; por isso os dois "não veio" não batem.</p>
     </ChartCard>
   );
 }

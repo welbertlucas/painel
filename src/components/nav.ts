@@ -130,7 +130,7 @@ const PALAVRAS: Record<string, string> = {
   "alunos/onde-moram": "mapa dos alunos bairros onde moram endereco localizacao",
   "alunos/contratos": "contratos ativos especiais vip personal local rede plano tipo de contrato",
   catraca: "controle de acesso entradas check-in",
-  "catraca/frequencia": "frequencia entradas horarios mapa de calor dias ultimo acesso sumidos",
+  "catraca/frequencia": "frequencia entradas horarios mapa de calor dias ultimo acesso sumidos vezes por semana nao veio",
   "catraca/liberacoes": "liberacoes manuais entrada manual recepcao visitante sem pagamento fraude",
   "catraca/outras-unidades": "outra unidade treinam em outra fluxo entre unidades",
   "retencao/cancelamentos": "churn cancelamentos motivos quem cancela planos tempo de casa",
