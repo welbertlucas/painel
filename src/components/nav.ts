@@ -125,7 +125,7 @@ const PALAVRAS: Record<string, string> = {
   "gerencial/recebimento": "financeiro faturamento projecao recebimento pagamentos dos clientes receita adimplentes ticket medio formas de pagamento pix cartao credito debito bandeiras gateways adquirente multas taxas ajustes",
   "gerencial/cobranca": "inadimplencia cobrancas recusadas cartao recusado saldo devedor divida devendo inadimplencia por genero idade perfil quem deve",
   "gerencial/notas": "notas fiscais nf nfs-e nfse iss emissao",
-  "alunos/base": "alunos ativos base fluxo novos retornos saidas permanencia ltv suspensos",
+  "alunos/base": "alunos ativos base fluxo novos retornos saidas permanencia ltv suspensos projecao base projetada fim do mes previsao",
   "alunos/perfil": "genero idade perfil",
   "alunos/onde-moram": "mapa dos alunos bairros onde moram endereco localizacao",
   "alunos/contratos": "contratos ativos especiais vip personal local rede plano tipo de contrato",

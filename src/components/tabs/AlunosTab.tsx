@@ -2,6 +2,8 @@ import { SectionTitle } from "@/components/SectionTitle";
 import { KpiGrid, type KpiContext } from "@/components/kpi/KpiGrid";
 import { clientesSpecs } from "@/components/kpi/tabSpecs";
 import { FluxoClientesChart } from "@/components/clientes/FluxoClientesChart";
+import { BaseProjetadaCard } from "@/components/clientes/BaseProjetadaCard";
+import { quadroBaseProjetada } from "@/data/baseProjetada";
 import { PerfilAlunosCard } from "@/components/clientes/PerfilAlunosCard";
 import { SaldoHeatmap } from "@/components/clientes/SaldoHeatmap";
 import { Secao } from "@/components/unidades/Secao";
@@ -11,7 +13,7 @@ import { ContratosPorPlano } from "@/components/unidades/ContratosPorPlano";
 import { Abas, abaAtiva } from "@/components/Abas";
 import { SUBMENUS } from "@/components/nav";
 import { formatMonthLong, isPartialMonth } from "@/data/periods";
-import { getDataByMonthRede } from "@/data/dashboardData";
+import { getDataByMonth, getDataByMonthRede } from "@/data/dashboardData";
 
 interface Props { ctx: KpiContext; month: string; unit: string | null; aba?: string | null; onAba?: (id: string) => void }
 
@@ -31,9 +33,11 @@ export function AlunosTab({ ctx, month, unit, aba: pedida = null, onAba = () => 
         <Abas tela="alunos" titulo="Alunos" abas={ABAS_ALUNOS} ativa={aba} onChange={onAba} />
       </div>
 
-      {aba === "base" && <Secao id="al-base" titulo="Tamanho da base" descricao="Quantos alunos ativos há, quanto a base cresceu ou encolheu no mês, por quanto tempo os alunos ficam e quanto deixam em média (LTV).">
+      {aba === "base" && <Secao id="al-base" titulo="Tamanho da base" descricao="Quantos alunos ativos há, quanto a base cresceu ou encolheu no mês, com quantos alunos o mês em andamento deve fechar, por quanto tempo os alunos ficam e quanto deixam em média (LTV).">
         <KpiGrid ctx={ctx} specs={clientesSpecs} />
         <FluxoClientesChart total={total} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} />
+        {/* Só no mês em andamento: em mês fechado o Fluxo de clientes já mostra como o mês terminou. */}
+        {partial && <BaseProjetadaCard quadro={quadroBaseProjetada(getDataByMonth(month), unit)} unitLabel={unitLabel} monthLabel={monthLabel} />}
         <SaldoHeatmap selectedMonth={month} selectedUnit={unit} />
       </Secao>}
 
