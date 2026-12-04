@@ -111,9 +111,10 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "Liberações: entradas liberadas à mão na recepção e os motivos.",
     "Outras unidades: alunos que treinam em outra unidade da rede.",
   ], { tela: "catraca", imagem: "catraca" }),
-  a("telas", "tela-retencao", "Retenção", "Cancelamentos, renovação e satisfação.", [
+  a("telas", "tela-retencao", "Retenção", "Cancelamentos, renovação, safras e satisfação.", [
     "Cancelamentos: churn do mês, quem cancela (gênero e idade) e os motivos. Também traz o cancelamento por plano nos últimos 12 meses fechados: a taxa média por mês de cada plano (cancelados ÷ alunos ativos no plano no início de cada mês, a mesma conta do churn) e o tempo de casa de quem cancelou, em meses desde o primeiro contrato. Na unidade, os planos pelo nome; na rede, por tipo de contrato. Esse cartão é atualizado toda noite e não muda com o mês escolhido.",
     "Renovação: contratos de prazo fixo que venceram e quantos renovaram.",
+    "Safras: de quem entrou em cada mês (o mês do primeiro plano do aluno; diária e aula experimental não contam), quantos % seguiam ativos no fim do mês de entrada e de cada um dos 12 meses seguintes. Quem saiu e voltou conta de novo. Os destaques são a média das 12 safras mais recentes que já chegaram ao mês. O quadro é atualizado toda noite e não muda com o mês escolhido.",
     "Satisfação: NPS, nota do Google e nota do Reclame Aqui.",
   ], { tela: "retencao", imagem: "retencao" }),
   a("telas", "tela-marketing", "Marketing", "Campanhas, anúncios e Instagram.", [

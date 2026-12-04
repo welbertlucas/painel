@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-safras", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "retencao/safras",
+    titulo: "Retenção: quantos dos que entraram ficam (safras)",
+    texto: "A Retenção ganhou a aba Safras. Para cada mês de entrada, ela mostra quantos alunos entraram e quantos % seguiam na base no fim do próprio mês e 1, 2, 3... até 12 meses depois. Em cima, a média de quem segue depois de 3, 6 e 12 meses. Dá para ver em que mês de casa a maioria sai e se a turma de uma promoção ficou mais ou menos que as outras. Diária e aula experimental não contam como entrada.",
+  },
+  {
     id: "2026-12-04-frequencia-semanal", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "catraca/frequencia",
     titulo: "Catraca: quantas vezes por semana os alunos vêm",
     texto: "Em Acessos na catraca > Frequência, o cartão \"Frequência semanal dos alunos\" divide os alunos ativos do mês em quatro grupos: não veio, até 2 vezes por semana, 3 a 4 e 5 ou mais, com a média de visitas por semana de quem veio. Na rede, as unidades aparecem pela parcela que não veio. Quem entrou ou saiu no meio do mês é medido só pelos dias em que esteve ativo. Nos primeiros dias do mês aparece o mês anterior.",

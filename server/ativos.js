@@ -202,6 +202,50 @@ export function cancelamentosPorPlano(alunos, hoje, tipoDe, nMeses = MESES_POR_P
   return { de, ate, meses: nMeses, planos, tipos };
 }
 
+/** Quantas safras (meses de entrada) ficam gravadas e até quantos meses de casa cada uma é acompanhada. */
+export const SAFRAS = 24;
+export const MESES_DE_CASA = 12;
+/** Tipos de contrato que não abrem safra: quem só comprou diária ou fez aula experimental não "entrou" na academia. */
+export const TIPOS_FORA_DA_SAFRA = ["Diárias", "Free pass e experimental"];
+
+const ultimoDiaDoMes = (ym) => {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+};
+
+/**
+ * Retenção por safra de entrada, nos meses fechados antes de `hoje`.
+ * Safra do aluno = mês do primeiro contrato dele que não é diária, free pass ou experimental (`tipoDe(nome, idPlano)` dá o tipo).
+ * Para cada safra das `nSafras` últimas: quantos entraram e quantos estavam ativos no último dia do mês de entrada (k = 0) e de cada um dos
+ * `nMeses` meses seguintes já fechados (k = 1, 2...), pela mesma regra dos ativos do painel. Quem saiu e voltou conta como ativo de novo.
+ * Grava { ate, linhas: [[AAAA-MM, entraram, [ativos em k = 0, 1, ...]]] }, da safra mais antiga para a mais nova.
+ */
+export function safrasDeEntrada(alunos, hoje, tipoDe, nSafras = SAFRAS, nMeses = MESES_DE_CASA) {
+  const ate = somarMeses(hoje.slice(0, 7), -1);
+  const de = somarMeses(ate, -(nSafras - 1));
+  const safras = new Map();
+  for (let k = 0; k < nSafras; k++) safras.set(somarMeses(de, k), []);
+  const fora = new Set(TIPOS_FORA_DA_SAFRA);
+  for (const a of alunos) {
+    let inicio = null;
+    for (const c of a.c) if (c[0] && (!inicio || c[0] < inicio) && !fora.has(tipoDe(c[6] ?? "", c[7] ?? null))) inicio = c[0];
+    const lista = inicio && safras.get(inicio.slice(0, 7));
+    if (lista) lista.push(a);
+  }
+  const linhas = [];
+  for (const [ym, lista] of safras) {
+    const ativos = [];
+    for (let k = 0; k <= nMeses; k++) {
+      const mes = somarMeses(ym, k);
+      if (mes > ate) break;
+      const dia = ultimoDiaDoMes(mes);
+      ativos.push(lista.reduce((n, a) => n + (ativoNoDia(a.c, dia) ? 1 : 0), 0));
+    }
+    linhas.push([ym, lista.length, ativos]);
+  }
+  return { ate, linhas };
+}
+
 /** Saldo devedor em aberto no último dia do mês (ou hoje), com a parte de quem era aluno ativo naquele dia. */
 export function saldoDoMes(alunos, titulos, ym, hoje) {
   const dia = diaDeCorte(ym, hoje);

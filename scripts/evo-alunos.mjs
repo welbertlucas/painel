@@ -9,7 +9,7 @@
 // Antes eram duas varreduras completas dos alunos (cerca de 75 minutos cada).
 // Uso: node --env-file=.env.local scripts/evo-alunos.mjs 2026-10 2026-11
 import { consumoEntre, consumoEvo, fetchAll, hojeBR, listBranches } from "../server/evo.js";
-import { ativoNoDia, ativosDaUnidade, cancelamentosPorPlano, resumoAluno, UNIDADES } from "../server/ativos.js";
+import { ativoNoDia, ativosDaUnidade, cancelamentosPorPlano, resumoAluno, safrasDeEntrada, UNIDADES } from "../server/ativos.js";
 import { catalogoEmMemoria, tipoContrato } from "../server/vendas.js";
 import { inadimplenciaPorPerfil, lerPagadores } from "../server/inadPerfil.js";
 import { titulosDeSaldo } from "../server/saldo.js";
@@ -122,6 +122,14 @@ async function lerUnidade([id, nome]) {
     console.log(nome, `cancelamento por plano: ${u.cancelPlanos.de} a ${u.cancelPlanos.ate}, ${u.cancelPlanos.planos.length} planos`);
   } catch (e) {
     console.log(nome, `cancelamento por plano com erro: ${e.message}`); // não derruba o resto
+  }
+  // Retenção por safra de entrada (24 meses de entrada, até 12 meses de casa): mesma foto da noite.
+  try {
+    const cat = await catalogo;
+    u.safras = safrasDeEntrada(alunos, hoje, (plano, idPlano) => tipoContrato(plano, cat.get(idPlano)?.primeira ?? null));
+    console.log(nome, `safras: ${u.safras.linhas.length} meses de entrada até ${u.safras.ate}`);
+  } catch (e) {
+    console.log(nome, `safras com erro: ${e.message}`); // não derruba o resto
   }
   fase("planos");
   try {
