@@ -6,6 +6,8 @@ import { RenovacoesChart } from "@/components/RenovacoesChart";
 import { MotivosCancelamento } from "@/components/clientes/MotivosCancelamento";
 import { CancelPerfilCard } from "@/components/clientes/CancelPerfilCard";
 import { CancelPlanosCard } from "@/components/clientes/CancelPlanosCard";
+import { SafrasCard } from "@/components/retencao/SafrasCard";
+import { safrasMaisRecente } from "@/data/safras";
 import { cancelPlanosMaisRecente } from "@/data/cancelPlanos";
 import { getAvailableUnits } from "@/data/dashboardData";
 import { NaoRenovados } from "@/components/clientes/NaoRenovados";
@@ -49,6 +51,10 @@ export function RetencaoTab({ ctx, month, unit, aba: pedida = null, onAba = () =
         {/* O número do mês fica no Overview; aqui, a evolução e o detalhe */}
         <RenovacoesChart selectedUnit={unit} />
         <NaoRenovados total={total} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} porTipo={!unit} />
+      </Secao>}
+
+      {aba === "safras" && <Secao id="rt-safras" titulo="Safras" descricao="De quem entrou em cada mês, quantos % seguem na base 1, 2, 3... até 12 meses depois. Mostra em que mês de casa a maioria sai e se uma safra (uma promoção, um mês de campanha) ficou mais ou menos que as outras.">
+        <SafrasCard quadro={safrasMaisRecente(unit, getAvailableUnits())} unitLabel={unitLabel} />
       </Secao>}
 
       {aba === "satisfacao" && <Secao id="rt-satisfacao" titulo="Satisfação" descricao="O que os alunos dizem: NPS (WeHelp), nota do Google e, na rede, nota do Reclame Aqui.">
