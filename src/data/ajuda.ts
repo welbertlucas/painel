@@ -107,7 +107,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "Contratos ativos por plano: logo abaixo, a lista dos planos com mais contratos ativos hoje, do maior para o menor, com a quantidade e o percentual sobre o total, como o relatório Clientes por contratos do EVO. Com uma unidade no filtro, só os planos dela; sem, a rede (planos de mesmo nome somam). Mostra os 10 maiores, com busca e a opção de ver todos. Quem tem mais de um contrato ativo aparece em cada um deles.",
   ], { tela: "alunos", imagem: "alunos" }),
   a("telas", "tela-catraca", "Acessos na catraca", "Frequência, liberações manuais e outras unidades.", [
-    "Frequência: entradas por dia e o mapa de calor dos horários mais cheios.",
+    "Frequência: entradas por dia e o mapa de calor dos horários mais cheios. A frequência semanal divide os alunos ativos do mês em não veio, até 2 vezes por semana, 3 a 4 e 5 ou mais, contando os dias com entrada na catraca (em qualquer unidade da rede) pelas semanas em que o aluno esteve ativo; quem ficou ativo menos de 7 dias fica de fora. No começo do mês, enquanto não há 7 dias para medir, aparece o mês anterior. O último check-in é diferente: é a foto de hoje, com há quantos dias foi a última visita.",
     "Liberações: entradas liberadas à mão na recepção e os motivos.",
     "Outras unidades: alunos que treinam em outra unidade da rede.",
   ], { tela: "catraca", imagem: "catraca" }),

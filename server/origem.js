@@ -22,6 +22,22 @@ export function lerMapa() {
   return new Map(Object.entries(JSON.parse(readFileSync(p, "utf8"))).map(([k, v]) => [Number(k), Number(v)]));
 }
 
+/**
+ * Arquivo temporário dos dias ativos de cada aluno no mês (server/frequencia.js), ao lado do mapa de origem: mesma regra,
+ * só números de cadastro, nunca vai para o armazenamento do painel. A etapa dos alunos grava; a das entradas lê.
+ */
+export const caminhoDosAtivos = () => caminhoDoMapa().replace(/(\.json)?$/, "-ativos.json");
+
+export function salvarAtivos(arquivo) {
+  writeFileSync(caminhoDosAtivos(), JSON.stringify(arquivo));
+}
+
+/** Lê { AAAA-MM: { ate, unidades: { idBranch: { idMember: dias } } } }, ou null se a etapa dos alunos não rodou antes. */
+export function lerAtivos() {
+  const p = caminhoDosAtivos();
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
+}
+
 /** Acrescenta ao mapa os alunos de uma unidade (a unidade do cadastro; sem ela, a unidade da lista). */
 export function anotarOrigem(mapa, membros, idBranch) {
   for (const m of membros) if (m.idMember) mapa[m.idMember] = Number(m.idBranch ?? idBranch);

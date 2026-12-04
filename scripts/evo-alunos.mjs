@@ -13,7 +13,8 @@ import { ativoNoDia, ativosDaUnidade, cancelamentosPorPlano, resumoAluno, UNIDAD
 import { catalogoEmMemoria, tipoContrato } from "../server/vendas.js";
 import { inadimplenciaPorPerfil, lerPagadores } from "../server/inadPerfil.js";
 import { titulosDeSaldo } from "../server/saldo.js";
-import { anotarOrigem, salvarMapa } from "../server/origem.js";
+import { anotarOrigem, salvarAtivos, salvarMapa } from "../server/origem.js";
+import { anotarDiasAtivos } from "../server/frequencia.js";
 import { aplicarBairros, fotoDosAlunos, saiuNosUltimos12Meses } from "../server/bairros.js";
 import { arquivoAlunosHex, contarAlunosPorHexagono, indiceDeHexagonos, lerTabelasCep } from "../server/alunosHex.js";
 import { gravarJson, lerJson } from "../server/armazem.js";
@@ -49,6 +50,9 @@ console.log(indiceHex ? `Mapa por CEP: tabelas de ${Object.keys(tabelasCep).join
 const catalogo = catalogoEmMemoria();
 
 const mapaOrigem = {};
+// Dias ativos de cada aluno em cada mês, para as faixas de frequência da etapa das entradas (arquivo temporário, como o mapa de origem).
+const diasAtivosDoMes = {};
+const salvarTemporarios = () => { salvarMapa(mapaOrigem); salvarAtivos(diasAtivosDoMes); };
 // Gravações (meses e mapa de bairros) uma de cada vez: com várias unidades lendo juntas, duas não gravam o mesmo arquivo ao mesmo tempo.
 const trava = criarTrava();
 const salvarParcial = () => trava(async () => { for (const ym of Object.keys(blobs)) if (blobs[ym] && (meses.includes(ym) || ym === ymHoje)) await saveMonth(blobs[ym]); });
@@ -95,6 +99,11 @@ async function lerUnidade([id, nome]) {
     if (u && pag) u.inadPerfil = inadimplenciaPorPerfil(membros.map(resumoAluno), pag, ym);
   }
   console.log(nome, JSON.stringify(por));
+  try {
+    anotarDiasAtivos(diasAtivosDoMes, membros.map(resumoAluno), Number(id), meses, hoje);
+  } catch (e) {
+    console.log(nome, `dias ativos (frequência) com erro: ${e.message}`); // não derruba o resto
+  }
 
   const u = fotoHoje?.units.find((x) => x.name === nome);
   if (!u) { fim(); return; }
@@ -150,14 +159,14 @@ async function lerUnidade([id, nome]) {
 // Corte duro: grava o que já foi lido e encerra com sucesso (as unidades em andamento ficam para a próxima noite).
 const corte = setTimeout(async () => {
   console.log(`Passou de ${FIM_MIN} min: gravando o que foi lido (${lidas} unidades) e encerrando; as outras entram primeiro na próxima noite.`);
-  try { salvarMapa(mapaOrigem); await salvarParcial(); } catch (e) { console.log(`Gravação final com erro: ${e.message}`); }
+  try { salvarTemporarios(); await salvarParcial(); } catch (e) { console.log(`Gravação final com erro: ${e.message}`); }
   process.exit(0);
 }, FIM_MIN * 60000);
 
 const { puladas, falhas } = await executarComLimite(fila, LEITURAS_JUNTAS, lerUnidade, { podeIniciar: () => minutos() < INICIO_MIN });
 clearTimeout(corte);
 for (const f of falhas) console.log(`${f.item[1]} FALHOU: ${f.erro?.message ?? f.erro}`);
-salvarMapa(mapaOrigem);
+salvarTemporarios();
 
 const completo = !puladas.length && !falhas.length;
 if (completo) {

@@ -1,6 +1,8 @@
 import { SectionTitle } from "@/components/SectionTitle";
 import type { KpiContext } from "@/components/kpi/KpiGrid";
 import { AcessosCard } from "@/components/clientes/AcessosCard";
+import { FrequenciaSemanalCard } from "@/components/clientes/FrequenciaSemanalCard";
+import { quadroDeFrequencia } from "@/data/frequencia";
 import { MapaCalorEntradas } from "@/components/clientes/MapaCalorEntradas";
 import { LiberacoesCard } from "@/components/clientes/LiberacoesCard";
 import { OutrasUnidadesCard } from "@/components/clientes/OutrasUnidadesCard";
@@ -27,8 +29,9 @@ export function CatracaTab({ ctx, month, unit, aba: pedida = null, onAba = () =>
         <Abas tela="catraca" titulo="Acessos na catraca" abas={ABAS_CATRACA} ativa={aba} onChange={onAba} />
       </div>
 
-      {aba === "frequencia" && <Secao id="ca-frequencia" titulo="Frequência" descricao="Em que dias e horários os alunos treinam e quando vieram pela última vez. Quem some costuma cancelar depois.">
+      {aba === "frequencia" && <Secao id="ca-frequencia" titulo="Frequência" descricao="Em que dias e horários os alunos treinam, quantas vezes por semana vieram no mês e quando vieram pela última vez. Quem some costuma cancelar depois.">
         <MapaCalorEntradas total={total} month={month} monthLabel={monthLabel} partial={partial} unitLabel={unitLabel} />
+        <FrequenciaSemanalCard quadro={quadroDeFrequencia(month, unit)} month={month} monthLabel={monthLabel} unit={unit} />
         <AcessosCard total={total} month={month} monthLabel={monthLabel} unit={unit} />
       </Secao>}
 
