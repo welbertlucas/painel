@@ -112,7 +112,7 @@ export function KpiTile({ ctx, spec }: { ctx: KpiContext; spec: KpiSpec }) {
     : only(...extra, variation(cur, base, mode, higher, prevLabel), variation(cur, lyVal, mode, higher, lyLabel));
 
   // Mês em andamento: as variações das taxas também ficam neutras (a base ainda é pequena).
-  const shown = partial && ind ? details.map((d) => ({ ...d, tone: "neutral" as const })) : details;
+  const shown = partial && ind ? details.map((d) => (d.manterTom ? d : { ...d, tone: "neutral" as const })) : details;
   return <KpiGaugeCard title={spec.title} value={spec.fmt(cur)} {...g} details={shown} partial={partial} source={source} help={AJUDA[spec.title] ? AJUDA[spec.title] + (proj ? " Projeção do mês: o ritmo até agora repetido até o último dia (estimativa linear)." : "") : undefined} />;
 }
 

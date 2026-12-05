@@ -24,7 +24,7 @@ export interface FotoOntem {
   /** O dia que ficou para trás: a foto foi feita na madrugada dele, com os dados até a véspera. */
   dia: string;
   faturamento?: number; recebimento?: number; vendasOnline?: number; cancelados?: number; oportunidades?: number; conversoes?: number;
-  inadimplentes?: number; pagantes?: number; aVencer?: number; naoRenovados?: number; ativosFim?: number; cartaoAbertas?: number;
+  inadimplentes?: number; inadimplenciaPerc?: number; pagantes?: number; aVencer?: number; naoRenovados?: number; ativosFim?: number; cartaoAbertas?: number;
   vendasManuais?: number; vendasRecorrentes?: number; vendasOnlineContratos?: number;
 }
 
