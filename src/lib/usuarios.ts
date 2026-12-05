@@ -23,6 +23,9 @@ const enviar = <T>(corpo: object) => chamar<T>(`${API_BASE}/usuarios`, { method:
 export const listarAcessos = () => chamar<{ usuarios: UsuarioApi[]; unidades: string[]; legado: boolean }>(`${API_BASE}/usuarios`);
 export const lerRegistro = () => chamar<{ registro: EntradaRegistro[] }>(`${API_BASE}/usuarios?registro=1`);
 export const lerAtividade = () => chamar<{ atividade: EntradaAtividade[] }>(`${API_BASE}/usuarios?atividade=1`);
+/** Quem abriu ou trocou de tela nos últimos `janelaMin` minutos (só o dono). */
+export interface PessoaOnline { id: string; nome: string; papel: Papel; unidades: string[]; haMin: number }
+export const lerOnline = () => chamar<{ online: PessoaOnline[]; janelaMin: number }>(`${API_BASE}/usuarios?online=1`);
 export const criarDono = (c: { nome: string; email: string; senha: string }) => enviar<{ usuario: UsuarioApi }>({ acao: "primeiro-dono", ...c });
 /** Resultado do e-mail com a senha (Zoho). `enviado: false` = a senha só está na tela. */
 export type EmailDeAcesso = { enviado: boolean; para: string; erro?: string };

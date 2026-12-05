@@ -376,6 +376,32 @@ export async function lerAtividade(agora = Date.now(), dias = 7, limite = 600) {
   return lidos.flatMap((l) => (l ?? []).slice().sort((a, b) => (a.em < b.em ? 1 : -1))).slice(0, limite);
 }
 
+/** Quantos minutos depois da última tela aberta a pessoa ainda conta como online (a tela manda o registro a cada 5 minutos). */
+export const JANELA_ONLINE_MIN = 15;
+
+/**
+ * Quem está usando o Atlas agora, pelo registro de atividade (nada novo é gravado): quem abriu ou trocou de tela nos últimos
+ * `JANELA_ONLINE_MIN` minutos. Só nome, papel, unidades e há quantos minutos; as telas ficam no registro de atividade. Só o dono vê.
+ */
+export async function quemEstaOnline(agora = Date.now()) {
+  const desde = agora - JANELA_ONLINE_MIN * 60 * 1000;
+  const dias = [...new Set([diaBR(desde), diaBR(agora)])];
+  const [lidos, usuarios] = await Promise.all([Promise.all(dias.map((d) => lerJson(arquivoAtividade(d)))), listarUsuarios(agora)]);
+  const ultimo = new Map();
+  for (const e of lidos.flat()) {
+    if (!e?.usuarioId) continue;
+    const t = Date.parse(e.em);
+    if (!(t >= desde && t <= agora)) continue;
+    if (!(t <= (ultimo.get(e.usuarioId) ?? -Infinity))) ultimo.set(e.usuarioId, t);
+  }
+  const porId = new Map(usuarios.map((u) => [u.id, u]));
+  return [...ultimo]
+    .map(([id, t]) => ({ id, u: porId.get(id), t }))
+    .filter(({ u }) => u && u.ativo !== false)
+    .sort((a, b) => b.t - a.t)
+    .map(({ id, u, t }) => ({ id, nome: u.nome, papel: u.papel, unidades: u.unidades ?? [], haMin: Math.max(0, Math.floor((agora - t) / 60000)) }));
+}
+
 // ----- Retenção: o registro de entradas e a atividade ficam 90 dias -----
 export const RETENCAO_DIAS = 90;
 
