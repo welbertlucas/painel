@@ -116,7 +116,7 @@ export const enderecoAtual = (endereco: string) => ENDERECOS_ANTIGOS[endereco] ?
 
 /** Palavras que levam a cada menu ou aba na busca do menu (o que tem nos cards dela). */
 const PALAVRAS: Record<string, string> = {
-  executiva: "visao executiva resumo geral rede painel principal inicio",
+  executiva: "visao executiva resumo geral rede painel principal inicio desde ontem o que mudou ontem melhorou piorou",
   gerencial: "comercial financeiro gerencial",
   "gerencial/vendas": "comercial vendas por dia projecao fechamento calendario contratos vendidos mais vendidos planos vendedores ranking quem vendeu novos contratos cancelamentos vendas online conversao saldo de clientes total de vendas",
   "gerencial/complementares": "diarias personal brinquedoteca kids wg plus pro+ camisetas coqueteleiras produtos",

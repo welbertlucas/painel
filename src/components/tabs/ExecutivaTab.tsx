@@ -5,6 +5,8 @@ import { churnComNaoRenovados } from "@/components/kpi/tabSpecs";
 import { conversaoSpec, faturamentoSpec, vendasOnlineSpec } from "@/components/kpi/tabSpecs";
 import { MetasKpiCard, type RedeGoal } from "@/components/executiva/MetasKpiCard";
 import { SeletorPeriodo, type Periodo } from "@/components/executiva/SeletorPeriodo";
+import { DesdeOntem, comLinhaDeOntem, linhasDeOntem } from "@/components/executiva/DesdeOntem";
+import { quadroDesdeOntem } from "@/data/desdeOntem";
 import { agregarPeriodo, mesesDoPeriodo, periodoAnterior, rotuloPeriodo } from "@/data/periodo";
 import { type MonthData, dashboardDataRede } from "@/data/dashboardData";
 import { isSingleGoal, progressToNext, resolveGoal, tierReached, type Meta, type MetaKey } from "@/data/metas";
@@ -67,7 +69,10 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
   // Quanto do que foi cobrado (títulos) já foi pago: as duas pontas pela conta das cobranças. O Faturamento do cartão é o Total de Vendas, outra conta.
   const cobrado = t.faturamentoTitulos ?? t.faturamento;
   const recebRatio = cobrado ? (t.recebimento / cobrado) * 100 : 0;
-  const specs: KpiSpec[] = [
+  // Mês em andamento, sem período: o que entrou ontem em cada cartão e, no topo, o que melhorou ou piorou desde ontem.
+  const desdeOntem = partial && !noPeriodo ? quadroDesdeOntem(month.units) : null;
+  const ontem = linhasDeOntem(desdeOntem);
+  const specs: KpiSpec[] = ([
     faturamentoSpec,
     { title: "Pagamentos dos clientes", kind: "flow", pick: (v) => v.total.recebimento, fmt: formatAbbreviatedNumber, extra: [{ text: `${pctText(recebRatio)} do que foi cobrado`, tone: "neutral" }] },
     vendasOnlineSpec,
@@ -75,7 +80,7 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
     { title: "Inadimplência", kind: "rate", rateKey: "inadimplenciaPerc", pick: (v) => v.total.inadimplenciaPerc, fmt: pctText },
     { title: "Renovação", kind: "rate", rateKey: "renovacoes", pick: (v) => v.total.renovacoes, fmt: pctText },
     conversaoSpec,
-  ];
+  ] satisfies KpiSpec[]).map((s) => comLinhaDeOntem(s, ontem[s.title]));
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -84,6 +89,7 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
           <span id="indicadores-titulo">Overview</span>
         </SectionTitle>
         <div className="mb-4"><SeletorPeriodo meses={mesesDaSerie} periodo={periodo} aoMudar={setPeriodo} ate={month.month} /></div>
+        <DesdeOntem quadro={desdeOntem} />
         <KpiGrid ctx={ctx} specs={specs}>
           {!noPeriodo && <MetasKpiCard goals={redeGoals} partial={partial} onOpen={onOpenMetas ?? (() => {})} escopo={escopo} />}
         </KpiGrid>

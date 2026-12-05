@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-desde-ontem", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "executiva",
+    titulo: "Overview: o que mudou desde ontem",
+    texto: "No mês em andamento, o Overview mostra no topo o que mudou desde ontem: inadimplência, alunos ativos, cartões recusados em aberto e renovação, com o valor de ontem, o de hoje e se melhorou ou piorou. Nos cartões de faturamento, pagamentos, vendas online, churn e conversão, uma linha diz quanto entrou no dia. A comparação começa a aparecer depois da carga desta madrugada; alunos ativos e faturamento entram a partir do segundo dia.",
+  },
+  {
     id: "2026-12-04-inad-acesso", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/cobranca",
     titulo: "Inadimplência: quem deve e ainda vem treinar",
     texto: "A aba Inadimplência ganhou um cartão que separa os alunos devendo pelo último acesso na catraca: quem ainda vem (até 15 dias), quem está sumindo (16 a 60) e quem parou (mais de 60 ou nunca veio). Quem ainda vem dá para cobrar no balcão, na próxima visita; quem parou precisa de negociação antes que vire cancelamento. Na rede, a lista mostra quantos devem e ainda vêm em cada unidade.",
