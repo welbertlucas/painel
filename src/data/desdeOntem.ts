@@ -78,12 +78,12 @@ export function quadroDesdeOntem(units: UnitData[]): QuadroDesdeOntem | null {
     conversoes: menos(soma(usadas, (u) => u.conversoes), somaOntem(usadas, (o) => o.conversoes)),
     oportunidades: menos(soma(usadas, (u) => u.oportunidades), somaOntem(usadas, (o) => o.oportunidades)),
   };
-  // Inadimplência pela mesma conta do cartão do Overview: média simples das porcentagens das unidades (cada unidade pesa igual).
-  const inadOntem = somaOntem(usadas, (o) => o.inadimplenciaPerc);
-  const media = (total: number | null) => (total === null ? null : total / usadas.length);
+  // Inadimplência pela mesma conta do cartão do Overview: inadimplentes somados sobre pagantes somados.
+  const pagHoje = soma(usadas, (u) => u.pagantes), pagOntem = somaOntem(usadas, (o) => o.pagantes);
+  const inadOntem = somaOntem(usadas, (o) => o.inadimplentes);
   const vencOntem = somaOntem(usadas, (o) => o.aVencer), naoRenOntem = somaOntem(usadas, (o) => o.naoRenovados);
   const niveis = [
-    soma(usadas, (u) => u.pagantes) > 0 ? nivel("inadimplencia", "Inadimplência", media(inadOntem), media(soma(usadas, (u) => u.inadimplenciaPerc))!, false, true) : null,
+    pagHoje > 0 && pagOntem ? nivel("inadimplencia", "Inadimplência", inadOntem === null ? null : (inadOntem / pagOntem) * 100, (soma(usadas, (u) => u.inadimplentes) / pagHoje) * 100, false, true) : null,
     nivel("ativos", "Alunos ativos", usadas.every((u) => u.ativosFim !== undefined) ? somaOntem(usadas, (o) => o.ativosFim) : null, soma(usadas, (u) => u.ativosFim), true, false),
     nivel("cartoes", "Cartões recusados em aberto", usadas.every((u) => u.cobrancas) ? somaOntem(usadas, (o) => o.cartaoAbertas) : null, soma(usadas, (u) => u.cobrancas?.abertas), false, false),
     vencOntem && naoRenOntem !== null && soma(usadas, (u) => u.aVencer) > 0
