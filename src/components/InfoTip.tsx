@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Info } from "lucide-react";
 
 /** Botão "i" que abre uma explicação curta. Abre ao clicar, tocar ou focar; fecha com Esc, clique fora ou ao sair do foco. */
-export function InfoTip({ label, children }: { label: string; children: string }) {
+/** `centro`: a caixa abre centralizada no botão (para botões no meio da linha, onde a caixa alinhada à esquerda passaria da borda no celular). */
+export function InfoTip({ label, children, centro }: { label: string; children: string; centro?: boolean }) {
   const [aberto, setAberto] = useState(false);
   const raiz = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -30,7 +31,7 @@ export function InfoTip({ label, children }: { label: string; children: string }
         <Info className="h-3.5 w-3.5" aria-hidden />
       </button>
       {aberto && (
-        <span id={id} role="note" className="absolute left-0 top-full z-50 mt-1.5 w-64 rounded-xl border border-border bg-white p-3 text-left text-xs font-normal leading-relaxed text-foreground shadow-md">
+        <span id={id} role="note" className={`absolute ${centro ? "left-1/2 -translate-x-1/2" : "left-0"} top-full z-50 mt-1.5 w-64 rounded-xl border border-border bg-white p-3 text-left text-xs font-normal leading-relaxed text-foreground shadow-md`}>
           {children}
         </span>
       )}

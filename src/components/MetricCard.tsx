@@ -8,6 +8,8 @@ export interface MetricDetail {
   tone: "good" | "bad" | "neutral";
   /** Seta de direção; omitida em informações sem direção. */
   direction?: "up" | "down" | "flat";
+  /** Mantém a cor mesmo no mês em andamento (ex.: "vs ontem", que compara dois dias e não depende da base do mês). */
+  manterTom?: boolean;
 }
 
 interface MetricCardProps {
