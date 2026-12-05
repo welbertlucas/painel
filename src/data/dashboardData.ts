@@ -24,7 +24,7 @@ export interface FotoOntem {
   /** O dia que ficou para trás: a foto foi feita na madrugada dele, com os dados até a véspera. */
   dia: string;
   faturamento?: number; recebimento?: number; vendasOnline?: number; cancelados?: number; oportunidades?: number; conversoes?: number;
-  inadimplentes?: number; inadimplenciaPerc?: number; pagantes?: number; aVencer?: number; naoRenovados?: number; ativosFim?: number; cartaoAbertas?: number;
+  inadimplentes?: number; pagantes?: number; aVencer?: number; naoRenovados?: number; ativosFim?: number; cartaoAbertas?: number;
   vendasManuais?: number; vendasRecorrentes?: number; vendasOnlineContratos?: number;
 }
 
@@ -492,6 +492,17 @@ export function parseCSV(csv: string, soUnidades?: string[]): MonthData[] {
 
   result.sort((a, b) => a.month.localeCompare(b.month));
   return result;
+}
+
+/**
+ * Inadimplência de um grupo de unidades pela conta do total: inadimplentes somados sobre pagantes somados (unidades com pagantes).
+ * A média simples das porcentagens deixava uma unidade recém-aberta (1 pagante, 1 inadimplente = 100%) pesar como uma unidade grande.
+ * Igual ao churn, à renovação e ao e-mail diário (server/resumo.js). null quando nenhuma unidade tem pagantes.
+ */
+export function inadimplenciaDoTotal(units: Pick<UnitData, "inadimplentes" | "pagantes">[]): number | null {
+  const com = units.filter((u) => (u.pagantes ?? 0) > 0);
+  const pagantes = com.reduce((n, u) => n + u.pagantes!, 0);
+  return pagantes > 0 ? (com.reduce((n, u) => n + (u.inadimplentes ?? 0), 0) / pagantes) * 100 : null;
 }
 
 function buildTotal(month: string, units: UnitData[]): UnitData {
@@ -1237,7 +1248,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       ...(evo.units.some((e) => e.inadimplentes !== undefined)
         ? (() => {
             const t = buildTotal(evo.month, md.units);
-            return { inadimplentes: t.inadimplentes, ...(md.units.some((u) => u.pagantes !== undefined) ? { pagantes: md.units.reduce((n, u) => n + (u.pagantes ?? 0), 0) } : {}), inadimplenciaPerc: t.inadimplenciaPerc, inadimplenciaEvo: true };
+            return { inadimplentes: t.inadimplentes, ...(md.units.some((u) => u.pagantes !== undefined) ? { pagantes: md.units.reduce((n, u) => n + (u.pagantes ?? 0), 0) } : {}), inadimplenciaPerc: inadimplenciaDoTotal(md.units) ?? t.inadimplenciaPerc, inadimplenciaEvo: true };
           })()
         : {}),
     };

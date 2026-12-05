@@ -44,8 +44,8 @@ describe("foto de ontem na consolidação (servidor)", () => {
 });
 
 describe("quadro do desde ontem", () => {
-  const ontemA = { dia: "2026-12-04", faturamento: 999, vendasManuais: 600, vendasRecorrentes: 300, vendasOnlineContratos: 100, recebimento: 800, vendasOnline: 100, cancelados: 3, oportunidades: 20, conversoes: 5, inadimplentes: 10, inadimplenciaPerc: 10, pagantes: 100, aVencer: 50, naoRenovados: 10, ativosFim: 1000, cartaoAbertas: 7 };
-  const a = { name: "A", faturamento: 1200, faturamentoTitulos: 1100, recebimento: 900, vendasOnline: 130, cancelados: 5, oportunidades: 26, conversoes: 6, inadimplentes: 9, inadimplenciaPerc: 9, pagantes: 100, aVencer: 50, naoRenovados: 12, ativosFim: 1002, cobrancas: { falhas: 0, recuperadas: 0, abertas: 9, valorAberto: 0, valorRecuperado: 0 }, ontem: ontemA } as unknown as UnitData;
+  const ontemA = { dia: "2026-12-04", faturamento: 999, vendasManuais: 600, vendasRecorrentes: 300, vendasOnlineContratos: 100, recebimento: 800, vendasOnline: 100, cancelados: 3, oportunidades: 20, conversoes: 5, inadimplentes: 10, pagantes: 100, aVencer: 50, naoRenovados: 10, ativosFim: 1000, cartaoAbertas: 7 };
+  const a = { name: "A", faturamento: 1200, faturamentoTitulos: 1100, recebimento: 900, vendasOnline: 130, cancelados: 5, oportunidades: 26, conversoes: 6, inadimplentes: 9, pagantes: 100, aVencer: 50, naoRenovados: 12, ativosFim: 1002, cobrancas: { falhas: 0, recuperadas: 0, abertas: 9, valorAberto: 0, valorRecuperado: 0 }, ontem: ontemA } as unknown as UnitData;
   const b = { name: "B", faturamento: 10, recebimento: 10 } as unknown as UnitData;
 
   it("o que entrou no dia: hoje menos a foto, com o faturamento pela mesma conta do painel", () => {
@@ -72,17 +72,12 @@ describe("quadro do desde ontem", () => {
     expect(q.niveis.map((n) => n.chave)).toEqual(["inadimplencia", "cartoes", "renovacao"]);
   });
 
-  it("inadimplência pela conta do cartão: média simples das unidades, não o total de inadimplentes sobre o total de pagantes", () => {
-    const grande = { ...a, name: "G", pagantes: 900, inadimplentes: 90, inadimplenciaPerc: 10, ontem: { ...ontemA, pagantes: 900, inadimplentes: 99, inadimplenciaPerc: 11 } } as unknown as UnitData;
-    const pequena = { ...a, name: "P", pagantes: 100, inadimplentes: 30, inadimplenciaPerc: 30, ontem: { ...ontemA, pagantes: 100, inadimplentes: 30, inadimplenciaPerc: 30 } } as unknown as UnitData;
+  it("inadimplência pela conta do cartão: inadimplentes somados sobre pagantes somados, não a média das porcentagens", () => {
+    const grande = { ...a, name: "G", pagantes: 900, inadimplentes: 90, ontem: { ...ontemA, pagantes: 900, inadimplentes: 99 } } as unknown as UnitData;
+    const pequena = { ...a, name: "P", pagantes: 100, inadimplentes: 30, ontem: { ...ontemA, pagantes: 100, inadimplentes: 30 } } as unknown as UnitData;
     const n = quadroDesdeOntem([grande, pequena])!.niveis.find((x) => x.chave === "inadimplencia")!;
-    // média simples: (11 + 30) / 2 = 20,5 → (10 + 30) / 2 = 20; ponderada daria 12,9 → 12
-    expect([n.antes, n.agora, n.situacao]).toEqual([20.5, 20, "melhorou"]);
-  });
-
-  it("foto sem a porcentagem de inadimplência: não compara a inadimplência", () => {
-    const { inadimplenciaPerc: _p, ...semPerc } = ontemA;
-    expect(quadroDesdeOntem([{ ...a, ontem: semPerc } as UnitData])!.niveis.map((n) => n.chave)).not.toContain("inadimplencia");
+    // total: 129 / 1000 = 12,9% → 120 / 1000 = 12%; a média simples daria 20,5 → 20
+    expect([n.antes, n.agora, n.situacao]).toEqual([12.9, 12, "melhorou"]);
   });
 
   it("sem foto de ontem, nada", () => {
@@ -112,7 +107,7 @@ describe("quadro do desde ontem", () => {
   });
 
   it("taxa igual a ontem vira etiqueta neutra; sem número solto nem soma parcial, a linha do topo some", () => {
-    const igual = { ...a, inadimplentes: 10, inadimplenciaPerc: 10, naoRenovados: 10, cobrancas: undefined, ativosFim: undefined } as unknown as UnitData;
+    const igual = { ...a, inadimplentes: 10, naoRenovados: 10, cobrancas: undefined, ativosFim: undefined } as unknown as UnitData;
     const q = quadroDesdeOntem([igual])!;
     expect(q.niveis.map((n) => n.chave)).toEqual(["inadimplencia", "renovacao"]);
     expect(linhasDeOntem(q)["Inadimplência"]).toEqual({ text: "igual a ontem", tone: "neutral", manterTom: true });
