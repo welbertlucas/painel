@@ -2,7 +2,7 @@
 // Rodar sempre depois de qualquer carga que altere os meses.
 import { listMonths, loadMonth, saveAll } from "../server/store.js";
 import { hojeBR } from "../server/evo.js";
-import { gravarFoto } from "../server/fotoDiaria.js";
+import { anexarOntem, gravarFoto, lerFotoDoDia } from "../server/fotoDiaria.js";
 import { baseDoDia, lerSerie, mesesAnteriores } from "../server/mesmoDia.js";
 
 const meses = await listMonths();
@@ -26,6 +26,17 @@ if (doMes) {
     console.log(`mesmo dia: base de ${series.length} meses em ${n} unidades`);
   } catch (e) {
     console.log(`mesmo dia: FALHOU — ${e.message}`);
+  }
+}
+// Mês em andamento: os números da foto de ontem em cada unidade, para o "desde ontem" do Overview (server/fotoDiaria.js).
+if (doMes) {
+  try {
+    const ontem = new Date(Date.parse(`${hojeLeitura}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+    const n = anexarOntem(doMes, await lerFotoDoDia(ontem).catch(() => null), hojeLeitura);
+    console.log(`desde ontem: ${n} unidades`);
+  } catch (e) {
+    for (const u of doMes.units ?? []) delete u.ontem;
+    console.log(`desde ontem: FALHOU — ${e.message}`);
   }
 }
 await saveAll(dados);

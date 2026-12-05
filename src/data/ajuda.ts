@@ -77,6 +77,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "Cada velocímetro mostra um indicador do mês selecionado. A marca no arco é o mês anterior: dá para ver na hora se subiu ou caiu.",
     "Para olhar vários meses juntos, use Ver por período e escolha o mês inicial e o final. Faturamento, pagamentos dos clientes e vendas online são somados; churn, inadimplência, renovação e conversão viram a média dos meses ponderada pelo tamanho de cada um (alunos ativos no início, pagantes, contratos a vencer e oportunidades). A marca no arco passa a ser o período anterior, do mesmo tamanho. O X volta ao mês do topo.",
     "Mais abaixo vem a comparação entre unidades no último mês fechado.",
+    "No mês em andamento, o topo mostra o que mudou desde ontem, comparando a carga desta madrugada com a da anterior: inadimplência, alunos ativos, cartões recusados em aberto e renovação, cada um com o valor de ontem e o de hoje, e se melhorou ou piorou. Faturamento, pagamentos, vendas online, cancelamentos e conversões só crescem no mês; neles, cada cartão traz uma linha \"ontem\" com o que entrou no dia. Se a carga de uma noite falhar, a comparação some até a próxima carga, para não juntar dois dias.",
   ], { tela: "executiva", imagem: "overview" }),
   a("telas", "tela-plano", "Plano de ação", "O que fazer em cada unidade neste mês.", [
     "O plano nasce dos alertas do mês em andamento: para cada unidade, o que resolver agora e o que fazer para o mês fechar bem.",
