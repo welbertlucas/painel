@@ -23,6 +23,7 @@ import { contratosUnidade } from "../server/contratos.js";
 import { relatorioNaoRenovados } from "../server/renovacao.js";
 import { ritmoAlunosDoMes } from "../server/ritmoAlunos.js";
 import { baseProjetadaDoMes } from "../server/baseProjetada.js";
+import { inadimplentesPorAcesso } from "../server/inadAcesso.js";
 import { loadGeo, loadMonth, saveGeo, saveMonth } from "../server/store.js";
 import { criarTrava, executarComLimite, ordenarPorAntiguidade } from "../server/filaAlunos.js";
 
@@ -120,6 +121,15 @@ async function lerUnidade([id, nome]) {
     u.baseProjetada = baseProjetadaDoMes(alunos, hoje);
   } catch (e) {
     console.log(nome, `base projetada com erro: ${e.message}`); // não derruba o resto
+  }
+  // Quem está devendo hoje, pelo último acesso na catraca (só contagens; os ids ficam no arquivo temporário da rodada).
+  const pagHoje = pagadores[ymHoje]?.[nome];
+  if (pagHoje) {
+    try {
+      u.inadAcesso = inadimplentesPorAcesso(membros, pagHoje.devendo, hoje, u.inadimplentes);
+    } catch (e) {
+      console.log(nome, `inadimplência por acesso com erro: ${e.message}`); // não derruba o resto
+    }
   }
   fase("ritmo");
   // Cancelamento e tempo de casa por plano nos 12 meses fechados: foto da noite, só no mês corrente (a tela usa a mais recente).

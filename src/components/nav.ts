@@ -123,7 +123,7 @@ const PALAVRAS: Record<string, string> = {
   plano: "plano de acao o que fazer bussola gestor tarefas copiar whatsapp equipe socios prioridades",
   metas: "meta bronze prata ouro atingimento",
   "gerencial/recebimento": "financeiro faturamento projecao recebimento pagamentos dos clientes receita adimplentes ticket medio formas de pagamento pix cartao credito debito bandeiras gateways adquirente multas taxas ajustes",
-  "gerencial/cobranca": "inadimplencia cobrancas recusadas cartao recusado saldo devedor divida devendo inadimplencia por genero idade perfil quem deve",
+  "gerencial/cobranca": "inadimplencia cobrancas recusadas cartao recusado saldo devedor divida devendo inadimplencia por genero idade perfil quem deve ainda vem treinar ultimo acesso catraca sumindo parou cobrar balcao",
   "gerencial/notas": "notas fiscais nf nfs-e nfse iss emissao",
   "alunos/base": "alunos ativos base fluxo novos retornos saidas permanencia ltv suspensos projecao base projetada fim do mes previsao",
   "alunos/perfil": "genero idade perfil",

@@ -28,6 +28,8 @@ import { TaxaCartaoPorUnidade } from "@/components/TaxaCartaoPorUnidade";
 import { CartaoAReceber } from "@/components/CartaoAReceber";
 import { hojeBR } from "@/data/influenciadores";
 import { InadPerfilCard } from "@/components/clientes/CancelPerfilCard";
+import { InadAcessoCard } from "@/components/clientes/InadAcessoCard";
+import { quadroInadAcesso } from "@/data/inadAcesso";
 import { AvisoVerComo, VerComo } from "@/components/VerComo";
 import { CobrancasRecusa } from "@/components/CobrancasRecusa";
 import { PlanoAcaoTab } from "@/components/tabs/PlanoAcaoTab";
@@ -489,6 +491,7 @@ const Index = () => {
                 <CobrancasRecusa total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />
                 <SaldoDevedorCard total={kpiCtx.cur.total} month={fullMonthData.month} monthLabel={mes} partial={partialSelected} unit={selectedUnit} />
                 <InadPerfilCard total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />
+                <InadAcessoCard quadro={quadroInadAcesso(fullMonthData, selectedUnit)} monthLabel={mes} unitLabel={quem} partial={partialSelected} />
               </div>
             )}
             {aba === "notas" && (
