@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-colegas-online", data: "2026-12-04", tipo: "novo", publico: "dono", autora: AUTORA, tela: "executiva",
+    titulo: "Quem está usando o Atlas agora",
+    texto: "No topo do painel, ao lado do Ver como, aparecem as iniciais de quem está usando o Atlas. Clicando, a lista mostra o nome, a unidade (ou Master) e há quantos minutos a pessoa abriu ou trocou de tela. Vem do registro de atividades, sem gravar nada novo, e conta quem mexeu no Atlas nos últimos 15 minutos. Só você vê.",
+  },
+  {
     id: "2026-12-04-desde-ontem", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "executiva",
     titulo: "Overview: o que mudou desde ontem",
     texto: "No mês em andamento, o Overview mostra no topo o que mudou desde ontem: inadimplência, alunos ativos, cartões recusados em aberto e renovação, com o valor de ontem, o de hoje e se melhorou ou piorou. Nos cartões de faturamento, pagamentos, vendas online, churn e conversão, uma linha diz quanto entrou no dia. A comparação começa a aparecer depois da carga desta madrugada; alunos ativos e faturamento entram a partir do segundo dia.",

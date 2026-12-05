@@ -31,6 +31,7 @@ import { InadPerfilCard } from "@/components/clientes/CancelPerfilCard";
 import { InadAcessoCard } from "@/components/clientes/InadAcessoCard";
 import { quadroInadAcesso } from "@/data/inadAcesso";
 import { AvisoVerComo, VerComo } from "@/components/VerComo";
+import { ColegasOnline } from "@/components/ColegasOnline";
 import { CobrancasRecusa } from "@/components/CobrancasRecusa";
 import { PlanoAcaoTab } from "@/components/tabs/PlanoAcaoTab";
 import { UnitNavProvider } from "@/components/UnitLink";
@@ -323,6 +324,7 @@ const Index = () => {
             )}
             {/* Unidade ou rede: um botão só, no canto do cabeçalho, para todas as telas que filtram por unidade. */}
             {comBotaoDeUnidade && <BotaoUnidade id="filtro-unidade" className="hidden sm:flex" value={selectedUnit} onChange={setSelectedUnit} />}
+            <ColegasOnline />
             <VerComo className="hidden xl:flex" />
             {getUsuario() && !getUsuario()!.legado && (
               <button
