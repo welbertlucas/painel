@@ -68,16 +68,16 @@ export function saiuNosUltimos12Meses(contratos, hoje) {
 
 /** Faixas do último acesso (catraca) dos alunos ativos hoje: até 7 dias, 8–15, 16–30, 31–60, mais de 60 e nunca acessou (o corte de 15 dias é o de "sem vir há mais de 15 dias"). */
 export const FAIXAS_ACESSO = 6;
+/** Faixa (0 a 5) do último acesso de um cadastro do EVO em relação a `hoje`; 5 = nunca acessou. */
+export function faixaDoAcesso(m, hoje) {
+  const a = m.lastAccessDate?.slice(0, 10);
+  if (!a) return 5;
+  const dias = Math.max(0, Math.round((Date.parse(`${hoje}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000));
+  return dias <= 7 ? 0 : dias <= 15 ? 1 : dias <= 30 ? 2 : dias <= 60 ? 3 : 4;
+}
 export function contarUltimoAcesso(membros, hoje) {
   const faixas = Array(FAIXAS_ACESSO).fill(0);
-  const t0 = new Date(`${hoje}T00:00:00Z`);
-  for (const m of membros) {
-    if (!ativoNoDia(resumoAluno(m).c, hoje)) continue;
-    const a = m.lastAccessDate?.slice(0, 10);
-    if (!a) { faixas[5]++; continue; }
-    const dias = Math.max(0, Math.round((t0 - new Date(`${a}T00:00:00Z`)) / 86400000));
-    faixas[dias <= 7 ? 0 : dias <= 15 ? 1 : dias <= 30 ? 2 : dias <= 60 ? 3 : 4]++;
-  }
+  for (const m of membros) if (ativoNoDia(resumoAluno(m).c, hoje)) faixas[faixaDoAcesso(m, hoje)]++;
   return faixas;
 }
 

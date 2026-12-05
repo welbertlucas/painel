@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-04-inad-acesso", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/cobranca",
+    titulo: "Inadimplência: quem deve e ainda vem treinar",
+    texto: "A aba Inadimplência ganhou um cartão que separa os alunos devendo pelo último acesso na catraca: quem ainda vem (até 15 dias), quem está sumindo (16 a 60) e quem parou (mais de 60 ou nunca veio). Quem ainda vem dá para cobrar no balcão, na próxima visita; quem parou precisa de negociação antes que vire cancelamento. Na rede, a lista mostra quantos devem e ainda vêm em cada unidade.",
+  },
+  {
     id: "2026-12-04-base-projetada", data: "2026-12-04", tipo: "novo", publico: "todos", autora: AUTORA, tela: "alunos/base",
     titulo: "Alunos: com quantos alunos o mês deve fechar",
     texto: "No mês em andamento, Alunos › Tamanho da base ganhou a Base de alunos projetada. Ela parte dos ativos de hoje, soma os novos e retornos e tira os cancelamentos e vencimentos esperados até o fim do mês, repetindo o que aconteceu nos mesmos dias dos 3 meses anteriores. Embaixo, a mesma conta feita nos 6 meses passados mostra quanto ela costuma errar, e a faixa em cima usa esse erro.",
