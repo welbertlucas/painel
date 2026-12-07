@@ -82,7 +82,7 @@ export function Home({ repo, unitId, onOpen, managerName, onRoster }: { repo: Sc
       // Equipe vem do cadastro da unidade, quando existe.
       const cadastro = unitId && repo.getRoster ? await repo.getRoster(unitId, team) : null;
       if (cadastro) s.config = applyRoster(s.config, cadastro.roster);
-      if (livre) s.config.livre = true; // escala livre: pessoas e horários do cadastro da unidade, sem regras (só o limite de 42h por semana)
+      if (livre) s.config.livre = true; // escala livre: pessoas e horários do cadastro da unidade, sem regras (só o limite de horas por semana)
       if (modelo) {
         // O modelo vira o cadastro da coordenação: pessoas (nomes fictícios) e regras dos departamentos.
         s.config = aplicarModelo(s.config, modelo);

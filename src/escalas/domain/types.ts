@@ -207,6 +207,11 @@ export interface LaborParams {
    * 1 folga e trabalha os 5 dias de sempre. Ausente = ligado (escalas já geradas antes da regra ficam desligadas).
    */
   holidayCountsAsRest?: boolean;
+  /**
+   * Escala de dezembro de 2026 em diante gerada antes da regra das 8h por dia (Emenda 141/2026): mantém a jornada
+   * antiga (8h24min) até ser gerada de novo. Ausente = segue a jornada da rede para o mês.
+   */
+  jornadaAnterior?: boolean;
   hourBankEnabled: boolean;
   effectiveFrom: string;
   normativeReference: string;
@@ -281,7 +286,7 @@ export interface ScheduleConfig {
   exceptions: StaffException[];
   /**
    * Escala livre: o gestor monta tudo à mão, sem regras de folga, cobertura, turnos, descanso ou jornada diária.
-   * A única trava é o limite de horas por semana: 42 para cada pessoa (LIVRE_LIMITE_SEMANAL_HORAS) e 30 para estagiários (Lei do Estágio).
+   * A única trava é o limite de horas por semana: o da jornada do mês para cada pessoa (42 até nov/2027, 40 depois) e 30 para estagiários (Lei do Estágio).
    */
   livre?: boolean;
 }

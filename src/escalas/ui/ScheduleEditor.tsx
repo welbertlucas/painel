@@ -220,8 +220,15 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
       const seed = schedule.generation ? schedule.generation.seed + 1 : 0;
       const partial = !!only && !!schedule.cells;
       const reference = schedule.repetirAnterior && prev?.cells ? { cells: prev.cells, weeks: buildRange(pm.year, pm.month).weeks.map((w) => w.dates) } : null;
-      const r = await generateInBackground(schedule.config, seed, prev?.cells ?? null, { ...(partial ? { only, keep: schedule.cells } : {}), reference });
-      setSchedule((s) => applyGeneration(s, r, seed, partial));
+      // Escala gerada antes da regra das 8h por dia: ao gerar de novo (inteira), passa para a jornada da rede do mês.
+      let config = schedule.config;
+      if (!partial && config.labor.jornadaAnterior) {
+        config = structuredClone(config);
+        delete config.labor.jornadaAnterior;
+        normalizeUnitRules(config);
+      }
+      const r = await generateInBackground(config, seed, prev?.cells ?? null, { ...(partial ? { only, keep: schedule.cells } : {}), reference });
+      setSchedule((s) => applyGeneration(config === schedule.config ? s : { ...s, config }, r, seed, partial));
       setStep('escala');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao gerar a escala.');
@@ -440,7 +447,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
             <div className="card center">
               <h2>Montar escala livre</h2>
               <p className="muted">Você monta tudo à mão. O sistema só cria a grade, com todos de segunda a sexta no horário cadastrado de cada pessoa, e daí você troca qualquer dia e qualquer horário. Não há regra de folga, de cobertura, de turno nem de descanso.</p>
-              <p className="muted">A única trava: ninguém pode passar de {LIVRE_LIMITE_SEMANAL_HORAS} horas na semana (estagiários, 30 horas, pela Lei do Estágio).</p>
+              <p className="muted">A única trava: ninguém pode passar de {schedule.config.labor.weeklyLimitHours || LIVRE_LIMITE_SEMANAL_HORAS} horas na semana (estagiários, 30 horas, pela Lei do Estágio).</p>
               {issues.length > 0 && (
                 <div className="banner warn left">
                   <strong>{issues.length} pendência(s) antes de montar:</strong>
@@ -468,7 +475,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
 
           {schedule.cells && analysis && (
             <>
-              {schedule.config.livre && <div className="banner info left" role="note"><strong>Escala livre.</strong> Sem regras de folga, cobertura, turnos ou descanso: você decide tudo. A única trava é o limite de horas por semana: {LIVRE_LIMITE_SEMANAL_HORAS} para cada pessoa e 30 para estagiários (Lei do Estágio).</div>}
+              {schedule.config.livre && <div className="banner info left" role="note"><strong>Escala livre.</strong> Sem regras de folga, cobertura, turnos ou descanso: você decide tudo. A única trava é o limite de horas por semana: {schedule.config.labor.weeklyLimitHours || LIVRE_LIMITE_SEMANAL_HORAS} para cada pessoa e 30 para estagiários (Lei do Estágio).</div>}
               <div className="toolbar card">
                 <div className="validity">
                   {analysis.valid ? (

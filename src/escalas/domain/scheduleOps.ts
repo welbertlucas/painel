@@ -2,7 +2,7 @@
 import { analyzeSchedule, type Analysis } from './analyze';
 import { buildRange, formatDayMonth, weekdayOf } from './calendar';
 import { defaultHolidays, mergeLocalHolidays } from './holidays';
-import { defaultScheduleConfig, newId } from './defaults';
+import { defaultScheduleConfig, JORNADA_ANTIGA, jornadaDaEscala, jornadaDaRede, newId } from './defaults';
 import { conflictsFromAnalysis, generateSchedule, type GenerateResult } from './generator';
 import { formatShiftShort } from './time';
 import type { Cell, CellGrid, Schedule, ScheduleConfig, Shift, StaffException, Team } from './types';
@@ -26,7 +26,8 @@ export function createSchedule(
       ...t,
       year,
       month,
-      labor: { ...t.labor, effectiveFrom: t.labor.effectiveFrom > range.monthDates[0] ? range.monthDates[0] : t.labor.effectiveFrom },
+      // Escala nova sempre segue a jornada da rede do mês (a marca de jornada antiga é só da escala já gerada).
+      labor: { ...t.labor, jornadaAnterior: undefined, effectiveFrom: t.labor.effectiveFrom > range.monthDates[0] ? range.monthDates[0] : t.labor.effectiveFrom },
       // Mesmo mês: mantém os feriados revisados; outro mês: feriados nacionais do novo período.
       holidays: t.year === year && t.month === month ? t.holidays : mergeLocalHolidays(defaultHolidays(range.dates), t.localHolidays ?? [], range.dates),
       exceptions: [],
@@ -81,7 +82,12 @@ export function normalizeSchedule(schedule: Schedule): Schedule {
   // Escalas já geradas antes da regra "feriado conta como folga" continuam como estavam.
   const antes = c.labor as { holidayCountsAsRest?: boolean } | undefined;
   if (s.cells && antes && antes.holidayCountsAsRest === undefined) antes.holidayCountsAsRest = false;
-  c.labor = { ...defaults.labor, ...c.labor, maxConsecutiveWorkDays: defaults.labor.maxConsecutiveWorkDays, weeklyLimitHours: defaults.labor.weeklyLimitHours };
+  // Escala de dezembro de 2026 em diante já gerada com a jornada antiga (8h24min): continua como estava até ser gerada de novo.
+  const jl = c.labor as { jornadaAnterior?: boolean; dailyNormalHours?: number } | undefined;
+  if (s.cells && jl && jl.jornadaAnterior === undefined && jl.dailyNormalHours === JORNADA_ANTIGA.dailyNormalHours
+    && jornadaDaRede(s.year, s.month).dailyNormalHours !== JORNADA_ANTIGA.dailyNormalHours) jl.jornadaAnterior = true;
+  c.labor = { ...defaults.labor, ...c.labor, maxConsecutiveWorkDays: defaults.labor.maxConsecutiveWorkDays };
+  c.labor.weeklyLimitHours = jornadaDaEscala(c).weeklyLimitHours;
   // Escalas anteriores aos Professores: o departamento entra desligado (a unidade liga na etapa Departamentos).
   if (!c.departments.professores) c.departments.professores = { ...defaults.departments.professores, enabled: false };
   if (!c.departments.estagiarios) c.departments.estagiarios = defaults.departments.estagiarios;
@@ -112,7 +118,9 @@ export function updateConfig(schedule: Schedule, config: ScheduleConfig): Schedu
 
 /** Exceções são registradas depois da geração e não exigem regerar. */
 export function configSignature(config: ScheduleConfig): string {
-  return JSON.stringify({ ...config, exceptions: [] });
+  // A marca de jornada antiga é posta ao abrir a escala: não pode deixá-la "desatualizada" (e refeita sozinha).
+  const { jornadaAnterior: _j, ...labor } = config.labor;
+  return JSON.stringify({ ...config, labor, exceptions: [] });
 }
 
 /** `keepLog`: geração parcial (só alguns departamentos) mantém o histórico de ajustes dos demais. */

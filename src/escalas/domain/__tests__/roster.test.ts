@@ -74,11 +74,11 @@ describe('regras da unidade no cadastro', () => {
     c.labor.holidayWorkCompensation = 'pagamento';
     const u = settingsFromConfig(c);
     u.operatingHours[1] = { open: true, start: '06:00', end: '22:00' };
-    u.labor!.weeklyLimitHours = 38;
+    u.labor!.minInterJourneyRestHours = 12;
     expect(rosterDiff(c, null, u)!.other).toEqual(['horário de funcionamento', 'regras de jornada']);
     const n = applySettings(c, u);
     expect(n.operatingHours[1].start).toBe('06:00');
-    expect(n.labor.weeklyLimitHours).toBe(38);
+    expect(n.labor.minInterJourneyRestHours).toBe(12);
     expect(n.labor.holidayWorkCompensation).toBe('pagamento');
     expect(rosterDiff(n, null, u)).toBeNull();
     const ajustada = { ...c, overrides: { hours: true } };

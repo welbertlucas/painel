@@ -102,3 +102,44 @@ export function comunicadoDocumentos({ nome, data, url, fontes = {} } = {}) {
     }),
   };
 }
+
+/** Aviso da jornada de 8h nas escalas (Emenda Constitucional 141/2026), para todos os usuários do Atlas (07/12/2026). */
+export function comunicadoJornada({ nome, data, url, fontes = {} } = {}) {
+  const base = url ?? "https://atlas.worldgymacademia.com.br";
+  return {
+    assunto: "Escala de dezembro: gere de novo com a jornada de 8 horas",
+    html: renderizarComunicado({
+      nome, data, url: base,
+      ...(fontes.banner ? { banner: fontes.banner } : {}), ...(fontes.logo ? { assinatura: { logo: fontes.logo, selo: fontes.selo } } : {}),
+      previa: "A jornada passa a 8 horas por dia nas escalas de dezembro. Quem já gerou a escala de dezembro precisa gerar de novo.",
+      intro: `Com o fim da escala 6x1, a ${b("Emenda Constitucional 141/2026")} limitou a jornada a ${b("8 horas por dia")}. O Gerador de escalas já segue a regra nova nas escalas de dezembro de 2026 em diante. Se você gerou a escala de dezembro antes desta mudança, ela ainda está com 8h24 por dia e precisa ser gerada de novo.`,
+      destaquesTitulo: "Em resumo",
+      destaques: [
+        ["⏱️", `${b("8 horas por dia")} a partir das escalas de dezembro de 2026`],
+        ["📅", `${b("42 horas por semana")} até novembro de 2027 e ${b("40 horas")} a partir de dezembro de 2027`],
+        ["✂️", `Turnos de 8h24 do cadastro são ${b("encurtados sozinhos")}`],
+        ["🔁", `Escala de dezembro já gerada: ${b("gerar de novo")}`],
+      ],
+      secoes: [
+        { titulo: "O que diz a Emenda", emoji: "📜", paragrafos: [
+          `A ${b("Emenda Constitucional nº 141, de 16 de outubro de 2026")} deu esta redação ao inciso XIII do art. 7º da Constituição:`,
+          `<span style="font-style:italic;border-left:3px solid #d0d0d6;padding-left:12px">“XIII - duração do trabalho normal não superior a 8 (oito) horas diárias e 40 (quarenta) horas semanais, facultada a compensação de horários e a redução da jornada, mediante acordo ou convenção coletiva de trabalho;”</span>`,
+          `E o art. 6º da Emenda faz a passagem para as 40 horas aos poucos:`,
+          `<span style="font-style:italic;border-left:3px solid #d0d0d6;padding-left:12px">“Art. 6º A redução da duração do trabalho normal para 40 (quarenta) horas semanais será implementada de forma progressiva, observado o seguinte:<br>I - 2 (dois) meses após a publicação desta Emenda Constitucional, a duração do trabalho normal não excederá a 42 (quarenta e duas) horas semanais;<br>II - 1 (um) ano após o decurso do prazo de que trata o inciso I deste artigo, a duração do trabalho normal não excederá a 40 (quarenta) horas semanais.”</span>`,
+          `O art. 2º garante que o salário não diminui:`,
+          `<span style="font-style:italic;border-left:3px solid #d0d0d6;padding-left:12px">“Art. 2º A diminuição da duração do trabalho normal e o incremento do repouso semanal remunerado em cumprimento a esta Emenda Constitucional aplicam-se aos contratos de trabalho em vigor e serão implementados sem qualquer redução salarial nominal, proporcional ou de qualquer outra espécie.<br>Parágrafo único. A irredutibilidade salarial estabelecida no caput deste artigo aplica-se inclusive aos pisos salariais.”</span>`,
+        ] },
+        { titulo: "O que muda", emoji: "📋", paragrafos: [
+          `Nos turnos de 8h24 que estão no cadastro da unidade, o gerador tira os 24 minutos sozinho: no fim do turno de abertura e no começo do turno de fechamento. Por exemplo, abertura das 05h às 14h e fechamento das 14h às 23h, com 1 hora de intervalo.`,
+          `Nos turnos de sábado, domingo e feriado, o horário de abrir e fechar a unidade continua o mesmo; o intervalo fica um pouco maior. As escalas até novembro de 2026 continuam como estão, e os estagiários seguem a Lei do Estágio (até 6 horas por dia e 30 por semana).`,
+        ] },
+        { titulo: "Como gerar de novo", emoji: "🔁", paragrafos: [
+          `1. Abra a escala de dezembro no ${b("Gerador de escalas")}.<br>2. Clique em ${b("Mais ações")} e depois em ${b("Regerar escala")}.<br>3. Deixe todos os departamentos marcados e clique em ${b("Regerar tudo")}.<br>4. Confira a escala e clique em ${b("Confirmar versão final")}.`,
+          `${b("Atenção:")} os ajustes feitos à mão na escala de dezembro se perdem ao regerar e precisam ser refeitos. Os dias de dezembro que já passaram também podem mudar na escala nova; nesses dias, vale o que foi de fato trabalhado.`,
+          `Quem ainda não gerou a escala de dezembro não precisa fazer nada diferente.`,
+        ] },
+      ],
+      botao: { texto: "Abrir o Gerador de escalas", url: `${base}/#escalas` },
+    }),
+  };
+}

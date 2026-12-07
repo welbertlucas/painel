@@ -62,6 +62,7 @@ export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canE
         const hoje = new Date();
         const base = structuredClone((baseAdm ?? baseTec)?.config ?? createSchedule(hoje.getFullYear(), hoje.getMonth() + 1, null, unitId, 'administrativa').config);
         if (baseAdm && baseTec) for (const id of ['professores', 'estagiarios'] as const) base.departments[id] = structuredClone(baseTec.config.departments[id]);
+        delete base.labor.jornadaAnterior; // o cadastro segue a jornada da rede, mesmo vindo de uma escala gerada com a antiga
         const c = unitConfig(base, { administrativa: adm?.roster, tecnica: tec?.roster }, unit?.settings);
         normalizeUnitRules(c);
         if (!vivo) return;

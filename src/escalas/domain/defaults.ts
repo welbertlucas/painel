@@ -1,7 +1,7 @@
 import { QUADRO_PADRAO } from './staffing';
 import { buildRange, isoDate } from './calendar';
 import { defaultHolidays } from './holidays';
-import { shiftWithin } from './time';
+import { effectiveMinutes, formatClock, shiftWithin, toMinutes } from './time';
 import {
   isHourlyDept,
   type BreakRule, type DayHours, type DeptConfig, type DeptId, type Employee, type LaborParams, type ScheduleConfig, type Shift, type ShiftKind, type Weekday,
@@ -9,9 +9,44 @@ import {
 
 export const ALL_WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
-/** Jornada diária da rede no 5x2: 8h24min (42h em 5 dias), autorizada até 2028. */
-export const DAILY_NORMAL_HOURS = 8.4;
-export const DAILY_NORMAL_MINUTES = 504;
+/**
+ * Jornada da rede no 5x2 pela Emenda Constitucional 141/2026 (fim da 6x1), sem acordo coletivo para ampliar o dia:
+ * - escalas até novembro de 2026: 8h24min por dia (42h em 5 dias), a regra antiga;
+ * - a partir das escalas de dezembro de 2026 (o limite de 8h por dia vale de 16/12/2026): 8h por dia, limite de 42h por semana;
+ * - a partir das escalas de dezembro de 2027 (40h de 16/12/2027): 8h por dia e 40h por semana.
+ * O mês inteiro segue a regra nova (decisão do dono, 07/12/2026): mais simples e sempre dentro da lei.
+ */
+export interface JornadaDaRede { dailyNormalHours: number; dailyNormalMinutes: number; weeklyLimitHours: number }
+export const JORNADA_ANTIGA: JornadaDaRede = { dailyNormalHours: 8.4, dailyNormalMinutes: 504, weeklyLimitHours: 42 };
+export function jornadaDaRede(year: number, month: number): JornadaDaRede {
+  const ym = year * 12 + month;
+  if (ym < 2026 * 12 + 12) return JORNADA_ANTIGA;
+  return { dailyNormalHours: 8, dailyNormalMinutes: 480, weeklyLimitHours: ym < 2027 * 12 + 12 ? 42 : 40 };
+}
+/** Jornada da escala: a da rede para o mês, ou a antiga quando a escala foi gerada antes da regra das 8h. */
+export function jornadaDaEscala(c: Pick<ScheduleConfig, 'year' | 'month' | 'labor'>): JornadaDaRede {
+  return c.labor.jornadaAnterior ? JORNADA_ANTIGA : jornadaDaRede(c.year, c.month);
+}
+/** Mantidos para os turnos-modelo antigos (8h24min); as escalas usam `jornadaDaRede`. */
+export const DAILY_NORMAL_HOURS = JORNADA_ANTIGA.dailyNormalHours;
+export const DAILY_NORMAL_MINUTES = JORNADA_ANTIGA.dailyNormalMinutes;
+
+/**
+ * Turno que passa da jornada do dia fica dentro dela: o de fechamento entra mais tarde (continua fechando a academia);
+ * os outros saem mais cedo. Se o corte cair no intervalo, o turno mantém a janela e ganha intervalo maior.
+ */
+export function turnoNaJornada(shift: Shift, maxMinutos: number, rules: BreakRule[], kind?: ShiftKind): Shift {
+  const ef = effectiveMinutes(shift);
+  if (ef <= maxMinutos) return shift;
+  const excesso = ef - maxMinutos;
+  const cortado: Shift = kind === 'fechamento'
+    ? { ...shift, start: formatClock(toMinutes(shift.start) + excesso) }
+    : { ...shift, end: formatClock(toMinutes(shift.end) - excesso) };
+  const intervaloDentro = !cortado.breakStart || !cortado.breakEnd
+    || (toMinutes(cortado.breakStart) > toMinutes(cortado.start) && toMinutes(cortado.breakEnd) < toMinutes(cortado.end));
+  if (intervaloDentro && effectiveMinutes(cortado) === maxMinutos) return cortado;
+  return shiftWithin(shift.start, shift.end, maxMinutos, rules);
+}
 
 export const DEFAULT_BREAK_RULES: BreakRule[] = [
   { aboveHours: 6, minBreakMinutes: 60 },
@@ -28,10 +63,11 @@ export function defaultOperatingHours(): DayHours[] {
 }
 
 export function defaultLaborParams(year: number, month: number): LaborParams {
+  const jornada = jornadaDaRede(year, month);
   return {
-    weeklyLimitHours: 42,
+    weeklyLimitHours: jornada.weeklyLimitHours,
     dailyLimitHours: 10,
-    dailyNormalHours: DAILY_NORMAL_HOURS,
+    dailyNormalHours: jornada.dailyNormalHours,
     minInterJourneyRestHours: 11,
     breakRules: DEFAULT_BREAK_RULES.map((r) => ({ ...r })),
     maxBreakMinutes: 120,
@@ -96,7 +132,7 @@ export const DEFAULT_HOLIDAY_HOURS = { start: '08:00', end: '18:00' };
 /** Turno padrão do estagiário (Lei do Estágio: até 6h por dia). */
 export const INTERN_SHIFT: Shift = { start: '08:00', end: '13:15', breakStart: '10:30', breakEnd: '10:45' };
 
-export function defaultDeptConfig(id: DeptId, operating: DayHours[], rules: BreakRule[], holidayHours = DEFAULT_HOLIDAY_HOURS): DeptConfig {
+export function defaultDeptConfig(id: DeptId, operating: DayHours[], rules: BreakRule[], holidayHours = DEFAULT_HOLIDAY_HOURS, jornadaMinutos = DAILY_NORMAL_MINUTES): DeptConfig {
   return {
     id,
     headcount: QUADRO_PADRAO[id],
@@ -104,10 +140,10 @@ export function defaultDeptConfig(id: DeptId, operating: DayHours[], rules: Brea
     maxSimultaneous: QUADRO_PADRAO[id],
     saturdayRequired: 1,
     sundayRequired: 1,
-    saturdayShift: shiftWithin(operating[6].start, operating[6].end, DAILY_NORMAL_MINUTES, rules),
-    sundayShift: shiftWithin(operating[0].start, operating[0].end, DAILY_NORMAL_MINUTES, rules),
+    saturdayShift: shiftWithin(operating[6].start, operating[6].end, jornadaMinutos, rules),
+    sundayShift: shiftWithin(operating[0].start, operating[0].end, jornadaMinutos, rules),
     holidayRequired: 1,
-    holidayShift: shiftWithin(holidayHours.start, holidayHours.end, DAILY_NORMAL_MINUTES, rules),
+    holidayShift: shiftWithin(holidayHours.start, holidayHours.end, jornadaMinutos, rules),
     openingCoverKinds: ['intermediario', 'intermediario_noite'],
     closingCoverKinds: ['intermediario_noite', 'intermediario'],
     allowExtraOffDays: false,
@@ -142,10 +178,10 @@ export function defaultScheduleConfig(year: number, month: number): ScheduleConf
     holidayHours: { ...DEFAULT_HOLIDAY_HOURS },
     labor,
     departments: {
-      recepcao: defaultDeptConfig('recepcao', operatingHours, labor.breakRules),
-      apoio: defaultDeptConfig('apoio', operatingHours, labor.breakRules),
-      professores: defaultDeptConfig('professores', operatingHours, labor.breakRules),
-      estagiarios: defaultDeptConfig('estagiarios', operatingHours, labor.breakRules),
+      recepcao: defaultDeptConfig('recepcao', operatingHours, labor.breakRules, DEFAULT_HOLIDAY_HOURS, jornadaDaRede(year, month).dailyNormalMinutes),
+      apoio: defaultDeptConfig('apoio', operatingHours, labor.breakRules, DEFAULT_HOLIDAY_HOURS, jornadaDaRede(year, month).dailyNormalMinutes),
+      professores: defaultDeptConfig('professores', operatingHours, labor.breakRules, DEFAULT_HOLIDAY_HOURS, jornadaDaRede(year, month).dailyNormalMinutes),
+      estagiarios: defaultDeptConfig('estagiarios', operatingHours, labor.breakRules, DEFAULT_HOLIDAY_HOURS, jornadaDaRede(year, month).dailyNormalMinutes),
     },
     holidays: defaultHolidays(buildRange(year, month).dates),
     exceptions: [],

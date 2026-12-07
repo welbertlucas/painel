@@ -3,7 +3,7 @@ import { buildRange, formatDateBr, MONTH_NAMES, WEEKDAY_LONG, WEEKDAY_SHORT, wee
 import { holidaysInDates, localHolidayDate, MOVABLE_LABEL } from '../../domain/holidays';
 import type { ShiftRisk } from '../../domain/risks';
 import type { Alert, Headcount, LocalHoliday, MovableHoliday } from '../../domain/types';
-import { ALL_WEEKDAYS, DAILY_NORMAL_MINUTES, defaultKindForSlot, newEmployee, newId, newIntern, SHIFT_TEMPLATES } from '../../domain/defaults';
+import { ALL_WEEKDAYS, defaultKindForSlot, newEmployee, newId, newIntern, SHIFT_TEMPLATES } from '../../domain/defaults';
 import { formatDuration, shiftWithin } from '../../domain/time';
 import { suggestHeadcount } from '../../domain/staffing';
 import {
@@ -23,7 +23,7 @@ interface StepProps {
 function syncWeekendShifts(c: ScheduleConfig, w: number) {
   if (w !== 6 && w !== 0) return;
   const h = c.operatingHours[w];
-  const shift = shiftWithin(h.start, h.end, DAILY_NORMAL_MINUTES, c.labor.breakRules);
+  const shift = shiftWithin(h.start, h.end, Math.round(c.labor.dailyNormalHours * 60), c.labor.breakRules);
   for (const id of DEPT_IDS.filter((x) => x !== 'estagiarios')) {
     const d = c.departments[id];
     if (w === 6) {
@@ -36,7 +36,7 @@ function syncWeekendShifts(c: ScheduleConfig, w: number) {
 
 /** Horário de feriado mudou: o turno de feriado dos departamentos acompanha (exceto estagiários). */
 function syncHolidayShifts(c: ScheduleConfig) {
-  const shift = shiftWithin(c.holidayHours.start, c.holidayHours.end, DAILY_NORMAL_MINUTES, c.labor.breakRules);
+  const shift = shiftWithin(c.holidayHours.start, c.holidayHours.end, Math.round(c.labor.dailyNormalHours * 60), c.labor.breakRules);
   for (const id of DEPT_IDS.filter((x) => x !== 'estagiarios')) c.departments[id].holidayShift = { ...shift };
 }
 
@@ -78,8 +78,8 @@ export function OperatingHoursCard({ config, update, title = 'Horário de funcio
           {weekendShiftsOutdated && (
             <button type="button" className="btn ghost" onClick={() => update((c) => {
               for (const id of teamDepts(c).filter((x) => x !== 'estagiarios')) {
-                c.departments[id].saturdayShift = shiftWithin(c.operatingHours[6].start, c.operatingHours[6].end, DAILY_NORMAL_MINUTES, c.labor.breakRules);
-                c.departments[id].sundayShift = shiftWithin(c.operatingHours[0].start, c.operatingHours[0].end, DAILY_NORMAL_MINUTES, c.labor.breakRules);
+                c.departments[id].saturdayShift = shiftWithin(c.operatingHours[6].start, c.operatingHours[6].end, Math.round(c.labor.dailyNormalHours * 60), c.labor.breakRules);
+                c.departments[id].sundayShift = shiftWithin(c.operatingHours[0].start, c.operatingHours[0].end, Math.round(c.labor.dailyNormalHours * 60), c.labor.breakRules);
               }
             })}>
               Ajustar turnos de sábado e domingo ao funcionamento
@@ -91,7 +91,7 @@ export function OperatingHoursCard({ config, update, title = 'Horário de funcio
           <Field label="Abertura no feriado"><TimeInput ariaLabel="Abertura no feriado" value={config.holidayHours.start} onChange={(v) => update((c) => { c.holidayHours.start = v; syncHolidayShifts(c); })} /></Field>
           <Field label="Fechamento no feriado"><TimeInput ariaLabel="Fechamento no feriado" value={config.holidayHours.end} onChange={(v) => update((c) => { c.holidayHours.end = v; syncHolidayShifts(c); })} /></Field>
           <button type="button" className="btn ghost" onClick={() => update((c) => {
-            for (const id of teamDepts(c).filter((x) => x !== 'estagiarios')) c.departments[id].holidayShift = shiftWithin(c.holidayHours.start, c.holidayHours.end, DAILY_NORMAL_MINUTES, c.labor.breakRules);
+            for (const id of teamDepts(c).filter((x) => x !== 'estagiarios')) c.departments[id].holidayShift = shiftWithin(c.holidayHours.start, c.holidayHours.end, Math.round(c.labor.dailyNormalHours * 60), c.labor.breakRules);
           })}>Aplicar ao turno de feriado dos departamentos</button>
         </div>
 
@@ -722,11 +722,11 @@ export function StepJornada({ config, update, cadastro = false, readOnly = false
       {readOnly && <div className="banner info left">Regras de jornada definidas pela rede. Só o Dono e o Master podem mudar; se a convenção da sua cidade for diferente, fale com eles.</div>}
       <div className="card">
         <h2>Parâmetros de jornada</h2>
-        <p className="muted">Limite semanal de 42h e jornada de 8h24min são fixos para toda a rede. Os demais limites devem ser validados pelo sócio-operador.</p>
+        <p className="muted">O limite semanal e a jornada diária são fixos para toda a rede e seguem a lei pelo mês da escala. Os demais limites devem ser validados pelo sócio-operador.</p>
         <div className="grid-3">
-          <Field label="Limite semanal" hint="Fixo para toda a rede."><input className="input" readOnly value={`${l.weeklyLimitHours} horas por semana`} aria-label="Limite semanal" /></Field>
+          <Field label="Limite semanal" hint="Fixo para toda a rede: 42h até as escalas de novembro de 2027 e 40h a partir de dezembro de 2027."><input className="input" readOnly value={`${l.weeklyLimitHours} horas por semana`} aria-label="Limite semanal" /></Field>
           <Field label="Limite diário (crítico acima)"><NumberInput value={l.dailyLimitHours} min={1} max={24} step={0.5} suffix="h" onChange={(v) => set((x) => { x.dailyLimitHours = v; })} ariaLabel="Limite diário" /></Field>
-          <Field label="Jornada diária normal" hint="Fixa para toda a rede: 42h em 5 dias, autorizada até 2028. Acima disso, horas adicionais."><input className="input" readOnly value="8h24min por dia" aria-label="Jornada diária normal" /></Field>
+          <Field label="Jornada diária normal" hint="Fixa para toda a rede: 8h por dia a partir das escalas de dezembro de 2026 (antes, 8h24min). Acima disso, horas adicionais."><input className="input" readOnly value={`${formatDuration(Math.round(l.dailyNormalHours * 60))} por dia`} aria-label="Jornada diária normal" /></Field>
           <Field label="Intervalo mínimo entre jornadas"><NumberInput value={l.minInterJourneyRestHours} min={0} max={24} step={0.5} suffix="h" onChange={(v) => set((x) => { x.minInterJourneyRestHours = v; })} ariaLabel="Intervalo entre jornadas" /></Field>
         </div>
         <h3>Intervalo intrajornada</h3>
