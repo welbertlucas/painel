@@ -11,6 +11,8 @@ const POLITICA = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "img-src 'self' data: blob: https:",
   // o mapa de satélite pergunta ao Esri em que zoom há foto (tilemap) antes de mostrar o quadrado cinza
+  // vídeos da central de ajuda: link assinado do Blob privado, baixado em pedaços pelo player (07/12/2026)
+  "media-src 'self' blob: https://*.private.blob.vercel-storage.com",
   "connect-src 'self' https://worldgym-dashboard-sigma.vercel.app https://server.arcgisonline.com",
   // só o Street View embutido (Maps Embed API) pode ser mostrado em quadro; sem isto, o default-src bloqueava o quadro do Google (24/11/2026)
   // e a prévia de arquivos de Documentos (o PDF baixado vira um endereço blob: local, mostrado num quadro) (02/12/2026)
