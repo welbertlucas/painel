@@ -1,5 +1,5 @@
 // Armazenamento dos totais mensais (Vercel Blob privado, um arquivo por mês).
-import { put, get, list, del } from "@vercel/blob";
+import { put, get, list, del, issueSignedToken, presignUrl } from "@vercel/blob";
 
 const path = (ym) => `indicadores/${ym}.json`;
 
@@ -117,4 +117,21 @@ export async function saveImagemAjuda(nome, png) {
 export async function loadImagemAjuda(nome) {
   const r = await get(imagemAjudaPath(nome), { access: "private" });
   return r?.statusCode === 200 ? r.stream : null;
+}
+
+// Vídeos da central de ajuda (telas de teste, dados fictícios). Grandes demais para passar pela função (limite de ~4,5 MB):
+// o servidor devolve um link assinado que vale 1 hora e o navegador baixa direto do Blob, em pedaços.
+const videoAjudaPath = (nome) => `ajuda/videos/${nome}.mp4`;
+const UMA_HORA = 60 * 60 * 1000;
+
+export async function saveVideoAjuda(nome, mp4) {
+  await put(videoAjudaPath(nome), mp4, { access: "private", contentType: "video/mp4", addRandomSuffix: false, allowOverwrite: true, multipart: true });
+}
+
+export async function linkVideoAjuda(nome, agora = Date.now()) {
+  const pathname = videoAjudaPath(nome);
+  const validUntil = agora + UMA_HORA;
+  const token = await issueSignedToken({ pathname, operations: ["get"], validUntil });
+  const { presignedUrl } = await presignUrl(token, { operation: "get", pathname, access: "private", validUntil });
+  return presignedUrl;
 }

@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-07-escalas-video", data: "2026-12-07", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "ajuda",
+    titulo: "Vídeo: como gerar a escala do mês",
+    texto: "A Central de ajuda ganhou um vídeo de 3 minutos com o passo a passo do Gerador de escalas: onde fica, criar a escala, os quatro passos, conferir os conflitos e confirmar a versão final. Está no artigo Como montar a escala do mês, na seção Gerador de escalas.",
+  },
+  {
     id: "2026-12-07-escalas-jornada-8h", data: "2026-12-07", tipo: "melhoria", publico: "escalas", autora: AUTORA, tela: "escalas",
     titulo: "Gerador de escalas: jornada de 8h a partir de dezembro",
     texto: "A Emenda Constitucional 141/2026 limita a jornada a 8h por dia. As escalas de dezembro de 2026 em diante saem com no máximo 8h por dia e 42h por semana; a partir de dezembro de 2027, 40h por semana. Turnos cadastrados com 8h24 são encurtados sozinhos. Quem já gerou a escala de dezembro precisa regerar: Mais ações, Regerar escala, Regerar tudo.",

@@ -17,6 +17,14 @@ describe("central de ajuda", () => {
     for (const n of novidadesPara(false)) expect(`${n.titulo} ${n.texto}`).not.toMatch(proibido);
   });
 
+  it("vídeo tutorial: nome válido para a rota e só em artigo de quem vê a tela", () => {
+    const comVideo = ARTIGOS.filter((a) => a.video);
+    expect(comVideo.map((a) => a.id)).toContain("escalas-como-montar");
+    for (const a of comVideo) expect(a.video).toMatch(/^[a-z0-9-]{1,40}$/);
+    expect(artigosPara(false).some((a) => a.id === "escalas-como-montar")).toBe(false); // sem acesso às Escalas, não vê
+    expect(artigosPara(false, ARTIGOS, false, false, false, true).some((a) => a.id === "escalas-como-montar")).toBe(true);
+  });
+
   it("ids únicos, autora e glossário vindo dos indicadores", () => {
     expect(new Set(ARTIGOS.map((a) => a.id)).size).toBe(ARTIGOS.length);
     expect(ARTIGOS.every((a) => a.autora === "Ana Júlia")).toBe(true);

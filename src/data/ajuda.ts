@@ -2,6 +2,7 @@
 // Regra: o texto para todos fala só do uso (o que dá para fazer, o que o número quer dizer); nada sobre o que o dono
 // acompanha nem sobre como o sistema funciona por dentro.
 // `imagem`: nome do print da tela (guardado no armazenamento do Atlas e entregue só a quem está logado; números fictícios).
+// `video`: nome do vídeo tutorial (mesmo armazenamento, só com login; gravado na cópia de teste). Com vídeo, `imagem` vira a capa dele.
 import { AJUDA } from "@/data/indicadorAjuda";
 import { AUTORA, publicoVe, type Publico } from "@/data/novidades";
 
@@ -14,6 +15,7 @@ export interface ArtigoAjuda {
   /** Tela que o botão "Abrir esta tela" leva (#menu ou #menu/aba). */
   tela?: string;
   imagem?: string;
+  video?: string;
   publico: Publico;
   autora: string;
   /** AAAA-MM-DD */
@@ -255,7 +257,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "Os quatro passos: Equipe (as pessoas e os horários, vindos do cadastro da unidade), Mês (regras do mês, como turnos de fim de semana e dias sem folga), Ausências (férias e dias em que alguém não pode trabalhar) e Escala. Para gerar, marque que os parâmetros de jornada foram validados pelo sócio-operador da unidade e clique em Gerar escala.",
     "Depois de gerada, a tela diz se a escala está sem conflitos obrigatórios ou quantos conflitos faltam resolver; com conflito obrigatório não dá para confirmar. Ver avisos mostra o que merece atenção sem impedir a confirmação. Clique numa célula para trocar o dia ou o horário de uma pessoa. Em Mais ações há Trocar folga, Regerar escala, Gerar meses seguintes, PDF individual e Exportar Excel.",
     "Quando estiver certa, clique em Confirmar versão final. O botão Histórico mostra as versões da escala (criada, gerada, confirmada, restaurada e as edições) e deixa voltar a uma versão antiga, que fica registrada como restaurada. Cada escala mostra quem a elaborou e quem alterou por último.",
-  ], { tela: "escalas", atualizadoEm: "2026-11-25" }),
+  ], { tela: "escalas", video: "escalas-como-gerar", imagem: "video-escalas", atualizadoEm: "2026-12-07" }),
   a("escalas", "escalas-livre", "Escala livre", "Montar à mão, sem regras; só o limite de horas por semana.", [
     "A escala livre é para quando as regras do 5x2 não servem. Você a escolhe pelo card Escala livre, em Modelos de escala, ou em Criar escala, no campo Começar com. As pessoas e os horários vêm do cadastro da unidade.",
     "O sistema só monta a grade, com todos trabalhando de segunda a sexta no horário cadastrado e folgando no fim de semana. Daí você troca qualquer dia e qualquer horário. Não há mínimo de pessoas, regra de folga, turno pronto, descanso entre jornadas nem feriado como regra.",

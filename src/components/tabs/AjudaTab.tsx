@@ -36,6 +36,36 @@ function Print({ nome, titulo }: { nome: string; titulo: string }) {
   );
 }
 
+const videos = new Map<string, Promise<string | null>>();
+/** Link assinado do vídeo (vale 1 hora): o navegador baixa direto do armazenamento, em pedaços, sem passar pelo servidor. */
+function linkVideo(nome: string): Promise<string | null> {
+  if (!videos.has(nome)) {
+    videos.set(nome, authFetch(`${API_BASE}/ajuda?video=${encodeURIComponent(nome)}`)
+      .then(async (r) => (r.ok ? ((await r.json()) as { url?: string }).url ?? null : null))
+      .catch(() => null));
+    setTimeout(() => videos.delete(nome), 50 * 60 * 1000); // pede outro link antes de este vencer
+  }
+  return videos.get(nome)!;
+}
+
+function Video({ nome, capa, titulo }: { nome: string; capa?: string; titulo: string }) {
+  const [src, setSrc] = useState<string | null | undefined>(undefined);
+  const [poster, setPoster] = useState<string | undefined>(undefined);
+  useEffect(() => { let vivo = true; linkVideo(nome).then((u) => vivo && setSrc(u)); return () => { vivo = false; }; }, [nome]);
+  useEffect(() => { if (!capa) return; let vivo = true; imagemAjuda(capa).then((u) => vivo && u && setPoster(u)); return () => { vivo = false; }; }, [capa]);
+  if (src === null) return null; // sem vídeo guardado: o artigo segue só com o texto
+  return (
+    <figure className="space-y-1.5">
+      <div className="overflow-hidden rounded-xl border border-border bg-secondary">
+        {src
+          ? <video src={src} poster={poster} controls preload="metadata" playsInline className="aspect-video w-full bg-black" aria-label={`Vídeo: ${titulo}`} />
+          : <span className="flex aspect-video items-center justify-center text-muted-foreground/50"><ImageIcon className="h-6 w-6" aria-hidden /></span>}
+      </div>
+      <figcaption className="text-xs text-muted-foreground">Vídeo passo a passo, gravado numa cópia de teste do Atlas.</figcaption>
+    </figure>
+  );
+}
+
 /** Foto de perfil de quem escreve (guardada com os prints, só com login). Sem foto: as iniciais. */
 const FOTO_DA_AUTORA: Record<string, string> = { "Ana Júlia": "ana-julia" };
 const iniciais = (nome: string) => nome.split(/\s+/).map((p) => p[0]).slice(0, 2).join("").toUpperCase();
@@ -121,7 +151,7 @@ function Artigo({ artigo, relacionados, onAba, onAbrirTela }: { artigo: ArtigoAj
           </button>
         </div>
       )}
-      {artigo.imagem && <Print nome={artigo.imagem} titulo={artigo.titulo} />}
+      {artigo.video ? <Video nome={artigo.video} capa={artigo.imagem} titulo={artigo.titulo} /> : artigo.imagem && <Print nome={artigo.imagem} titulo={artigo.titulo} />}
       <div className="space-y-3 text-[15px] leading-relaxed text-foreground">
         {artigo.paragrafos.map((p, i) => <p key={i}>{p}</p>)}
       </div>
