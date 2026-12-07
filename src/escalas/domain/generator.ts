@@ -455,7 +455,7 @@ const CONFLICT_SUGGESTIONS: Record<string, string[]> = {
   FERIADO_EXCEDIDO: ['Ajuste a quantidade exigida no feriado ou registre uma exceção.'],
   LIMITE_SEMANAL: [
     'Reduza o horário habitual ou os turnos de sábado, domingo ou feriado (regras do departamento).',
-    'Confirme o limite semanal configurado (40h ou 42h) para a unidade.',
+    'O limite semanal é o da lei para o mês: 42h até novembro de 2027 e 40h a partir de dezembro de 2027.',
   ],
   LIMITE_DIARIO: ['Reduza a jornada diária no cadastro do colaborador ou no turno de fim de semana.'],
   DESCANSO_ENTRE_JORNADAS: ['Ajuste os horários (fechamento seguido de abertura) para garantir o descanso mínimo entre jornadas.'],

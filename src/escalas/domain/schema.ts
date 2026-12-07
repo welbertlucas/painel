@@ -64,6 +64,7 @@ const labor = z.object({
   compensationAllowed: z.boolean(),
   holidayWorkCompensation: z.enum(['folga', 'pagamento']),
   holidayCountsAsRest: z.boolean().optional(),
+  jornadaAnterior: z.boolean().optional(),
   hourBankEnabled: z.boolean(),
   effectiveFrom: z.string().refine(isValidIsoDate, 'Data de vigência inválida.'),
   normativeReference: z.string().max(2000),

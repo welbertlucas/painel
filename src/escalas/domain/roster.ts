@@ -6,10 +6,11 @@
 // O que é só do mês fica na escala: feriados nacionais e avulsos, dias sem folga, compensação de feriado, datas indisponíveis
 // e os "ajustes só deste mês" (overrides).
 import {
-  DEPARTMENTS, DEPT_IDS, isHourlyDept, teamDepts, type DayHours, type DeptConfig, type DeptId, type Employee, type Headcount, type LaborParams, type LocalHoliday, type ScheduleConfig, type Team,
+  DEPARTMENTS, DEPT_IDS, isHourlyDept, teamDepts, type BreakRule, type DayHours, type DeptConfig, type DeptId, type Employee, type Headcount, type LaborParams, type LocalHoliday, type ScheduleConfig, type Shift, type Team,
 } from './types';
 import { buildRange } from './calendar';
-import { DAILY_NORMAL_HOURS } from './defaults';
+import { JORNADA_ANTIGA, jornadaDaEscala, turnoNaJornada } from './defaults';
+import { effectiveMinutes, shiftWithin } from './time';
 import { mergeLocalHolidays } from './holidays';
 
 /** Regras do departamento (tudo do departamento menos as pessoas e a inclusão na escala do mês). */
@@ -25,12 +26,9 @@ export interface UnitRoster {
   departments: Partial<Record<DeptId, RosterDept>>;
 }
 
-/** Regras de jornada da rede: tudo da jornada menos o que é do gestor no mês. */
-/** Limite semanal da rede (fixo). */
-export const WEEKLY_LIMIT_HOURS = 42;
 
 /** Regras de jornada da rede: tudo menos o que é do gestor no mês (compensação de feriado, vigência e a confirmação de validação). */
-export type UnitLabor = Omit<LaborParams, 'holidayWorkCompensation' | 'holidayCountsAsRest' | 'effectiveFrom' | 'validatedByLegal'>;
+export type UnitLabor = Omit<LaborParams, 'holidayWorkCompensation' | 'holidayCountsAsRest' | 'jornadaAnterior' | 'effectiveFrom' | 'validatedByLegal'>;
 
 export interface UnitSettings {
   operatingHours: DayHours[];
@@ -61,7 +59,7 @@ export function deptRules(d: DeptConfig): DeptRules {
 }
 
 function laborDaRede(l: LaborParams): UnitLabor {
-  const { holidayWorkCompensation: _h, holidayCountsAsRest: _c, effectiveFrom: _e, validatedByLegal: _v, ...rest } = structuredClone(l);
+  const { holidayWorkCompensation: _h, holidayCountsAsRest: _c, jornadaAnterior: _j, effectiveFrom: _e, validatedByLegal: _v, ...rest } = structuredClone(l);
   return rest;
 }
 
@@ -126,12 +124,16 @@ const nome = (e: Employee) => e.name.trim() || 'sem nome';
 const deptNome = (id: DeptId) => DEPARTMENTS.find((x) => x.id === id)?.name ?? id;
 
 /** Diferenças entre a escala e o cadastro da unidade; null quando são iguais. */
-export function rosterDiff(config: ScheduleConfig, roster: UnitRoster | null, settings?: UnitSettings | null): RosterDiff | null {
+export function rosterDiff(config: ScheduleConfig, cadastro: UnitRoster | null, settings?: UnitSettings | null): RosterDiff | null {
   const diff: RosterDiff = { added: [], removed: [], changed: [], other: [] };
-  for (const id of roster ? teamDepts(config) : []) {
+  // Os dois lados na jornada do mês: a diferença só pelo corte das 8h24min não conta.
+  const roster = cadastro ? cadastroNaJornada(config, cadastro) : null;
+  const escala = structuredClone(config);
+  ajustarTurnosAJornada(escala, jornadaDaEscala(escala).dailyNormalMinutes);
+  for (const id of roster ? teamDepts(escala) : []) {
     const r = roster!.departments[id];
     if (!r) continue;
-    const daEscala = config.departments[id].employees;
+    const daEscala = escala.departments[id].employees;
     const doCadastro = new Map(r.employees.map((e) => [e.id, e]));
     for (const e of daEscala) {
       const c = doCadastro.get(e.id);
@@ -142,15 +144,17 @@ export function rosterDiff(config: ScheduleConfig, roster: UnitRoster | null, se
     for (const e of r.employees) if (!ids.has(e.id)) diff.added.push(nome(e));
     const pessoas = diff.added.length + diff.removed.length + diff.changed.length;
     if (!pessoas && daEscala.map((e) => e.id).join() !== r.employees.map((e) => e.id).join()) diff.other.push(`ordem de ${deptNome(id)}`);
-    if (!pessoas && r.headcount !== config.departments[id].headcount) diff.other.push(`quantidade de pessoas em ${deptNome(id)}`);
-    if (r.rules && !config.overrides?.deptRules && !igualJson(semMax(r.rules), deptRules(config.departments[id]))) diff.other.push(`regras de ${deptNome(id)}`);
+    if (!pessoas && r.headcount !== escala.departments[id].headcount) diff.other.push(`quantidade de pessoas em ${deptNome(id)}`);
+    if (r.rules && !config.overrides?.deptRules && !igualJson(semMax(r.rules), deptRules(escala.departments[id]))) diff.other.push(`regras de ${deptNome(id)}`);
   }
   if (settings) {
     if (!config.overrides?.hours && (!igualJson(settings.operatingHours, config.operatingHours) || !igualJson(settings.holidayHours, config.holidayHours)))
       diff.other.push('horário de funcionamento');
     if (settings.labor) {
-      const { validatedByLegal: _v, ...regras } = settings.labor as UnitLabor & { validatedByLegal?: boolean };
-      if (!igualJson(regras, laborDaRede(config.labor))) diff.other.push('regras de jornada');
+      // Jornada diária e limite semanal são da rede pelo mês da escala: não contam como diferença do cadastro.
+      const { validatedByLegal: _v, dailyNormalHours: _d, weeklyLimitHours: _w, ...regras } = settings.labor as UnitLabor & { validatedByLegal?: boolean };
+      const { dailyNormalHours: _d2, weeklyLimitHours: _w2, ...daEscala } = laborDaRede(config.labor);
+      if (!igualJson(regras, daEscala)) diff.other.push('regras de jornada');
     }
     const locais = settings.localHolidays ?? [];
     if (!igualJson(locais, config.localHolidays ?? []) || !igualJson(mergeLocalHolidays(config.holidays, locais, buildRange(config.year, config.month).dates), config.holidays))
@@ -196,16 +200,17 @@ export function autoIncludeDepts(c: ScheduleConfig): boolean {
  */
 export function normalizeUnitRules(c: ScheduleConfig): boolean {
   let mudou = autoIncludeDepts(c);
-  // Limite semanal fixo da rede.
-  if (c.labor.weeklyLimitHours !== WEEKLY_LIMIT_HOURS) {
-    c.labor.weeklyLimitHours = WEEKLY_LIMIT_HOURS;
+  // Jornada da rede pelo mês da escala (Emenda 141/2026): limite semanal e jornada diária.
+  const jornada = jornadaDaEscala(c);
+  if (c.labor.weeklyLimitHours !== jornada.weeklyLimitHours) {
+    c.labor.weeklyLimitHours = jornada.weeklyLimitHours;
     mudou = true;
   }
-  // Jornada diária fixa da rede: 8h24min (42h em 5 dias).
-  if (c.labor.dailyNormalHours !== DAILY_NORMAL_HOURS) {
-    c.labor.dailyNormalHours = DAILY_NORMAL_HOURS;
+  if (c.labor.dailyNormalHours !== jornada.dailyNormalHours) {
+    c.labor.dailyNormalHours = jornada.dailyNormalHours;
     mudou = true;
   }
+  if (ajustarTurnosAJornada(c, jornada.dailyNormalMinutes)) mudou = true;
   for (const id of DEPT_IDS) {
     const d = c.departments[id];
     const semLimite = Math.max(1, d.employees.length);
@@ -215,6 +220,67 @@ export function normalizeUnitRules(c: ScheduleConfig): boolean {
     }
   }
   return mudou;
+}
+
+/**
+ * Turnos e horas semanais da jornada antiga (8h24min, 42h) ficam dentro da jornada do mês (decisão do dono, 07/12/2026:
+ * encurtar sozinho). Só o excesso da regra antiga é cortado: turno que o gestor fez maior que 8h24min de propósito fica como
+ * está (aparece o aviso de horas adicionais), e nada muda nas escalas com a jornada antiga.
+ * Vale para quem tem jornada da rede (Recepção, Serviços Gerais e Professores); estagiários seguem a Lei do Estágio.
+ * Horários ajustados à mão numa célula da escala não mudam.
+ */
+const DEPTS_DA_JORNADA = DEPT_IDS.filter((id) => id !== 'estagiarios');
+const TURNOS_DO_DEPTO = ['saturdayShift', 'saturdayShift2', 'sundayShift', 'holidayShift'] as const;
+const precisaCortar = (t: Shift, max: number) => { const ef = effectiveMinutes(t); return ef > max && ef <= JORNADA_ANTIGA.dailyNormalMinutes; };
+
+/** Pessoa na jornada do mês: o fechamento entra mais tarde, os outros saem mais cedo; 42h contratadas viram as horas da semana. */
+export function pessoaNaJornada(e: Employee, max: number, regras: BreakRule[], semana: number): Employee {
+  const n = { ...e };
+  if (precisaCortar(e.shift, max)) n.shift = turnoNaJornada(e.shift, max, regras, e.kind);
+  if (e.weeklyPlannedHours > semana && e.weeklyPlannedHours <= JORNADA_ANTIGA.weeklyLimitHours) n.weeklyPlannedHours = semana;
+  if (e.weeklyContractedHours > semana && e.weeklyContractedHours <= JORNADA_ANTIGA.weeklyLimitHours) n.weeklyContractedHours = semana;
+  return n;
+}
+/** Turnos de sábado, domingo e feriado na jornada do mês: mantêm a janela (a academia continua coberta até fechar) e ganham intervalo maior. */
+export function regrasNaJornada<T extends Partial<Pick<DeptConfig, typeof TURNOS_DO_DEPTO[number]>>>(d: T, max: number, regras: BreakRule[]): T {
+  const n = { ...d };
+  for (const campo of TURNOS_DO_DEPTO) {
+    const t = d[campo];
+    if (t && precisaCortar(t, max)) n[campo] = shiftWithin(t.start, t.end, max, regras);
+  }
+  return n;
+}
+
+export function ajustarTurnosAJornada(c: ScheduleConfig, maxMinutos: number): boolean {
+  if (maxMinutos >= JORNADA_ANTIGA.dailyNormalMinutes) return false;
+  let mudou = false;
+  const regras = c.labor.breakRules;
+  const semana = (maxMinutos * c.labor.workDaysPerWeek) / 60;
+  for (const id of DEPTS_DA_JORNADA) {
+    const d = c.departments[id];
+    if (!d) continue;
+    const n = regrasNaJornada(d, maxMinutos, regras);
+    const pessoas = d.employees.map((e) => pessoaNaJornada(e, maxMinutos, regras, semana));
+    if (!igualJson(n, d) || !igualJson(pessoas, d.employees)) { c.departments[id] = { ...n, employees: pessoas }; mudou = true; }
+  }
+  return mudou;
+}
+
+/** Cadastro visto na jornada do mês da escala, para comparar com ela sem acusar diferença só pelo corte das 8h24min. */
+function cadastroNaJornada(config: ScheduleConfig, roster: UnitRoster): UnitRoster {
+  const max = jornadaDaEscala(config).dailyNormalMinutes;
+  if (max >= JORNADA_ANTIGA.dailyNormalMinutes) return roster;
+  const regras = config.labor.breakRules, semana = (max * config.labor.workDaysPerWeek) / 60;
+  const departments: UnitRoster['departments'] = {};
+  for (const [id, r] of Object.entries(roster.departments) as [DeptId, RosterDept | undefined][]) {
+    if (!r) continue;
+    departments[id] = id === 'estagiarios' ? r : {
+      ...r,
+      employees: r.employees.map((e) => pessoaNaJornada(e, max, regras, semana)),
+      ...(r.rules ? { rules: regrasNaJornada(r.rules, max, regras) } : {}),
+    };
+  }
+  return { ...roster, departments };
 }
 
 const TEAMS_IDS: Team[] = ['administrativa', 'tecnica'];

@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-07-escalas-jornada-8h", data: "2026-12-07", tipo: "melhoria", publico: "escalas", autora: AUTORA, tela: "escalas",
+    titulo: "Gerador de escalas: jornada de 8h a partir de dezembro",
+    texto: "A Emenda Constitucional 141/2026 limita a jornada a 8h por dia. As escalas de dezembro de 2026 em diante saem com no máximo 8h por dia e 42h por semana; a partir de dezembro de 2027, 40h por semana. Turnos cadastrados com 8h24 são encurtados sozinhos. Quem já gerou a escala de dezembro precisa regerar: Mais ações, Regerar escala, Regerar tudo.",
+  },
+  {
     id: "2026-12-04-colegas-online", data: "2026-12-04", tipo: "novo", publico: "dono", autora: AUTORA, tela: "executiva",
     titulo: "Quem está usando o Atlas agora",
     texto: "No topo do painel, ao lado do Ver como, aparecem as iniciais de quem está usando o Atlas. Clicando, a lista mostra o nome, a unidade (ou Master) e há quantos minutos a pessoa abriu ou trocou de tela. Vem do registro de atividades, sem gravar nada novo, e conta quem mexeu no Atlas nos últimos 15 minutos. Só você vê.",

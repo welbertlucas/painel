@@ -52,7 +52,7 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { r
         <div>
           {!embutido && <h1>Modelos de escala</h1>}
           <p className="muted">Pontos de partida prontos, com nomes fictícios. Escolha um, veja o exemplo e use na sua unidade.</p>
-          <Ajuda label="Regras que todos seguem">5x2 com jornada de 8h24min por dia (42h em 5 dias, autorizada até 2028), 2 folgas por semana e 11h de descanso entre jornadas. Para estagiários, a Lei do Estágio: até 6h por dia e 30h por semana.</Ajuda>
+          <Ajuda label="Regras que todos seguem">5x2 com jornada de 8h por dia (Emenda 141/2026), 2 folgas por semana e 11h de descanso entre jornadas. Limite de 42h por semana até novembro de 2027 e de 40h a partir das escalas de dezembro de 2027. Para estagiários, a Lei do Estágio: até 6h por dia e 30h por semana.</Ajuda>
         </div>
       </div>
       <div className="modelos-filtro">
@@ -62,14 +62,14 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { r
       <div className="modelos-cards">
         {onUsarLivre && (
           <article className="card-surface modelo-mini" aria-label="Escala livre"
-            title="Monte a escala do jeito que quiser, dia a dia. Sem regra de folga, cobertura ou turnos prontos; a única trava é o limite de 42 horas por semana (30 para estagiários).">
+            title="Monte a escala do jeito que quiser, dia a dia. Sem regra de folga, cobertura ou turnos prontos; a única trava é o limite de horas por semana: 42 até nov/2027 e 40 depois (30 para estagiários).">
             <div className="modelo-mini-topo">
               <PencilRuler size={15} aria-hidden className="modelo-icone" />
               <span className="modelo-selo">Livre</span>
             </div>
             <h3>Escala livre</h3>
             <p className="modelo-mini-sub">Todas as coordenações</p>
-            <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana</p>
+            <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana (40 h a partir de dez/2027)</p>
             <div className="modelo-mini-acoes">
               <button type="button" className="btn primary small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
             </div>

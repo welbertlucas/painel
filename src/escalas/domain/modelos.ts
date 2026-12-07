@@ -1,9 +1,9 @@
 // Modelos prontos de escala: pessoas (com nomes fictícios) e regras dos departamentos de uma coordenação.
 // O horário de funcionamento e as regras de jornada continuam os da unidade. Todos seguem o 5x2
-// (2 folgas por semana, até 42h semanais, 11h de descanso entre jornadas, domingo de folga a cada
+// (2 folgas por semana, jornada de 8h por dia, até 42h semanais (40h a partir de dez/2027), 11h de descanso entre jornadas, domingo de folga a cada
 // 3 semanas) e, para estagiários, a Lei do Estágio (até 6h por dia e 30h por semana).
 // Cada modelo é conferido pelo gerador nos testes: sai sem conflitos obrigatórios.
-import { DAILY_NORMAL_MINUTES, defaultDeptConfig, INTERN_SHIFT, newEmployee, newIntern } from './defaults';
+import { defaultDeptConfig, INTERN_SHIFT, newEmployee, newIntern } from './defaults';
 import { formatClock, shiftWithin, suggestShiftWithBreak, toMinutes } from './time';
 import type { DeptConfig, DeptId, Employee, ScheduleConfig, Shift, ShiftKind, Team } from './types';
 
@@ -52,20 +52,21 @@ function pessoa(dept: DeptId, i: number, kind: ShiftKind, shift?: Shift, horas =
 function turnosSabado(c: ScheduleConfig, n: number): Pick<DeptConfig, 'saturdayShift' | 'saturdayShift2'> {
   const sab = c.operatingHours[6];
   const r = c.labor.breakRules;
-  // Jornada de até 8h24min (42h em 5 dias). Um no sábado: o dia todo, com intervalo maior se preciso.
-  if (n <= 1) return { saturdayShift: shiftWithin(sab.start, sab.end, DAILY_NORMAL_MINUTES, r), saturdayShift2: undefined };
-  // Dois no sábado: um entra na abertura e o outro sai no fechamento, cada um com 8h24min.
-  const janela = DAILY_NORMAL_MINUTES + 60;
+  // Jornada do dia da rede no mês (8h desde dez/2026; 8h24min antes). Um no sábado: o dia todo, com intervalo maior se preciso.
+  const jornada = Math.round(c.labor.dailyNormalHours * 60);
+  if (n <= 1) return { saturdayShift: shiftWithin(sab.start, sab.end, jornada, r), saturdayShift2: undefined };
+  // Dois no sábado: um entra na abertura e o outro sai no fechamento, cada um com a jornada do dia.
+  const janela = jornada + 60;
   const ini = toMinutes(sab.start);
   const fim = toMinutes(sab.end);
   return {
-    saturdayShift: shiftWithin(sab.start, formatClock(Math.min(fim, ini + janela)), DAILY_NORMAL_MINUTES, r),
-    saturdayShift2: shiftWithin(formatClock(Math.max(ini, fim - janela)), sab.end, DAILY_NORMAL_MINUTES, r),
+    saturdayShift: shiftWithin(sab.start, formatClock(Math.min(fim, ini + janela)), jornada, r),
+    saturdayShift2: shiftWithin(formatClock(Math.max(ini, fim - janela)), sab.end, jornada, r),
   };
 }
 
 function base(c: ScheduleConfig, id: DeptId, m: ModeloDept): DeptConfig {
-  const d = defaultDeptConfig(id, c.operatingHours, c.labor.breakRules, c.holidayHours);
+  const d = defaultDeptConfig(id, c.operatingHours, c.labor.breakRules, c.holidayHours, Math.round(c.labor.dailyNormalHours * 60));
   return { ...d, enabled: true, headcount: m.pessoas, saturdayRequired: m.sabado, sundayRequired: m.domingo, holidayRequired: m.feriado, ...turnosSabado(c, m.sabado) };
 }
 
@@ -76,7 +77,7 @@ function administrativo(c: ScheduleConfig, m: ModeloDept): DeptConfig {
   return d;
 }
 
-/** Professores 5x2 de 8h24min, escalonados para cobrir o dia (abertura, meio do dia e noite). */
+/** Professores 5x2 com a jornada do dia da rede, escalonados para cobrir o dia (abertura, meio do dia e noite). */
 function professores(c: ScheduleConfig, m: ModeloDept, minPresent = 1): DeptConfig {
   const d = base(c, 'professores', m);
   const kinds = KINDS[m.pessoas];
@@ -114,7 +115,7 @@ const adm = (id: string, nome: string, pessoas: number, sabado: number, extra: P
   destaques: [
     'Abertura, intermediário e fechamento em todos os dias úteis',
     sabado > 1 ? 'Sábado em dois horários: um na abertura e outro no fechamento' : 'Sábado com uma pessoa no dia todo',
-    '5x2: jornada de 8h24min, 2 folgas por semana e 42h semanais',
+    '5x2: jornada de 8h por dia e 2 folgas por semana',
   ],
   montar: (c) => {
     const r: Partial<Record<DeptId, DeptConfig>> = {};
@@ -132,7 +133,7 @@ const tec = (id: string, nome: string, prof: number, est: number, sabado: number
     { dept: 'estagiarios', pessoas: est, sabado, domingo: 1, feriado: 0 },
   ],
   destaques: [
-    'Professores de 8h24min em abertura, meio do dia e noite',
+    'Professores de 8h em abertura, meio do dia e noite',
     'Estagiários de 5h (25h por semana), metade de manhã e metade à noite',
     'Lei do Estágio: até 6h por dia e 30h por semana',
   ],
@@ -155,7 +156,7 @@ export const MODELOS: Modelo[] = [
   tec('tec-3-3-sab1', '3 professores e 3 estagiários, um no sábado', 3, 3, 1),
   tec('tec-3-3-sab2', '3 professores e 3 estagiários, dois no sábado', 3, 3, 2, {
     destaques: [
-      'Professores de 8h24min em abertura, meio do dia e noite',
+      'Professores de 8h em abertura, meio do dia e noite',
       'Com 2 dos 3 professores no sábado, alguns dias úteis ficam sem professor no início ou no fim do dia: sem mínimo obrigatório',
       'Estagiários de 5h (25h por semana). Lei do Estágio: até 6h por dia e 30h por semana',
     ],
@@ -191,7 +192,7 @@ export const MODELOS: Modelo[] = [
   tec('tec-4-4-6h', '4 professores e 4 estagiários de 6h', 4, 4, 1, {
     sugerido: true,
     descricao: '4 professores e 4 estagiários na jornada máxima da Lei do Estágio (6h por dia, 30h por semana), 1 de cada no sábado e no domingo.',
-    destaques: ['Estagiários de 6h (30h por semana): o máximo da Lei do Estágio', 'Professores de 8h24min em abertura, meio do dia e noite', 'Fins de semana em rodízio'],
+    destaques: ['Estagiários de 6h (30h por semana): o máximo da Lei do Estágio', 'Professores de 8h em abertura, meio do dia e noite', 'Fins de semana em rodízio'],
     montar: (c) => ({
       professores: professores(c, { dept: 'professores', pessoas: 4, sabado: 1, domingo: 1, feriado: 1 }),
       estagiarios: estagiarios(c, { dept: 'estagiarios', pessoas: 4, sabado: 1, domingo: 1, feriado: 0 }, 6),
@@ -200,7 +201,7 @@ export const MODELOS: Modelo[] = [
   tec('tec-3-6-4h', '3 professores e 6 estagiários de 4h', 3, 6, 1, {
     sugerido: true,
     descricao: '3 professores e 6 estagiários de meio período (4h por dia, 20h por semana), 1 de cada no sábado e no domingo.',
-    destaques: ['Estagiários de 4h (20h por semana), metade de manhã e metade à noite', 'Professores de 8h24min em abertura, meio do dia e noite', 'Lei do Estágio: até 6h por dia e 30h por semana'],
+    destaques: ['Estagiários de 4h (20h por semana), metade de manhã e metade à noite', 'Professores de 8h em abertura, meio do dia e noite', 'Lei do Estágio: até 6h por dia e 30h por semana'],
     montar: (c) => ({
       professores: professores(c, { dept: 'professores', pessoas: 3, sabado: 1, domingo: 1, feriado: 1 }),
       estagiarios: estagiarios(c, { dept: 'estagiarios', pessoas: 6, sabado: 1, domingo: 1, feriado: 0 }, 4),

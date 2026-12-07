@@ -341,14 +341,15 @@ export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): vo
   }
 }
 
-/** Escala livre: a única regra é o limite semanal: 42 horas para todo mundo e 30 horas para estagiários (Lei do Estágio). */
+/** Escala livre: a única regra é o limite semanal da jornada do mês (42 horas até nov/2027, 40 depois; Emenda 141/2026) e 30 horas para estagiários (Lei do Estágio). */
 export const LIVRE_LIMITE_SEMANAL_HORAS = 42;
-export const livreLimiteSemanal = (dept: Parameters<typeof deptHourLimits>[0]) => deptHourLimits(dept)?.weekly ?? LIVRE_LIMITE_SEMANAL_HORAS;
+export const livreLimiteSemanal = (dept: Parameters<typeof deptHourLimits>[0], semanal: number = LIVRE_LIMITE_SEMANAL_HORAS) =>
+  deptHourLimits(dept)?.weekly ?? semanal;
 export function livreWeekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): void {
   const { ctx } = res;
   const week = ctx.range.weeks[weekIdx];
   const wl = `semana ${week.index} (${formatDayMonth(week.start)}–${formatDayMonth(week.end)})`;
-  const limite = livreLimiteSemanal(ctx.deptId);
+  const limite = livreLimiteSemanal(ctx.deptId, ctx.config.labor.weeklyLimitHours || LIVRE_LIMITE_SEMANAL_HORAS);
   for (let e = 0; e < ctx.employees.length; e++) {
     const t = weekTotals(res, e, weekIdx);
     if (t.minutes > limite * 60)

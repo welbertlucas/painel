@@ -76,6 +76,8 @@ describe('escala livre', () => {
     expect(a[0].message).toContain('Lei do Estágio');
     expect(livreLimiteSemanal('estagiarios')).toBe(30);
     expect(livreLimiteSemanal('recepcao')).toBe(42);
+    expect(livreLimiteSemanal('recepcao', 40)).toBe(40);
+    expect(livreLimiteSemanal('estagiarios', 40)).toBe(30);
   });
 
   it('exatamente 42 horas na semana ainda vale', () => {
