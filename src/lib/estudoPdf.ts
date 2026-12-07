@@ -335,7 +335,9 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
     let i = 0;
     while (i < porBloco) {
       const cabem = Math.max(1, Math.floor((FIM - y - 8) / hl));
-      if (cabem < 3) { novaPagina(); continue; }
+      // começa a tabela só se couberem 3 linhas, ou todas as que faltam quando são menos de 3 (a tabela de 1 linha da Canibalização ia
+      // sozinha para a página seguinte: o mapa encolhe para a reserva de 1 linha, e aqui se exigia espaço para 3)
+      if (cabem < Math.min(3, porBloco - i)) { novaPagina(); continue; }
       cab();
       const fim = Math.min(porBloco, i + cabem);
       for (let r = i; r < fim; r++) {
