@@ -60,7 +60,7 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, MobileDrawer } from "@/components/Sidebar";
 import { Notice } from "@/components/Notice";
 import { DonutList } from "@/components/DonutList";
-import { RefreshCw, LogOut, Menu, Landmark } from "lucide-react";
+import { RefreshCw, LogOut, Menu } from "lucide-react";
 import { brlCurto } from "@/components/kpi/tabSpecs";
 import { cn } from "@/lib/utils";
 import { ehDono, getToken, getUsuario, podeAtualizar, podeGerarRelatorios, podeGerirAcessos, podeVerComo, podeCompararTaxasCartao, podePreencherChecklist, podeVerObras, podeVerJuridico, podeVerQualidade, podeVerEscalas, podeVerDocumentos, podeVerRoyalties, sair, unidadesProprias } from "@/lib/auth";
@@ -559,7 +559,7 @@ const Index = () => {
           const aba = abaAtiva(abasF, subAba);
           return (
             <section className="space-y-4">
-              <SectionTitle level="page"><span className="inline-flex items-center gap-2"><Landmark className="h-6 w-6" aria-hidden />Franqueadora</span></SectionTitle>
+              <SectionTitle level="page">Franqueadora</SectionTitle>
               {abasF.length > 1 && <Abas tela="franqueadora" titulo="Franqueadora" abas={abasF} ativa={aba} onChange={(s) => changeTab(`franqueadora/${s}`)} />}
               {aba === "royalties" ? <RoyaltiesTab semTitulo /> : aba === "juridico" ? <JuridicoTab semTitulo /> : <FichasTab />}
             </section>

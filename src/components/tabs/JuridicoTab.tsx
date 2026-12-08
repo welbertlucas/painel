@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { Scale } from "lucide-react";
 import { SectionTitle } from "@/components/SectionTitle";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { Select } from "@/components/ui/select";
@@ -88,7 +87,7 @@ export function JuridicoTab({ semTitulo = false }: { semTitulo?: boolean } = {})
   }, []);
   return (
     <section className="space-y-4">
-      {!semTitulo && <SectionTitle level="page"><span className="inline-flex items-center gap-2"><Scale className="h-6 w-6" aria-hidden />Jurídico</span></SectionTitle>}
+      {!semTitulo && <SectionTitle level="page">Jurídico</SectionTitle>}
       <JuridicoConteudo estado={estado} />
     </section>
   );
