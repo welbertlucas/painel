@@ -262,6 +262,8 @@ describe("planos por família e taxas fora dos produtos", () => {
   it("agrupa os nomes de plano de cada unidade pelo tipo do plano", () => {
     expect(familiaPlano("WG JARDIM INGÁ LOCAL | R$ 139,90 (Sessões Ilimitadas)")).toBe("WG Local");
     expect(familiaPlano("WORLD GYM CEILÂNDIA WG- 30 R$ 189,90")).toBe("WG 30");
+    expect(familiaPlano("WORLD GYM MENSAL (R$ 189,90)")).toBe("WG 30");
+    expect(familiaPlano("WORLD GYM SÃO SEBASTIÃO PARCERIA MENSAL VIP")).toBe("Cortesias e promoções");
     expect(familiaPlano("03 - WG LOCAL FLEX (R$157,00)")).toBe("WG Local");
     expect(familiaPlano("WG LOCAL 3X R$ 79,90")).toBe("WG Local");
     expect(familiaPlano("02 - WG REDE SOBRADINHO - R$169,90")).toBe("WG Rede");

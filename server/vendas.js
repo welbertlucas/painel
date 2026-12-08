@@ -96,6 +96,8 @@ const FAMILIAS = [
   // Rede, PRO e Fit contam como WG Rede (antes de WG 30: "WG PRO 30" é Rede). Anual também, menos Anual VIP e Anual Local.
   ["WG Rede", /REDE|\bPRO\b|\bFIT\b|^(?!.*(VIP?\b|LOCAL)).*ANUAL/],
   ["WG 30", /WG ?-? ?30/],
+  // O WG 30 de Asa Norte se chama "WORLD GYM MENSAL (R$ 189,90)": mensal de R$ 189,90 é WG 30, não WG Local.
+  ["WG 30", /\bMENSAL\b.*\b189[,.]90|\b189[,.]90.*\bMENSAL\b/],
   ["WG Local", /LOCAL|MENSAL|FLEX|\b[1-5] ?X\b/],
 ];
 /** Plano com a primeira parcela abaixo disto conta como promoção, qualquer que seja o tipo (um WG Local ou um WG 30 barato é promoção). */
