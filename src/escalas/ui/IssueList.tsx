@@ -1,5 +1,6 @@
 import type { ConfigIssue } from '../domain/schema';
 import { DEPARTMENTS, type DeptId } from '../domain/types';
+import { plural as contar } from '../../lib/plural';
 
 const SECTION_LABEL: Record<ConfigIssue['section'], string> = {
   identificacao: 'Elaborada por', funcionamento: 'Funcionamento', departamentos: 'Departamentos', colaboradores: 'Colaboradores', jornada: 'Jornada',
@@ -27,7 +28,7 @@ export function IssueList({ issues, onGo, onSkipDept, limit = 12, labelFor }: {
         <div key={g.title} className="issue-group">
           <div className="issue-group-head">
             <strong>{g.title}</strong>
-            <span className="muted small">{g.list.length} pendência(s)</span>
+            <span className="muted small">{contar(g.list.length, 'pendência', 'pendências')}</span>
             {g.dept && onSkipDept && (
               <button type="button" className="btn ghost small" onClick={() => onSkipDept(g.dept!)} title="Os cadastros ficam guardados; é só incluir de novo depois.">
                 Não gerar {g.title} agora

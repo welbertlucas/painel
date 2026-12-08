@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { buildRange, isValidIsoDate } from './calendar';
 import { isValidTime, shiftErrors } from './time';
 import { DEPT_IDS, deptEnabled, isHourlyDept, outside5x2, maxTeamSize, memberLabel, minTeamSize, type DeptId, type Employee, type ScheduleConfig } from './types';
+import { plural } from '../../lib/plural';
 
 const time = z.string().refine(isValidTime, 'Horário inválido (use HH:MM).');
 const shift = z.object({ start: time, end: time, breakStart: time.nullable(), breakEnd: time.nullable() });
@@ -147,7 +148,7 @@ export function validateConfig(config: ScheduleConfig): ConfigIssue[] {
     if (isHourlyDept(id) && (d.minPresent ?? 1) > d.headcount)
       add('departamentos', `O mínimo presente (${d.minPresent}) é maior que a equipe (${d.headcount}): reduza o mínimo.`);
     if (d.employees.length < d.headcount)
-      add('colaboradores', `Faltam ${d.headcount - d.employees.length} cadastro(s): a equipe é de ${d.headcount}.`);
+      add('colaboradores', `${d.headcount - d.employees.length === 1 ? 'Falta' : 'Faltam'} ${plural(d.headcount - d.employees.length, 'cadastro', 'cadastros')}: a equipe é de ${d.headcount}.`);
     if (d.employees.length > d.headcount)
       add('colaboradores', `Há ${d.employees.length} cadastrados para uma equipe de ${d.headcount}: remova ${d.employees.length - d.headcount} ou aumente a equipe.`);
     for (const e of shiftErrors(d.saturdayShift, 'Turno de sábado')) add('departamentos', e);
@@ -171,7 +172,7 @@ export function validateConfig(config: ScheduleConfig): ConfigIssue[] {
       if (emp.dept !== id) add('colaboradores', 'Departamento inconsistente: use "Substituir" para recadastrar.', who);
     });
     const active = d.employees.filter((e) => e.active).length;
-    if (active < minTeamSize(id)) add('colaboradores', `Ative ao menos ${minTeamSize(id)} pessoa(s) (há ${active} ativa(s)).`);
+    if (active < minTeamSize(id)) add('colaboradores', `Ative ao menos ${plural(minTeamSize(id), 'pessoa', 'pessoas')} (há ${plural(active, 'ativa', 'ativas')}).`);
   }
   if (config.holidayHours.start === config.holidayHours.end)
     issues.push({ section: 'funcionamento', where: 'Feriados', message: 'Abertura e fechamento iguais no horário de feriado.' });

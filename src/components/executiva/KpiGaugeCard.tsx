@@ -23,7 +23,7 @@ interface Props {
   tone: KpiTone;
   /** Variações e referências (mês anterior, ano anterior). */
   details: MetricDetail[];
-  /** Mês em andamento: o valor é parcial. */
+  /** Mês em andamento: o valor é parcial (o aviso visível é um só, no topo da tela). */
   partial?: boolean;
   /** Conteúdo extra abaixo dos chips (ex.: link). */
   footer?: ReactNode;
@@ -33,19 +33,30 @@ interface Props {
   help?: string;
   /** Cor própria do arco (substitui a do tom). */
   color?: string;
+  /** Meta sem marca no arco: o preenchimento é o quanto da meta já foi alcançado. */
+  meta?: boolean;
 }
 
-/** Indicador em meia-lua: número dentro do arco, comparado ao mês anterior (marca no arco + chips). */
-export function KpiGaugeCard({ title, value, fill, marker, tone, details, partial, footer, source, help, color }: Props) {
+/** Indicador: meia-lua só quando há comparação (marca no arco) ou meta; sem isso, o número sozinho, no mesmo tamanho. */
+export function KpiGaugeCard({ title, value, fill, marker, tone, details, partial, footer, source, help, color, meta }: Props) {
+  const comArco = marker !== null || !!meta;
+  const parcialDito = partial ? " (parcial, mês em andamento)" : "";
+  const numero = "font-display text-[2rem] leading-none font-semibold tracking-tight tabular-nums";
   return (
     <div className={cn("p-5 flex flex-col items-center gap-3 text-center", TILE_FRAME)}>
       <div className="flex w-full items-center justify-between gap-2">
         <h4 className="flex items-center gap-1 text-sm font-medium text-muted-foreground">{title}{help && <InfoTip label={title}>{help}</InfoTip>}</h4>
-        {partial && <span className="rounded-full bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning">Em andamento</span>}
       </div>
-      <HalfMoon fill={fill} marker={marker} color={color ?? TONE_COLOR[tone]} label={`${title}: ${value}${partial ? " (parcial, mês em andamento)" : ""}`} className="max-w-[13rem]">
-        <span className="font-display text-[2rem] leading-none font-semibold tracking-tight text-foreground tabular-nums">{value}</span>
-      </HalfMoon>
+      {comArco ? (
+        <HalfMoon fill={fill} marker={marker} color={color ?? TONE_COLOR[tone]} label={`${title}: ${value}${parcialDito}`} className="max-w-[13rem]">
+          <span className={cn(numero, "text-foreground")}>{value}</span>
+        </HalfMoon>
+      ) : (
+        <div className="flex aspect-[200/108] w-full max-w-[13rem] items-center justify-center">
+          <span className={cn(numero, tone === "bad" ? "text-destructive" : tone === "warn" ? "text-warning" : "text-foreground")}>{value}</span>
+          {partial && <span className="sr-only">{parcialDito}</span>}
+        </div>
+      )}
       {details.length > 0 && (
         <ul className="flex flex-wrap justify-center gap-1.5">
           {details.map((d) => {

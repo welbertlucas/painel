@@ -28,7 +28,7 @@ export function passosDoFluxo(t: UnitData): Passo[] | null {
 
 export function FluxoClientesChart({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
   const passos = passosDoFluxo(total);
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   if (!passos) return <ChartCard title="Fluxo de clientes" subtitle={subtitle}><ChartEmpty>Sem o fluxo de alunos do EVO para este mês.</ChartEmpty></ChartCard>;
 
   // A escala começa perto do menor nível para as variações (centenas) aparecerem sobre milhares de alunos.

@@ -10,7 +10,7 @@ export const abaAtiva = (abas: Aba[], pedida: string | null) => abas.find((a) =>
  */
 export function Abas({ tela, titulo, abas, ativa, onChange }: { tela: string; titulo: string; abas: Aba[]; ativa: string; onChange: (id: string) => void }) {
   return (
-    <nav aria-label={`Seções de ${titulo}`} className="no-print mb-6 flex items-center gap-1 overflow-x-auto border-b border-border">
+    <nav aria-label={`Seções de ${titulo}`} className="no-print mb-6 flex items-center gap-1 sem-barra overflow-x-auto overflow-y-hidden border-b border-border">
       {abas.map((a) => {
         const on = a.id === ativa;
         return (

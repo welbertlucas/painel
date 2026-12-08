@@ -23,11 +23,11 @@ describe("navegação", () => {
     expect(enderecoAtual("financeiro/resumo")).toBe("gerencial/recebimento");
   });
 
-  it("sidebar lista as seções (Alertas logo abaixo de Overview) e marca a ativa", () => {
+  it("sidebar lista as seções (Alertas logo abaixo de Visão geral) e marca a ativa", () => {
     const html = renderToString(<Sidebar active="riscos" onChange={noop} collapsed={false} onToggleCollapsed={noop} />);
     for (const item of NAV_ITEMS.filter((i) => !i.oculto)) expect(html).toContain(item.label);
     expect(html).toContain(">Alertas<");
-    expect(html.indexOf(">Alertas<")).toBeGreaterThan(html.indexOf(">Overview<"));
+    expect(html.indexOf(">Alertas<")).toBeGreaterThan(html.indexOf(">Visão geral<"));
     expect(html.indexOf(">Alertas<")).toBeLessThan(html.indexOf(">Plano de ação<"));
     expect(html).toContain("Recolher menu");
     for (const g of ["Painel", "Áreas", "Administração"]) expect(html).not.toContain(`>${g}<`); // sem títulos de grupo
@@ -49,7 +49,7 @@ describe("navegação", () => {
 });
 
 describe("alertas no menu", () => {
-  it("Alertas é o segundo item do menu, logo abaixo de Overview, e não está escondido", async () => {
+  it("Alertas é o segundo item do menu, logo abaixo de Visão geral, e não está escondido", async () => {
     const { itensDoMenu } = await import("@/components/nav");
     expect(itensDoMenu(false).slice(0, 2).map((i) => i.id)).toEqual(["executiva", "riscos"]);
   });

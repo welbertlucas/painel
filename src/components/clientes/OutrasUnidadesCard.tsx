@@ -44,7 +44,7 @@ function Lista({ titulo, fluxo, rotulo }: { titulo: string; fluxo: FluxoUnidades
  */
 export function OutrasUnidadesCard({ total, month, monthLabel, partial, unit }: { total: UnitData; month: string; monthLabel: string; partial: boolean; unit: string | null }) {
   const titulo = "Alunos que treinam em outra unidade";
-  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{partial && " (mês em andamento: até hoje)"}</>;
+  const subtitle = <>{unit ?? "Rede"} • {monthLabel}</>;
   const units = getDataByMonth(month)?.units ?? [];
 
   if (!unit) {

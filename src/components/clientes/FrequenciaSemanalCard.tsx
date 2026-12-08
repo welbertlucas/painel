@@ -33,7 +33,7 @@ export function FrequenciaSemanalCard({ quadro, month, monthLabel, unit }: { qua
   const t = soma(a);
   const outroMes = quadro.mes !== month;
   const parcial = quadro.ate && quadro.ate.slice(0, 7) === quadro.mes && Number(quadro.ate.slice(8, 10)) < new Date(Date.UTC(Number(quadro.mes.slice(0, 4)), Number(quadro.mes.slice(5, 7)), 0)).getUTCDate();
-  const subtitle = <>{unit ?? "Rede"} • {formatMonthLong(quadro.mes)}{parcial ? ` (até ${diaMes(quadro.ate)})` : ""}{outroMes ? " — o mês escolhido ainda não tem 7 dias para medir" : ""}</>;
+  const subtitle = <>{unit ?? "Rede"} • {formatMonthLong(quadro.mes)}{parcial ? ` (até ${diaMes(quadro.ate)})` : ""}{outroMes ? " • o mês escolhido ainda não tem 7 dias para medir" : ""}</>;
   const unidades = unit ? [] : [...quadro.unidades].filter((u) => soma(u.faixas) > 0).sort((x, y) => x.faixas[0] / soma(x.faixas) < y.faixas[0] / soma(y.faixas) ? 1 : -1);
   return (
     <ChartCard

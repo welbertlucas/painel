@@ -126,7 +126,7 @@ describe('alerta de carga horária ao alterar o horário do domingo', () => {
     const risks = weekendShiftRisks(config);
     expect(risks.length).toBeGreaterThan(0);
     expect(risks.every((r) => r.dept === 'recepcao')).toBe(true);
-    expect(risks[0].message).toMatch(/domingo e 4 dia\(s\) útil\(eis\), a semana somaria 42h36.*limite de 42h.*Rec 1, Rec 2, Rec 3/);
+    expect(risks[0].message).toMatch(/domingo e 4 dias úteis, a semana somaria 42h36.*limite de 42h.*Rec 1, Rec 2, Rec 3/);
   });
 
   it('na escala já gerada, recalcula e acusa a semana acima do limite', () => {

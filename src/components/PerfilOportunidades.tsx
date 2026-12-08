@@ -4,7 +4,7 @@ import type { UnitData } from "@/data/dashboardData";
 
 /** Quem são as oportunidades cadastradas no mês (gênero e faixa etária) e quanto de cada grupo vira cliente. */
 export function PerfilOportunidades({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const p = total.perfilOport;
   const cadastradas = p ? p.g.reduce((s, [c]) => s + c, 0) : 0;
   if (!p || cadastradas === 0) return <ChartCard title="Perfil das oportunidades" subtitle={subtitle}><ChartEmpty>Sem perfil das oportunidades neste mês.</ChartEmpty></ChartCard>;

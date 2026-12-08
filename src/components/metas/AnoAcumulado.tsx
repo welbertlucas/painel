@@ -18,7 +18,7 @@ export function AnoAcumulado({ a, metaKey }: { a: AcumuladoDoAno; metaKey: MetaK
   return (
     <div className="grid grid-cols-1 gap-6 xl:grid-cols-2" aria-label={`${rotulo} no ano`}>
       <section className="card-surface p-5 sm:p-6">
-        <h3 className="text-base font-semibold text-foreground">{rotulo} no ano — {a.ano}</h3>
+        <h3 className="text-base font-semibold text-foreground">{rotulo} no ano de {a.ano}</h3>
         <p className="text-sm text-muted-foreground">Rede • {periodo}{a.parcial && ` (${mesNome(ate)} até agora)`}</p>
         <div className="mt-5 flex flex-wrap gap-x-10 gap-y-4">
           <HeadlineStat label={`${rotulo} no ano`} value={formatMetaValue(metaKey, a.realizado)} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />
@@ -41,7 +41,7 @@ export function AnoAcumulado({ a, metaKey }: { a: AcumuladoDoAno; metaKey: MetaK
         )}
       </section>
       {a.metaDoAno ? (
-        <GoalRing metaKey={metaKey} actual={a.realizado} meta={a.metaDoAno} partial={a.parcial} title={`Meta do ano — ${rotulo}`} subtitle={`Rede • ${periodo}, contra a soma das metas mensais de ${a.ano}`} />
+        <GoalRing metaKey={metaKey} actual={a.realizado} meta={a.metaDoAno} partial={a.parcial} title={`Meta do ano: ${rotulo}`} subtitle={`Rede • ${periodo}, contra a soma das metas mensais de ${a.ano}`} />
       ) : (
         <section className="card-surface flex items-center p-5 text-sm text-muted-foreground sm:p-6">Ainda não há metas mensais cadastradas para a rede em {a.ano}.</section>
       )}

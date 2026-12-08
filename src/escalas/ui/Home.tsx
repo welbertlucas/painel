@@ -168,7 +168,7 @@ export function Home({ repo, unitId, onOpen, managerName, onRoster }: { repo: Sc
       {nova && (
         <Modal title="Nova escala" onClose={() => setNova(false)} footer={<>
           <button type="button" className="btn ghost" onClick={() => setNova(false)}>Cancelar</button>
-          <button type="submit" form="nova-escala" className="btn primary" disabled={!team} aria-label={`Criar escala de ${monthLabel(year, month)}${team ? ` — ${teamName(team)}` : ''}`}>Criar escala</button>
+          <button type="submit" form="nova-escala" className="btn primary" disabled={!team} aria-label={`Criar escala de ${monthLabel(year, month)}${team ? `, ${teamName(team)}` : ''}`}>Criar escala</button>
         </>}>
           <form id="nova-escala" className="nova-escala" onSubmit={create}>
             <p className="muted">{onRoster

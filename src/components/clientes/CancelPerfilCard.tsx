@@ -55,7 +55,7 @@ interface TextosPerfil {
 export function PerfilTaxaCard({ perfil: p, textos, monthLabel, partial, unitLabel, rodape }: {
   perfil: { g: [number, number][]; i: [number, number][] } | undefined; textos: TextosPerfil; monthLabel: string; partial: boolean; unitLabel: string; rodape?: string;
 }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: até hoje)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   if (!p) return <ChartCard title={textos.titulo} subtitle={subtitle}><ChartEmpty>{textos.vazio}</ChartEmpty></ChartCard>;
 
   const linha = (rotulo: string, [base, canc]: [number, number]): Linha => ({ rotulo, base, canc, t: taxa(canc, base) });

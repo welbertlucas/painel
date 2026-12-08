@@ -35,7 +35,7 @@ export function ShareButtons({ rec, evalMonth, className }: { rec: Recommendatio
     return () => clearTimeout(t);
   }, [state]);
 
-  const label = `${rec.unit} — ${rec.fact}`;
+  const label = `${rec.unit}: ${rec.fact}`;
   return (
     <div className={className}>
       <div className="flex items-center gap-1.5">

@@ -17,7 +17,7 @@ export function recusaOrdenada(m: Record<string, { n: number; abertas: number; v
 
 /** Cobranças que falharam no vencimento: quanto foi recuperado, quanto segue em aberto e por que o cartão foi recusado. */
 export function CobrancasRecusa({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • vencimentos de {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • vencimentos de {monthLabel}</>;
   const c = total.cobrancas;
   if (!c || c.falhas === 0) return <ChartCard title="Cobranças com falha e motivos de recusa" subtitle={subtitle}><ChartEmpty>Sem cobranças com falha do EVO neste mês.</ChartEmpty></ChartCard>;
   const linhas = recusaOrdenada(total.recusaMotivos ?? {});

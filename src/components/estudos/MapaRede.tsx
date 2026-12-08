@@ -9,6 +9,7 @@ import { DECISAO_ROTULO, reais, type Ponto, type UnidadeEstudo } from "@/lib/est
 import { carregarObras } from "@/components/tabs/ObrasTab";
 import { ehDono, podeVerObras } from "@/lib/auth";
 import { type Obra, dataBR, diasDeAtraso, inauguracao, proximoPasso, situacao } from "@/lib/obras";
+import { plural } from '@/lib/plural';
 
 const COR = { low: "#c41230", pro: "#1b2130" } as const;
 const NOME = { low: "Low Cost", pro: "Pro" } as const;
@@ -100,7 +101,7 @@ export function MapaRede({ unidades, abrir, voltar, pontos = [], abrirPonto }: {
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR.low }} />{n("low")} Low Cost</span>
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR.pro }} />{n("pro")} Pro</span>
         <span>{comPosicao.length} unidades em operação</span>
-        {obrasNoMapa.length > 0 && <button type="button" aria-pressed={verObras} onClick={() => setVerObras((v) => !v)} className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 ${verObras ? "border-border text-foreground" : "border-dashed opacity-60"}`} title={obrasSemPosicao ? `${obrasSemPosicao} obra(s) sem posição não aparecem no mapa` : "Mostrar ou esconder as obras"}><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_OBRA }} />{obrasNoMapa.length} em obra</button>}
+        {obrasNoMapa.length > 0 && <button type="button" aria-pressed={verObras} onClick={() => setVerObras((v) => !v)} className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 ${verObras ? "border-border text-foreground" : "border-dashed opacity-60"}`} title={obrasSemPosicao ? `${plural(obrasSemPosicao, "obra", "obras")} sem posição não aparecem no mapa` : "Mostrar ou esconder as obras"}><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_OBRA }} />{obrasNoMapa.length} em obra</button>}
         {pontosNoMapa.length > 0 && <button type="button" aria-pressed={verPontos} onClick={() => setVerPontos((v) => !v)} className={`flex items-center gap-1.5 rounded-full border px-2 py-0.5 ${verPontos ? "border-border text-foreground" : "border-dashed opacity-60"}`} title="Mostrar ou esconder os pontos em estudo"><span className="h-2.5 w-2.5 rounded-full" style={{ background: COR_PONTO.analise }} />{pontosNoMapa.length} em estudo</button>}
       </div>}
       mapa={<>

@@ -6,7 +6,7 @@ const moeda = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency",
 
 /** Quem mais vendeu planos no mês: contratos novos e rematrículas por vendedor (campo "vendido por" do EVO; sem comissão). */
 export function VendedoresVendas({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const lista = total.vendedores ?? [];
   if (lista.length === 0) return <ChartCard title="Vendedores que mais vendem" subtitle={subtitle}><ChartEmpty>Sem vendas de plano por vendedor neste mês.</ChartEmpty></ChartCard>;
   const [contratos, , nVend, semVend] = total.vendedoresTotal ?? [0, 0, 0, 0];

@@ -158,7 +158,7 @@ export function ListaEstudos({ dados, pontos, abrir, novo, comparar, editavel = 
   return (
     <div className="space-y-4 pb-20">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h2 className="font-display text-2xl font-medium">Estudos de ponto</h2><p className="text-sm text-muted-foreground">As unidades em operação e cada imóvel avaliado, com a previsão do modelo e a decisão.</p></div>
+        <div><h2 className="text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-[1.75rem]">Estudos de ponto</h2><p className="text-sm text-muted-foreground">As unidades em operação e cada imóvel avaliado, com a previsão do modelo e a decisão.</p></div>
         <div className="flex items-center gap-2">
           {verRede && <Button variant="outline" onClick={verRede}>Mapa da rede</Button>}
           {editavel && importar && <Button variant="outline" onClick={() => setImportando(true)}>Importar imóveis</Button>}

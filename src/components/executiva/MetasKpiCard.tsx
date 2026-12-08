@@ -36,7 +36,7 @@ export function MetasKpiCard({ goals, partial, onOpen, escopo = "da rede" }: Pro
   ];
   return (
     <KpiGaugeCard
-      title={`Metas ${escopo}`} value={`${shown}%`} fill={shown / 100} marker={null} tone={tone} partial={partial} details={details}
+      title={`Metas ${escopo}`} value={`${shown}%`} fill={shown / 100} marker={null} meta tone={tone} partial={partial} details={details}
       footer={<button type="button" onClick={onOpen} className="rounded-lg text-sm font-semibold text-primary-ink underline underline-offset-4 hover:text-primary-ink/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Ver metas</button>}
     />
   );

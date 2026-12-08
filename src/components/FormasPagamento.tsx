@@ -1,6 +1,6 @@
 import { DonutList } from "@/components/DonutList";
 import type { DetGateway, UnitData } from "@/data/dashboardData";
-import { formatAbbreviatedNumber } from "@/lib/utils";
+import { brlCurto } from "@/components/kpi/tabSpecs";
 
 const moeda = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(v);
 const CORES = ["hsl(222 25% 22%)", "hsl(4 90% 50%)", "hsl(222 14% 52%)", "hsl(142 50% 38%)", "hsl(220 14% 78%)", "hsl(35 90% 50%)"];
@@ -19,7 +19,7 @@ export function FormasPagamento({ total, monthLabel, unitLabel }: { total: UnitD
     <DonutList
       title="Pagamentos por forma de pagamento"
       subtitle={`${unitLabel} • ${monthLabel} • valor pago no mês, pela data do pagamento`}
-      center={{ value: formatAbbreviatedNumber(soma), caption: "pago" }}
+      center={{ value: brlCurto(soma), caption: "pago" }}
       empty="Sem formas de pagamento do EVO neste mês."
       items={l.map(([label, value], k) => ({ label, value, color: CORES[k % CORES.length], valueText: moeda(value) }))}
     />
@@ -36,7 +36,7 @@ export function BandeirasCartao({ total, monthLabel, unitLabel }: { total: UnitD
     <DonutList
       title="Pagamentos em cartão por bandeira"
       subtitle={`${unitLabel} • ${monthLabel} • crédito e débito, pela data do pagamento`}
-      center={{ value: formatAbbreviatedNumber(soma), caption: "em cartão" }}
+      center={{ value: brlCurto(soma), caption: "em cartão" }}
       empty="Sem bandeiras do EVO neste mês."
       items={l.map(([label, value], k) => ({ label, value, color: CORES_BANDEIRA[label] ?? CORES[(k + 2) % CORES.length], valueText: moeda(value) }))}
     />
@@ -60,7 +60,7 @@ export function GatewaysCartao({ total, monthLabel, unitLabel }: { total: UnitDa
     <DonutList
       title="Pagamentos em cartão por gateway"
       subtitle={`${unitLabel} • ${monthLabel} • adquirente da transação, crédito e débito`}
-      center={{ value: formatAbbreviatedNumber(soma), caption: "em cartão" }}
+      center={{ value: brlCurto(soma), caption: "em cartão" }}
       empty="Sem gateways do EVO neste mês."
       items={l.map(([label, value], k) => ({ label, value, color: CORES_GATEWAY[label] ?? CORES[(k + 2) % CORES.length], valueText: moeda(value), detail: detalheDoGateway(total.gatewaysDet?.[label], value) }))}
     />

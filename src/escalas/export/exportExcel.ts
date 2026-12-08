@@ -101,7 +101,7 @@ export async function buildScheduleXlsx(schedule: Schedule, analysis: Analysis):
 
   // ===== Aba Horas =====
   const hs = wb.addWorksheet('Horas', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
-  hs.getCell('A1').value = `Horas — ${titulo}`;
+  hs.getCell('A1').value = `Horas: ${titulo}`;
   hs.getCell('A1').font = { bold: true, size: 14 };
   hs.getCell('A2').value = 'Horas efetivas (sem intervalos). Semanas de segunda a domingo; semanas que começam ou terminam em outro mês trazem os dias desse mês.';
   hs.getCell('A2').font = { color: { argb: 'FF5F6570' }, size: 10 };

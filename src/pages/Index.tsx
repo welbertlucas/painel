@@ -61,7 +61,7 @@ import { Sidebar, MobileDrawer } from "@/components/Sidebar";
 import { Notice } from "@/components/Notice";
 import { DonutList } from "@/components/DonutList";
 import { RefreshCw, LogOut, Menu, Landmark } from "lucide-react";
-import { formatAbbreviatedNumber } from "@/lib/utils";
+import { brlCurto } from "@/components/kpi/tabSpecs";
 import { cn } from "@/lib/utils";
 import { ehDono, getToken, getUsuario, podeAtualizar, podeGerarRelatorios, podeGerirAcessos, podeVerComo, podeCompararTaxasCartao, podePreencherChecklist, podeVerObras, podeVerJuridico, podeVerQualidade, podeVerEscalas, podeVerDocumentos, podeVerRoyalties, sair, unidadesProprias } from "@/lib/auth";
 import { toast } from "@/hooks/use-toast";
@@ -400,8 +400,8 @@ const Index = () => {
           </section>
         )}
 
-        {partialSelected && activeTab !== "executiva" && !seletorProprio && !semMes && !semFiltros && (
-          <Notice><b>{formatDate(fullMonthData.month)}</b> está em andamento — os valores são parciais.</Notice>
+        {partialSelected && activeTab !== "executiva" && activeTab !== "metas" && !seletorProprio && !semMes && !semFiltros && (
+          <Notice><b className="inline-block first-letter:uppercase">{formatDate(fullMonthData.month)}</b> está em andamento: os valores são parciais.</Notice>
         )}
 
         {activeTab === "executiva" && (
@@ -452,7 +452,7 @@ const Index = () => {
               <DonutList
                 title="Receitas complementares"
                 subtitle="Participação de cada receita na soma"
-                center={{ value: formatAbbreviatedNumber(receitaComplementar(rc)), caption: "soma" }}
+                center={{ value: brlCurto(receitaComplementar(rc)), caption: "soma" }}
                 empty="Sem receitas complementares lançadas neste mês."
                 items={[
                   { label: "Diárias", value: rc.diarias, color: "hsl(222 25% 22%)", valueText: formatCurrency(rc.diarias) },

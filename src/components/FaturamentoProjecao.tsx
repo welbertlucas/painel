@@ -26,7 +26,7 @@ export function FaturamentoProjecao({ total, month, partial, unit, atualizadoEm 
   return (
     <ChartCard
       title="Previsão de faturamento do mês"
-      subtitle={<>{unit ?? "Rede"} • {formatMonthLong(month)} (mês em andamento, dados até o dia {dia})</>}
+      subtitle={<>{unit ?? "Rede"} • {formatMonthLong(month)} (dados até o dia {dia})</>}
       headline={
         <div className="flex flex-wrap gap-x-10 gap-y-3">
           <HeadlineStat label="Vendido até agora" value={brl(vendido)} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />

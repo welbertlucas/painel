@@ -72,6 +72,10 @@
   background: hsl(var(--muted-foreground));
 }
 
+/* Faixa de abas: rola para o lado (celular) sem mostrar a barrinha. */
+.sem-barra { scrollbar-width: none; }
+.sem-barra::-webkit-scrollbar { display: none; }
+
 /* Impressão / "Salvar como PDF": só o conteúdo da página, sem menu, cabeçalho e filtros. */
 @media print {
   aside,

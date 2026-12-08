@@ -33,7 +33,7 @@ export function VendasPorDia({ total, month, partial, unit, atualizadoEm, metas 
   const titulo = "Vendas por dia do mês";
   const v = total.vendasDia;
   const dias = diasFechados(month, partial, atualizadoEm);
-  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{partial && (dias ? ` (até ${dias}/${month.slice(5)})` : " (mês em andamento)")}</>;
+  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{partial && dias ? ` (até ${dias}/${month.slice(5)})` : ""}</>;
   if (!v?.length) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>As vendas por dia ainda não foram carregadas para este mês.</ChartEmpty></ChartCard>;
 
   const n = diasNoMes(month);

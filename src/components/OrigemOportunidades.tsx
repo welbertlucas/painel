@@ -16,7 +16,7 @@ export function origensOrdenadas(o: Record<string, [number, number]>): [string, 
 
 /** De onde vêm as oportunidades (cadastros de prospects) e quanto de cada origem vira cliente no mês. */
 export function OrigemOportunidades({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const origens = total.origens;
   const cadastradas = origens ? Object.values(origens).reduce((s, [c]) => s + c, 0) : 0;
   if (!origens || cadastradas === 0) return <ChartCard title="Origem das oportunidades" subtitle={subtitle}><ChartEmpty>Sem oportunidades do EVO neste mês.</ChartEmpty></ChartCard>;

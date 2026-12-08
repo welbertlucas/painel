@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { ClipboardCheck } from "lucide-react";
 import { SectionTitle } from "@/components/SectionTitle";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { Abas, abaAtiva, type Aba } from "@/components/Abas";
@@ -84,7 +83,7 @@ export function QualidadeTab() {
   useEffect(() => { carregar(); }, [carregar]);
   return (
     <section className="space-y-4">
-      <SectionTitle level="page"><span className="inline-flex items-center gap-2"><ClipboardCheck className="h-6 w-6" aria-hidden />Qualidade</span></SectionTitle>
+      <SectionTitle level="page">Qualidade</SectionTitle>
       <QualidadeConteudo estado={estado} recarregar={carregar} />
     </section>
   );

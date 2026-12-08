@@ -36,7 +36,7 @@ export function MapaCalorEntradas({ total, month, monthLabel, partial, unitLabel
   // Dia (barra) e célula do mapa sob o mouse ou o dedo: o valor aparece na hora, sem depender da dica do navegador.
   const [dia, setDia] = useState<number | null>(null);
   const [cel, setCel] = useState<number | null>(null);
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: até hoje)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const calor = total.calor;
   const porDia = total.entradasDia ?? [];
   if (!calor || !total.entradas) return <ChartCard title="Quando os alunos treinam" subtitle={subtitle}><ChartEmpty>Sem entradas da catraca do EVO neste mês.</ChartEmpty></ChartCard>;

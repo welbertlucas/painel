@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Notice } from "@/components/Notice";
 import { SectionTitle } from "@/components/SectionTitle";
 import { KpiGrid, type KpiContext, type KpiSpec } from "@/components/kpi/KpiGrid";
-import { churnComNaoRenovados } from "@/components/kpi/tabSpecs";
+import { brlCurto, churnComNaoRenovados } from "@/components/kpi/tabSpecs";
 import { conversaoSpec, faturamentoSpec, vendasOnlineSpec } from "@/components/kpi/tabSpecs";
 import { MetasKpiCard, type RedeGoal } from "@/components/executiva/MetasKpiCard";
 import { SeletorPeriodo, type Periodo } from "@/components/executiva/SeletorPeriodo";
@@ -10,9 +11,8 @@ import { quadroDesdeOntem } from "@/data/desdeOntem";
 import { agregarPeriodo, mesesDoPeriodo, periodoAnterior, rotuloPeriodo } from "@/data/periodo";
 import { type MonthData, dashboardDataRede } from "@/data/dashboardData";
 import { isSingleGoal, progressToNext, resolveGoal, tierReached, type Meta, type MetaKey } from "@/data/metas";
-import { isPartialMonth } from "@/data/periods";
+import { formatMonthLong, isPartialMonth } from "@/data/periods";
 import { sameMonthLastYear } from "@/data/alerts";
-import { formatAbbreviatedNumber } from "@/lib/utils";
 
 interface Props {
   month: MonthData;
@@ -74,7 +74,7 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
   const ontem = linhasDeOntem(desdeOntem);
   const specs: KpiSpec[] = ([
     faturamentoSpec,
-    { title: "Pagamentos dos clientes", kind: "flow", pick: (v) => v.total.recebimento, fmt: formatAbbreviatedNumber, extra: [{ text: `${pctText(recebRatio)} do que foi cobrado`, tone: "neutral" }] },
+    { title: "Pagamentos dos clientes", kind: "flow", pick: (v) => v.total.recebimento, fmt: brlCurto, extra: [{ text: `${pctText(recebRatio)} do que foi cobrado`, tone: "neutral" }] },
     vendasOnlineSpec,
     { title: "Churn", kind: "rate", rateKey: "churn", pick: (v) => v.total.churn, fmt: pctText, extra: churnComNaoRenovados },
     { title: "Inadimplência", kind: "rate", rateKey: "inadimplenciaPerc", pick: (v) => v.total.inadimplenciaPerc, fmt: pctText },
@@ -86,8 +86,9 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
     <div className="space-y-8 sm:space-y-10">
       <section aria-labelledby="indicadores-titulo">
         <SectionTitle level="page" hint={`${umaUnidade ? `Números de ${umaUnidade}` : unidades ? `Soma das suas ${unidades.length} unidades` : "Totais da rede"} ${noPeriodo ? `no período de ${rotuloPeriodo(periodo!.de, periodo!.ate)} (${idsPeriodo.length} ${idsPeriodo.length === 1 ? "mês" : "meses"}): valores somados e taxas em média ponderada pela base de cada mês.${idsAnterior.length ? ` A marca no arco é o período anterior (${rotuloPeriodo(idsAnterior[0], idsAnterior[idsAnterior.length - 1])}).` : " Não há meses antes dele para comparar."}${parcialDoPeriodo ? " Inclui o mês em andamento, com o que ele tem até hoje." : ""}` : "no mês selecionado. A marca no arco é o mês anterior."}`}>
-          <span id="indicadores-titulo">Overview</span>
+          <span id="indicadores-titulo">Visão geral</span>
         </SectionTitle>
+        {ctx.partial && <Notice className="mb-4">{noPeriodo ? "O período inclui o mês atual, que" : <b className="inline-block first-letter:uppercase">{formatMonthLong(month.month)}</b>} está em andamento: os valores são parciais.</Notice>}
         <div className="mb-4"><SeletorPeriodo meses={mesesDaSerie} periodo={periodo} aoMudar={setPeriodo} ate={month.month} /></div>
         <DesdeOntem quadro={desdeOntem} />
         <KpiGrid ctx={ctx} specs={specs}>

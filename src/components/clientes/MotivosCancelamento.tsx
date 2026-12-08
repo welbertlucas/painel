@@ -47,7 +47,7 @@ function Barras({ linhas, soma, rotulo, destaque }: { linhas: [string, number][]
  */
 export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, porTipo = false, mostrarPlanos = true }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string; porTipo?: boolean; mostrarPlanos?: boolean }) {
   const motivos = total.motivosCancel;
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const soma = motivos ? Object.values(motivos).reduce((s, n) => s + n, 0) : 0;
   if (!motivos || soma === 0) return <ChartCard title="Motivos de cancelamento" subtitle={subtitle}><ChartEmpty>Sem cancelamentos com motivo do EVO neste mês.</ChartEmpty></ChartCard>;
 

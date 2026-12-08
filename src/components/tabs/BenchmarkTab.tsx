@@ -62,7 +62,7 @@ export function BenchmarkTab({ selectedMonth, evalMonth, prevEvalMonth, deltas, 
     <div className="space-y-10">
       <div className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <SectionTitle hint={`As ${units.length} unidades comparadas entre si em ${formatMonthLong(selectedMonth)}${partial ? " (mês em andamento: valores parciais)" : ""}. Clique no nome de uma unidade para ver a posição dela na rede.`}>Ranking da rede</SectionTitle>
+          <SectionTitle hint={`As ${units.length} unidades comparadas entre si em ${formatMonthLong(selectedMonth)}. Clique no nome de uma unidade para ver a posição dela na rede.`}>Ranking da rede</SectionTitle>
         </div>
         <Abas tela="benchmark" titulo="Ranking da rede" abas={ABAS_BENCHMARK} ativa={aba} onChange={onAba} />
       </div>

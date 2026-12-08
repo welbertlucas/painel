@@ -4,6 +4,7 @@
 import { buildRange, weekdayOf, type ScheduleRange } from './calendar';
 import { effectiveMinutes, operatingSpan, shiftSpan, type OperatingSpan, type ShiftSpan } from './time';
 import { deptEnabled, deptHourLimits, hoursOnlyShown, isHourlyDept, isIntermediate, type CellStatus, type DeptConfig, type DeptId, type Employee, type Holiday, type ScheduleConfig, type Shift, type Weekday, type ShiftKind } from './types';
+import { plural } from '../../lib/plural';
 
 export interface DeptContext {
   config: ScheduleConfig;
@@ -316,7 +317,7 @@ export function resolveDept(
           // Não pode abrir horário abaixo do mínimo de presentes que antes estava coberto.
           const min = ctx.dept.minPresent ?? 1;
           const before = cells.map((row) => row[d].span).filter((x): x is ShiftSpan => !!x);
-          if (uncoveredMinutes(spans, op, min) > uncoveredMinutes(before, op, min)) reasons.push(`deixaria horário sem o mínimo de ${min} presente(s)`);
+          if (uncoveredMinutes(spans, op, min) > uncoveredMinutes(before, op, min)) reasons.push(`deixaria horário sem o mínimo de ${plural(min, 'presente', 'presentes')}`);
         } else if (!isIntermediate(emp.kind)) {
           const ownCovers = emp.kind === 'abertura' ? coversOpening : coversClosing;
           const stillCovered = cells.some((row, i) => i !== e && row[d].span && ownCovers(row[d].span!, op));

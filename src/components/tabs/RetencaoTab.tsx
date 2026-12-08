@@ -34,7 +34,7 @@ export function RetencaoTab({ ctx, month, unit, aba: pedida = null, onAba = () =
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <SectionTitle hint={`${unitLabel} • ${monthLabel}${partial ? " (mês em andamento: valores parciais)" : ""}`}>Retenção</SectionTitle>
+        <SectionTitle hint={`${unitLabel} • ${monthLabel}`}>Retenção</SectionTitle>
         <Abas tela="retencao" titulo="Retenção" abas={ABAS_RETENCAO} ativa={aba} onChange={onAba} />
       </div>
 

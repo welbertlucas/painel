@@ -119,7 +119,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
         <SectionTitle level="page" hint={`Acompanhamento de ${formatMonthLong(shownMonth)}${shownMonth !== month ? " (último mês com meta)" : ""}`}>Metas</SectionTitle>
         {partial && (
           <Notice>
-            <b>Mês em andamento:</b> o realizado é parcial e se atualiza sozinho a cada 5 minutos enquanto esta tela estiver aberta. O percentual mostra quanto já foi alcançado de cada meta; o resultado só fica definitivo quando o mês fechar.
+            <b>Mês em andamento:</b> o realizado é parcial até o mês fechar e se atualiza a cada 5 minutos com a tela aberta.
           </Notice>
         )}
         {warnings.length > 0 && (
@@ -149,7 +149,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
             meta={ring.meta}
             partial={partial}
             title={META_INDICATORS[rk].label}
-            subtitle={`${ringName} • ${formatMonthLong(shownMonth)}${partial ? " • parcial do mês em andamento" : ""}${ring.units ? ` • soma das ${ring.units} ${ring.units === 1 ? "unidade" : "unidades"} com meta (realizado e metas só dela${ring.units === 1 ? "" : "s"})` : ""}`}
+            subtitle={`${ringName} • ${formatMonthLong(shownMonth)}${ring.units ? ` • soma das ${ring.units} ${ring.units === 1 ? "unidade" : "unidades"} com meta (realizado e metas só dela${ring.units === 1 ? "" : "s"})` : ""}`}
           />
           {ringProj !== null && <div className="mt-2 px-1"><LinhaProjecao metaKey={rk} valor={ringProj} meta={ring.meta} /></div>}
         </>) : (
@@ -209,7 +209,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
 
       {hasHistory && (
         <section aria-labelledby="metas-hist" className="card-surface p-5">
-          <h3 id="metas-hist" className="text-sm font-semibold text-foreground">Histórico da rede — {META_INDICATORS[evoKey].label}</h3>
+          <h3 id="metas-hist" className="text-sm font-semibold text-foreground">Histórico da rede: {META_INDICATORS[evoKey].label}</h3>
           <p className="text-xs text-muted-foreground mb-4">Realizado mês a mês e os níveis de meta cadastrados da rede{comAcumulado && ". As linhas pretas (eixo da direita) mostram o acumulado do ano e a meta ouro acumulada"}.</p>
           <ResponsiveContainer width="100%" height={260}>
             <ComposedChart data={evolution} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>

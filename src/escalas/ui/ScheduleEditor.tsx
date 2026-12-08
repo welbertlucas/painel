@@ -27,6 +27,7 @@ import { PdfIndividualDialog } from './PdfIndividualDialog';
 import { UNIDADES } from '../config/unidades';
 import { StepColaboradores, StepDepartamentos, StepFuncionamento, StepJornada } from './steps/ConfigSteps';
 import { StepAusencias, StepEquipe, StepMes, type EquipeTab, type UnitTab } from './steps/MonthSteps';
+import { plural } from '../../lib/plural';
 
 /** Escalas ligadas ao cadastro da unidade: só o que é do mês. */
 const STEPS_MES = [
@@ -198,7 +199,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
     setError(null);
     if (issues.length) {
       goToIssue(issues[0]);
-      setError(`Há ${issues.length} pendência(s) antes de gerar. Veja a lista abaixo: cada item leva ao campo a corrigir.`);
+      setError(`Há ${plural(issues.length, 'pendência', 'pendências')} antes de gerar. Veja a lista abaixo: cada item leva ao campo a corrigir.`);
       return;
     }
     if (schedule.config.livre) {
@@ -403,7 +404,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
           const n = s.id === 'escala' ? 0 : issuesFor(s.id).length;
           return (
             <button type="button" key={s.id} className={`step ${s.id === step ? 'on' : ''} ${i < stepIndex ? 'done' : ''}`} onClick={() => setStep(s.id)} aria-current={s.id === step ? 'step' : undefined}>
-              <span className="num">{i + 1}</span>{s.label}{n > 0 && <span className="issue-dot" title={`${n} pendência(s)`}>{n}</span>}
+              <span className="num">{i + 1}</span>{s.label}{n > 0 && <span className="issue-dot" title={`${plural(n, 'pendência', 'pendências')}`}>{n}</span>}
             </button>
           );
         })}
@@ -450,7 +451,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
               <p className="muted">A única trava: ninguém pode passar de {schedule.config.labor.weeklyLimitHours || LIVRE_LIMITE_SEMANAL_HORAS} horas na semana (estagiários, 30 horas, pela Lei do Estágio).</p>
               {issues.length > 0 && (
                 <div className="banner warn left">
-                  <strong>{issues.length} pendência(s) antes de montar:</strong>
+                  <strong>{plural(issues.length, 'pendência', 'pendências')} antes de montar:</strong>
                   <IssueList issues={issues} onGo={goToIssue} labelFor={issueLabel} />
                 </div>
               )}
@@ -463,7 +464,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
               <p className="muted">O sistema distribui folgas e turnos com base nos cadastros e regras, valida jornadas e coberturas e mostra os conflitos antes de você confirmar.</p>
               {issues.length > 0 && (
                 <div className="banner warn left">
-                  <strong>{issues.length} pendência(s) antes de gerar:</strong>
+                  <strong>{plural(issues.length, 'pendência', 'pendências')} antes de gerar:</strong>
                   <IssueList issues={issues} onGo={goToIssue} labelFor={issueLabel} />
                 </div>
               )}
@@ -481,7 +482,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
                   {analysis.valid ? (
                     <span className="valid ok">✓ Sem conflitos obrigatórios</span>
                   ) : (
-                    <span className="valid bad">✕ Escala NÃO válida: {analysis.counts.critico} conflito(s) obrigatório(s)</span>
+                    <span className="valid bad">✕ Escala NÃO válida: {plural(analysis.counts.critico, 'conflito obrigatório', 'conflitos obrigatórios')}</span>
                   )}
                   <button type="button" className="link avisos-link" aria-expanded={showAlerts} onClick={() => setShowAlerts((v) => !v)}>
                     {showAlerts ? 'Ocultar avisos' : `Ver avisos (${analysis.counts.atencao + analysis.counts.info})`}
@@ -516,7 +517,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
               {stale && (
                 <div className="banner warn">
                   <strong>A configuração mudou depois que esta escala foi gerada</strong> (ex.: quantidade no sábado, horários, férias). O calendário abaixo ainda é o anterior.
-                  {hasManual ? <> Como há {schedule.changeLog.length} ajuste(s) manual(is), a escala não foi refeita sozinha.</> : null}
+                  {hasManual ? <> Como há {plural(schedule.changeLog.length, 'ajuste manual', 'ajustes manuais')}, a escala não foi refeita sozinha.</> : null}
                   {missingDepts.length > 0 && <> <strong>{missingDepts.map(deptName).join(' e ')} ainda não {missingDepts.length > 1 ? 'têm' : 'tem'} escala</strong> (aparece tudo como folga).</>}
                   <div className="row wrap" style={{ marginTop: '0.5rem' }}>
                     {missingDepts.length > 0 && (
@@ -613,8 +614,8 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
                 <li key={`${r.year}-${r.month}`}>
                   <button type="button" className="schedule-item" onClick={() => { setFollowing(null); onOpen(r.schedule); }}>
                     <strong>{monthLabel(r.year, r.month)}</strong>
-                    <span className={`status-chip ${r.valid ? 'confirmada' : ''}`}>{r.valid ? 'Sem conflitos' : `${r.critical} conflito(s)`}</span>
-                    <span className="muted small">{r.outcome === 'gerada' ? 'Gerada agora — clique para revisar' : 'Já existia — mantida'}</span>
+                    <span className={`status-chip ${r.valid ? 'confirmada' : ''}`}>{r.valid ? 'Sem conflitos' : plural(r.critical, 'conflito', 'conflitos')}</span>
+                    <span className="muted small">{r.outcome === 'gerada' ? 'Gerada agora · clique para revisar' : 'Já existia · mantida'}</span>
                   </button>
                 </li>
               ))}
@@ -627,7 +628,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
           <button type="button" className="btn ghost" onClick={() => setConfirmRegen(false)}>Cancelar</button>
           <button type="button" className="btn primary" disabled={generating || !regenDepts.length}
             onClick={() => generate(regenDepts.length === enabledDepts.length ? undefined : regenDepts)}>
-            {regenDepts.length === enabledDepts.length ? 'Regerar tudo' : `Regerar ${regenDepts.length} departamento(s)`}
+            {regenDepts.length === enabledDepts.length ? 'Regerar tudo' : `Regerar ${plural(regenDepts.length, 'departamento', 'departamentos')}`}
           </button>
         </>}>
           <p>Escolha os departamentos que terão uma nova escala. Os outros ficam exatamente como estão, com os ajustes manuais.</p>
@@ -652,7 +653,7 @@ export function ScheduleEditor({ repo, initial, onClose, onOpen, onOpenUnit, use
           onManager={(managerName) => managerName !== schedule.managerName && setSchedule((s) => ({ ...s, managerName }))}
           onClose={() => setConfirmPdf(false)}
           notice={<>
-            {!analysis.valid && <p className="form-error">Atenção: a escala ainda tem {analysis.counts.critico} conflito(s) obrigatório(s) sem correção.</p>}
+            {!analysis.valid && <p className="form-error">Atenção: a escala ainda tem {plural(analysis.counts.critico, 'conflito obrigatório', 'conflitos obrigatórios')} sem correção.</p>}
             {analysis.valid && schedule.status !== 'confirmada' && <p className="muted">A escala ainda não foi confirmada como versão final.</p>}
           </>}
         />

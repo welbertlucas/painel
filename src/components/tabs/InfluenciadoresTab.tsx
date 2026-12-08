@@ -382,7 +382,7 @@ function Formulario({ inicial, unidadeInicial, amplo, proprias, onSalvo, onCance
       </fieldset>
       <label className="block space-y-1.5 text-sm font-medium text-foreground">O que conta como entrega de feed e reels
         <Select value={contagem} onChange={(e) => setContagem(e.target.value as "marcando" | "qualquer")}>
-          <option value="marcando">Só post que cita a unidade (ou a marca) na legenda — recomendado</option>
+          <option value="marcando">Só post que cita a unidade (ou a marca) na legenda (recomendado)</option>
           <option value="qualquer">Qualquer post do perfil</option>
         </Select>
         <span className="block text-xs font-normal text-muted-foreground">Os stories ainda não são conferidos pelo Atlas.</span>

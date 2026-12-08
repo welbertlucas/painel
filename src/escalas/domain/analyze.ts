@@ -84,7 +84,7 @@ export function analyzeSchedule(
       severity: 'info',
       code: 'ALTERACAO_GESTOR',
       title: 'Alteração feita pelo gestor',
-      message: `${formatDateBr(c.at.slice(0, 10))} ${c.at.slice(11, 16)} — ${c.description}`,
+      message: `${formatDateBr(c.at.slice(0, 10))} ${c.at.slice(11, 16)}: ${c.description}`,
       suggestion: '',
     });
   alerts.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || (a.date ?? '').localeCompare(b.date ?? ''));

@@ -32,7 +32,7 @@ export interface PdfBuildOptions {
 
 const DEPT_HINT: Record<PdfDepartments, string> = {
   ambos: 'Todos os departamentos juntos, com a assinatura de todos.',
-  separados: 'Cada departamento em páginas próprias, com a assinatura só da sua equipe — para imprimir e entregar separado.',
+  separados: 'Cada departamento em páginas próprias, com a assinatura só da sua equipe, para imprimir e entregar separado.',
   recepcao: 'Só a Recepção, com a assinatura da equipe da Recepção.',
   apoio: 'Só Serviços Gerais, com a assinatura da sua equipe.',
   professores: 'Só os Professores, com a assinatura dos professores.',

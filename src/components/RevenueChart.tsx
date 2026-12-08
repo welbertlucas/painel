@@ -5,7 +5,7 @@ import { TooltipCard } from "@/components/ChartTooltip";
 import { partialDot } from "@/components/PartialDot";
 import { splitPartial } from "@/components/chartData";
 import { AXIS_TICK, GRID } from "@/components/chartTheme";
-import { formatAbbreviatedNumber } from "@/lib/utils";
+import { brlCurto } from "@/components/kpi/tabSpecs";
 import { ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from "recharts";
 
 interface RevenueChartProps {
@@ -90,8 +90,8 @@ export function RevenueChart({ selectedUnit }: RevenueChartProps) {
           <>
             <p className="mb-2 text-xs text-muted-foreground">Último mês fechado: <span className="first-letter:uppercase">{formatMonthLong(last.month)}</span></p>
             <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:flex sm:gap-x-12">
-              <HeadlineStat swatch={<Swatch color={BRAND} />} label="Faturamento" value={formatAbbreviatedNumber(last.fat)} />
-              <HeadlineStat swatch={<Swatch color={SLATE} thin />} label="Pagamentos dos clientes" value={formatAbbreviatedNumber(last.rec)} />
+              <HeadlineStat swatch={<Swatch color={BRAND} />} label="Faturamento" value={brlCurto(last.fat)} />
+              <HeadlineStat swatch={<Swatch color={SLATE} thin />} label="Pagamentos dos clientes" value={brlCurto(last.rec)} />
             </div>
           </>
         ) : undefined

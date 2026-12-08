@@ -7,6 +7,7 @@ import {
 } from './resolve';
 import { breakMinutes, formatClock, formatDuration, requiredBreakMinutes, sameShift, type ShiftSpan } from './time';
 import { deptHourLimits, deptName, isIntermediate, outside5x2, hoursOnlyShown, isHourlyDept, memberLabel, SHIFT_KIND_LABEL, type Alert, type Severity } from './types';
+import { plural } from '../../lib/plural';
 
 export const dayLabel = (ctx: DeptContext, d: number) => `${WEEKDAY_SHORT[ctx.weekdays[d]]} ${formatDayMonth(ctx.dates[d])}`;
 export const empName = (ctx: DeptContext, e: number) => ctx.employees[e].name.trim() || `Colaborador ${e + 1}`;
@@ -68,7 +69,7 @@ export function dayAlerts(res: ResolvedDept, d: number, out: Alert[]): void {
       if (!ev || ev.outcome === 'aplicada') return '';
       if (ev.outcome === 'sem_candidato') return ' Nenhum colaborador marcado para cobrir este turno está trabalhando neste dia.';
       return ' Substituição não aplicada automaticamente: ' + ev.blocked
-        .map((b) => `${ctx.employees.find((x) => x.id === b.empId)?.name || 'intermediário'} — ${b.reasons.join('; ')}`)
+        .map((b) => `${ctx.employees.find((x) => x.id === b.empId)?.name || 'intermediário'}: ${b.reasons.join('; ')}`)
         .join(' | ') + '.';
     };
     const offNames = ctx.employees.filter((_, e) => cells[e][d].status === 'F').map((x) => x.name || 'colaborador');
@@ -79,7 +80,7 @@ export function dayAlerts(res: ResolvedDept, d: number, out: Alert[]): void {
       if (gaps.length)
         out.push(alert('critico', 'PROFESSOR_DESCOBERTO', ctx, {
           d, title: `Horário sem o mínimo de ${deptName(ctx.deptId).toLowerCase()}`,
-          message: `${label}: menos de ${ctx.dept.minPresent ?? 1} ${memberLabel(ctx.deptId).toLowerCase()}(es) presente(s) ${gaps.map(([a, b]) => `das ${formatClock(a)} às ${formatClock(b)}`).join(', ')}.`,
+          message: `${label}: menos de ${ctx.dept.minPresent ?? 1} ${(ctx.dept.minPresent ?? 1) === 1 ? `${memberLabel(ctx.deptId).toLowerCase()} presente` : `${memberLabel(ctx.deptId).toLowerCase()}${/or$/i.test(memberLabel(ctx.deptId)) ? 'es' : 's'} presentes`} ${gaps.map(([a, b]) => `das ${formatClock(a)} às ${formatClock(b)}`).join(', ')}.`,
           suggestion: `Troque folgas para que haja professores nesses horários ou ajuste os horários habituais.${altText}`,
         }));
     }
@@ -112,7 +113,7 @@ export function dayAlerts(res: ResolvedDept, d: number, out: Alert[]): void {
       const code = hol ? (fewer ? 'FERIADO_SEM_COBERTURA' : 'FERIADO_EXCEDIDO') : fewer ? 'FIM_SEMANA_SEM_COBERTURA' : 'FIM_SEMANA_EXCEDIDO';
       out.push(alert('critico', code, ctx, {
         d, title: fewer ? `${what} sem o colaborador necessário` : `${what} acima do limite`,
-        message: `${label}: ${working.length} colaborador(es) escalado(s); exigido exatamente ${req}${ctx.staffException[d] ? ' (exceção autorizada)' : ''}.`,
+        message: `${label}: ${plural(working.length, 'colaborador escalado', 'colaboradores escalados')}; exigido exatamente ${req}${ctx.staffException[d] ? ' (exceção autorizada)' : ''}.`,
         suggestion: fewer
           ? 'Escale um colaborador disponível neste dia e compense com uma folga em dia útil.'
           : 'Mantenha apenas o número configurado de colaboradores ou registre uma exceção autorizada.',
@@ -315,7 +316,7 @@ export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): vo
     if (t.workDays > maxDays)
       out.push(alert('critico', 'MODELO_5X2', ctx, {
         e, d: d0, title: 'Escala 5x2 não respeitada',
-        message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${t.offDays} folga(s) (${t.vacationDays ? `semana com ${t.vacationDays} dia(s) de férias: até ${maxDays} dias de trabalho` : `modelo ${maxDays}x${7 - maxDays}`}).`,
+        message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${plural(t.offDays, 'folga', 'folgas')} (${t.vacationDays ? `semana com ${plural(t.vacationDays, 'dia', 'dias')} de férias: até ${maxDays} dias de trabalho` : `modelo ${maxDays}x${7 - maxDays}`}).`,
         suggestion: 'Marque folga em um dos dias da semana.',
       }));
     if (t.weekdayHolidays > 0 && t.workDays > targetWorkDays(res, t) && t.workDays <= maxDays)
@@ -480,7 +481,7 @@ export function monthAlerts(res: ResolvedDept, stats: EmployeeStats[], out: Aler
     const hi = cmp.find((x) => weekendDays[x.e] === maxW)!.e;
     out.push(alert('atencao', 'FINS_SEMANA_DESIGUAIS', ctx, {
       title: 'Fins de semana distribuídos de forma desigual',
-      message: `${deptName(ctx.deptId)}: ${empName(ctx, hi)} trabalha ${maxW} dia(s) de fim de semana no mês e ${empName(ctx, lo)} trabalha ${minW}.`,
+      message: `${deptName(ctx.deptId)}: ${empName(ctx, hi)} trabalha ${plural(maxW, 'dia', 'dias')} de fim de semana no mês e ${empName(ctx, lo)} trabalha ${minW}.`,
       suggestion: `Revise a distribuição. Se ${empName(ctx, lo)} não pode trabalhar no fim de semana por causa do turno (ex.: fechamento), avalie a regra de cobertura do fechamento ou o horário de sábado.`,
     }));
   }
@@ -508,7 +509,7 @@ export function monthAlerts(res: ResolvedDept, stats: EmployeeStats[], out: Aler
     const emp = ctx.employees[e];
     out.push(alert('info', 'RESUMO_COLABORADOR', ctx, {
       e, title: 'Resumo do colaborador',
-      message: `${empName(ctx, e)} (${SHIFT_KIND_LABEL[emp.kind]}): ${formatDuration(s.monthMinutes)} no mês, ${s.workedDays} dias trabalhados, ${s.offDays} folgas${s.holidayDays ? `, ${s.holidayDays} folga(s) de feriado` : ''}${s.vacationDays ? `, ${s.vacationDays} dia(s) de férias` : ''}; ${s.saturdays} sábado(s) e ${s.sundays} domingo(s) trabalhados${s.holidaysWorked ? `; ${s.holidaysWorked} feriado(s) trabalhado(s)` : ''}${s.substitutions ? `; ${s.substitutions} substituição(ões) de turno` : ''}.`,
+      message: `${empName(ctx, e)} (${SHIFT_KIND_LABEL[emp.kind]}): ${formatDuration(s.monthMinutes)} no mês, ${s.workedDays} dias trabalhados, ${s.offDays} folgas${s.holidayDays ? `, ${plural(s.holidayDays, 'folga', 'folgas')} de feriado` : ''}${s.vacationDays ? `, ${plural(s.vacationDays, 'dia', 'dias')} de férias` : ''}; ${plural(s.saturdays, 'sábado', 'sábados')} e ${plural(s.sundays, 'domingo', 'domingos')} trabalhados${s.holidaysWorked ? `; ${plural(s.holidaysWorked, 'feriado trabalhado', 'feriados trabalhados')}` : ''}${s.substitutions ? `; ${plural(s.substitutions, 'substituição', 'substituições')} de turno` : ''}.`,
       suggestion: '',
     }));
   });

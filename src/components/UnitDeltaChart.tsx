@@ -25,7 +25,7 @@ export function UnitDeltaChart({ deltas, curMonth, prevMonth }: { deltas: UnitDe
         </Select>
       </div>
       <p className="text-xs font-semibold text-muted-foreground mb-4">
-        {formatMonthLong(curMonth)} vs. {formatMonthLong(prevMonth)} — verde = melhora, vermelho = piora
+        {formatMonthLong(curMonth)} vs. {formatMonthLong(prevMonth)} • verde = melhora, vermelho = piora
       </p>
       <ResponsiveContainer width="100%" height={Math.max(260, data.length * 26)}>
         <BarChart data={data} layout="vertical" margin={{ top: 4, right: 24, left: 0, bottom: 0 }}>

@@ -1,6 +1,7 @@
 // Avisos imediatos na configuração: combinações de turnos que ultrapassam o limite semanal.
 import { effectiveMinutes, formatDuration, shiftErrors } from './time';
 import { DEPT_IDS, deptEnabled, deptName, isHourlyDept, type DeptId, type ScheduleConfig, type Shift, type Weekday } from './types';
+import { plural } from '../../lib/plural';
 
 export interface ShiftRisk {
   dept: DeptId;
@@ -53,7 +54,7 @@ export function weekendShiftRisks(config: ScheduleConfig): ShiftRisk[] {
   }
   for (const r of risks) {
     const n = days - (r.trigger === 'sabado+domingo' ? 2 : 1);
-    r.message = `${deptName(r.dept)}: trabalhando ${LABEL[r.trigger]} e ${n} dia(s) útil(eis), a semana somaria ${formatDuration(r.minutes)} — acima do limite de ${formatDuration(limit)} (excesso de ${formatDuration(r.minutes - limit)}). Afeta: ${r.employeeNames.join(', ')}.`;
+    r.message = `${deptName(r.dept)}: trabalhando ${LABEL[r.trigger]} e ${plural(n, 'dia útil', 'dias úteis')}, a semana somaria ${formatDuration(r.minutes)}, acima do limite de ${formatDuration(limit)} (excesso de ${formatDuration(r.minutes - limit)}). Afeta: ${r.employeeNames.join(', ')}.`;
   }
   return risks;
 }

@@ -8,7 +8,7 @@ const dias = (v: number) => `${v.toLocaleString("pt-BR", { maximumFractionDigits
 
 /** Quanto tempo leva do cadastro da oportunidade até ela virar cliente (das que converteram no próprio mês do cadastro). */
 export function TempoParaConverter({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const t = total.tempoConversao;
   if (!t || t.n === 0) return <ChartCard title="Tempo até converter" subtitle={subtitle}><ChartEmpty>Sem conversões com o tempo calculado neste mês.</ChartEmpty></ChartCard>;
   const media = t.soma / t.n;
