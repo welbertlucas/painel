@@ -25,7 +25,7 @@ export function CatracaTab({ ctx, month, unit, aba: pedida = null, onAba = () =>
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <SectionTitle hint={`${unitLabel} • ${monthLabel}${partial ? " (mês em andamento: valores parciais)" : ""}`}>Acessos na catraca</SectionTitle>
+        <SectionTitle hint={`${unitLabel} • ${monthLabel}`}>Acessos na catraca</SectionTitle>
         <Abas tela="catraca" titulo="Acessos na catraca" abas={ABAS_CATRACA} ativa={aba} onChange={onAba} />
       </div>
 

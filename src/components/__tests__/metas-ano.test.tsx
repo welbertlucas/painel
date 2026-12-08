@@ -50,6 +50,6 @@ describe("acumulado do ano nas Metas", () => {
   it("a faixa mostra o acumulado, a variação e a rosca da meta do ano", () => {
     const a = acumuladoDoAno(data, metas, "faturamento", "2026-03", parcial)!;
     const h = limpo(renderToString(<AnoAcumulado a={a} metaKey="faturamento" />));
-    for (const t of ["Faturamento no ano — 2026", "janeiro a março de 2026", "-6,7%", "Meta do ano — Faturamento", "soma as metas cadastradas de 4 meses"]) expect(h).toContain(t);
+    for (const t of ["Faturamento no ano de 2026", "janeiro a março de 2026", "-6,7%", "Meta do ano: Faturamento", "soma as metas cadastradas de 4 meses"]) expect(h).toContain(t);
   });
 });

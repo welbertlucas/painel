@@ -21,9 +21,9 @@ describe("UnitsRanking", () => {
     expect(html).toContain("Maior é melhor");
   });
 
-  it("indica mês em andamento e escolhe o indicador por um único botão (lista fechada)", () => {
+  it("não repete o aviso de mês em andamento e escolhe o indicador por um único botão (lista fechada)", () => {
     const html = renderToString(<UnitsRanking units={units} monthLabel="outubro de 2026" partial />);
-    expect(html).toContain("valores parciais");
+    expect(html).not.toContain("valores parciais"); // o aviso fica no topo da tela
     expect(html).toContain('aria-haspopup="listbox"');
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain("Indicador");

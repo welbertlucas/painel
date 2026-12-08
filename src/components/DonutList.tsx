@@ -57,7 +57,7 @@ export function DonutList({ title, subtitle, items, center, empty, className }: 
               })}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="font-display text-2xl font-semibold leading-none text-foreground tabular-nums">{center.value}</span>
+              <span className={`font-display ${center.value.length > 8 ? "text-lg" : "text-2xl"} font-semibold leading-none text-foreground tabular-nums`}>{center.value}</span>
               <span className="mt-1 text-xs text-muted-foreground">{center.caption}</span>
             </div>
           </div>

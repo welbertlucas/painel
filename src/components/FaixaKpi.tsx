@@ -45,7 +45,7 @@ export function FaixaKpi({ itens, rotulo }: { itens: ItemKpi[]; rotulo: string }
                 ? <button type="button" onClick={i.aoClicar} aria-label={i.dicaClique ? `${i.rotulo}: ${i.valor}. ${i.dicaClique}` : undefined} title={i.dicaClique}
                     className="group block h-full w-full px-5 py-4 text-left transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
                     {conteudo}
-                    {i.dicaClique && <span className="mt-1.5 block text-[11px] font-medium text-primary opacity-70 group-hover:opacity-100">{i.dicaClique} ↓</span>}
+                    {i.dicaClique && <span className="mt-1.5 block text-[11px] font-medium text-primary opacity-70 group-hover:opacity-100">{i.dicaClique}</span>}
                   </button>
                 : <div className="px-5 py-4">{conteudo}</div>}
             </li>

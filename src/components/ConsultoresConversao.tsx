@@ -3,7 +3,7 @@ import type { UnitData } from "@/data/dashboardData";
 
 /** Consultores que mais converteram oportunidades em clientes no mês (o EVO informa quem converteu, não quem cadastrou). */
 export function ConsultoresConversao({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const lista = total.consultores ?? [];
   if (lista.length === 0) return <ChartCard title="Consultores que mais convertem" subtitle={subtitle}><ChartEmpty>Sem conversões por consultor neste mês.</ChartEmpty></ChartCard>;
   const unidades = new Set(lista.map((l) => l[2]).filter(Boolean));

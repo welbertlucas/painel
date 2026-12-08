@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { HardHat, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { SectionTitle } from "@/components/SectionTitle";
 import { Button } from "@/components/ui/button";
 import { API_BASE, authFetch } from "@/lib/auth";
@@ -216,7 +216,7 @@ export function ObrasTab() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTitle level="page"><span className="inline-flex items-center gap-2"><HardHat className="h-6 w-6" aria-hidden />Unidades em obra</span></SectionTitle>
+        <SectionTitle level="page">Unidades em obra</SectionTitle>
         {podeEditar && estado.fase === "pronto" && estado.obras.length > 0 && <Button onClick={() => setAberta({ obra: obraNova(), existe: false })}><Plus className="mr-1 h-4 w-4" aria-hidden />Nova obra</Button>}
       </div>
       <ObrasConteudo estado={estado} abrir={(o) => setAberta({ obra: o, existe: true })} nova={() => setAberta({ obra: obraNova(), existe: false })} />

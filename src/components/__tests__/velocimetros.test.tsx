@@ -85,10 +85,10 @@ describe("faixas dos velocímetros = regras de cor existentes", () => {
 describe("Visão Executiva em meias-luas", () => {
   const props = { metas: [] };
 
-  it("cartão: número dentro do arco, chips de comparação e aviso de parcial", () => {
+  it("cartão: número dentro do arco, chips de comparação e parcial só no texto de leitor de tela", () => {
     const html = renderToString(<KpiGaugeCard title="Churn" value="3,0%" fill={0.25} marker={0.4} tone="good" partial
       details={[{ text: "-1,5 p.p. vs. set. de 2026", tone: "good", direction: "down" }]} />);
-    for (const s of ["Churn", "3,0%", "Em andamento", "-1,5 p.p. vs. set. de 2026"]) expect(html).toContain(s);
+    for (const s of ["Churn", "3,0%", "mês em andamento", "-1,5 p.p. vs. set. de 2026"]) expect(html).toContain(s);
     expect(html).not.toContain("<line x1=\"100\""); // sem ponteiro central
   });
 
@@ -115,7 +115,7 @@ describe("Visão Executiva em meias-luas", () => {
     const m = month(cur, [unit("A", { faturamento: 250000, churn: 3 })]);
     dashboardData.push(ant, m);
     const html = renderToString(<ExecutivaTab month={m} prev={ant} {...props} />).replace(/<!-- -->/g, "");
-    expect(html).toContain("Em andamento");
+    expect(html).not.toContain(">Em andamento<"); // o aviso visível é um só, no topo da tela
     expect(html).toContain("0,0 p.p. vs. jan. de 2000"); // taxa parcial comparada com o mês anterior (o total do helper não varia)
     expect(html).toMatch(/25% de R\$\s?1,00 mi de jan\. de 2000/); // faturamento parcial
   });
@@ -226,7 +226,7 @@ describe("indicadores em meia-lua nas demais abas", () => {
 
   it("mês em andamento: fluxo mostra % do mês anterior; taxa/nível compara direto; ambos marcados", () => {
     const f = html(faturamentoSpec, ctx(true));
-    expect(f).toContain("Em andamento");
+    expect(f).toContain("mês em andamento");
     expect(f).toMatch(/\d+% de .+ de ago\. de 2026/); // quanto do mês anterior já foi alcançado
     const t = html(find(retencaoSpecs(false), "Churn"), ctx(true));
     expect(t).toContain("p.p. vs. ago. de 2026");
@@ -254,7 +254,7 @@ describe("indicadores em meia-lua nas demais abas", () => {
 
   it("card de metas da rede: progresso no arco, metas atingidas e estado vazio", () => {
     const h = renderToString(<MetasKpiCard goals={[{ tier: "abaixo", pct: 33.7, done: false, single: true }]} partial onOpen={() => {}} />).replace(/<!-- -->/g, "");
-    for (const s of ["Metas da rede", "33%", "0 de 1 meta atingida", "Em andamento", "Ver metas"]) expect(h).toContain(s);
+    for (const s of ["Metas da rede", "33%", "0 de 1 meta atingida", "mês em andamento", "Ver metas"]) expect(h).toContain(s);
     const ok = renderToString(<MetasKpiCard goals={[{ tier: "ouro", pct: 100, done: true, single: true }]} partial={false} onOpen={() => {}} />);
     expect(ok).toContain("100%");
     expect(renderToString(<MetasKpiCard goals={[]} partial onOpen={() => {}} />)).toContain("Sem metas da rede");

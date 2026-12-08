@@ -33,7 +33,7 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
   const titulo = "Notas fiscais";
   // A cobertura de um mês só fecha no fim do mês seguinte (notas atrasadas ainda entram até lá).
   const aberta = partial || isPartialMonth(mesSeguinte(month));
-  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{aberta && ` (${partial ? "mês em andamento" : "o mês seguinte ainda não acabou"}: notas ainda podem sair)`}</>;
+  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{aberta && ` (${partial ? "" : "o mês seguinte ainda não acabou: "}notas ainda podem sair)`}</>;
   const n = total.notas;
   if (!n) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>As notas fiscais ainda não foram carregadas para este mês.</ChartEmpty></ChartCard>;
 

@@ -55,7 +55,7 @@ describe("Visão Executiva", () => {
     const html = renderToString(
       <ExecutivaTab month={cur} prev={months[2]} metas={[]} />,
     ).replace(/<!-- -->/g, "");
-    for (const s of ["Overview", "Faturamento", "Pagamentos dos clientes", "Churn", "Inadimplência", "Metas da rede"]) expect(html).toContain(s);
+    for (const s of ["Visão geral", "Faturamento", "Pagamentos dos clientes", "Churn", "Inadimplência", "Metas da rede"]) expect(html).toContain(s);
     for (const s of ["Faturamento da rede", "Maiores faturamentos", "Plano de ação", "Ver o plano completo", "Comparação entre unidades"]) expect(html).not.toContain(s);
     expect(html).toContain("vs. set. de 2025"); // comparativo anual quando o mês do ano anterior existe
     expect(html).toContain("vs. ago. de 2026"); // mês fechado: compara com o mês anterior, citando o mês
@@ -64,7 +64,7 @@ describe("Visão Executiva", () => {
 });
 
 describe("mês em andamento", () => {
-  it("KPIs sinalizam 'Em andamento'; taxas comparam com o mês anterior de forma provisória e valores absolutos mostram o % do mês anterior", () => {
+  it("um aviso só de mês em andamento; taxas comparam com o mês anterior de forma provisória e valores absolutos mostram o % do mês anterior", () => {
     const cur = monthKey(new Date());
     const prevDate = new Date(); prevDate.setMonth(prevDate.getMonth() - 1);
     const months = [month(monthKey(prevDate), [unit("A")]), month(cur, [unit("A")])];
@@ -73,7 +73,7 @@ describe("mês em andamento", () => {
       <ExecutivaTab month={months[1]} prev={months[0]} metas={[]} />,
     ).replace(/<!-- -->/g, "");
     expect(html).toContain("em andamento");
-    expect(html).toContain("Em andamento");
+    expect(html.match(/está em andamento/g)).toHaveLength(1);
     expect(html).toMatch(/100% de R\$[^<]* de /); // faturamento parcial = quanto do mês anterior já foi alcançado
     expect(html).not.toContain("vs. set. de 2025"); // sem comparativo anual em mês parcial
   });

@@ -25,7 +25,7 @@ const porque = (a: { nivel: boolean; alta: boolean; quantidade: number; media: n
  * "Liberações sem pagamento registrado" (server/alertasLiberacoes.js).
  */
 export function LiberacoesCard({ total, month, monthLabel, partial, unit }: { total: UnitData; month: string; monthLabel: string; partial: boolean; unit: string | null }) {
-  const subtitle = <>{unit ?? "Rede"} • {monthLabel}{partial && " (mês em andamento: até hoje)"}</>;
+  const subtitle = <>{unit ?? "Rede"} • {monthLabel}</>;
   const titulo = "Liberações manuais na catraca";
   if (total.liberacoes === undefined) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>As liberações manuais ainda não foram carregadas para este mês.</ChartEmpty></ChartCard>;
   if (total.liberacoes === 0) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Nenhuma liberação manual na catraca neste mês.</ChartEmpty></ChartCard>;

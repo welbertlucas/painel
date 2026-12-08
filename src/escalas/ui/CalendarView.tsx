@@ -17,6 +17,7 @@ export function Legend() {
 }
 import { deptName, isHourlyDept, offByRegime, memberLabel, SHIFT_KIND_LABEL, type DeptId, type ScheduleConfig } from '../domain/types';
 import { cellCode, WEEK_CODES } from './cellCode';
+import { plural } from '../../lib/plural';
 
 /** Palavra exibida no quadro do dia. */
 export function dayLabel(c: { status: string; origin: string | null }): string {
@@ -55,7 +56,7 @@ export function CalendarView({ analysis, config, deptId, showEdgeDays, week = nu
     <section className="card calendar-card" aria-label={`Escala – ${deptName(deptId)}`}>
       <div className="card-head">
         <h2>{deptName(deptId)}</h2>
-        <span className="muted small">{ctx.employees.length} {isHourlyDept(deptId) ? `${deptName(deptId).toLowerCase()} · mín. ${ctx.dept.minPresent ?? 1} presente(s)` : 'colaboradores ativos'} · sáb. {ctx.dept.saturdayRequired} / dom. {ctx.dept.sundayRequired}</span>
+        <span className="muted small">{ctx.employees.length} {isHourlyDept(deptId) ? `${deptName(deptId).toLowerCase()} · mín. ${plural(ctx.dept.minPresent ?? 1, 'presente', 'presentes')}` : 'colaboradores ativos'} · sáb. {ctx.dept.saturdayRequired} / dom. {ctx.dept.sundayRequired}</span>
       </div>
       <div className="table-wrap">
         <table className={`cal ${weekly ? 'week-view' : ''}`}>
@@ -79,7 +80,7 @@ export function CalendarView({ analysis, config, deptId, showEdgeDays, week = nu
               {weekCols.map((wi) => {
                 const w = range.weeks[wi];
                 return (
-                  <th key={w.index} className="wk" title={`Horas da semana ${formatDayMonth(w.start)} a ${formatDayMonth(w.end)}${w.partial ? ' — atravessa o mês' : ''}`}>
+                  <th key={w.index} className="wk" title={`Horas da semana ${formatDayMonth(w.start)} a ${formatDayMonth(w.end)}${w.partial ? ' · atravessa o mês' : ''}`}>
                     <span className="wd">{weekly ? 'Horas' : 'Semana'}</span><span className="num">{weekly ? 'semana' : `${formatDayMonth(w.start)}${w.partial ? '*' : ''}`}</span>
                   </th>
                 );
@@ -148,7 +149,7 @@ export function CalendarView({ analysis, config, deptId, showEdgeDays, week = nu
                 const bad = req !== null && count !== req;
                 return (
                   <td key={d} className={`${bad ? 'bad' : ''} ${ex ? 'exception' : ''} ${ctx.weekdays[d] === 1 ? 'week-start' : ''} ${!range.inMonth(range.dates[d]) ? 'edge' : ''}`}>
-                    <button type="button" onClick={() => onDay(range.dates[d])} title={`${count} trabalhando${req !== null ? ` (exigido ${req})` : ''}${ex ? ' · exceção autorizada' : ''} — clique para registrar exceção`}>
+                    <button type="button" onClick={() => onDay(range.dates[d])} title={`${count} trabalhando${req !== null ? ` (exigido ${req})` : ''}${ex ? ' · exceção autorizada' : ''} · clique para registrar exceção`}>
                       {count}{ex ? '*' : ''}
                     </button>
                   </td>

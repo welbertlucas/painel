@@ -29,7 +29,7 @@ export function AlunosTab({ ctx, month, unit, aba: pedida = null, onAba = () => 
   return (
     <div className="space-y-10">
       <div className="space-y-3">
-        <SectionTitle hint={`${unitLabel} • ${monthLabel}${partial ? " (mês em andamento: valores parciais)" : ""}`}>Alunos</SectionTitle>
+        <SectionTitle hint={`${unitLabel} • ${monthLabel}`}>Alunos</SectionTitle>
         <Abas tela="alunos" titulo="Alunos" abas={ABAS_ALUNOS} ativa={aba} onChange={onAba} />
       </div>
 

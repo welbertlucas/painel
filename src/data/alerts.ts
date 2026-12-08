@@ -249,13 +249,13 @@ function applyYearOverYear(data: MonthData[], idx: number, cur: MonthData, alert
       if (mom) {
         if (yoySev) {
           mom.severity = higher[mom.severity];
-          mom.yoy = { reading: "confirmed", fact: `${c.text(c.delta)} — também pior que no ano anterior.` };
+          mom.yoy = { reading: "confirmed", fact: `${c.text(c.delta)}; também pior que no ano anterior.` };
         } else if (c.better && c.highLevel) {
           // Nível alto que já existia no ano anterior: problema persistente, não sazonal — não rebaixa.
-          mom.yoy = { reading: "context", fact: `${c.text(c.delta)} — patamar alto também no ano anterior (problema persistente, não novidade).` };
+          mom.yoy = { reading: "context", fact: `${c.text(c.delta)}; patamar alto também no ano anterior (problema persistente, não novidade).` };
         } else if (c.better) {
           mom.severity = lower[mom.severity];
-          mom.yoy = { reading: "seasonal", fact: `${c.text(c.delta)} — igual ou melhor que no ano anterior.` };
+          mom.yoy = { reading: "seasonal", fact: `${c.text(c.delta)}; igual ou melhor que no ano anterior.` };
         } else {
           mom.yoy = { reading: "context", fact: `${c.text(c.delta)}.` };
         }
@@ -295,7 +295,7 @@ function applyYearOverYear(data: MonthData[], idx: number, cur: MonthData, alert
         const mom = spec.key === "vendasOnline" ? alerts.find((a) => a.unit === u.name && a.kind === "vendasOnline") : undefined;
         if (mom) {
           mom.severity = higher[mom.severity];
-          mom.yoy = { reading: "confirmed", fact: `Vendas online ${chg(d)} vs. ${label} (de ${fmtV(b[spec.key])} para ${fmtV(u[spec.key])}), pior que a rede (${chg(net)}) — também pior que no ano anterior.` };
+          mom.yoy = { reading: "confirmed", fact: `Vendas online ${chg(d)} vs. ${label} (de ${fmtV(b[spec.key])} para ${fmtV(u[spec.key])}), pior que a rede (${chg(net)}); também pior que no ano anterior.` };
           continue;
         }
         push({ unit: u.name, kind: spec.kind, severity: "attention", weight: u.faturamento / totalFat,

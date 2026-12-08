@@ -6,6 +6,7 @@ import { formatDuration, formatShift, sameShift, shiftErrors } from '../domain/t
 import { DEPT_IDS, deptName, SHIFT_KIND_LABEL, type Alert, type DeptId, type ExceptionKind, type Schedule, type Shift } from '../domain/types';
 import { cellAlerts } from './cellCode';
 import { Field, Modal, NumberInput, Segmented, SeverityBadge, ShiftEditor } from './components/form';
+import { plural } from '../../lib/plural';
 
 function locate(analysis: Analysis, empId: string) {
   for (const id of DEPT_IDS) {
@@ -44,7 +45,7 @@ export function CellDialog({ schedule, analysis, empId, date, onApply, onClose }
 
   return (
     <Modal
-      title={`${emp.name || 'Colaborador'} — ${WEEKDAY_LONG[weekdayOf(date)]}, ${formatDayMonth(date)}`}
+      title={`${emp.name || 'Colaborador'} · ${WEEKDAY_LONG[weekdayOf(date)]}, ${formatDayMonth(date)}`}
       onClose={onClose}
       footer={readOnly ? <button type="button" className="btn ghost" onClick={onClose}>Fechar</button> : <>
         <button type="button" className="btn ghost" onClick={onClose}>Cancelar</button>
@@ -54,7 +55,7 @@ export function CellDialog({ schedule, analysis, empId, date, onApply, onClose }
       <p className="muted">{deptName(da.deptId)} · {SHIFT_KIND_LABEL[emp.kind]} · habitual {formatShift(emp.shift)}</p>
       <div className="info-box">
         {resolved.status === 'T' ? (
-          <>Situação atual: <strong>Trabalha</strong> {resolved.shift!.start}–{resolved.shift!.end} — {formatDuration(resolved.minutes)} efetivas ({ORIGIN_LABEL[resolved.origin!]})</>
+          <>Situação atual: <strong>Trabalha</strong> {resolved.shift!.start}–{resolved.shift!.end} · {formatDuration(resolved.minutes)} efetivas ({ORIGIN_LABEL[resolved.origin!]})</>
         ) : resolved.status === 'FR' ? <>Situação atual: <strong>Férias</strong> (cadastradas em Ausências)</> : resolved.status === 'FE' ? <>Situação atual: <strong>Folga de feriado</strong>{da.resolved.ctx.holidays[d]?.closed ? ' (academia fechada)' : ''}</> : <>Situação atual: <strong>Folga</strong></>}
       </div>
       {resolved.locked && <p className="note">Este dia pertence à semana que começou no mês anterior e foi importado daquela escala. Para alterá-lo, edite a escala do mês anterior.</p>}
@@ -93,7 +94,7 @@ export function ChangeReviewDialog({ newAlerts, onKeep, onUndo }: { newAlerts: A
         <button type="button" className={`btn ${critical ? 'danger' : 'primary'}`} onClick={onKeep}>Manter alteração</button>
       </>}
     >
-      {critical > 0 && <p className="form-error">{critical} conflito(s) obrigatório(s): a escala não poderá ser confirmada enquanto não forem corrigidos.</p>}
+      {critical > 0 && <p className="form-error">{plural(critical, 'conflito obrigatório', 'conflitos obrigatórios')}: a escala não poderá ser confirmada enquanto não forem corrigidos.</p>}
       <ul className="alert-list compact">
         {newAlerts.map((a) => (
           <li key={a.id} className={`alert-item sev-${a.severity}`}>
@@ -185,7 +186,7 @@ export function ExceptionDialog({ schedule, deptId, date, onAdd, onRemove, onClo
   const existing = schedule.config.exceptions.filter((x) => x.dept === deptId && x.date === date);
   return (
     <Modal
-      title={`Exceção autorizada — ${deptName(deptId)}, ${WEEKDAY_SHORT[w]} ${formatDayMonth(date)}`}
+      title={`Exceção autorizada: ${deptName(deptId)}, ${WEEKDAY_SHORT[w]} ${formatDayMonth(date)}`}
       onClose={onClose}
       footer={<>
         <button type="button" className="btn ghost" onClick={onClose}>Fechar</button>
@@ -196,7 +197,7 @@ export function ExceptionDialog({ schedule, deptId, date, onAdd, onRemove, onClo
       {existing.length > 0 && (
         <ul className="chip-list">
           {existing.map((x) => (
-            <li key={x.id} className="chip">{x.kind === 'weekendStaff' ? 'Equipe no fim de semana' : 'Máx. simultâneos'} = {x.value} — {x.reason}
+            <li key={x.id} className="chip">{x.kind === 'weekendStaff' ? 'Equipe no fim de semana' : 'Máx. simultâneos'} = {x.value} · {x.reason}
               <button type="button" aria-label="Remover exceção" onClick={() => onRemove(x.id)}>×</button></li>
           ))}
         </ul>

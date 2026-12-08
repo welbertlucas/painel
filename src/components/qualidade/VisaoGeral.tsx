@@ -37,7 +37,7 @@ export function VisaoGeral({ dados, hoje, onUnidade, onPedidos, onPlanos }: { da
       )}
       <div className="card-surface overflow-hidden">
         <div className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5">
-          <KpiGaugeCard title="Nota média da rede" value={pctTexto(r.notaMedia)} fill={(r.notaMedia ?? 0) / 100} marker={null} tone={tomDaNota(r.notaMedia)} details={[neutro(`Itens conformes, últimos ${DIAS_DA_MEDIA} dias`)]} />
+          <KpiGaugeCard title="Nota média da rede" value={pctTexto(r.notaMedia)} fill={(r.notaMedia ?? 0) / 100} marker={null} meta={r.notaMedia !== null} tone={tomDaNota(r.notaMedia)} details={[neutro(`Itens conformes, últimos ${DIAS_DA_MEDIA} dias`)]} />
           <KpiGaugeCard title="Visitas no mês" value={String(r.visitasNoMes)} fill={totalUn ? Math.min(1, r.visitasNoMes / totalUn) : 0} marker={null} tone="neutral" details={[neutro(`${totalUn} unidades na rede`)]} />
           <KpiGaugeCard title="Sem visita" value={`${r.semVisita} de ${totalUn}`} fill={totalUn ? r.semVisita / totalUn : 0} marker={null} tone={r.semVisita > 0 ? "bad" : "good"} details={[neutro(`Há mais de ${DIAS_SEM_VISITA} dias ou nunca visitadas`)]} />
           <KpiGaugeCard title="Equipamentos parados" value={String(parados.length)} fill={0} marker={null} tone={parados.length > 0 ? "warn" : "good"} details={[neutro(parados.length ? `${new Set(parados.map((p) => p.unidade)).size} unidade${new Set(parados.map((p) => p.unidade)).size === 1 ? "" : "s"}` : "Nenhum na última visita")]} />

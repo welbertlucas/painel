@@ -8,7 +8,6 @@ import { API_BASE, authFetch } from '@/lib/auth';
 import { Abas } from '@/components/Abas';
 import { SectionTitle } from '@/components/SectionTitle';
 import { Select } from '@/components/ui/select';
-import { CalendarDays } from 'lucide-react';
 import type { Schedule, Team } from './domain/types';
 import { ApiScheduleRepository } from './storage/apiRepository';
 import { UNIDADES, type Unidade } from './config/unidades';
@@ -86,7 +85,7 @@ export default function GeradorDeEscalas() {
   };
   return (
     <div>
-      <SectionTitle level="page"><span className="inline-flex items-center gap-2"><CalendarDays className="h-6 w-6" aria-hidden />Gerador de escalas</span></SectionTitle>
+      <SectionTitle level="page">Gerador de escalas</SectionTitle>
       {/* A unidade fica à vista, com rótulo, como nos outros menus; o sino das notificações fica ao lado. */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <label className="block text-sm">

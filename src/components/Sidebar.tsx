@@ -91,7 +91,7 @@ function ItemDoMenu({ item, active, onChange, collapsed, numero = 0, criticos = 
           <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[9px] font-semibold leading-none text-muted-foreground">Em breve</span>
         )}
         {MENUS_NOVIDADE.has(item.id) && !collapsed && (
-          <span className="shrink-0 text-[9px] font-semibold leading-none text-primary-ink">Novidade</span>
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" title="Novidade"><span className="sr-only">Novidade</span></span>
         )}
         {criticos > 0 && (
           <span

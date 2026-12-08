@@ -16,7 +16,7 @@ export function linhasNaoRenovados(total: Pick<UnitData, "naoRenovados" | "naoRe
 
 /** Contratos de prazo fixo que venceram no mês: quantos renovaram, quantos não e quais contratos ficaram sem renovar. */
 export function NaoRenovados({ total, monthLabel, partial, unitLabel, porTipo }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string; porTipo: boolean }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: até hoje)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const venceram = total.aVencer ?? 0;
   const nao = total.naoRenovados ?? 0;
   if (!total.renovacoesEvo || venceram === 0) return <ChartCard title="Contratos que venceram" subtitle={subtitle}><ChartEmpty>Sem contratos de prazo fixo vencidos no EVO neste mês.</ChartEmpty></ChartCard>;

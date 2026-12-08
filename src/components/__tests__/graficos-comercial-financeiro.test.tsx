@@ -65,8 +65,8 @@ describe("renderização dos cabeçalhos", () => {
     expect(html).toContain("Último mês fechado:");
     expect(html).toContain(">Faturamento<");
     expect(html).toContain(">Pagamentos dos clientes<");
-    expect(html.replace(/\s|&nbsp;/g, "")).toContain("R$162K"); // faturamento do último mês fechado
-    expect(html.replace(/\s|&nbsp;/g, "")).toContain("R$142K"); // recebimento do último mês fechado
+    expect(html.replace(/\s|&nbsp;/g, "")).toContain("R$162.000"); // faturamento do último mês fechado
+    expect(html.replace(/\s|&nbsp;/g, "")).toContain("R$142.000"); // recebimento do último mês fechado
     expect(html).toContain("em andamento");
   });
 

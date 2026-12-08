@@ -34,7 +34,7 @@ export function RiscosTab({ alerts: todos, evalMonth, unit = null }: { alerts: A
       {evalMonth && <AvisoMesFechado evalMonth={evalMonth} />}
       <p className="text-sm text-muted-foreground">
         {evalMonth ? <>Cada mês fechado é comparado ao anterior.</> : "Ainda não há mês fechado para avaliar."}{" "}
-        Cada item separa o <b>fato</b> (calculado dos dados do EVO e da planilha) das <b>hipóteses</b> (causas a verificar — o dashboard não conhece as causas).
+        Cada item separa o <b>fato</b> (calculado dos dados do EVO e da planilha) das <b>hipóteses</b> (causas a verificar; o dashboard não conhece as causas).
       </p>
       {/* faixa de números no estilo do Marketing (pedido do dono, 29/11/2026): clicar filtra a lista e rola até ela */}
       <FaixaKpi rotulo="Alertas por severidade" itens={([

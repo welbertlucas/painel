@@ -79,7 +79,7 @@ export function fatiasPorTipo(familias: [string, number, number][], vendas: numb
  * Na rede (porFamilia), agrupa pelo tipo do plano, porque cada unidade dá nome próprio aos seus planos.
  */
 export function ContratosVendidos({ total, monthLabel, partial, unitLabel, porFamilia = false }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string; porFamilia?: boolean }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   // Cortesias e promoções contam no total de planos vendidos, mas ficam fora da lista por tipo.
   const visiveis = total.familiasVendidas?.filter(([n]) => n !== CORTESIAS);
   const familias = porFamilia && visiveis?.length ? visiveis : null;
@@ -179,7 +179,7 @@ function RankingPorValor({ lista, rotulo, semQuantidade = false }: { lista: Linh
 
 /** Produtos e serviços avulsos que mais faturaram no mês (diárias, coqueteleiras, bebidas, avaliações...). */
 export function ProdutosVendidos({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const lista = (total.produtosVendidos ?? []).slice(0, 5);
   if (!lista.length) return <ChartCard title="Produtos e serviços mais vendidos" subtitle={subtitle}><ChartEmpty>Sem vendas avulsas do EVO neste mês.</ChartEmpty></ChartCard>;
   return (
@@ -192,7 +192,7 @@ export function ProdutosVendidos({ total, monthLabel, partial, unitLabel }: { to
 
 /** Multas, taxas, pró-rata e ajustes cobrados fora de contrato no mês (não são produtos vendidos). */
 export function TaxasCobradas({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   const lista = (total.taxasCobradas ?? []).slice(0, 8);
   if (!lista.length) return <ChartCard title="Multas, taxas e ajustes" subtitle={subtitle}><ChartEmpty>Sem multas, taxas ou ajustes lançados no EVO neste mês.</ChartEmpty></ChartCard>;
   const [soma, , multasV] = total.taxasResumo ?? [0, 0, 0];
@@ -215,7 +215,7 @@ export function TaxasCobradas({ total, monthLabel, partial, unitLabel }: { total
 
 /** Vouchers usados nos contratos vendidos do mês (sem a recorrência automática): os mais usados, com o cobrado na venda e a mensalidade contratada. */
 export function VouchersUsados({ total, monthLabel, partial, unitLabel }: { total: UnitData; monthLabel: string; partial: boolean; unitLabel: string }) {
-  const subtitle = <>{unitLabel} • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unitLabel} • {monthLabel}</>;
   if (total.vouchersUsados === undefined) return <ChartCard title="Vouchers usados" subtitle={subtitle}><ChartEmpty>Os vouchers deste mês aparecem depois da próxima atualização das vendas do EVO.</ChartEmpty></ChartCard>;
   const lista = total.vouchersUsados.slice(0, TOP);
   if (!lista.length) return <ChartCard title="Vouchers usados" subtitle={subtitle}><ChartEmpty>Nenhum contrato foi vendido com voucher neste mês.</ChartEmpty></ChartCard>;

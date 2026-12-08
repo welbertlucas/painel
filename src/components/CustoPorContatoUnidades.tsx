@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { carregarCampanhas, type FotoCampanhas, type MesMeta } from "@/data/campanhas";
-import { isPartialMonth } from "@/data/periods";
 import { cn } from "@/lib/utils";
 
 const reais2 = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -27,7 +26,7 @@ export function CustoPorContatoUnidades({ unit, month }: { unit: string | null; 
   useEffect(() => { let vivo = true; carregarCampanhas().then((f) => vivo && setFoto(f)); return () => { vivo = false; }; }, []);
   if (unit) return null;
   const titulo = "Custo por contato por unidade";
-  const subtitle = <>Rede • {month ? nomeDoMes(month) : ""}{month && isPartialMonth(month) && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>Rede • {month ? nomeDoMes(month) : ""}</>;
   if (foto === undefined) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Carregando…</ChartEmpty></ChartCard>;
   const { linhas, semContato, media } = custosPorUnidade(foto?.meses?.[month]);
   if (linhas.length === 0 || media === null) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Sem contatos do Meta por unidade neste mês.</ChartEmpty></ChartCard>;

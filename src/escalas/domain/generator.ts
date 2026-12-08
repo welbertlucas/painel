@@ -8,6 +8,7 @@ import { buildRange, formatDayMonth } from './calendar';
 import { buildDeptContext, resolveDept, type CellInput, type DeptContext, type ResolvedCell } from './resolve';
 import { dayAlerts, multiWeekAlerts, restAlerts, weekAlerts, weekTotals, plannedWeekMinutes } from './validate';
 import { DEPT_IDS, deptEnabled, outside5x2, type DeptId, deptName, isHourlyDept, maxTeamSize, minTeamSize, type Alert, type Cell, type CellGrid, type Conflict, type ScheduleConfig, type Shift } from './types';
+import { plural } from '../../lib/plural';
 
 const F = 0;
 const T = 1;
@@ -481,7 +482,7 @@ export function conflictsFromAnalysis(analysis: Analysis, config: ScheduleConfig
     if (active.length < minTeamSize(id) || active.length > maxTeamSize(id))
       conflicts.push({
         dept: id, code: 'EQUIPE', dates: [],
-        description: `${deptName(id)}: ${active.length} colaborador(es) ativo(s); a escala exige de ${minTeamSize(id)} a ${maxTeamSize(id)}.`,
+        description: `${deptName(id)}: ${plural(active.length, 'colaborador ativo', 'colaboradores ativos')}; a escala exige de ${minTeamSize(id)} a ${maxTeamSize(id)}.`,
         suggestions: ['Cadastre ou reative colaboradores no departamento.'],
       });
     if (!isHourlyDept(id) && !active.some((e) => e.kind === 'abertura'))
@@ -497,7 +498,7 @@ export function conflictsFromAnalysis(analysis: Analysis, config: ScheduleConfig
       const dates = [...new Set(list.map((a) => a.date).filter((d): d is string => !!d))].sort();
       conflicts.push({
         dept: id, code, dates,
-        description: `${deptName(id)}: ${list[0].title.toLowerCase()} — ${list.length} ocorrência(s)${dates.length ? ` (${dates.slice(0, 6).map(formatDayMonth).join(', ')}${dates.length > 6 ? '…' : ''})` : ''}.`,
+        description: `${deptName(id)}: ${list[0].title.toLowerCase()}, ${plural(list.length, 'ocorrência', 'ocorrências')}${dates.length ? ` (${dates.slice(0, 6).map(formatDayMonth).join(', ')}${dates.length > 6 ? '…' : ''})` : ''}.`,
         suggestions: CONFLICT_SUGGESTIONS[code] ?? [list[0].suggestion],
       });
     }

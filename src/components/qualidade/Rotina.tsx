@@ -27,7 +27,7 @@ export function Rotina({ dados, hoje, podeApagar = true, onMudou }: { dados: Dad
     <div className="space-y-4">
       <div className="card-surface overflow-hidden">
         <div className="-mr-px -mb-px grid grid-cols-1 sm:grid-cols-3">
-          <KpiGaugeCard title="Em dia" value={`${linhas.length - atrasadas} de ${linhas.length}`} fill={(linhas.length - atrasadas) / linhas.length} marker={null} tone={atrasadas === 0 ? "good" : "neutral"} details={[{ text: "Unidades que enviaram dentro do prazo", tone: "neutral" }]} />
+          <KpiGaugeCard title="Em dia" value={`${linhas.length - atrasadas} de ${linhas.length}`} fill={(linhas.length - atrasadas) / linhas.length} marker={null} meta tone={atrasadas === 0 ? "good" : "neutral"} details={[{ text: "Unidades que enviaram dentro do prazo", tone: "neutral" }]} />
           <KpiGaugeCard title="Atrasadas ou sem envio" value={String(atrasadas)} fill={atrasadas / linhas.length} marker={null} tone={atrasadas > 0 ? "bad" : "good"} details={[{ text: "Prazo: diária 1 dia, semanal 7, mensal 31", tone: "neutral" }]} />
           <KpiGaugeCard title="Último envio com não conformes" value={String(comProblema)} fill={comProblema / linhas.length} marker={null} tone={comProblema > 0 ? "warn" : "good"} details={[{ text: "Itens marcados como não conformes", tone: "neutral" }]} />
         </div>

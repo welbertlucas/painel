@@ -7,7 +7,7 @@ const pct = (n: number, d: number) => (d > 0 ? `${((n / d) * 100).toFixed(1).rep
 
 /** Cada unidade: oportunidades cadastradas, quanto converteu, o tempo médio até converter e a origem que mais trouxe gente. */
 export function OportunidadesPorUnidade({ units, monthLabel, partial }: { units: UnitData[]; monthLabel: string; partial: boolean }) {
-  const subtitle = <>Rede • {monthLabel}{partial && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>Rede • {monthLabel}</>;
   const linhas = units.filter((u) => (u.oportunidades ?? 0) > 0).map((u) => {
     const o = u.origens ? origensOrdenadas(u.origens).find(([n]) => n !== "Sem origem" && n !== "Demais origens") : undefined;
     const t = u.tempoConversao;

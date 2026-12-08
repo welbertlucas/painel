@@ -7,6 +7,7 @@ import { conflictsFromAnalysis, generateSchedule, type GenerateResult } from './
 import { formatShiftShort } from './time';
 import type { Cell, CellGrid, Schedule, ScheduleConfig, Shift, StaffException, Team } from './types';
 import { DEPT_IDS } from './types';
+import { plural } from '../../lib/plural';
 
 const now = () => new Date().toISOString();
 
@@ -242,7 +243,7 @@ export function confirmSchedule(schedule: Schedule): Schedule {
   const a = analyze(schedule);
   if (!a) throw new ConfirmationBlockedError('Gere a escala antes de confirmar.');
   if (!a.valid)
-    throw new ConfirmationBlockedError(`A escala possui ${a.counts.critico} conflito(s) obrigatório(s) pendente(s) e não pode ser confirmada.`);
+    throw new ConfirmationBlockedError(`A escala possui ${plural(a.counts.critico, 'conflito obrigatório pendente', 'conflitos obrigatórios pendentes')} e não pode ser confirmada.`);
   const ts = now();
   return { ...schedule, status: 'confirmada', confirmedAt: ts, updatedAt: ts, version: schedule.version + 1 };
 }

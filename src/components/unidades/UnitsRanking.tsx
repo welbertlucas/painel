@@ -180,7 +180,7 @@ export function UnitsRanking({ units, monthLabel, partial, variationView, destaq
         <div>
           <h3 className="text-base font-semibold text-foreground">{compacto ? `${ind.label}: quem está perto de ${destaque}` : "Desempenho por unidade"}</h3>
           <p className="text-sm text-muted-foreground">
-            {mode === "values" ? <>Valores de <span className="first-letter:uppercase">{monthLabel}</span>{partial && " (mês em andamento, valores parciais)"}</> : "Variação do último mês fechado em relação ao anterior"}
+            {mode === "values" ? <>Valores de <span className="first-letter:uppercase">{monthLabel}</span></> : "Variação do último mês fechado em relação ao anterior"}
           </p>
         </div>
         {variationView && (

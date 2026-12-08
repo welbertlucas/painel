@@ -84,7 +84,7 @@ export function UnidadesMeta({ unit, month }: { unit: string | null; month: stri
   const { cartoes, media } = useMemo(() => cartoesUnidadesMeta(foto, month, faturamentoNoMes(month)), [foto, month]);
   const lista = useMemo(() => ordenarUnidadesMeta(cartoes, ordem), [cartoes, ordem]);
   if (unit) return null;
-  const sub = <>Rede • {nomeDoMes(month)}{isPartialMonth(month) && " (mês em andamento: valores parciais)"}</>;
+  const sub = <>Rede • {nomeDoMes(month)}</>;
   if (foto === undefined) return <ChartCard title="Unidades" subtitle={sub}><ChartEmpty>Carregando…</ChartEmpty></ChartCard>;
   if (!lista.length) return null;
   const maior = Math.max(...lista.map((c) => c.investimento));

@@ -140,9 +140,9 @@ export function buildEvidence(alert: Pick<Alert, "unit" | "kind" | "month">, dat
         const gap = p.mode === "pct" ? 5 : 1;
         const label = p.label.toLowerCase();
         const head = `${p.label}: unidade ${fmtChange(p, du)} e rede ${fmtChange(p, dn)} vs. ${ref}`;
-        if (worseBy >= gap) out.context.push(`${head} — a piora é mais da unidade do que da rede (sinal de causa local).`);
-        else if (worseBy > -gap) out.context.push(`${head} — a rede se move de forma parecida (sinal de movimento mais geral nesse ${label}).`);
-        else out.context.push(`${head} — a unidade está melhor que a rede.`);
+        if (worseBy >= gap) out.context.push(`${head}; a piora é mais da unidade do que da rede (sinal de causa local).`);
+        else if (worseBy > -gap) out.context.push(`${head}; a rede se move de forma parecida (sinal de movimento mais geral nesse ${label}).`);
+        else out.context.push(`${head}; a unidade está melhor que a rede.`);
       }
     }
     // Sequência de meses seguidos de piora (mês a mês, até o mês do alerta).

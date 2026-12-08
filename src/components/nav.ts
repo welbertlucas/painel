@@ -8,7 +8,7 @@ export interface NavItem { id: string; label: string; icon: LucideIcon; oculto?:
 // Fonte única da navegação: a sidebar (desktop) e o drawer (celular) leem esta lista, numa sequência só (sem títulos de grupo).
 // Os ids ficam como eram (o endereço #id não muda); só os nomes e a ordem mudaram.
 export const NAV_ITEMS: NavItem[] = [
-  { id: "executiva", label: "Overview", icon: LayoutDashboard },
+  { id: "executiva", label: "Visão geral", icon: LayoutDashboard },
   // Alertas voltou para o menu, logo abaixo de Overview, com o número de críticos ao lado (pedido do dono, 24/11/2026); saiu do cabeçalho
   { id: "riscos", label: "Alertas", icon: ShieldAlert },
   { id: "plano", label: "Plano de ação", icon: ListChecks },

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
 import { carregarCampanhas, cpm, ctr, INSTITUCIONAL, investimentoDoMes, investimentoInstitucional, pctDoFaturamento, type FotoCampanhas } from "@/data/campanhas";
 import { getDataByMonth } from "@/data/dashboardData";
-import { isPartialMonth } from "@/data/periods";
 
 const reais = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
 const reais2 = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -15,7 +14,7 @@ export function InvestimentoMeta({ unit, month }: { unit: string | null; month: 
   const [foto, setFoto] = useState<FotoCampanhas | null | undefined>(undefined);
   useEffect(() => { let vivo = true; carregarCampanhas().then((f) => vivo && setFoto(f)); return () => { vivo = false; }; }, []);
   const mes = foto?.meses?.[month];
-  const subtitle = <>{unit ?? "Rede"} • {month ? nomeDoMes(month) : ""}{month && isPartialMonth(month) && " (mês em andamento: valores parciais)"}</>;
+  const subtitle = <>{unit ?? "Rede"} • {month ? nomeDoMes(month) : ""}</>;
   const titulo = "Alcance, cliques e vendas online";
 
   if (foto === undefined) return <ChartCard title={titulo} subtitle={subtitle}><ChartEmpty>Carregando…</ChartEmpty></ChartCard>;

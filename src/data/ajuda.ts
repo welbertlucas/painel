@@ -49,13 +49,13 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   a("comecando", "o-que-e-o-atlas", "O que é o Atlas", "O painel de resultados da rede World Gym.", [
     "O Atlas reúne num lugar só os números das academias: faturamento, pagamentos dos clientes, inadimplência, vendas, oportunidades, alunos, acessos na catraca, retenção, metas e marketing.",
     "Os números vêm do EVO, das contas de anúncio do Meta, das pesquisas de satisfação e da planilha de metas. Você não precisa lançar nada no Atlas: ele lê essas fontes sozinho.",
-    "A primeira tela é o Overview, com os principais números do mês. As outras telas ficam no menu lateral (no celular, no botão de três linhas no canto de cima). No rodapé do menu ficam as Novidades e esta Central de ajuda.",
+    "A primeira tela é a Visão geral, com os principais números do mês. As outras telas ficam no menu lateral (no celular, no botão de três linhas no canto de cima). No rodapé do menu ficam as Novidades e esta Central de ajuda.",
     "Quem recebeu o acesso também tem o menu Relatórios, que monta no PowerPoint a apresentação da reunião semanal, com os números da semana ou do mês.",
   ], { tela: "executiva", imagem: "overview", atualizadoEm: "2026-11-17" }),
   a("comecando", "unidade-e-mes", "Como escolher a unidade e o mês", "O botão de unidade fica no cabeçalho; o mês, no topo de cada tela.", [
     "O botão de unidade, no canto do cabeçalho, filtra as telas para uma unidade. Escolhida a unidade, ela vale em todas as telas até você trocar. No celular, o botão fica logo abaixo do título.",
     "O mês fica no topo de cada tela. O botão Comparar coloca outro mês ao lado, para ver o que melhorou e o que piorou.",
-    "O Overview mostra sempre o total das unidades que você acompanha, sem filtro de unidade.",
+    "A Visão geral mostra sempre o total das unidades que você acompanha, sem filtro de unidade.",
   ], { imagem: "filtros" }),
   a("comecando", "buscar-tela", "Como achar uma tela", "Use a busca no topo do menu.", [
     "Digite na busca do menu o nome da tela ou o assunto que procura, como \"churn\", \"nota\", \"catraca\" ou \"saldo devedor\". A busca mostra a tela e a aba certas.",
@@ -75,11 +75,11 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   ], { tela: "novidades" }),
 
   // Telas
-  a("telas", "tela-overview", "Overview", "Os principais números do mês, num olhar.", [
+  a("telas", "tela-overview", "Visão geral", "Os principais números do mês, num olhar.", [
     "Cada velocímetro mostra um indicador do mês selecionado. A marca no arco é o mês anterior: dá para ver na hora se subiu ou caiu.",
     "Para olhar vários meses juntos, use Ver por período e escolha o mês inicial e o final. Faturamento, pagamentos dos clientes e vendas online são somados; churn, inadimplência, renovação e conversão viram a média dos meses ponderada pelo tamanho de cada um (alunos ativos no início, pagantes, contratos a vencer e oportunidades). A marca no arco passa a ser o período anterior, do mesmo tamanho. O X volta ao mês do topo.",
     "Mais abaixo vem a comparação entre unidades no último mês fechado.",
-    "No mês em andamento, o Overview mostra o que mudou desde ontem, comparando a carga desta madrugada com a da anterior. Os cartões de inadimplência e renovação ganham uma etiqueta \"vs. ontem\" com a diferença, em verde se melhorou e em vermelho se piorou. Alunos ativos e cartões recusados em aberto, que não têm cartão no Overview, ficam numa linha curta acima dos cartões, com o número de hoje e a diferença. Faturamento, pagamentos, vendas online, cancelamentos e conversões só crescem no mês; neles, cada cartão traz uma linha \"ontem\" com o que entrou no dia. Se a carga de uma noite falhar, a comparação some até a próxima carga, para não juntar dois dias.",
+    "No mês em andamento, a Visão geral mostra o que mudou desde ontem, comparando a carga desta madrugada com a da anterior. Os cartões de inadimplência e renovação ganham uma etiqueta \"vs. ontem\" com a diferença, em verde se melhorou e em vermelho se piorou. Alunos ativos e cartões recusados em aberto, que não têm cartão na Visão geral, ficam numa linha curta acima dos cartões, com o número de hoje e a diferença. Faturamento, pagamentos, vendas online, cancelamentos e conversões só crescem no mês; neles, cada cartão traz uma linha \"ontem\" com o que entrou no dia. Se a carga de uma noite falhar, a comparação some até a próxima carga, para não juntar dois dias.",
   ], { tela: "executiva", imagem: "overview" }),
   a("telas", "tela-plano", "Plano de ação", "O que fazer em cada unidade neste mês.", [
     "O plano nasce dos alertas do mês em andamento: para cada unidade, o que resolver agora e o que fazer para o mês fechar bem.",
@@ -92,7 +92,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
     "A meta é da unidade inteira, dividida entre a equipe.",
   ], { tela: "metas" }),
   a("telas", "tela-alertas", "Alertas", "O que pede atenção, no mês em andamento e no último fechamento.", [
-    "O menu Alertas, logo abaixo de Overview, mostra ao lado do nome quantos alertas críticos existem no mês em andamento.",
+    "O menu Alertas, logo abaixo de Visão geral, mostra ao lado do nome quantos alertas críticos existem no mês em andamento.",
     "A aba Mês em andamento mostra o que fazer agora. A aba Fechamento conta o que aconteceu no mês anterior.",
   ], { tela: "riscos/mes", imagem: "alertas" }),
   a("telas", "tela-gerencial", "Gerencial", "Vendas, oportunidades, receitas complementares, recebimentos, inadimplência e notas fiscais (o antigo Comercial e o antigo Financeiro, num menu só).", [
@@ -175,7 +175,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   ]),
   a("duvidas", "diferente-do-evo", "Por que um número é diferente do que vejo no EVO?", "O Atlas usa regras próprias e é gravado de madrugada.", [
     "Cada indicador tem uma regra de cálculo, explicada em “O que significa cada indicador” e no botão “i” de cada card. O painel Gerencial do EVO usa outras regras, e o número dele muda durante o dia. O Atlas é gravado de madrugada, então os dois só batem por acaso.",
-    "Faturamento: é o mesmo número do “Total de vendas” do Gerencial do EVO, o valor das vendas de contrato lançadas no mês (recepção, cartão recorrente e online). O Atlas usa uma conta só, com o mesmo nome e o mesmo valor, no Overview e no Gerencial. Pequenas diferenças para o EVO podem sobrar porque o EVO ainda tira vendas ao longo do dia, como as de cartão recusado. Os Pagamentos dos clientes, no Gerencial, aba Recebimentos, são outra informação: o que os clientes pagaram no mês, segundo o EVO.",
+    "Faturamento: é o mesmo número do “Total de vendas” do Gerencial do EVO, o valor das vendas de contrato lançadas no mês (recepção, cartão recorrente e online). O Atlas usa uma conta só, com o mesmo nome e o mesmo valor, na Visão geral e no Gerencial. Pequenas diferenças para o EVO podem sobrar porque o EVO ainda tira vendas ao longo do dia, como as de cartão recusado. Os Pagamentos dos clientes, no Gerencial, aba Recebimentos, são outra informação: o que os clientes pagaram no mês, segundo o EVO.",
     "Contratos vendidos: o cartão Contratos Vendidos do Atlas segue o do EVO e soma matrículas, rematrículas e renovações feitas na recepção, sem a renovação automática do cartão, a diária e o personal. O Atlas lê o EVO de madrugada, com as vendas até a véspera: a tela do EVO, que mostra também as de hoje, fica um pouco à frente durante o dia. Já as metas de novos contratos e o Saldo de Clientes continuam contando só matrículas e rematrículas (contratos novos), sem as renovações.",
     "Conversão: segue o relatório de cadastro e conversão de oportunidades, e não o número de visitantes do Resumo gerencial do EVO, que usa outra regra e também conta quem se cadastrou antes e fechou agora. Esse grupo aparece à parte, na coluna “De cadastros antigos” de Oportunidades por unidade.",
     "Se mesmo assim o número parecer errado, avise quem liberou o seu acesso.",

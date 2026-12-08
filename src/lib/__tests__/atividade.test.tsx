@@ -45,7 +45,7 @@ describe("registro de atividade (cliente)", () => {
   it("nome da tela legível", () => {
     expect(nomeDaTela("gerencial/vendas")).toBe("Gerencial › Vendas");
     expect(nomeDaTela("comercial/vendas")).toBe("Gerencial › Vendas"); // registro antigo, com o nome de hoje
-    expect(nomeDaTela("executiva")).toBe("Overview");
+    expect(nomeDaTela("executiva")).toBe("Visão geral");
     expect(nomeDaTela("xyz")).toBe("xyz");
   });
 });

@@ -87,7 +87,7 @@ export function RecommendationCard({ rec, defaultOpen = false, flat = false, eva
           </Block>
         )}
 
-        <Block title={<Badge variant="secondary">Hipóteses — a verificar, não confirmadas</Badge>} className="md:col-span-2">
+        <Block title={<Badge variant="secondary">Hipóteses a verificar, não confirmadas</Badge>} className="md:col-span-2">
           <div className="rounded-xl border border-dashed border-border px-3 py-2.5"><Hypotheses items={rec.hypotheses} /></div>
         </Block>
 

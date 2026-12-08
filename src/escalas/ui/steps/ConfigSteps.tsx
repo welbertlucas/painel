@@ -10,6 +10,7 @@ import {
   DEPARTMENTS, DEPT_IDS, deptEnabled, isHourlyDept, teamDepts, maxTeamSize, memberLabel, minTeamSize, SHIFT_KIND_LABEL, type BreakRule, type DeptConfig, type DeptId, type Employee, type ScheduleConfig, type ShiftKind, type Weekday,
 } from '../../domain/types';
 import { Ajuda, Field, Modal, NumberInput, Segmented, ShiftEditor, TimeInput, Toggle, WeekdayPicker } from '../components/form';
+import { plural } from '../../../lib/plural';
 
 export type Update = (mutate: (c: ScheduleConfig) => void) => void;
 
@@ -127,7 +128,7 @@ export function HolidaysCard({ config, update }: StepProps) {
       <Ajuda>
         Os estaduais e municipais vêm do cadastro da unidade (Equipe e regras da unidade, aba Funcionamento).
         Com a academia aberta, ela funciona no horário de feriado ({hh.start}–{hh.end}); o gerador escala a quantidade definida nas
-        regras de cada departamento, em rodízio, e dá <strong>folga de feriado</strong> aos demais — essa folga não conta entre as 2 folgas da semana.
+        regras de cada departamento, em rodízio, e dá <strong>folga de feriado</strong> aos demais. Essa folga não conta entre as 2 folgas da semana.
       </Ajuda>
       {sorted.length > 0 ? (
         <div className="table-wrap">
@@ -158,7 +159,7 @@ export function HolidaysCard({ config, update }: StepProps) {
           <span className="field-label">Sugestões para o período</span>
           {suggestions.map((h) => (
             <div key={h.date} className="row wrap">
-              <span>{formatDateBr(h.date)} — {h.name} <span className="muted small">({h.note ?? SOURCE_LABEL[h.source]})</span></span>
+              <span>{formatDateBr(h.date)} · {h.name} <span className="muted small">({h.note ?? SOURCE_LABEL[h.source]})</span></span>
               <button type="button" className="btn ghost small" onClick={() => update((c) => { c.holidays = [...c.holidays, { date: h.date, name: h.name, closed: false, source: h.source }]; })}>Incluir</button>
             </div>
           ))}
@@ -301,7 +302,7 @@ function InternLawNotice() {
 
 /** Quantidade no sábado, domingo ou feriado: o mesmo campo numérico em todos os departamentos. */
 function CountChoice({ value, max, ariaLabel, onChange }: { hourly?: boolean; value: number; max: number; ariaLabel: string; onChange: (v: number) => void }) {
-  return <NumberInput value={value} min={0} max={max} suffix="pessoa(s)" ariaLabel={ariaLabel}
+  return <NumberInput value={value} min={0} max={max} suffix={value === 1 ? "pessoa" : "pessoas"} ariaLabel={ariaLabel}
     onChange={(v) => { if (Number.isInteger(v) && v >= 0 && v <= max) onChange(v); }} />;
 }
 
@@ -318,7 +319,7 @@ export function StepDepartamentos({ config, update, risks, weeklyOver, cadastro 
     <div className="stack">
       {weeklyOver.length > 0 && (
         <div className="banner danger" role="alert">
-          <strong>A escala gerada passou a ter {weeklyOver.length} semana(s) acima do limite de {config.labor.weeklyLimitHours}h com os horários atuais:</strong>
+          <strong>A escala gerada passou a ter {plural(weeklyOver.length, 'semana', 'semanas')} acima do limite de {config.labor.weeklyLimitHours}h com os horários atuais:</strong>
           <ul>{weeklyOver.slice(0, 6).map((a) => <li key={a.id}>{a.message}</li>)}</ul>
           Ajuste o horário ou clique em Regerar escala na etapa Escala.
         </div>
@@ -349,13 +350,13 @@ export function StepDepartamentos({ config, update, risks, weeklyOver, cadastro 
                 </Field>
               ) : (
                 <Field label="Pessoas na equipe" hint={`De ${minTeamSize(id)} a ${maxTeamSize(id)}.`}>
-                  <NumberInput value={d.headcount} min={minTeamSize(id)} max={maxTeamSize(id)} suffix="pessoa(s)" ariaLabel={`Quantidade de colaboradores – ${name}`}
+                  <NumberInput value={d.headcount} min={minTeamSize(id)} max={maxTeamSize(id)} suffix={d.headcount === 1 ? "pessoa" : "pessoas"} ariaLabel={`Quantidade de colaboradores – ${name}`}
                     onChange={(v) => { if (Number.isInteger(v) && v >= minTeamSize(id) && v <= maxTeamSize(id)) set((x) => resizeTeam(x, v)); }} />
                 </Field>
               )}
               {hourly ? (
                 <Field label="Mínimo presente" hint={id === 'estagiarios' ? 'Use 0 se não precisa de estagiário em todo o funcionamento.' : 'Em todo o horário de funcionamento. Se faltar, o horário aparece como conflito.'}>
-                  <NumberInput value={d.minPresent ?? 1} min={0} max={d.headcount} onChange={(v) => set((x) => { x.minPresent = v; })} suffix="pessoa(s)" ariaLabel={`Mínimo de ${name.toLowerCase()} presentes – ${name}`} />
+                  <NumberInput value={d.minPresent ?? 1} min={0} max={d.headcount} onChange={(v) => set((x) => { x.minPresent = v; })} suffix={(d.minPresent ?? 1) === 1 ? "pessoa" : "pessoas"} ariaLabel={`Mínimo de ${name.toLowerCase()} presentes – ${name}`} />
                 </Field>
               ) : <div />}
               <Field label="Colaboradores no sábado" hint={d.saturdayRequired >= 2 ? 'Cada um no seu horário (defina os turnos de sábado abaixo); todos mantêm as 2 folgas da semana.' : 'Em rodízio entre a equipe.'}>
@@ -385,12 +386,12 @@ export function StepDepartamentos({ config, update, risks, weeklyOver, cadastro 
             {removable && <p className="form-error">Há {d.employees.length} colaboradores cadastrados. Remova um nas pessoas cadastradas.</p>}
             <div className="grid-2">
               <div>
-                <h3>{d.saturdayRequired >= 2 ? 'Turno de sábado — 1º colaborador' : 'Turno de sábado'}</h3>
+                <h3>{d.saturdayRequired >= 2 ? 'Turno de sábado · 1º colaborador' : 'Turno de sábado'}</h3>
                 <ShiftEditor breakRules={config.labor.breakRules} shift={d.saturdayShift} onChange={(s) => set((x) => { x.saturdayShift = s; })} />
               </div>
               {d.saturdayRequired >= 2 && (
                 <div>
-                  <h3>Turno de sábado — 2º colaborador</h3>
+                  <h3>Turno de sábado · 2º colaborador</h3>
                   <ShiftEditor breakRules={config.labor.breakRules} shift={d.saturdayShift2 ?? d.saturdayShift} onChange={(s) => set((x) => { x.saturdayShift2 = s; })} />
                   <p className="field-hint">O 1º turno fica com quem vem antes na ordem abertura, intermediário, fechamento; o outro colaborador do sábado faz este horário.</p>
                 </div>
@@ -439,7 +440,7 @@ type Regime = '5x2' | 'fds' | 'fixos';
 const REGIME_HINT: Record<Regime, string> = {
   '5x2': '5 dias de trabalho e 2 folgas por semana, distribuídas pelo gerador.',
   fds: 'Fora do 5x2: não é escalado nos dias úteis e usa os turnos de sábado, domingo e feriado do departamento. Confirme com o sócio-operador a regra de folga aos domingos para este regime.',
-  fixos: 'Fora do 5x2: trabalha sempre nos dias marcados, no horário abaixo — inclusive sábado e domingo, se marcados. Ex.: seg, qua e sex, 2h por dia.',
+  fixos: 'Fora do 5x2: trabalha sempre nos dias marcados, no horário abaixo, inclusive sábado e domingo, se marcados. Ex.: seg, qua e sex, 2h por dia.',
 };
 
 export function EmployeeCard({ emp, index, label = 'Colaborador', breakRules, onChange, onRemove, onReplace, compact = false }: {
@@ -452,7 +453,7 @@ export function EmployeeCard({ emp, index, label = 'Colaborador', breakRules, on
   return (
     <div className={`${compact ? 'employee-details' : 'card employee'} ${emp.active ? '' : 'inactive'}`} id={compact ? undefined : `emp-${emp.id}`}>
       {!compact && <div className="card-head">
-        <h3>{label} {index + 1}{emp.name.trim() ? ` — ${emp.name}` : ''}</h3>
+        <h3>{label} {index + 1}{emp.name.trim() ? ` · ${emp.name}` : ''}</h3>
         <div className="row">
           {onReplace && <button type="button" className="btn ghost small" onClick={onReplace}>Substituir</button>}
           {onRemove && <button type="button" className="btn ghost small" onClick={onRemove}>Remover</button>}
@@ -570,7 +571,7 @@ function CoverageBox({ dept, d, rest, setRule, setEmployee, hideRule = false }: 
 
 export function CoveredByRow({ emp, colleagues, hourly = false, onChange }: { emp: Employee; colleagues: Employee[]; hourly?: boolean; onChange: (fn: (e: Employee) => void) => void }) {
   const list = (emp.coveredBy ?? []).filter((id) => colleagues.some((c) => c.id === id));
-  const label = (c: Employee) => `${c.name.trim() || 'Sem nome'} — ${hourly ? `${c.shift.start}–${c.shift.end}` : SHIFT_KIND_LABEL[c.kind]}`;
+  const label = (c: Employee) => `${c.name.trim() || 'Sem nome'} · ${hourly ? `${c.shift.start}–${c.shift.end}` : SHIFT_KIND_LABEL[c.kind]}`;
   const setAt = (pos: number, id: string) => onChange((x) => {
     const next = [...list];
     if (id) next[pos] = id;
@@ -646,7 +647,7 @@ export function StepColaboradores({ config, update, cadastro = false }: StepProp
           <section key={dept} id={`team-${dept}`} className="team-section" aria-label={`Equipe – ${name}`}>
             <div className="team-head">
               <h2>{name}</h2>
-              <span className={`tag ${named === d.headcount ? 'ok' : ''}`}>{named} de {d.headcount} preenchido(s)</span>
+              <span className={`tag ${named === d.headcount ? 'ok' : ''}`}>{named} de {d.headcount} {named === 1 ? "preenchido" : "preenchidos"}</span>
               {isHourlyDept(dept) && named === 0 && <span className="muted small">{cadastro ? 'Sem ninguém com nome, não entra nas escalas (deixe em branco se a unidade não tiver).' : fora ? 'Sem ninguém com nome: não entra nesta escala.' : ''}</span>}
             </div>
             {!enabled ? null : (
@@ -757,7 +758,7 @@ export function StepJornada({ config, update, cadastro = false, readOnly = false
       <div className="card">
         <h2>Como as horas são tratadas</h2>
         <dl className="definitions">
-          <dt>Limite legal configurado</dt><dd>{formatDuration(l.weeklyLimitHours * 60)} por semana — acima disso o alerta é crítico.</dd>
+          <dt>Limite legal configurado</dt><dd>{formatDuration(l.weeklyLimitHours * 60)} por semana. Acima disso o alerta é crítico.</dd>
           <dt>Jornada contratada</dt><dd>Informada por colaborador; base para apontar horas adicionais.</dd>
           <dt>Jornada planejada</dt><dd>Informada por colaborador; base para o alerta de carga abaixo da planejada.</dd>
           <dt>Jornada efetivamente escalada</dt><dd>Calculada dia a dia: saída − entrada − intervalo, somada por semana completa (segunda a domingo).</dd>

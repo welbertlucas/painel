@@ -16,6 +16,8 @@ import { FaixaAnuncios, ObjetivosCampanhas } from "@/components/marketing/Painel
 import { ContatosPorHorario } from "@/components/ContatosPorHorario";
 import { INSTITUCIONAL } from "@/data/campanhas";
 import { unidadesProprias } from "@/lib/auth";
+import { Notice } from "@/components/Notice";
+import { formatMonthLong, isPartialMonth } from "@/data/periods";
 import { getAvailableMonths, getAvailableUnits } from "@/data/dashboardData";
 
 const ABAS_MARKETING = SUBMENUS.campanhas;
@@ -55,6 +57,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
       </div>
       {/* Campanhas e Anúncios no mesmo estilo da aba Instagram (pedido do dono, 29/11/2026): faixa de números, cartões, quadros lado a lado */}
       {aba === "campanhas" && <>
+        {mes && isPartialMonth(mes) && <Notice><b className="inline-block first-letter:uppercase">{formatMonthLong(mes)}</b> está em andamento: os valores são parciais.</Notice>}
         <FaixaMeta unit={unit} month={mes} />
         <AlertasMeta unit={unit} />
         {!unit && <div id="mkt-unidades" className="scroll-mt-4 empty:hidden"><UnidadesMeta unit={unit} month={mes} /></div>}

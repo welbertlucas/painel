@@ -103,6 +103,9 @@ export function KpiTile({ ctx, spec }: { ctx: KpiContext; spec: KpiSpec }) {
   // Taxa do mês em andamento é parcial (poucos dias de base): sem cor de alarme.
   if (partial && ind) g = { ...g, tone: "neutral" };
 
+  // Número negativo (saldo, variação) não cabe num arco: fica só o número.
+  if (cur < 0) g = { ...g, marker: null };
+
   const mode = ind ? "pp" : "pct";
   // Projeção de fechamento: o ritmo até o momento em que o EVO foi consultado, repetido até o fim do mês.
   const proj = spec.projecao && partial ? projetarFechamento(cur, fracaoDoMes(curV.month, evoAtualizadoEm ? new Date(evoAtualizadoEm) : new Date())) : null;
