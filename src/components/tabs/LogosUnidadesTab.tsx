@@ -85,10 +85,10 @@ export function LogosUnidadesTab() {
             <li key={u.unidade} className="rounded-xl border border-border p-3">
               <Miniatura logo={logoDeCapa(u)} unidade={u.unidade} />
               <p className="mt-2 text-sm font-semibold text-foreground">{u.unidade}</p>
-              <ul className="mt-2 grid grid-cols-2 gap-2">
+              <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {u.logos.map((l) => (
                   <li key={l.manual.id} className="flex items-center gap-1">
-                    <Button size="sm" variant="outline" className="min-w-0 flex-1 justify-start" disabled={!!andamento} onClick={() => baixar(l)} title={l.manual.nome}><Download className="h-3.5 w-3.5 shrink-0" aria-hidden /><span className="truncate">{rotulo(l)}</span></Button>
+                    <Button size="sm" variant="outline" className="h-auto min-w-0 flex-1 justify-start whitespace-normal py-1.5 text-left" disabled={!!andamento} onClick={() => baixar(l)} title={l.manual.nome}><Download className="h-3.5 w-3.5 shrink-0" aria-hidden /><span>{rotulo(l)}</span></Button>
                     {dados?.podeEnviar && <Button size="sm" variant="ghost" disabled={!!andamento} onClick={() => apagar(l)} aria-label={`Apagar ${l.manual.nome}`}><Trash2 className="h-3.5 w-3.5" aria-hidden /></Button>}
                   </li>
                 ))}
