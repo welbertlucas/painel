@@ -26,6 +26,8 @@ export const ehDono = () => papelAtual() === "dono";
 /** Só o dono atualiza da planilha; acessos, o dono e o Master que ele liberou. Sem sessão identificada (sem senha ligada) segue como hoje. */
 export const podeAtualizar = () => ehDono();
 /** Menu Relatórios: só o dono e quem ele liberou. */
+/** Artes e avisos (Marketing). Por enquanto só o dono; a liberação por pessoa vem depois da aprovação do visual. */
+export const podeGerarArtes = () => usuario?.papel === "dono";
 export const podeGerarRelatorios = () => usuario?.papel === "dono" || usuario?.geraRelatorios === true;
 /** Menu Royalties (recebimentos da marca): só quem o servidor diz que pode; o servidor confere de novo a cada pedido. */
 export const podeVerRoyalties = () => usuario?.verRoyalties === true;

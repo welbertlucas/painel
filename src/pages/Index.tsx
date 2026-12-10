@@ -143,9 +143,9 @@ const Index = () => {
   const [subAba, setSubAba] = useState<string | null>(() => subDoEndereco());
   /** Telas com filtro próprio no lugar do filtro do topo: Campanhas e Anúncios. */
   const abaMarketing = activeTab === "campanhas" ? abaAtiva(SUBMENUS.campanhas, subAba) : null;
-  const seletorProprio = abaMarketing !== null && abaMarketing !== "instagram";
+  const seletorProprio = abaMarketing !== null && abaMarketing !== "instagram" && abaMarketing !== "artes";
   /** Telas que não dependem do mês (o Instagram mostra o que está guardado, pelos últimos dias). */
-  const semMes = abaMarketing === "instagram";
+  const semMes = abaMarketing === "instagram" || abaMarketing === "artes";
   useEffect(() => {
     const aoVoltar = () => { setActiveTab(abaDoEndereco() ?? "executiva"); setSubAba(subDoEndereco()); };
     window.addEventListener("popstate", aoVoltar);

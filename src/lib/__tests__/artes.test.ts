@@ -1,0 +1,97 @@
+import { describe, expect, it } from "vitest";
+import { DIAS_SEMANA, GRADE_VAZIA, MODELOS, diasDaGrade, lerGrade } from "../artesModelos";
+import { AVISO_VAZIO, ajustarTexto, faltaPreencher, motivoDoAviso, nomeDoArquivo, quebrarLinhas, quebrarTrechos, textosDoAviso } from "../artes";
+
+// Medida de mentira: cada letra ocupa metade do tamanho da fonte.
+const medirCom = (tamanho: number) => (t: string) => t.length * tamanho * 0.5;
+
+describe("artes: texto que cabe", () => {
+  it("quebra por palavras e respeita a largura", () => {
+    const l = quebrarLinhas((t) => t.length * 10, "aaa bbb ccc ddd", 70);
+    expect(l).toEqual(["aaa bbb", "ccc ddd"]);
+  });
+  it("corta palavra maior que a linha em vez de estourar", () => {
+    const l = quebrarLinhas((t) => t.length * 10, "abcdefghijklmnop", 50);
+    expect(l.every((x) => x.length * 10 <= 50)).toBe(true);
+    expect(l.join("")).toBe("abcdefghijklmnop");
+  });
+  it("diminui a letra até caber e, no mínimo, corta com reticências", () => {
+    const a = ajustarTexto(medirCom, "UNIDADE FECHADA", 400, 1, 100, 20);
+    expect(a.linhas).toHaveLength(1);
+    expect(a.tamanho).toBeLessThan(100);
+    const b = ajustarTexto(medirCom, "x".repeat(300) + " fim", 200, 2, 40, 30);
+    expect(b.linhas).toHaveLength(2);
+    expect(b.linhas[1].endsWith("…")).toBe(true);
+    expect(b.linhas.every((x) => medirCom(30)(x) <= 200)).toBe(true);
+  });
+});
+
+describe("artes: campos do aviso", () => {
+  const base = { unidade: "Gama", ...AVISO_VAZIO };
+  it("pede o que falta", () => {
+    expect(faltaPreencher(base)).toBeNull();
+    expect(faltaPreencher({ ...base, unidade: "" })).toMatch(/unidade/);
+    expect(faltaPreencher({ ...base, motivo: "Outro motivo", motivoOutro: " " })).toMatch(/motivo/);
+  });
+  it("usa o motivo escrito só quando é 'Outro motivo'", () => {
+    expect(motivoDoAviso({ motivo: "Manutenção", motivoOutro: "x" })).toBe("Manutenção");
+    expect(motivoDoAviso({ motivo: "Outro motivo", motivoOutro: " Reforma  do  piso " })).toBe("Reforma do piso");
+  });
+  it("monta o comunicado com destaque na unidade e na situação", () => {
+    const t = textosDoAviso({ ...base, unidade: "Asa Norte", local: "na quadra 511 Norte" });
+    expect(t.comunicado.map((x) => x.t).join("")).toBe("Informamos que devido a falta de energia elétrica na quadra 511 Norte, a unidade Asa Norte permanece fechada sem previsão de retorno.");
+    expect(t.comunicado.filter((x) => x.forte).map((x) => x.t)).toEqual(["Asa Norte", "permanece fechada sem previsão de retorno."]);
+    expect(t.convite).toMatch(/demais unidades/);
+    expect(textosDoAviso({ ...base, convidarOutras: false }).convite).toBeNull();
+    expect(textosDoAviso({ ...base, situacao: "ficará fechada", previsao: "amanhã, às 6h" }).comunicado.at(-1)?.t).toBe("ficará fechada com previsão de retorno amanhã, às 6h.");
+  });
+  it("quebra trechos em linhas sem passar da largura e mantém o negrito de cada palavra", () => {
+    const linhas = quebrarTrechos((p) => p.length * 10, () => 10, [{ t: "aa bb " }, { t: "cc dd", forte: true }], 55);
+    expect(linhas.map((l) => l.map((w) => w.t).join(" "))).toEqual(["aa bb", "cc dd"]);
+    expect(linhas[0][1].forte).toBe(false);
+    expect(linhas[1][0].forte).toBe(true);
+  });
+  it("não separa a pontuação do trecho em negrito que vem antes", () => {
+    const linhas = quebrarTrechos((p) => p.length * 10, () => 10, [{ t: "No dia " }, { t: "13/12 (domingo)", forte: true }, { t: ", não abrimos" }], 10_000);
+    expect(linhas).toHaveLength(1);
+    expect(linhas[0].find((w) => w.t === ",")?.colar).toBe(true); // vírgula grudada em "(domingo)"
+    expect(linhas[0].find((w) => w.t === "não")?.colar).toBe(false);
+  });
+  it("nome do arquivo sem acento nem espaço", () => {
+    expect(nomeDoArquivo({ unidade: "São Sebastião" })).toBe("aviso-unidade-fechada-sao-sebastiao-story.png");
+  });
+});
+
+describe("artes: grade de aulas e vaga", () => {
+  const grade = MODELOS.find((m) => m.id === "grade")!;
+  const vaga = MODELOS.find((m) => m.id === "vaga")!;
+  it("lê a grade com segurança: lixo vira vazio e textos são cortados", () => {
+    expect(lerGrade("isto não é json").every((l) => !l.hora && l.aulas.every((a) => !a))).toBe(true);
+    expect(lerGrade(null)).toHaveLength(8);
+    const l = lerGrade(JSON.stringify([{ hora: "  07h  ", aulas: ["  Fit   Dance ", "x".repeat(80)] }]));
+    expect(l[0].hora).toBe("07h");
+    expect(l[0].aulas[0]).toBe("Fit Dance");
+    expect(l[0].aulas[1]).toHaveLength(28);
+    expect(l[0].aulas).toHaveLength(DIAS_SEMANA.length);
+  });
+  it("sábado e domingo só entram quando marcados", () => {
+    expect(diasDaGrade({}).map(String)).toEqual(["Segunda", "Terça", "Quarta", "Quinta", "Sexta"]);
+    expect(diasDaGrade({ sabado: true }).at(-1)).toBe("Sábado");
+    expect(diasDaGrade({ sabado: true, domingo: true })).toHaveLength(7);
+  });
+  it("a grade pede unidade e ao menos um horário; sai em A4 ou Story", () => {
+    const base = { ...grade.inicial, unidade: "Gama" };
+    expect(grade.falta({ ...base, unidade: "" })).toMatch(/unidade/);
+    expect(grade.falta(base)).toMatch(/horário/);
+    expect(grade.falta({ ...base, grade: JSON.stringify([{ hora: "07h", aulas: ["Pilates"] }]) })).toBeNull();
+    expect(GRADE_VAZIA).toContain("aulas");
+    expect(grade.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
+    expect(grade.arquivo({ ...base }, "story")).toBe("grade-de-aulas-gama-story.png");
+    expect(grade.arquivo({ ...base }, "a4")).toBe("grade-de-aulas-gama-a4.png");
+  });
+  it("a vaga aceita um outro local no lugar da unidade", () => {
+    expect(vaga.falta({ ...vaga.inicial, cargo: "Professor", contato: "rh@exemplo.com.br" })).toMatch(/unidade/);
+    expect(vaga.falta({ ...vaga.inicial, outroLocal: "Escritório", cargo: "Social Media", contato: "x" })).toBeNull();
+    expect(vaga.arquivo({ ...vaga.inicial, outroLocal: "Escritório" })).toBe("vaga-escritorio-story.png");
+  });
+});

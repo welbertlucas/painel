@@ -1,0 +1,156 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Download } from "lucide-react";
+import { ChartCard } from "@/components/ChartCard";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
+import { DIAS_SEMANA, MODELOS, diasDaGrade, lerGrade, type Valores } from "@/lib/artesModelos";
+import { baixarManual, carregarManuais, logosPorUnidade, type UnidadeLogos } from "@/lib/manuais";
+import { registrarExportacao } from "@/lib/atividade";
+import { cn } from "@/lib/utils";
+
+const campo = "mt-1 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring";
+
+/** A logo branca da unidade (a horizontal, se existir), já como imagem pronta para desenhar. */
+async function logoBranca(u: UnidadeLogos | undefined): Promise<{ img: ImageBitmap; w: number; h: number } | null> {
+  const l = u?.logos.find((x) => x.cor === "branca" && x.forma === "horizontal") ?? u?.logos.find((x) => x.cor === "branca");
+  if (!l) return null;
+  const img = await createImageBitmap(await baixarManual(l.manual));
+  return { img, w: img.width, h: img.height };
+}
+
+/** Marketing > Artes e avisos: o gestor escolhe o modelo, preenche os campos e baixa a arte pronta (sem editor). */
+export function ArtesAvisosTab() {
+  const [unidades, setUnidades] = useState<UnidadeLogos[] | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [modeloId, setModeloId] = useState(MODELOS[0].id);
+  const modelo = MODELOS.find((m) => m.id === modeloId) ?? MODELOS[0];
+  const [valores, setValores] = useState<Record<string, Valores>>(() => Object.fromEntries(MODELOS.map((m) => [m.id, m.inicial])));
+  const v = valores[modelo.id];
+  const [formatos, setFormatos] = useState<Record<string, string>>({});
+  const formato = modelo.formatos?.find((f) => f.id === formatos[modelo.id]) ?? modelo.formatos?.[0];
+  const largura = formato?.w ?? LARGURA, altura = formato?.h ?? ALTURA;
+  const [logo, setLogo] = useState<{ img: ImageBitmap; w: number; h: number } | null>(null);
+  const [globo, setGlobo] = useState<HTMLImageElement | null>(null);
+  const tela = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    let vivo = true;
+    carregarManuais().then((d) => { if (vivo) setUnidades(logosPorUnidade(d.arquivos)); }).catch((e: Error) => vivo && setErro(e.message));
+    return () => { vivo = false; };
+  }, []);
+  useEffect(() => { const i = new Image(); i.onload = () => setGlobo(i); i.src = `${import.meta.env.BASE_URL}globo-wg.png`; }, []);
+
+  const unidade = String(v.unidade ?? "");
+  const daUnidade = useMemo(() => unidades?.find((u) => u.unidade === unidade), [unidades, unidade]);
+  useEffect(() => {
+    let vivo = true;
+    setLogo(null);
+    logoBranca(daUnidade).then((l) => vivo && setLogo(l)).catch(() => vivo && setLogo(null));
+    return () => { vivo = false; };
+  }, [daUnidade]);
+
+  // Redesenha a prévia a cada mudança.
+  useEffect(() => {
+    const c = tela.current;
+    const ctx = c?.getContext("2d");
+    if (!c || !ctx) return;
+    let vivo = true;
+    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo }); });
+    return () => { vivo = false; };
+  }, [modelo, v, logo, globo, largura, altura]);
+
+  const falta = modelo.falta(v);
+  const mudar = (id: string, valor: string | boolean) => setValores((t) => ({ ...t, [modelo.id]: { ...t[modelo.id], [id]: valor } }));
+  const baixar = () => {
+    tela.current?.toBlob((b) => {
+      if (!b) return;
+      const url = URL.createObjectURL(b);
+      const a = document.createElement("a"); a.href = url; a.download = modelo.arquivo(v, formato?.id); a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      registrarExportacao("artes", { unidade });
+    }, "image/png");
+  };
+
+  return (
+    <section className="space-y-3">
+      {erro && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erro}</p>}
+      <div role="group" aria-label="Modelo da arte" className="flex flex-wrap gap-2">
+        {MODELOS.map((m) => (
+          <button key={m.id} type="button" aria-pressed={m.id === modelo.id} onClick={() => setModeloId(m.id)}
+            className={cn("rounded-full border px-4 py-1.5 text-sm transition-colors", m.id === modelo.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-secondary")}>{m.titulo}</button>
+        ))}
+      </div>
+      <ChartCard title={modelo.titulo} subtitle={`${modelo.descricao} Baixe a arte pronta (${formato ? formato.rotulo : "Story, 1080 × 1920"}); ela não é editável: para mudar, altere os campos.`}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
+          <div className="space-y-3">
+            {modelo.formatos && modelo.formatos.length > 1 && (
+              <div role="group" aria-label="Formato" className="flex flex-wrap gap-2">
+                {modelo.formatos.map((f) => (
+                  <button key={f.id} type="button" aria-pressed={f.id === formato?.id} onClick={() => setFormatos((t) => ({ ...t, [modelo.id]: f.id }))}
+                    className={cn("rounded-full border px-3 py-1 text-xs transition-colors", f.id === formato?.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-secondary")}>{f.rotulo}</button>
+                ))}
+              </div>
+            )}
+            {modelo.campos.filter((c) => !c.mostrarSe || c.mostrarSe(v)).map((c) => {
+              if (c.tipo === "grade") {
+                const linhas = lerGrade(v[c.id]);
+                const dias = diasDaGrade(v);
+                const salvar = (i: number, d: number | null, texto: string) => {
+                  const novas = linhas.map((l, j) => (j !== i ? l : d === null ? { ...l, hora: texto } : { ...l, aulas: l.aulas.map((a, k) => (k === d ? texto : a)) }));
+                  mudar(c.id, JSON.stringify(novas));
+                };
+                return (
+                  <div key={c.id} className="space-y-1">
+                    <p className="text-xs text-muted-foreground">{c.rotulo}</p>
+                    <div className="overflow-x-auto">
+                      <table className="w-full min-w-[34rem] border-separate border-spacing-1 text-xs">
+                        <thead><tr><th className="w-20 text-left font-medium text-muted-foreground">Horário</th>{dias.map((d) => <th key={d} className="text-left font-medium text-muted-foreground">{d}</th>)}</tr></thead>
+                        <tbody>
+                          {linhas.map((l, i) => (
+                            <tr key={i}>
+                              <td><input aria-label={`Horário da linha ${i + 1}`} className="h-8 w-full rounded-lg border border-input bg-white px-2 text-xs" maxLength={10} placeholder="07h" value={l.hora} onChange={(e) => salvar(i, null, e.target.value)} /></td>
+                              {dias.map((d) => { const di = DIAS_SEMANA.indexOf(d); return <td key={d}><input aria-label={`${d}, linha ${i + 1}`} className="h-8 w-full rounded-lg border border-input bg-white px-2 text-xs" maxLength={28} value={l.aulas[di]} onChange={(e) => salvar(i, di, e.target.value)} /></td>; })}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              }
+              if (c.tipo === "check") return (
+                <label key={c.id} className="flex items-center gap-2 text-sm text-foreground">
+                  <input type="checkbox" checked={v[c.id] === true} onChange={(e) => mudar(c.id, e.target.checked)} />{c.rotulo}
+                </label>
+              );
+              return (
+                <label key={c.id} className="block text-xs text-muted-foreground">{c.rotulo}
+                  {c.tipo === "unidade" && (
+                    <Select className="mt-1" value={unidade} onChange={(e) => mudar("unidade", e.target.value)} disabled={!unidades}>
+                      <option value="">{unidades ? "Escolha a unidade" : "Carregando…"}</option>
+                      {unidades?.map((u) => <option key={u.unidade} value={u.unidade}>{u.unidade}</option>)}
+                    </Select>
+                  )}
+                  {c.tipo === "select" && (
+                    <Select className="mt-1" value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)}>{c.opcoes?.map((o) => <option key={o} value={o}>{o}</option>)}</Select>
+                  )}
+                  {c.tipo === "texto" && <input className={campo} maxLength={c.max} placeholder={c.dica} value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)} />}
+                  {c.tipo === "area" && <textarea className={`${campo} h-32 py-2`} maxLength={c.max} placeholder={c.dica} value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)} />}
+                </label>
+              );
+            })}
+            {unidade && !logo && unidades && <p className="text-xs text-muted-foreground">Carregando a logo da unidade… se não aparecer, a arte sai só com o nome.</p>}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Button disabled={!!falta} onClick={baixar}><Download className="h-4 w-4" aria-hidden />Baixar PNG</Button>
+              {falta && <span className="text-xs text-muted-foreground">{falta}</span>}
+            </div>
+          </div>
+          <div>
+            <canvas ref={tela} width={largura} height={altura} aria-label="Prévia da arte" className="w-full max-w-[20rem] rounded-xl border border-border" />
+          </div>
+        </div>
+      </ChartCard>
+    </section>
+  );
+}
