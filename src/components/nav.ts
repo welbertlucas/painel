@@ -47,8 +47,8 @@ const UNIDADES_EM_OBRA: NavItem = { id: "unidades-em-obra", label: "Unidades em 
 export const MENUS_SO_DONO = new Set(["unidades-em-obra"]);
 /** Dos menus reservados, os que ainda não têm tela (selo "Em breve" na barra lateral). */
 export const MENUS_EM_BREVE = new Set<string>([]);
-/** Menus recém-liberados (bolinha "Novidade" na barra lateral). Vazio desde 10/12/2026, a pedido do dono. */
-export const MENUS_NOVIDADE = new Set<string>([]);
+/** Menus recém-liberados (bolinha "Novidade" na barra lateral). Em 10/12/2026 o dono tirou todas e pediu a bolinha só em Manuais. */
+export const MENUS_NOVIDADE = new Set<string>(["manuais"]);
 export const ABAS_SO_DONO = new Set(["gerencial/despesas"]);
 /** Todos os menus que têm endereço (#id). */
 export const TODOS_OS_MENUS: NavItem[] = [...NAV_ITEMS, FRANQUEADORA, DOCUMENTOS, MANUAIS, QUALIDADE, ESCALAS, RELATORIOS, ESTUDOS_DE_PONTO, UNIDADES_EM_OBRA, ...NAV_RODAPE, USUARIOS];
