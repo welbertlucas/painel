@@ -32,7 +32,7 @@ const USUARIOS: NavItem = { id: "acessos", label: "Usuários", icon: KeyRound };
 const FRANQUEADORA: NavItem = { id: "franqueadora", label: "Franqueadora", icon: Landmark };
 /** Arquivos das unidades: dono e Master sempre; quem tem acesso a unidades, com a permissão de acessar documentos. */
 const DOCUMENTOS: NavItem = { id: "documentos", label: "Documentos", icon: FolderOpen };
-/** Manuais de funcionamento, marca e visual. Por enquanto só a estrutura, e só o dono vê (decisão de 10/12/2026). */
+/** Manuais de funcionamento, marca e visual. Todos que entram no Atlas veem; só o dono envia e apaga os arquivos (decisão de 10/12/2026). */
 const MANUAIS: NavItem = { id: "manuais", label: "Manuais", icon: BookOpen };
 /** Só aparece para o dono e quem ele liberou. */
 const QUALIDADE: NavItem = { id: "qualidade", label: "Qualidade", icon: ClipboardCheck };
