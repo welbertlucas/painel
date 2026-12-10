@@ -8,15 +8,26 @@ import { DIAS_SEMANA, MODELOS, diasDaGrade, lerGrade, type Valores } from "@/lib
 import { baixarManual, carregarManuais, logosPorUnidade, type UnidadeLogos } from "@/lib/manuais";
 import { registrarExportacao } from "@/lib/atividade";
 import { cn } from "@/lib/utils";
+import { unidadesProprias } from "@/lib/auth";
+
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 
 const campo = "mt-1 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
-/** A logo branca da unidade (a horizontal, se existir), já como imagem pronta para desenhar. */
-async function logoBranca(u: UnidadeLogos | undefined): Promise<{ img: ImageBitmap; w: number; h: number } | null> {
+type LogoPronta = { img: ImageBitmap; w: number; h: number };
+const logosBaixadas = new Map<string, Promise<LogoPronta | null>>();
+
+/** A logo branca da unidade (a horizontal, se existir), já pronta para desenhar. Cada logo é baixada uma vez só. */
+function logoBranca(u: UnidadeLogos | undefined): Promise<LogoPronta | null> {
   const l = u?.logos.find((x) => x.cor === "branca" && x.forma === "horizontal") ?? u?.logos.find((x) => x.cor === "branca");
-  if (!l) return null;
-  const img = await createImageBitmap(await baixarManual(l.manual));
-  return { img, w: img.width, h: img.height };
+  if (!l) return Promise.resolve(null);
+  let p = logosBaixadas.get(l.manual.id);
+  if (!p) {
+    p = baixarManual(l.manual).then(createImageBitmap).then((img) => ({ img, w: img.width, h: img.height }));
+    p.catch(() => logosBaixadas.delete(l.manual.id)); // se falhar, tenta de novo na próxima vez
+    logosBaixadas.set(l.manual.id, p);
+  }
+  return p;
 }
 
 /** Marketing > Artes e avisos: o gestor escolhe o modelo, preenche os campos e baixa a arte pronta (sem editor). */
@@ -41,7 +52,36 @@ export function ArtesAvisosTab() {
   }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setGlobo(i); i.src = `${import.meta.env.BASE_URL}globo-wg.png`; }, []);
 
+  // Quem tem acesso só a algumas unidades usa só essas; a primeira já vem escolhida. Dono e Master veem todas.
+  const proprias = unidadesProprias();
+  const lista = useMemo(() => {
+    if (!unidades) return null;
+    if (proprias === null) return unidades;
+    const meus = new Set(proprias.map(semAcento));
+    return unidades.filter((u) => meus.has(semAcento(u.unidade)));
+  }, [unidades, proprias]);
+  // Com a lista pronta, já baixa as logos em segundo plano (duas por vez) para a prévia aparecer na hora ao escolher a unidade.
+  useEffect(() => {
+    if (!lista) return;
+    let vivo = true;
+    const fila = [...lista];
+    const trabalhador = async () => { for (let u = fila.shift(); u && vivo; u = fila.shift()) await logoBranca(u).catch(() => null); };
+    void trabalhador(); void trabalhador();
+    return () => { vivo = false; };
+  }, [lista]);
+  const unica = proprias !== null && lista?.length === 1;
   const unidade = String(v.unidade ?? "");
+  useEffect(() => {
+    if (!lista || proprias === null || !lista.length) return;
+    setValores((t) => {
+      let mudou = false;
+      const novo = { ...t };
+      for (const m of MODELOS) {
+        if (m.campos.some((c) => c.tipo === "unidade") && !lista.some((u) => u.unidade === String(t[m.id].unidade ?? ""))) { novo[m.id] = { ...t[m.id], unidade: lista[0].unidade }; mudou = true; }
+      }
+      return mudou ? novo : t;
+    });
+  }, [lista, proprias]);
   const daUnidade = useMemo(() => unidades?.find((u) => u.unidade === unidade), [unidades, unidade]);
   useEffect(() => {
     let vivo = true;
@@ -61,7 +101,10 @@ export function ArtesAvisosTab() {
   }, [modelo, v, logo, globo, largura, altura]);
 
   const falta = modelo.falta(v);
-  const mudar = (id: string, valor: string | boolean) => setValores((t) => ({ ...t, [modelo.id]: { ...t[modelo.id], [id]: valor } }));
+  // A unidade vale para todos os modelos: escolher uma vez já deixa a logo certa em cada um.
+  const mudar = (id: string, valor: string | boolean) => setValores((t) => id === "unidade"
+    ? Object.fromEntries(MODELOS.map((m) => [m.id, m.campos.some((c) => c.tipo === "unidade") ? { ...t[m.id], unidade: valor } : t[m.id]]))
+    : { ...t, [modelo.id]: { ...t[modelo.id], [id]: valor } });
   const baixar = () => {
     tela.current?.toBlob((b) => {
       if (!b) return;
@@ -92,7 +135,7 @@ export function ArtesAvisosTab() {
                 ))}
               </div>
             )}
-            {modelo.campos.filter((c) => !c.mostrarSe || c.mostrarSe(v)).map((c) => {
+            {modelo.campos.filter((c) => (!c.mostrarSe || c.mostrarSe(v)) && (!c.soRede || proprias === null)).map((c) => {
               if (c.tipo === "grade") {
                 const linhas = lerGrade(v[c.id]);
                 const dias = diasDaGrade(v);
@@ -127,13 +170,13 @@ export function ArtesAvisosTab() {
               return (
                 <label key={c.id} className="block text-xs text-muted-foreground">{c.rotulo}
                   {c.tipo === "unidade" && (
-                    <Select className="mt-1" value={unidade} onChange={(e) => mudar("unidade", e.target.value)} disabled={!unidades}>
-                      <option value="">{unidades ? "Escolha a unidade" : "Carregando…"}</option>
-                      {unidades?.map((u) => <option key={u.unidade} value={u.unidade}>{u.unidade}</option>)}
+                    <Select className="mt-1" value={unidade} onChange={(e) => mudar("unidade", e.target.value)} disabled={!lista || unica}>
+                      <option value="">{lista ? (lista.length ? "Escolha a unidade" : "Nenhuma unidade sua tem logo nos Manuais") : "Carregando…"}</option>
+                      {lista?.map((u) => <option key={u.unidade} value={u.unidade}>{u.unidade}</option>)}
                     </Select>
                   )}
                   {c.tipo === "select" && (
-                    <Select className="mt-1" value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)}>{c.opcoes?.map((o) => <option key={o} value={o}>{o}</option>)}</Select>
+                    <Select className="mt-1" value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)}>{c.opcoes?.map((o) => <option key={o} value={o}>{o || "Nenhum (usar a unidade)"}</option>)}</Select>
                   )}
                   {c.tipo === "texto" && <input className={campo} maxLength={c.max} placeholder={c.dica} value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)} />}
                   {c.tipo === "area" && <textarea className={`${campo} h-32 py-2`} maxLength={c.max} placeholder={c.dica} value={String(v[c.id] ?? "")} onChange={(e) => mudar(c.id, e.target.value)} />}

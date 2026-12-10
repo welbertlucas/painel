@@ -89,9 +89,20 @@ describe("artes: grade de aulas e vaga", () => {
     expect(grade.arquivo({ ...base }, "story")).toBe("grade-de-aulas-gama-story.png");
     expect(grade.arquivo({ ...base }, "a4")).toBe("grade-de-aulas-gama-a4.png");
   });
-  it("a vaga aceita um outro local no lugar da unidade", () => {
+  it("o local fixo da vaga só aparece para quem vê a rede toda", () => {
     expect(vaga.falta({ ...vaga.inicial, cargo: "Professor", contato: "rh@exemplo.com.br" })).toMatch(/unidade/);
     expect(vaga.falta({ ...vaga.inicial, outroLocal: "Escritório", cargo: "Social Media", contato: "x" })).toBeNull();
     expect(vaga.arquivo({ ...vaga.inicial, outroLocal: "Escritório" })).toBe("vaga-escritorio-story.png");
+  });
+  it("o campo Local da vaga é só para dono e Master", () => {
+    expect(vaga.campos.find((c) => c.id === "outroLocal")?.soRede).toBe(true);
+  });
+  it("o aviso em cartão pede unidade e texto e sai em A4 ou Story", () => {
+    const aviso = MODELOS.find((m) => m.id === "aviso")!;
+    expect(aviso.falta({ ...aviso.inicial, texto: "x" })).toMatch(/unidade/);
+    expect(aviso.falta({ ...aviso.inicial, unidade: "Gama" })).toMatch(/texto/);
+    expect(aviso.falta({ ...aviso.inicial, unidade: "Gama", texto: "Obras" })).toBeNull();
+    expect(aviso.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
+    expect(aviso.arquivo({ unidade: "São Sebastião" }, "a4")).toBe("aviso-sao-sebastiao-a4.png");
   });
 });

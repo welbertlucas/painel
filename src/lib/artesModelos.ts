@@ -1,9 +1,9 @@
 // Modelos de arte do módulo "Artes e avisos" (Marketing). Cada modelo diz quais campos o gestor preenche e como desenhar (Story 1080x1920).
 // Mesmo visual da marca nos quatro: fundo preto/vinho com granulado, títulos condensados em branco e vermelho, etiquetas vermelhas, logo da unidade no pé.
-import { ALTURA, LARGURA, FONTES, MARGEM_ALTA, MARGEM_BAIXA, VERMELHO, ajustarTexto, desenharUnidadeFechada, dobras, faltaPreencher as faltaFechada, fonte, granulado, letras, nomeDoArquivo, quebrarLinhas, quebrarTrechos, AVISO_VAZIO, MOTIVOS, SITUACOES, LIMITES as LIMITES_FECHADA, type AvisoFechada, type Ctx, type Imagens, type Trecho } from "./artes";
+import { ALTURA, LARGURA, FONTES, fundoAviso, MARGEM_ALTA, MARGEM_BAIXA, VERMELHO, ajustarTexto, desenharUnidadeFechada, dobras, faltaPreencher as faltaFechada, fonte, granulado, letras, nomeDoArquivo, quebrarLinhas, quebrarTrechos, AVISO_VAZIO, MOTIVOS, SITUACOES, LIMITES as LIMITES_FECHADA, type AvisoFechada, type Ctx, type Imagens, type Trecho } from "./artes";
 
 export type Valores = Record<string, string | boolean>;
-export interface CampoDef { id: string; rotulo: string; tipo: "unidade" | "texto" | "area" | "select" | "check" | "grade"; max?: number; opcoes?: readonly string[]; dica?: string; mostrarSe?: (v: Valores) => boolean }
+export interface CampoDef { id: string; rotulo: string; tipo: "unidade" | "texto" | "area" | "select" | "check" | "grade"; max?: number; opcoes?: readonly string[]; dica?: string; mostrarSe?: (v: Valores) => boolean; /** Só aparece para quem vê a rede toda (dono e Master). */ soRede?: boolean }
 export interface ModeloDef {
   id: string; titulo: string; descricao: string; campos: CampoDef[]; inicial: Valores;
   falta: (v: Valores) => string | null; desenhar: (ctx: Ctx, v: Valores, img: Imagens) => void; arquivo: (v: Valores, formato?: string) => string;
@@ -79,7 +79,7 @@ function rodape(ctx: Ctx, img: Imagens, unidade: string, base: number, maxW = 60
 }
 
 /** Parágrafos centrados: começa em `tamMax` e diminui até caber entre `topo` e `limite`. Devolve o fim do texto. */
-function escreverParagrafos(ctx: Ctx, paragrafos: Trecho[][], o: { topo: number; limite: number; largura: number; tamMax: number; tamMin: number; espaco?: number }) {
+function escreverParagrafos(ctx: Ctx, paragrafos: Trecho[][], o: { topo: number; limite: number; largura: number; tamMax: number; tamMin: number; espaco?: number; cx?: number }) {
   const peso = (f: boolean) => (f ? 600 : 400);
   const med = (tam: number) => (p: string, f: boolean) => { fonte(ctx, peso(f), tam, FONTES.corpo); return ctx.measureText(p).width; };
   const esp = (tam: number) => (f: boolean) => { fonte(ctx, peso(f), tam, FONTES.corpo); return ctx.measureText(" ").width; };
@@ -99,18 +99,12 @@ function escreverParagrafos(ctx: Ctx, paragrafos: Trecho[][], o: { topo: number;
       y += tam * 1.3;
       const m = med(tam), e = esp(tam);
       const total = l.reduce((s, w, i) => s + m(w.t, w.forte) + (i && !w.colar ? e(w.forte) : 0), 0);
-      let x = LARGURA / 2 - total / 2;
+      let x = (o.cx ?? LARGURA / 2) - total / 2;
       l.forEach((w, i) => { if (i && !w.colar) x += e(w.forte); fonte(ctx, peso(w.forte), tam, FONTES.corpo); ctx.fillStyle = w.forte ? "#FFFFFF" : "#EFD9D6"; ctx.fillText(w.t, x, y); x += m(w.t, w.forte); });
     }
   });
   ctx.textAlign = "center";
   return y;
-}
-
-function estrela(ctx: Ctx, cx: number, cy: number, r: number) {
-  ctx.save(); ctx.fillStyle = "#F2C9C2"; ctx.beginPath();
-  for (let i = 0; i < 8; i += 1) { const a = (Math.PI / 4) * i - Math.PI / 2; const rr = i % 2 === 0 ? r : r * 0.22; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
 }
 
 // ---------- modelo: aviso importante ----------
@@ -128,7 +122,6 @@ function desenharImportante(ctx: Ctx, v: Valores, img: Imagens) {
   // título
   fonte(ctx, 300, 170, FONTES.corpo); letras(ctx, 2); ctx.fillStyle = "#F4F1EF"; ctx.fillText("AVISO", LARGURA / 2, 740); letras(ctx, 0);
   linhaTitulo(ctx, "IMPORTANTE", "#EDEDED", 760, { largura: 900, max: 220, inclinar: 0.2 });
-  estrela(ctx, 70, 905, 48); estrela(ctx, LARGURA - 70, 905, 48);
   // texto
   escreverParagrafos(ctx, paragrafosDe(String(v.texto ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").slice(0, LIMITE_TEXTO)), { topo: 1010, limite: 1520, largura: 860, tamMax: 54, tamMin: 34 });
   rodape(ctx, img, String(v.unidade ?? ""), ALTURA - MARGEM_BAIXA - 20, 560, 160);
@@ -303,6 +296,54 @@ function desenharGrade(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.restore();
 }
 
+// ---------- modelo: aviso em cartão (texto livre; A4 ou Story) ----------
+export const ESTILOS_AVISO = ["Aviso (cartão vermelho)", "Atenção (ícone de alerta)"] as const;
+export const FORMATOS_AVISO = [{ id: "a4", rotulo: "Cartaz A4 (1240 × 1754)", w: 1240, h: 1754 }, { id: "story", rotulo: "Story (1080 × 1920)", w: 1080, h: 1920 }] as const;
+
+function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
+  const W = ctx.canvas.width, H = ctx.canvas.height, k = W / LARGURA, story = H / W > 1.5;
+  const atencao = v.estilo === ESTILOS_AVISO[1];
+  ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
+  fundoAviso(ctx, img, W, H);
+  const texto = paragrafosDe(String(v.texto ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").slice(0, LIMITE_TEXTO));
+  const logo = (base: number) => rodape(ctx, img, String(v.unidade ?? ""), base, 620 * k, 190 * k);
+  if (!atencao) {
+    const cx = 110 * k * (W > 1100 && !story ? 1.25 : 1), cw = W - 2 * cx;
+    const cy = (story ? 245 : 170) * k, ch = H - cy - (story ? 240 : 150) * k, r = 72 * k;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 50 * k; ctx.shadowOffsetY = 18 * k;
+    const g = ctx.createLinearGradient(cx, cy, cx + cw, cy + ch); g.addColorStop(0, "#B8131A"); g.addColorStop(0.55, "#C6161C"); g.addColorStop(1, "#8E0C11");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, r); ctx.fill(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, r); ctx.clip(); dobras(ctx, cx, cy, cw, ch, 5); granulado(ctx, cx, cy, cw, ch, 0.14, 23); ctx.restore();
+    const px = cx + 38 * k, py = cy + 26 * k, pw = cw - 76 * k, ph = 172 * k;
+    ctx.fillStyle = "#EDEDED"; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, ph / 2); ctx.fill();
+    fonte(ctx, 900, 150 * k, FONTES.titulo); letras(ctx, -4 * k); ctx.fillStyle = VERMELHO; ctx.fillText("AVISO", W / 2, py + ph / 2 + 52 * k); letras(ctx, 0);
+    escreverParagrafos(ctx, texto, { topo: py + ph + 60 * k, limite: cy + ch - 60 * k - 190 * k - 40 * k, largura: cw - 170 * k, tamMax: 62 * k, tamMin: 30 * k, espaco: 50 * k, cx: W / 2 });
+    logo(cy + ch - 60 * k);
+  } else {
+    const m = 60 * k, fx = m, fy = m, fw = W - 2 * m, fh = H - 2 * m, fr = 70 * k;
+    ctx.save(); ctx.strokeStyle = "rgba(196,20,26,0.7)"; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, fr); ctx.stroke(); ctx.restore();
+    // rodapé vermelho com a logo, dentro da moldura
+    const alt = 290 * k;
+    ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, fr); ctx.clip();
+    const gb = ctx.createLinearGradient(0, fy + fh - alt, 0, fy + fh); gb.addColorStop(0, "#D0463C"); gb.addColorStop(1, "#BF2E27");
+    ctx.fillStyle = gb; ctx.fillRect(fx, fy + fh - alt, fw, alt); ctx.restore();
+    // moeda de alerta
+    const cx0 = W / 2, rr = 150 * k, cy0 = fy + 40 * k + rr;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 40 * k; ctx.shadowOffsetY = 16 * k;
+    const gm = ctx.createRadialGradient(cx0 - rr * 0.3, cy0 - rr * 0.4, rr * 0.1, cx0, cy0, rr); gm.addColorStop(0, "#F0705F"); gm.addColorStop(1, "#C23227");
+    ctx.fillStyle = gm; ctx.beginPath(); ctx.arc(cx0, cy0, rr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = "rgba(255,255,255,0.25)"; ctx.lineWidth = 6 * k; ctx.beginPath(); ctx.arc(cx0, cy0, rr * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(cx0 - 20 * k, cy0 - rr * 0.55, 40 * k, rr * 0.72, 20 * k); ctx.fill(); ctx.beginPath(); ctx.arc(cx0, cy0 + rr * 0.42, 22 * k, 0, Math.PI * 2); ctx.fill();
+    // etiqueta "ATENÇÃO!"
+    const ey = cy0 + rr - 30 * k, ew = 560 * k, eh = 130 * k;
+    ctx.fillStyle = "#D43A30"; ctx.beginPath(); ctx.roundRect(cx0 - ew / 2, ey, ew, eh, 26 * k); ctx.fill();
+    fonte(ctx, 900, 78 * k, FONTES.titulo); letras(ctx, -2 * k); ctx.fillStyle = "#fff"; ctx.fillText("ATENÇÃO!", cx0, ey + eh / 2 + 28 * k); letras(ctx, 0);
+    escreverParagrafos(ctx, texto, { topo: ey + eh + 30 * k, limite: fy + fh - alt - 30 * k, largura: fw - 170 * k, tamMax: 58 * k, tamMin: 30 * k, espaco: 46 * k, cx: W / 2 });
+    logo(fy + fh - (alt - 190 * k) / 2 - 8 * k);
+  }
+  ctx.restore();
+}
+
 // ---------- registro ----------
 const campoUnidade: CampoDef = { id: "unidade", rotulo: "Unidade", tipo: "unidade" };
 const nomeArq = (prefixo: string) => (v: Valores) => nomeDoArquivo({ unidade: String(v.unidade ?? "") }).replace("aviso-unidade-fechada", prefixo);
@@ -323,6 +364,19 @@ export const MODELOS: ModeloDef[] = [
     falta: (v) => faltaFechada(v as unknown as AvisoFechada),
     desenhar: (ctx, v, img) => desenharUnidadeFechada(ctx, { ...(v as unknown as AvisoFechada), unidade: String(v.unidade || "Unidade") }, img),
     arquivo: (v) => nomeDoArquivo({ unidade: String(v.unidade ?? "") }),
+  },
+  {
+    id: "aviso", titulo: "Aviso em cartão", descricao: "Comunicado de texto livre: energia de volta, obras, regras da academia. Sai em A4 ou Story.",
+    campos: [
+      campoUnidade,
+      { id: "estilo", rotulo: "Estilo", tipo: "select", opcoes: ESTILOS_AVISO },
+      { id: "texto", rotulo: `Texto do aviso (até ${LIMITE_TEXTO} letras)`, tipo: "area", max: LIMITE_TEXTO, dica: "Escreva o aviso. Use *asteriscos* para pôr em negrito e Enter para separar os parágrafos." },
+    ],
+    inicial: { unidade: "", estilo: ESTILOS_AVISO[0], texto: "" },
+    falta: (v) => (!v.unidade ? "Escolha a unidade." : !txt(v, "texto", LIMITE_TEXTO) ? "Escreva o texto do aviso." : null),
+    desenhar: desenharAviso,
+    arquivo: (v, formato) => nomeArq("aviso")(v).replace("-story.png", `-${formato ?? "a4"}.png`),
+    formatos: FORMATOS_AVISO,
   },
   {
     id: "importante", titulo: "Aviso importante", descricao: "Texto livre para confraternização, treinamento, manutenção ou qualquer comunicado.",
@@ -352,13 +406,13 @@ export const MODELOS: ModeloDef[] = [
     id: "vaga", titulo: "Vaga (processo seletivo)", descricao: "Chamada para uma vaga, com cargo, horário e como enviar o currículo.",
     campos: [
       campoUnidade,
-      { id: "outroLocal", rotulo: "Outro local (opcional)", tipo: "texto", max: 30, dica: "Ex.: Escritório. Se preencher, vale no lugar da unidade e a logo sai sem a etiqueta dela." },
+      { id: "outroLocal", rotulo: "Local (opcional)", tipo: "select", opcoes: ["", "Escritório"], soRede: true },
       { id: "cargo", rotulo: "Vaga para", tipo: "texto", max: 40, dica: "Ex.: Professor" },
       { id: "horario", rotulo: "Horário (opcional)", tipo: "texto", max: 30, dica: "Ex.: 18:00 às 22:00" },
       { id: "contato", rotulo: "Como enviar o currículo", tipo: "texto", max: 60, dica: "E-mail ou WhatsApp" },
     ],
     inicial: { unidade: "", outroLocal: "", cargo: "", horario: "", contato: "" },
-    falta: (v) => (!localDaVaga(v) ? "Escolha a unidade ou escreva o outro local." : !txt(v, "cargo", 40) ? "Diga para qual vaga." : !txt(v, "contato", 60) ? "Diga como enviar o currículo." : null),
+    falta: (v) => (!localDaVaga(v) ? "Escolha a unidade ou o local." : !txt(v, "cargo", 40) ? "Diga para qual vaga." : !txt(v, "contato", 60) ? "Diga como enviar o currículo." : null),
     desenhar: desenharVaga, arquivo: (v) => nomeArq("vaga")({ ...v, unidade: localDaVaga(v) }),
   },
   {
