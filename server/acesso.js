@@ -88,7 +88,9 @@ export const verObras = (u) => u?.papel === "dono" || u?.papel === "master" || u
 export const verEscalas = (u) => u?.papel === "dono" || u?.papel === "master" || u?.verEscalas === true;
 /** Menu Documentos (contrato social, alvarás e outros arquivos das unidades): o dono e todo Master veem todas as unidades; quem tem acesso a unidades, só com a permissão "acessar documentos" (`acessaDocumentos`, campo próprio) e só as suas. */
 export const verDocumentos = (u) => u?.papel === "dono" || u?.papel === "master" || (u?.papel === "unidades" && u.acessaDocumentos === true);
-export const publico = (u) => ({ id: u.id, nome: u.nome, email: u.email, papel: u.papel, unidades: u.unidades ?? [], ativo: u.ativo !== false, resumo: u.resumo !== false, gerenciaAcessos: gerenciaAcessos(u), geraRelatorios: u.papel === "unidades" && u.geraRelatorios === true, verRoyalties: verRoyalties(u), verJuridico: u.papel === "unidades" && u.verJuridico === true, verQualidade: u.papel !== "dono" && u.verQualidade === true, preencheChecklist: preencheChecklist(u), verEstudos: u.papel !== "dono" && u.fazEstudos === true, verObras: u.papel === "unidades" && u.verObras === true, verEscalas: u.papel === "unidades" && u.verEscalas === true, acessaDocumentos: u.papel === "unidades" && u.acessaDocumentos === true, trocarSenha: precisaTrocarSenha(u), criadoEm: u.criadoEm });
+/** Aba Artes e avisos (Marketing): o dono e todo Master veem todas as unidades; quem tem acesso a unidades, só com a permissão "gerar artes" (`geraArtes` na pessoa); usa só as suas unidades. */
+export const geraArtes = (u) => u?.papel === "dono" || u?.papel === "master" || (u?.papel === "unidades" && u.geraArtes === true);
+export const publico = (u) => ({ id: u.id, nome: u.nome, email: u.email, papel: u.papel, unidades: u.unidades ?? [], ativo: u.ativo !== false, resumo: u.resumo !== false, gerenciaAcessos: gerenciaAcessos(u), geraRelatorios: u.papel === "unidades" && u.geraRelatorios === true, verRoyalties: verRoyalties(u), verJuridico: u.papel === "unidades" && u.verJuridico === true, verQualidade: u.papel !== "dono" && u.verQualidade === true, preencheChecklist: preencheChecklist(u), verEstudos: u.papel !== "dono" && u.fazEstudos === true, verObras: u.papel === "unidades" && u.verObras === true, verEscalas: u.papel === "unidades" && u.verEscalas === true, acessaDocumentos: u.papel === "unidades" && u.acessaDocumentos === true, geraArtes: u.papel === "unidades" && u.geraArtes === true, trocarSenha: precisaTrocarSenha(u), criadoEm: u.criadoEm });
 
 /**
  * Quem não é dono, mas gerencia acessos (ator com gerenciaAcessos), não mexe na conta do dono nem na de outro que
@@ -105,6 +107,7 @@ function conferirAtor(ator, alvo, campos = {}) {
   if (campos.verQualidade !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de usar a qualidade.", 403);
   if (campos.verEscalas !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de usar as escalas.", 403);
   if (campos.verEstudos !== undefined || campos.verObras !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de fazer Estudos de ponto e de ver Unidades em obra.", 403);
+  if (campos.geraArtes !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de gerar artes.", 403);
   if (campos.acessaDocumentos !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de acessar documentos.", 403);
   if (campos.preencheChecklist !== undefined) throw new ErroAcesso("Só o dono dá ou tira a permissão de preencher o checklist da unidade.", 403);
   if (alvo?.id === ator.id && ((campos.papel !== undefined && campos.papel !== alvo.papel) || campos.ativo === false)) {
@@ -159,16 +162,16 @@ export async function criarDono({ nome, email, senha }) {
 }
 
 /** Cria um acesso com senha provisória (mostrada uma única vez ao dono). */
-export async function criarUsuario({ nome, email, papel, unidades, resumo = true, gerenciaAcessos: gerencia, geraRelatorios: relatorios, verRoyalties: royalties, verJuridico: juridico, verQualidade: qualidade, preencheChecklist: preenche, verEstudos: estudos, verObras: obras, verEscalas: escalas, acessaDocumentos: documentos }, ator = null) {
+export async function criarUsuario({ nome, email, papel, unidades, resumo = true, gerenciaAcessos: gerencia, geraRelatorios: relatorios, verRoyalties: royalties, verJuridico: juridico, verQualidade: qualidade, preencheChecklist: preenche, verEstudos: estudos, verObras: obras, verEscalas: escalas, acessaDocumentos: documentos, geraArtes: artes }, ator = null) {
   const lista = await lerFresco();
   if (papel === "dono" || !PAPEIS.includes(papel)) throw new ErroAcesso("Nível inválido.");
-  conferirAtor(ator, null, { gerenciaAcessos: gerencia || undefined, geraRelatorios: relatorios || undefined, verRoyalties: royalties || undefined, verJuridico: juridico || undefined, verQualidade: qualidade || undefined, preencheChecklist: preenche || undefined, verEstudos: estudos || undefined, verObras: obras || undefined, verEscalas: escalas || undefined, acessaDocumentos: documentos || undefined });
+  conferirAtor(ator, null, { gerenciaAcessos: gerencia || undefined, geraRelatorios: relatorios || undefined, verRoyalties: royalties || undefined, verJuridico: juridico || undefined, verQualidade: qualidade || undefined, preencheChecklist: preenche || undefined, verEstudos: estudos || undefined, verObras: obras || undefined, verEscalas: escalas || undefined, acessaDocumentos: documentos || undefined, geraArtes: artes || undefined });
   const dados = validarBasico({ nome, email }, lista);
   const senhaProvisoria = gerarSenhaProvisoria();
   const u = {
     id: randomUUID(), ...dados, papel,
     unidades: papel === "unidades" ? validarUnidades(unidades) : [],
-    ativo: true, resumo: resumo !== false, ...(papel === "master" && gerencia === true ? { gerenciaAcessos: true } : {}), ...(relatorios === true ? { geraRelatorios: true } : {}), ...(papel === "unidades" && royalties === true ? { verRoyalties: true } : {}), ...(juridico === true ? { verJuridico: true } : {}), ...(qualidade === true ? { verQualidade: true } : {}), ...(papel === "unidades" && preenche === true ? { preencheChecklist: true } : {}), ...(estudos === true ? { fazEstudos: true } : {}), ...(obras === true ? { verObras: true } : {}), ...(papel === "unidades" && escalas === true ? { verEscalas: true } : {}), ...(papel === "unidades" && documentos === true ? { acessaDocumentos: true } : {}),
+    ativo: true, resumo: resumo !== false, ...(papel === "master" && gerencia === true ? { gerenciaAcessos: true } : {}), ...(relatorios === true ? { geraRelatorios: true } : {}), ...(papel === "unidades" && royalties === true ? { verRoyalties: true } : {}), ...(juridico === true ? { verJuridico: true } : {}), ...(qualidade === true ? { verQualidade: true } : {}), ...(papel === "unidades" && preenche === true ? { preencheChecklist: true } : {}), ...(estudos === true ? { fazEstudos: true } : {}), ...(obras === true ? { verObras: true } : {}), ...(papel === "unidades" && escalas === true ? { verEscalas: true } : {}), ...(papel === "unidades" && documentos === true ? { acessaDocumentos: true } : {}), ...(papel === "unidades" && artes === true ? { geraArtes: true } : {}),
     hash: hashSenha(senhaProvisoria), trocarSenha: true, criadoEm: new Date().toISOString(),
   };
   await salvar([...lista, u]);
@@ -233,6 +236,8 @@ export async function atualizarUsuario(id, campos, ator = null) {
   if (u.papel === "dono") { delete u.verEstudos; delete u.fazEstudos; } // o dono sempre vê
   if (u.papel !== "unidades") delete u.verObras; // dono e Master sempre veem as obras; a marca só vale para quem tem acesso a unidades
   if (campos.acessaDocumentos !== undefined) u.acessaDocumentos = Boolean(campos.acessaDocumentos);
+  if (campos.geraArtes !== undefined) u.geraArtes = Boolean(campos.geraArtes);
+  if (u.papel !== "unidades") delete u.geraArtes; // dono e Master sempre; a marca só vale para quem tem acesso a unidades
   if (u.papel !== "unidades") delete u.acessaDocumentos; // dono e Master sempre acessam; a marca só vale para quem tem acesso a unidades
   await salvar(lista);
   return publico(u);

@@ -178,6 +178,26 @@ describe("acessos, níveis e registro", () => {
     expect((await chama(usuarios, com(tokenDono, { method: "POST", body: { acao: "criar", nome: "Outro", email: "outro@exemplo.com", papel: "dono" } }))).code).toBe(400);
   });
 
+  it("só o dono libera 'gerar artes': Master e dono sempre; quem tem unidades, só com a marca", async () => {
+    const dono = await acesso.criarDono({ nome: "Dono", email: "dono@exemplo.com", senha: "senha-do-dono-123" });
+    const tokenDono = criarTokenUsuario(dono.id).token;
+    const post = (token: string, body: any) => chama(usuarios, com(token, { method: "POST", body }));
+    const uni = (await post(tokenDono, { acao: "criar", nome: "Caio Unidade", email: "caio.u@exemplo.com", papel: "unidades", unidades: ["Gama"] })).body;
+    await trocaSenha(uni.usuario.id, uni.senhaProvisoria);
+    const tokenUni = criarTokenUsuario(uni.usuario.id).token;
+    expect((await chama(login, com(tokenUni, { method: "GET" }))).body.usuario.geraArtes).toBe(false);
+    expect((await post(tokenDono, { acao: "atualizar", id: uni.usuario.id, geraArtes: true })).body.usuario.geraArtes).toBe(true);
+    expect((await chama(login, com(tokenUni, { method: "GET" }))).body.usuario.geraArtes).toBe(true);
+    expect((await chama(login, com(tokenDono, { method: "GET" }))).body.usuario.geraArtes).toBe(true);
+    // quem não é o dono não dá a permissão
+    const ana = (await post(tokenDono, { acao: "criar", nome: "Ana", email: "ana@exemplo.com", papel: "master" })).body;
+    await trocaSenha(ana.usuario.id, ana.senhaProvisoria);
+    await post(tokenDono, { acao: "atualizar", id: ana.usuario.id, gerenciaAcessos: true });
+    const tokenAna = criarTokenUsuario(ana.usuario.id).token;
+    expect((await chama(login, com(tokenAna, { method: "GET" }))).body.usuario.geraArtes).toBe(true);
+    expect((await post(tokenAna, { acao: "atualizar", id: uni.usuario.id, geraArtes: false })).code).toBe(403);
+  });
+
   it("só o dono libera 'gerar relatórios'; quem gerencia acessos não dá nem tira, e o login informa a permissão", async () => {
     const dono = await acesso.criarDono({ nome: "Dono", email: "dono@exemplo.com", senha: "senha-do-dono-123" });
     const tokenDono = criarTokenUsuario(dono.id).token;

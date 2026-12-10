@@ -157,27 +157,33 @@ export function dobras(ctx: Ctx, x: number, y: number, w: number, h: number, sem
 export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null }
 
 /** Desenha o aviso "Unidade fechada" no canvas (1080x1920). `logo` é a logo horizontal branca da unidade (ou null: usa só o nome). */
-export function desenharUnidadeFechada(ctx: Ctx, a: AvisoFechada, img: Imagens) {
-  const { x: cx, y: cy, w: cw, h: ch, r } = CARTAO;
-  ctx.save();
-  ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
-
-  // fundo preto com granulado e o globo bem escuro, em vermelho
-  ctx.fillStyle = "#0A0A0A"; ctx.fillRect(0, 0, LARGURA, ALTURA);
+/** Fundo dos avisos: preto com granulado, o globo bem escuro em vermelho e o letreiro "WORLD GYM" vazado no pé. */
+export function fundoAviso(ctx: Ctx, img: Imagens, W: number, H: number) {
+  const k = W / LARGURA;
+  ctx.save(); ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#0A0A0A"; ctx.fillRect(0, 0, W, H);
   if (img.globo) {
     const g = document.createElement("canvas"); g.width = 900; g.height = 900;
     const gc = g.getContext("2d");
     if (gc) {
       gc.drawImage(img.globo, 0, 0, 900, 900); gc.globalCompositeOperation = "source-in"; gc.fillStyle = "#B3141A"; gc.fillRect(0, 0, 900, 900);
-      ctx.globalAlpha = 0.28; ctx.drawImage(g, -170, -120, 900, 900); ctx.globalAlpha = 1;
+      ctx.globalAlpha = 0.28; ctx.drawImage(g, -170 * k, -120 * k, 900 * k, 900 * k); ctx.globalAlpha = 1;
     }
   }
-  // letreiro "WORLD GYM" vazado, repetido no pé
-  ctx.save(); ctx.translate(0, ALTURA - 250); ctx.rotate(-0.07);
-  ctx.strokeStyle = "rgba(196,20,26,0.55)"; ctx.lineWidth = 3; fonte(ctx, 900, 210, FONTES.titulo); ctx.textAlign = "left";
-  ctx.strokeText("WORLD GYM", -60, 60); ctx.strokeText("WORLD GYM", -190, 260); ctx.restore();
+  ctx.save(); ctx.translate(0, H - 250 * k); ctx.rotate(-0.07);
+  ctx.strokeStyle = "rgba(196,20,26,0.55)"; ctx.lineWidth = 3 * k; fonte(ctx, 900, 210 * k, FONTES.titulo); ctx.textAlign = "left";
+  ctx.strokeText("WORLD GYM", -60 * k, 60 * k); ctx.strokeText("WORLD GYM", -190 * k, 260 * k); ctx.restore();
   ctx.textAlign = "center";
-  granulado(ctx, 0, 0, LARGURA, ALTURA, 0.10, 11);
+  granulado(ctx, 0, 0, W, H, 0.10, 11);
+  ctx.restore();
+}
+
+export function desenharUnidadeFechada(ctx: Ctx, a: AvisoFechada, img: Imagens) {
+  const { x: cx, y: cy, w: cw, h: ch, r } = CARTAO;
+  ctx.save();
+  ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
+
+  fundoAviso(ctx, img, LARGURA, ALTURA);
 
   // cartão vermelho
   ctx.save();
