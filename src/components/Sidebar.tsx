@@ -21,7 +21,7 @@ function BuscaMenu({ onChange }: { onChange: (destino: string) => void }) {
   const [consulta, setConsulta] = useState("");
   const [sel, setSel] = useState(0);
   const campo = useRef<HTMLInputElement>(null);
-  const resultados = buscarNoMenu(itensDeBusca([...itensDoMenu(podeGerirAcessos(), true, podeGerarRelatorios(), podeVerRoyalties(), podeVerJuridico(), podeVerQualidade() || podePreencherChecklist(), emBreveLiberado(), podeVerEscalas(), podeVerDocumentos()), ...NAV_RODAPE], ehDono()), consulta);
+  const resultados = buscarNoMenu(itensDeBusca([...itensDoMenu(podeGerirAcessos(), true, podeGerarRelatorios(), podeVerRoyalties(), podeVerJuridico(), podeVerQualidade() || podePreencherChecklist(), emBreveLiberado(), podeVerEscalas(), podeVerDocumentos(), ehDono()), ...NAV_RODAPE], ehDono()), consulta);
   const abrir = (destino: string) => { setConsulta(""); campo.current?.blur(); onChange(destino); };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") { e.preventDefault(); setSel((i) => Math.min(i + 1, resultados.length - 1)); }
@@ -116,7 +116,7 @@ function ItemDoMenu({ item, active, onChange, collapsed, numero = 0, criticos = 
 
 /** Telas de trabalho em cima; Novidades e Central de ajuda no rodapé do menu. */
 function NavList({ active, onChange, criticalCount = 0, collapsed = false }: NavProps & { collapsed?: boolean }) {
-  const itens = itensDoMenu(podeGerirAcessos(), false, podeGerarRelatorios(), podeVerRoyalties(), podeVerJuridico(), podeVerQualidade() || podePreencherChecklist(), emBreveLiberado(), podeVerEscalas(), podeVerDocumentos());
+  const itens = itensDoMenu(podeGerirAcessos(), false, podeGerarRelatorios(), podeVerRoyalties(), podeVerJuridico(), podeVerQualidade() || podePreencherChecklist(), emBreveLiberado(), podeVerEscalas(), podeVerDocumentos(), ehDono());
   const novas = useNovidadesNaoVistas();
   return (
     <>
