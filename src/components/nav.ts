@@ -78,7 +78,7 @@ export function ondeFica(tela: string): string {
 
 /** Submenus de cada menu (abas no topo do conteúdo; endereço #menu/aba). */
 export const SUBMENUS: Record<string, Aba[]> = {
-  manuais: [{ id: "funcionamento", rotulo: "Funcionamento" }, { id: "marca", rotulo: "Marca e visual" }],
+  manuais: [{ id: "funcionamento", rotulo: "Funcionamento" }, { id: "marca", rotulo: "Marca e visual" }, { id: "unidades", rotulo: "Logos das unidades" }],
   franqueadora: [{ id: "royalties", rotulo: "Royalties" }, { id: "juridico", rotulo: "Jurídico" }, { id: "unidades", rotulo: "Unidades" }],
   gerencial: [
     { id: "vendas", rotulo: "Vendas" }, { id: "oportunidades", rotulo: "Oportunidades" }, { id: "complementares", rotulo: "Receitas complementares" },
@@ -160,6 +160,7 @@ const PALAVRAS: Record<string, string> = {
   juridico: "juridico processos acoes judiciais extrajudiciais procon tribunal advogado valor da causa contencioso risco",
   manuais: "manuais manual funcionamento marca visual identidade visual padrao guia como funciona",
   "manuais/funcionamento": "manual de funcionamento operacao rotina processos como funciona a unidade",
+  "manuais/unidades": "logos das unidades logomarca cada unidade academia world gym arniqueiras ceilandia gama itapoa luziania metropole novo gama planaltina ponte alta riacho fundo samambaia santa maria sobradinho sao sebastiao aguas lindas asa norte baixar png",
   "manuais/marca": "manual da marca e visual brand book logo tom de voz posicionamento identidade visual cores fontes logotipo aplicacao padroes",
   documentos: "documentos arquivos pastas contrato social contratos locacao alvara licenca cnpj pdf anexo baixar enviar",
   escalas: "gerador de escalas escala 5x2 folga folgas equipe recepcao servicos gerais jornada turno feriado colaboradores pdf excel",

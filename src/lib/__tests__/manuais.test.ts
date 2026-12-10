@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { SECOES, agruparPorSecao, type Manual } from "../manuais";
+import { SECOES, agruparPorSecao, lerNomeDeLogo, logosPorUnidade, type Manual } from "../manuais";
 // @ts-expect-error módulo JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulo JS do servidor
@@ -86,5 +86,29 @@ describe("seções e descrição dos manuais", () => {
     const m = (id: string, secao?: string) => ({ id, nome: id, aba: "marca", secao, tamanho: 1, partes: 1, tipo: "application/pdf", enviadoPor: "x", enviadoEm: "2026-12-10T00:00:00Z" }) as Manual;
     const g = agruparPorSecao([m("a"), m("b", "placas"), m("c", "identidade"), m("d", "inexistente")], "marca");
     expect(g.map((x) => [x.id, x.arquivos.map((a) => a.id)])).toEqual([["identidade", ["c"]], ["placas", ["b"]], ["outros", ["a", "d"]]]);
+  });
+});
+
+describe("logos das unidades", () => {
+  it("lê unidade, forma e cor pelo nome do arquivo", () => {
+    expect(lerNomeDeLogo("Ceilândia - empilhada - preta.png")).toEqual({ unidade: "Ceilândia", forma: "empilhada", cor: "preta" });
+    expect(lerNomeDeLogo("Planaltina-DF - horizontal - branca.png")).toEqual({ unidade: "Planaltina-DF", forma: "horizontal", cor: "branca" });
+    expect(lerNomeDeLogo("Santa Maria - empilhada - preta.pdf")).toBeNull();
+    expect(lerNomeDeLogo("logo qualquer.png")).toBeNull();
+  });
+  it("agrupa por unidade em ordem alfabética, empilhada e preta primeiro, e ignora o que não é da galeria", () => {
+    const m = (nome: string, aba: Manual["aba"] = "unidades") => ({ id: nome, nome, aba, tamanho: 1, partes: 1, tipo: "image/png", enviadoPor: "x", enviadoEm: "2026-12-10T00:00:00Z" }) as Manual;
+    const g = logosPorUnidade([
+      m("Gama - horizontal - branca.png"), m("Águas Lindas - empilhada - branca.png"), m("Gama - empilhada - preta.png"), m("Gama - horizontal - preta.png"),
+      m("Brand Book.pdf", "marca"), m("Gama - empilhada - branca.png", "marca"), m("fora do padrão.png"),
+    ]);
+    expect(g.map((u) => u.unidade)).toEqual(["Águas Lindas", "Gama"]);
+    expect(g[1].logos.map((l) => `${l.forma}-${l.cor}`)).toEqual(["empilhada-preta", "horizontal-preta", "horizontal-branca"]);
+  });
+  it("o dono pode enviar na aba das unidades; outra aba continua inválida", async () => {
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(50, 1)]);
+    const r = await enviarParte(dono, { id: ID, parte: 0, partes: 1, nome: "Gama - empilhada - preta.png", aba: "unidades" }, png);
+    expect(r).toMatchObject({ aba: "unidades" });
+    await expect(enviarParte(dono, { id: "33333333-3333-4333-8333-333333333333", parte: 0, partes: 1, nome: "a.png", aba: "outra" }, png)).rejects.toThrow(/aba inválida/);
   });
 });

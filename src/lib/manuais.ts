@@ -1,6 +1,6 @@
 import { API_BASE, authFetch } from "@/lib/auth";
 
-export interface Manual { id: string; nome: string; aba: "funcionamento" | "marca"; secao?: string; descricao?: string; tamanho: number; partes: number; tipo: string; enviadoPor: string; enviadoEm: string }
+export interface Manual { id: string; nome: string; aba: "funcionamento" | "marca" | "unidades"; secao?: string; descricao?: string; tamanho: number; partes: number; tipo: string; enviadoPor: string; enviadoEm: string }
 export interface DadosManuais { arquivos: Manual[]; limites: { parte: number; arquivo: number; total: number; arquivos: number }; podeEnviar: boolean }
 
 async function erroDe(res: Response, padrao: string) {
@@ -38,9 +38,11 @@ export async function enviarManual(arquivo: File, aba: Manual["aba"], limite: nu
 }
 
 /** Seções de cada aba, na ordem em que aparecem. Mesmos ids de server/manuais.js; arquivo sem seção fica em "Outros". */
+export type AbaLista = "funcionamento" | "marca";
 export const SECOES: Record<Manual["aba"], { id: string; rotulo: string }[]> = {
   funcionamento: [{ id: "equipe", rotulo: "Equipe e regras" }, { id: "atendimento", rotulo: "Atendimento" }],
   marca: [{ id: "identidade", rotulo: "Identidade da marca" }, { id: "logos", rotulo: "Logos e mascote" }, { id: "placas", rotulo: "Placas e adesivos" }, { id: "redes", rotulo: "Redes sociais" }],
+  unidades: [],
 };
 export const MAX_DESCRICAO = 200;
 
@@ -56,6 +58,35 @@ export async function editarManual(id: string, secao: string, descricao: string)
   const res = await authFetch(`${API_BASE}/manuais`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "editar", id, secao, descricao }) });
   if (!res.ok) throw await erroDe(res, "Não consegui salvar agora.");
 }
+
+export type Forma = "empilhada" | "horizontal";
+export type Cor = "preta" | "branca";
+export interface LogoDaUnidade { manual: Manual; forma: Forma; cor: Cor }
+export interface UnidadeLogos { unidade: string; logos: LogoDaUnidade[] }
+
+/** "Ceilândia - empilhada - preta.png" -> unidade, forma e cor. Nome fora desse padrão devolve null. */
+export function lerNomeDeLogo(nome: string): { unidade: string; forma: Forma; cor: Cor } | null {
+  const m = /^(.+?) - (empilhada|horizontal) - (preta|branca)\.png$/i.exec(nome.trim());
+  return m ? { unidade: m[1].trim(), forma: m[2].toLowerCase() as Forma, cor: m[3].toLowerCase() as Cor } : null;
+}
+
+/** Logos (aba "unidades") agrupadas por unidade, em ordem alfabética; a empilhada vem antes da horizontal, a preta antes da branca. */
+export function logosPorUnidade(arquivos: Manual[]): UnidadeLogos[] {
+  const mapa = new Map<string, LogoDaUnidade[]>();
+  for (const manual of arquivos) {
+    if (manual.aba !== "unidades") continue;
+    const l = lerNomeDeLogo(manual.nome);
+    if (!l) continue;
+    mapa.set(l.unidade, [...(mapa.get(l.unidade) ?? []), { manual, forma: l.forma, cor: l.cor }]);
+  }
+  const peso = (x: LogoDaUnidade) => (x.forma === "empilhada" ? 0 : 2) + (x.cor === "preta" ? 0 : 1);
+  return [...mapa.entries()]
+    .map(([unidade, logos]) => ({ unidade, logos: logos.sort((a, b) => peso(a) - peso(b)) }))
+    .sort((a, b) => a.unidade.localeCompare(b.unidade, "pt-BR"));
+}
+
+/** A logo que aparece na miniatura: empilhada preta; sem ela, a primeira que existir. */
+export const logoDeCapa = (u: UnidadeLogos): LogoDaUnidade => u.logos[0];
 
 export async function apagarManual(id: string) {
   const res = await authFetch(`${API_BASE}/manuais`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "apagar", id }) });

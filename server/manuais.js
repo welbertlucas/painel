@@ -7,11 +7,12 @@ import { apagarCaminho, gravarBytes, gravarJson, lerBytes, lerJson } from "./arm
 
 const MB = 1024 * 1024;
 export const LIMITES = Object.freeze({ parte: 3 * MB, arquivo: 60 * MB, total: 500 * MB, arquivos: 200 });
-export const ABAS = ["funcionamento", "marca"];
+export const ABAS = ["funcionamento", "marca", "unidades"]; // "unidades" = as logos de cada unidade (galeria), não entram na lista das outras abas
 /** Seções de cada aba (o dono escolhe uma por arquivo; sem escolha, o arquivo fica em "Outros"). Mesma lista em src/lib/manuais.ts. */
 export const SECOES = Object.freeze({
   funcionamento: ["equipe", "atendimento"],
   marca: ["identidade", "logos", "placas", "redes"],
+  unidades: [],
 });
 const MAX_DESCRICAO = 200;
 const INDICE = "manuais/indice.json";
