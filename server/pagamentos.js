@@ -30,6 +30,26 @@ export function somarFormas(titulos) {
   return out;
 }
 
+/**
+ * Cobranças pagas por tipo de plano e forma de pagamento: { "WG 30": { "Cartão de crédito": [cobranças, valor], "Pix e depósito": [...] } }.
+ * `tipoDaVenda` é o mapa idSale → tipo do plano (tipoPorVenda); cobrança de venda que não está no mapa vai para "Sem plano identificado".
+ * Só totais: nada de aluno.
+ */
+export function somarFormasPorTipo(titulos, tipoDaVenda, semPlano = "Sem plano identificado") {
+  const out = {};
+  for (const r of titulos) {
+    if (!live(r) || !(r.ammountPaid > 0)) continue;
+    const tipo = tipoDaVenda.get(r.idSale) ?? semPlano;
+    const bruto = r.paymentType?.name ?? "Não informada";
+    const forma = NOMES_FORMA[bruto] ?? bruto;
+    const o = ((out[tipo] ??= {})[forma] ??= [0, 0]);
+    o[0] += 1;
+    o[1] += r.ammountPaid;
+  }
+  for (const t of Object.values(out)) for (const f of Object.keys(t)) t[f][1] = round2(t[f][1]);
+  return out;
+}
+
 /** Soma o valor pago em cartão (crédito e débito) por bandeira (Visa, Mastercard, Elo...). */
 export const somarBandeiras = (titulos) => somarCartaoPor(titulos, "cardFlag");
 /** Soma o valor pago em cartão (crédito e débito) por adquirente / gateway (Stone, Rede, Cielo...). */

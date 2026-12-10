@@ -7,6 +7,7 @@
 //  - personal: categoria Personal (3) OU "PERSONAL" no nome do plano.
 import { fetchAll } from "./evo.js";
 import { UNIT_NAMES } from "./units.js";
+import { primeiraParcela, tipoContrato } from "./vendas.js";
 
 /** Quantos planos ficam gravados por unidade (a maior unidade tem cerca de 35). */
 const MAX_PLANOS = 80;
@@ -25,6 +26,17 @@ export const alcance = (plano, unidadePro = false) => {
 };
 
 /** Unidade Pro: o nome da unidade no dashboard tem "Pro" (Águas Claras Pro, Goiânia Pro-GO, Salvador Pro-BA). */
+/**
+ * Grupo do contrato ativo: "wg30" (plano WG 30, mesmo critério dos planos vendidos), "outros" (diárias, free pass, promoções, cortesias e aquática),
+ * ou o alcance do plano ("local" ou "rede"). O WG 30 e os outros saem de Local e Rede, que juntos com eles somam 100% (decisão do dono, 10/12/2026).
+ */
+export function grupoDoContrato(nome, plano, pro) {
+  const tipo = tipoContrato(nome, primeiraParcela(plano));
+  if (tipo === "WG 30") return "wg30";
+  if (tipo !== "WG Local" && tipo !== "WG Rede") return "outros";
+  return alcance(plano, pro);
+}
+
 export const ehUnidadePro = (nomeDaUnidade) => /\bPro\b/.test(nomeDaUnidade ?? "");
 
 /**
@@ -36,9 +48,12 @@ export async function contratosUnidade(idBranch, membros) {
   const plans = Object.fromEntries((await fetchAll(`/membership?idBranch=${idBranch}`)).map((p) => [p.idMembership, p]));
   const members = membros ? membros.filter((m) => m.status === "Active") : await fetchAll(`/members?idBranch=${idBranch}&status=1`);
   const pro = ehUnidadePro(UNIT_NAMES[idBranch]);
-  const r = { alunosAtivos: members.length, contratosAtivos: 0, contratosEspeciais: 0, contratosPersonal: 0, contratosLocal: 0, contratosRede: 0, contratosParcial: 0 }; // parcial: campo antigo, zerado para não sobrar de fotos velhas
+  const r = { alunosAtivos: members.length, contratosAtivos: 0, contratosEspeciais: 0, contratosPersonal: 0, contratosLocal: 0, contratosRede: 0, contratosWg30: 0, contratosOutros: 0, contratosParcial: 0 }; // parcial: campo antigo, zerado para não sobrar de fotos velhas
   const porPlano = new Map(); // nome do plano -> contratos ativos (só totais, nenhum dado de aluno)
+  const alunosPorPlano = new Map(); // nome do plano -> alunos distintos com contrato ativo nele (só a contagem)
+  const alunosPorGrupo = { local: 0, rede: 0, wg30: 0, outros: 0, especiais: 0, personal: 0 };
   for (const m of members) {
+    const planosDoAluno = new Set(), gruposDoAluno = new Set();
     for (const c of m.memberships || []) {
       if (c.membershipStatus !== "active") continue;
       r.contratosAtivos++;
@@ -47,16 +62,25 @@ export async function contratosUnidade(idBranch, membros) {
       porPlano.set(chave, (porPlano.get(chave) ?? 0) + 1);
       const plano = plans[c.idMembership];
       const especial = c.idCategoryMembership === 1 || (isVip(nome) && plano && plano.value === 0);
-      const a = alcance(plano, pro);
-      if (a === "rede") r.contratosRede++;
+      const g = grupoDoContrato(nome, plano, pro);
+      planosDoAluno.add(chave);
+      gruposDoAluno.add(g);
+      if (g === "rede") r.contratosRede++;
+      else if (g === "wg30") r.contratosWg30++;
+      else if (g === "outros") r.contratosOutros++;
       else r.contratosLocal++;
       const personal = c.idCategoryMembership === 3 || /personal/i.test(nome);
-      if (especial) r.contratosEspeciais++;
-      else if (personal) r.contratosPersonal++;
+      if (especial) { r.contratosEspeciais++; gruposDoAluno.add("especiais"); }
+      else if (personal) { r.contratosPersonal++; gruposDoAluno.add("personal"); }
     }
+    for (const p of planosDoAluno) alunosPorPlano.set(p, (alunosPorPlano.get(p) ?? 0) + 1);
+    for (const g of gruposDoAluno) alunosPorGrupo[g]++;
   }
   // Contratos ativos por plano, do maior para o menor (como o relatório "Clientes por contratos" do EVO).
   r.contratosPlanos = [...porPlano].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt-BR")).slice(0, MAX_PLANOS);
+  // Alunos ativos distintos por plano e por grupo (quem tem dois contratos ativos conta uma vez em cada plano e uma vez em cada grupo).
+  r.alunosPlanos = r.contratosPlanos.map(([nome]) => [nome, alunosPorPlano.get(nome) ?? 0]);
+  r.alunosGrupos = alunosPorGrupo;
   return r;
 }
 

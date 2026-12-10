@@ -10,6 +10,7 @@ import { Secao } from "@/components/unidades/Secao";
 import { MapaAlunosTab } from "@/components/tabs/MapaAlunosTab";
 import { ContratosAtivos } from "@/components/unidades/ContratosAtivos";
 import { ContratosPorPlano } from "@/components/unidades/ContratosPorPlano";
+import { PagamentosPorPlano } from "@/components/unidades/PagamentosPorPlano";
 import { Abas, abaAtiva } from "@/components/Abas";
 import { SUBMENUS } from "@/components/nav";
 import { formatMonthLong, isPartialMonth } from "@/data/periods";
@@ -49,13 +50,14 @@ export function AlunosTab({ ctx, month, unit, aba: pedida = null, onAba = () => 
         <MapaAlunosTab unit={unit} />
       </Secao>}
 
-      {aba === "contratos" && <Secao id="al-contratos" titulo="Contratos" descricao="Foto de hoje do EVO: contratos ativos especiais/VIP, de personal e de plano local ou rede. Com uma unidade no filtro, o percentual da rede aparece ao lado.">
+      {aba === "contratos" && <Secao id="al-contratos" titulo="Contratos" descricao="Foto de hoje do EVO: contratos ativos especiais/VIP, de personal e de plano local, rede ou WG 30, e a forma de pagamento de cada tipo de plano no mês. Com uma unidade no filtro, o percentual da rede aparece ao lado.">
         {(() => {
           const units = getDataByMonthRede(month)?.units ?? [];
           const foco = unit && units.some((u) => u.name === unit) ? unit : null;
           return <>
             <ContratosAtivos units={units} foco={foco} />
             <ContratosPorPlano units={units} foco={foco} />
+            <PagamentosPorPlano units={units} foco={foco} monthLabel={monthLabel} />
             {!units.some((u) => u.contratosAtivos !== undefined) && <p className="text-sm text-muted-foreground">A foto de contratos só existe no mês em andamento. Escolha o mês atual no topo para ver.</p>}
           </>;
         })()}

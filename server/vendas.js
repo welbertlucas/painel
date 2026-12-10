@@ -279,6 +279,31 @@ export async function catalogoDePlanos() {
   return planos;
 }
 
+export const SEM_PLANO = "Sem plano identificado";
+export const SEM_CONTRATO = "Produtos e taxas";
+
+/**
+ * Tipo do plano de cada venda do mês (idSale → "WG 30", "WG Local", "WG Rede", "Diárias", "Promoções"...), para saber de que plano é cada cobrança paga.
+ * Vale o primeiro item de contrato da venda; venda só de produtos ou taxas vira "Produtos e taxas". `planos` é o catálogo (preço do plano, que
+ * separa promoção de plano normal).
+ */
+export function tipoPorVenda(vendas, planos = new Map()) {
+  const m = new Map();
+  for (const s of vendas) {
+    if (s.removed || s.idSale == null) continue;
+    const it = (s.saleItens || []).find((i) => i.idMembership);
+    m.set(s.idSale, it ? tipoContrato(nomePlano(it), planos.get(it.idMembership)?.primeira) : SEM_CONTRATO);
+  }
+  return m;
+}
+
+/** Todas as vendas do mês (de todas as unidades), como vêm do EVO. */
+export function vendasBrutasDoMes(ym) {
+  const [y, m] = ym.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return fetchAll(`/sales?idBranch=5&dateSaleStart=${ym}-01&dateSaleEnd=${ym}-${String(ultimo).padStart(2, "0")}`);
+}
+
 let memoCatalogo = null;
 /**
  * O mesmo catálogo, lido uma vez só por execução (cancelados e não renovados classificam pelo preço do plano). Se a leitura falhar, segue só pelo
