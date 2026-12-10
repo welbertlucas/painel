@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Download, Eye, FileText, Pencil, Search, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ChartCard";
-import { type DadosManuais, type Manual, EXTENSOES_MANUAIS, MAX_DESCRICAO, SECOES, agruparPorSecao, apagarManual, baixarManual, carregarManuais, editarManual, enviarManual, tamanhoLegivel } from "@/lib/manuais";
+import { type AbaLista, type DadosManuais, type Manual, EXTENSOES_MANUAIS, MAX_DESCRICAO, SECOES, agruparPorSecao, apagarManual, baixarManual, carregarManuais, editarManual, enviarManual, tamanhoLegivel } from "@/lib/manuais";
 
 const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-const TITULOS: Record<Manual["aba"], { titulo: string; vazio: string }> = {
+const TITULOS: Record<AbaLista, { titulo: string; vazio: string }> = {
   funcionamento: { titulo: "Manuais de funcionamento", vazio: "Nenhum manual de funcionamento guardado ainda." },
   marca: { titulo: "Marca e visual", vazio: "Nenhum material de marca e visual guardado ainda." },
 };
@@ -17,7 +17,7 @@ const podeVer = (m: Manual) => m.tipo === "application/pdf" || m.tipo.startsWith
  * Manuais da World Gym (funcionamento, marca e visual). Qualquer pessoa com login abre e baixa; só o dono envia e apaga.
  * Os arquivos ficam no armazenamento privado do Atlas, nunca no repositório (que é público).
  */
-export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
+export function ManuaisTab({ aba }: { aba: AbaLista }) {
   const [dados, setDados] = useState<DadosManuais | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [andamento, setAndamento] = useState<string | null>(null);
@@ -67,7 +67,7 @@ export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
   const { titulo, vazio } = TITULOS[aba];
   const termo = normalizar(busca);
   const acha = (m: Manual) => !termo || normalizar(`${m.nome} ${m.descricao ?? ""}`).includes(termo);
-  const todos = dados?.arquivos ?? [];
+  const todos = (dados?.arquivos ?? []).filter((m) => m.aba !== "unidades");
   const lista = todos.filter((m) => m.aba === aba && acha(m)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
   const naOutraAba = termo ? todos.filter((m) => m.aba !== aba && acha(m)).length : 0;
   const nomeOutraAba = aba === "marca" ? "Funcionamento" : "Marca e visual";

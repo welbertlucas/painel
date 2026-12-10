@@ -41,6 +41,7 @@ import { ObrasTab } from "@/components/tabs/ObrasTab";
 import { FichasTab } from "@/components/tabs/FichasTab";
 import { DocumentosTab } from "@/components/tabs/DocumentosTab";
 import { ManuaisTab } from "@/components/tabs/ManuaisTab";
+import { LogosUnidadesTab } from "@/components/tabs/LogosUnidadesTab";
 import { SectionTitle } from "@/components/SectionTitle";
 import { ExecutivaTab } from "@/components/tabs/ExecutivaTab";
 import { KpiGrid, type KpiContext } from "@/components/kpi/KpiGrid";
@@ -575,7 +576,7 @@ const Index = () => {
             <section className="space-y-4">
               <SectionTitle level="page">Manuais</SectionTitle>
               <Abas tela="manuais" titulo="Manuais" abas={SUBMENUS.manuais} ativa={aba} onChange={(s) => changeTab(`manuais/${s}`)} />
-              <ManuaisTab aba={aba as "funcionamento" | "marca"} />
+              {aba === "unidades" ? <LogosUnidadesTab /> : <ManuaisTab aba={aba as "funcionamento" | "marca"} />}
             </section>
           );
         })()}
