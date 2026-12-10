@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { ArtesAvisosTab } from "@/components/tabs/ArtesAvisosTab";
 import { ConcorrenciaTab } from "@/components/tabs/ConcorrenciaTab";
 import { Abas, abaAtiva } from "@/components/Abas";
 import { SUBMENUS } from "@/components/nav";
@@ -15,12 +16,12 @@ import { FaixaMeta, UnidadesMeta } from "@/components/marketing/PainelMeta";
 import { FaixaAnuncios, ObjetivosCampanhas } from "@/components/marketing/PainelAnuncios";
 import { ContatosPorHorario } from "@/components/ContatosPorHorario";
 import { INSTITUCIONAL } from "@/data/campanhas";
-import { unidadesProprias } from "@/lib/auth";
+import { podeGerarArtes, unidadesProprias } from "@/lib/auth";
 import { Notice } from "@/components/Notice";
 import { formatMonthLong, isPartialMonth } from "@/data/periods";
 import { getAvailableMonths, getAvailableUnits } from "@/data/dashboardData";
 
-const ABAS_MARKETING = SUBMENUS.campanhas;
+const TODAS_ABAS_MARKETING = SUBMENUS.campanhas;
 
 /**
  * Marketing: as campanhas no Meta (Facebook e Instagram) e os anúncios, com filtro próprio de unidade (inclui a conta
@@ -30,6 +31,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
   initialUnit: string | null; onUnitChange?: (unit: string | null) => void; month: string;
   aba?: string | null; onAba?: (id: string) => void; instagram?: ReactNode; influenciadores?: ReactNode;
 }) {
+  const ABAS_MARKETING = useMemo(() => TODAS_ABAS_MARKETING.filter((a) => a.id !== "artes" || podeGerarArtes()), []);
   const aba = abaAtiva(ABAS_MARKETING, pedida);
   const units = useMemo(() => getAvailableUnits(), []);
   const veInstitucional = unidadesProprias() === null; // quem só vê as próprias unidades não recebe a conta da rede
@@ -50,7 +52,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
       <div className="space-y-3">
         <SectionTitle hint={dicas[aba]}>Marketing</SectionTitle>
         <Abas tela="campanhas" titulo="Marketing" abas={ABAS_MARKETING} ativa={aba} onChange={onAba} />
-        {aba !== "instagram" && aba !== "influenciadores" && aba !== "concorrencia" && <div role="group" aria-label="Filtros do tráfego pago" className="flex flex-wrap items-center gap-2">
+        {aba !== "instagram" && aba !== "influenciadores" && aba !== "concorrencia" && aba !== "artes" && <div role="group" aria-label="Filtros do tráfego pago" className="flex flex-wrap items-center gap-2">
           <ChipUnidade id="trafego-unidade" value={unit} units={units} onChange={setUnit} extras={veInstitucional && <option value={INSTITUCIONAL}>Institucional (conta da rede)</option>} />
           {aba === "campanhas" && <ChipMes id="trafego-mes" rotulo="Mês do investimento" value={mes} months={meses} onChange={setMes} />}
         </div>}
@@ -80,6 +82,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
       {aba === "instagram" && instagram}
       {aba === "influenciadores" && influenciadores}
       {aba === "concorrencia" && <ConcorrenciaTab />}
+      {aba === "artes" && <ArtesAvisosTab />}
     </div>
   );
 }

@@ -87,7 +87,7 @@ export const SUBMENUS: Record<string, Aba[]> = {
   alunos: [{ id: "base", rotulo: "Tamanho da base" }, { id: "perfil", rotulo: "Perfil" }, { id: "onde-moram", rotulo: "Onde moram" }, { id: "contratos", rotulo: "Contratos" }],
   catraca: [{ id: "frequencia", rotulo: "Frequência" }, { id: "liberacoes", rotulo: "Liberações" }, { id: "outras-unidades", rotulo: "Outras unidades" }],
   retencao: [{ id: "cancelamentos", rotulo: "Cancelamentos" }, { id: "renovacao", rotulo: "Renovação" }, { id: "safras", rotulo: "Safras" }, { id: "satisfacao", rotulo: "Satisfação" }],
-  campanhas: [{ id: "campanhas", rotulo: "Campanhas" }, { id: "anuncios", rotulo: "Anúncios" }, { id: "instagram", rotulo: "Instagram" }, { id: "influenciadores", rotulo: "Influenciadores" }, { id: "concorrencia", rotulo: "Concorrência" }],
+  campanhas: [{ id: "campanhas", rotulo: "Campanhas" }, { id: "anuncios", rotulo: "Anúncios" }, { id: "instagram", rotulo: "Instagram" }, { id: "influenciadores", rotulo: "Influenciadores" }, { id: "concorrencia", rotulo: "Concorrência" }, { id: "artes", rotulo: "Artes e avisos" }],
   riscos: [{ id: "mes", rotulo: "Mês em andamento" }, { id: "fechamento", rotulo: "Fechamento do mês anterior" }],
   benchmark: [{ id: "posicao", rotulo: "Posição e destaques" }, { id: "evolucao", rotulo: "Evolução da unidade" }, { id: "comparar", rotulo: "Comparar unidades" }, { id: "tabela", rotulo: "Tabela completa" }],
 };
@@ -161,6 +161,7 @@ const PALAVRAS: Record<string, string> = {
   manuais: "manuais manual funcionamento marca visual identidade visual padrao guia como funciona",
   "manuais/funcionamento": "manual de funcionamento operacao rotina processos como funciona a unidade",
   "manuais/unidades": "logos das unidades logomarca cada unidade academia world gym arniqueiras ceilandia gama itapoa luziania metropole novo gama planaltina ponte alta riacho fundo samambaia santa maria sobradinho sao sebastiao aguas lindas asa norte baixar png",
+  "campanhas/artes": "artes e avisos aviso unidade fechada falta de luz horario de funcionamento treinamento confraternizacao grade de aulas processo seletivo story cartaz designer imagem comunicado",
   "manuais/marca": "manual da marca e visual brand book logo tom de voz posicionamento identidade visual cores fontes logotipo aplicacao padroes",
   documentos: "documentos arquivos pastas contrato social contratos locacao alvara licenca cnpj pdf anexo baixar enviar",
   escalas: "gerador de escalas escala 5x2 folga folgas equipe recepcao servicos gerais jornada turno feriado colaboradores pdf excel",
