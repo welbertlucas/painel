@@ -41,6 +41,40 @@ function fundo(ctx: Ctx, tipo: "preto" | "vinho", brilho: "esq" | "dir" | "nenhu
   granulado(ctx, 0, 0, W, H, 0.10, 11);
 }
 
+/** Fundo moderno: preto com luz vermelha nos cantos, faixas de luz em diagonal, o globo vazado, pontos finos e vinheta. */
+function fundoModerno(ctx: Ctx, img: Imagens, luz: "dir" | "esq" = "dir") {
+  const W = ctx.canvas.width, H = ctx.canvas.height, k = W / LARGURA, lado = luz === "dir" ? 1 : 0;
+  ctx.save();
+  const base = ctx.createLinearGradient(0, 0, 0, H); base.addColorStop(0, "#130506"); base.addColorStop(0.5, "#0A0708"); base.addColorStop(1, "#060606");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+  // luzes vermelhas nos cantos
+  const brilho = (x: number, y: number, r: number, a: number) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(222,34,40,${a})`); g.addColorStop(0.5, `rgba(170,18,24,${a * 0.35})`); g.addColorStop(1, "rgba(120,10,14,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); };
+  brilho(W * (lado ? 1.0 : 0.0), H * 0.08, W * 1.15, 0.7);
+  brilho(W * (lado ? 0.0 : 1.0), H * 0.95, W * 1.0, 0.55);
+  // faixas de luz em diagonal
+  ctx.save(); ctx.translate(W / 2, H / 2); ctx.rotate(lado ? -0.62 : 0.62);
+  [[-0.55, 0.16, 0.16], [-0.2, 0.07, 0.12], [0.18, 0.22, 0.1], [0.6, 0.05, 0.14]].forEach(([pos, larg, alfa]) => {
+    const x = pos * W, w = larg * W, g = ctx.createLinearGradient(x, 0, x + w, 0);
+    g.addColorStop(0, "rgba(230,50,50,0)"); g.addColorStop(0.5, `rgba(230,50,50,${alfa})`); g.addColorStop(1, "rgba(230,50,50,0)");
+    ctx.fillStyle = g; ctx.fillRect(x, -H, w, H * 2);
+  });
+  ctx.restore();
+  // globo vazado, grande e discreto
+  if (img.globo) {
+    const t = document.createElement("canvas"); t.width = 900; t.height = 900;
+    const tc = t.getContext("2d");
+    if (tc) { tc.drawImage(img.globo, 0, 0, 900, 900); tc.globalCompositeOperation = "source-in"; tc.fillStyle = "#C4141A"; tc.fillRect(0, 0, 900, 900); ctx.globalAlpha = 0.2; const d = W * 1.25; ctx.drawImage(t, lado ? W - d * 0.72 : -d * 0.28, H * 0.5 - d / 2, d, d); ctx.globalAlpha = 1; }
+  }
+  // pontos finos
+  ctx.fillStyle = "rgba(255,255,255,0.07)";
+  for (let y = 40 * k; y < H; y += 42 * k) for (let x = 40 * k; x < W; x += 42 * k) { ctx.beginPath(); ctx.arc(x, y, 1.6 * k, 0, Math.PI * 2); ctx.fill(); }
+  // vinheta
+  const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.45, W / 2, H / 2, Math.max(W, H) * 0.85); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.55)");
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  granulado(ctx, 0, 0, W, H, 0.09, 11);
+  ctx.restore();
+}
+
 /** Linha de título numa fonte condensada, no maior tamanho que cabe (entre max e min). Devolve a base da linha seguinte. */
 function linhaTitulo(ctx: Ctx, texto: string, cor: string, y: number, o: { x?: number; largura?: number; max: number; min?: number; alinhar?: "center" | "left"; inclinar?: number; folga?: number }) {
   const largura = o.largura ?? 900;
@@ -109,30 +143,11 @@ function escreverParagrafos(ctx: Ctx, paragrafos: Trecho[][], o: { topo: number;
 
 // ---------- modelo: aviso importante ----------
 const LIMITE_TEXTO = 420;
-function desenharImportante(ctx: Ctx, v: Valores, img: Imagens) {
-  ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
-  fundo(ctx, "vinho");
-  // triângulo de alerta (desenhado, sem imagem 3D)
-  const cx = LARGURA / 2, cy = 400;
-  ctx.save(); ctx.lineJoin = "round"; ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20;
-  const gr = ctx.createLinearGradient(cx - 150, cy - 150, cx + 150, cy + 150); gr.addColorStop(0, "#E4564D"); gr.addColorStop(1, "#A9121A");
-  ctx.fillStyle = gr; ctx.strokeStyle = gr; ctx.lineWidth = 60;
-  ctx.beginPath(); ctx.moveTo(cx, cy - 135); ctx.lineTo(cx + 150, cy + 105); ctx.lineTo(cx - 150, cy + 105); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-  ctx.fillStyle = "#F4F1EF"; ctx.beginPath(); ctx.roundRect(cx - 17, cy - 80, 34, 120, 17); ctx.fill(); ctx.beginPath(); ctx.arc(cx, cy + 72, 20, 0, Math.PI * 2); ctx.fill();
-  // título
-  fonte(ctx, 300, 170, FONTES.corpo); letras(ctx, 2); ctx.fillStyle = "#F4F1EF"; ctx.fillText("AVISO", LARGURA / 2, 740); letras(ctx, 0);
-  linhaTitulo(ctx, "IMPORTANTE", "#EDEDED", 760, { largura: 900, max: 220, inclinar: 0.2 });
-  // texto
-  escreverParagrafos(ctx, paragrafosDe(String(v.texto ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").slice(0, LIMITE_TEXTO)), { topo: 1010, limite: 1520, largura: 860, tamMax: 54, tamMin: 34 });
-  rodape(ctx, img, String(v.unidade ?? ""), ALTURA - MARGEM_BAIXA - 20, 560, 160);
-  ctx.restore();
-}
-
 // ---------- modelo: horário de funcionamento ----------
 const LINHAS_HORARIO = 4;
 function desenharHorario(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
-  fundo(ctx, "preto", "esq");
+  fundoModerno(ctx, img, "esq");
   let y = MARGEM_ALTA + 40;
   y = linhaTitulo(ctx, "HORÁRIO DE", "#F4F1EF", y, { max: 190, largura: 900, folga: 0.98 });
   y = linhaTitulo(ctx, "FUNCIONAMENTO", VERMELHO, y, { max: 190, largura: 900, folga: 1.0 });
@@ -148,10 +163,6 @@ function desenharHorario(ctx: Ctx, v: Valores, img: Imagens) {
     if (l.dia) linhaTitulo(ctx, l.dia.toUpperCase(), "#F4F1EF", base, { largura: caixa.w - 120, max: 92, min: 50 });
     if (l.hora) { fonte(ctx, 400, 78, FONTES.corpo); const aj = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, l.hora, caixa.w - 120, 1, 78, 40); fonte(ctx, 400, aj.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(aj.linhas[0], LARGURA / 2, base + 92 + 76 + 8); }
   });
-  // traços vermelhos no canto de baixo (decoração)
-  ctx.save(); ctx.fillStyle = VERMELHO; ctx.globalAlpha = 0.9;
-  for (const [dx, dy, w] of [[560, 1790, 520], [700, 1850, 420]]) { ctx.beginPath(); ctx.moveTo(dx, dy + 70); ctx.lineTo(dx + 90, dy); ctx.lineTo(dx + w, dy - 40); ctx.lineTo(dx + w - 60, dy + 30); ctx.closePath(); ctx.fill(); }
-  ctx.restore();
   if (v.mostrarLogo === true) rodape(ctx, img, String(v.unidade ?? ""), ALTURA - MARGEM_BAIXA - 10, 480, 140);
   ctx.restore();
 }
@@ -304,7 +315,7 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
   const W = ctx.canvas.width, H = ctx.canvas.height, k = W / LARGURA, story = H / W > 1.5;
   const atencao = v.estilo === ESTILOS_AVISO[1];
   ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
-  fundoAviso(ctx, img, W, H);
+  if (atencao) fundoModerno(ctx, img, "dir"); else fundoAviso(ctx, img, W, H);
   const texto = paragrafosDe(String(v.texto ?? "").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").slice(0, LIMITE_TEXTO));
   const logo = (base: number) => rodape(ctx, img, String(v.unidade ?? ""), base, 620 * k, 190 * k);
   if (!atencao) {
@@ -322,11 +333,7 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
   } else {
     const m = 60 * k, fx = m, fy = m, fw = W - 2 * m, fh = H - 2 * m, fr = 70 * k;
     ctx.save(); ctx.strokeStyle = "rgba(196,20,26,0.7)"; ctx.lineWidth = 3 * k; ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, fr); ctx.stroke(); ctx.restore();
-    // rodapé vermelho com a logo, dentro da moldura
-    const alt = 290 * k;
-    ctx.save(); ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, fr); ctx.clip();
-    const gb = ctx.createLinearGradient(0, fy + fh - alt, 0, fy + fh); gb.addColorStop(0, "#D0463C"); gb.addColorStop(1, "#BF2E27");
-    ctx.fillStyle = gb; ctx.fillRect(fx, fy + fh - alt, fw, alt); ctx.restore();
+    const alt = 250 * k; // espaço da logo no pé
     // moeda de alerta
     const cx0 = W / 2, rr = 150 * k, cy0 = fy + 40 * k + rr;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 40 * k; ctx.shadowOffsetY = 16 * k;
@@ -338,8 +345,8 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
     const ey = cy0 + rr - 30 * k, ew = 560 * k, eh = 130 * k;
     ctx.fillStyle = "#D43A30"; ctx.beginPath(); ctx.roundRect(cx0 - ew / 2, ey, ew, eh, 26 * k); ctx.fill();
     fonte(ctx, 900, 78 * k, FONTES.titulo); letras(ctx, -2 * k); ctx.fillStyle = "#fff"; ctx.fillText("ATENÇÃO!", cx0, ey + eh / 2 + 28 * k); letras(ctx, 0);
-    escreverParagrafos(ctx, texto, { topo: ey + eh + 30 * k, limite: fy + fh - alt - 30 * k, largura: fw - 170 * k, tamMax: 58 * k, tamMin: 30 * k, espaco: 46 * k, cx: W / 2 });
-    logo(fy + fh - (alt - 190 * k) / 2 - 8 * k);
+    escreverParagrafos(ctx, texto, { topo: ey + eh + 30 * k, limite: fy + fh - alt, largura: fw - 170 * k, tamMax: 58 * k, tamMin: 30 * k, espaco: 46 * k, cx: W / 2 });
+    logo(fy + fh - 50 * k);
   }
   ctx.restore();
 }
@@ -366,7 +373,7 @@ export const MODELOS: ModeloDef[] = [
     arquivo: (v) => nomeDoArquivo({ unidade: String(v.unidade ?? "") }),
   },
   {
-    id: "aviso", titulo: "Aviso em cartão", descricao: "Comunicado de texto livre: energia de volta, obras, regras da academia. Sai em A4 ou Story.",
+    id: "aviso", titulo: "Aviso", descricao: "Comunicado de texto livre: energia de volta, obras, regras da academia. Sai em A4 ou Story.",
     campos: [
       campoUnidade,
       { id: "estilo", rotulo: "Estilo", tipo: "select", opcoes: ESTILOS_AVISO },
@@ -377,16 +384,6 @@ export const MODELOS: ModeloDef[] = [
     desenhar: desenharAviso,
     arquivo: (v, formato) => nomeArq("aviso")(v).replace("-story.png", `-${formato ?? "a4"}.png`),
     formatos: FORMATOS_AVISO,
-  },
-  {
-    id: "importante", titulo: "Aviso importante", descricao: "Texto livre para confraternização, treinamento, manutenção ou qualquer comunicado.",
-    campos: [
-      campoUnidade,
-      { id: "texto", rotulo: `Texto do aviso (até ${LIMITE_TEXTO} letras)`, tipo: "area", max: LIMITE_TEXTO, dica: "Escreva o aviso. Use *asteriscos* para pôr em negrito e Enter para separar os parágrafos." },
-    ],
-    inicial: { unidade: "", texto: "" },
-    falta: (v) => (!v.unidade ? "Escolha a unidade." : !txt(v, "texto", LIMITE_TEXTO) ? "Escreva o texto do aviso." : null),
-    desenhar: desenharImportante, arquivo: nomeArq("aviso-importante"),
   },
   {
     id: "horario", titulo: "Horário de funcionamento", descricao: "Até quatro faixas de dias e horários.",
