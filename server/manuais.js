@@ -8,6 +8,12 @@ import { apagarCaminho, gravarBytes, gravarJson, lerBytes, lerJson } from "./arm
 const MB = 1024 * 1024;
 export const LIMITES = Object.freeze({ parte: 3 * MB, arquivo: 60 * MB, total: 500 * MB, arquivos: 200 });
 export const ABAS = ["funcionamento", "marca"];
+/** Seções de cada aba (o dono escolhe uma por arquivo; sem escolha, o arquivo fica em "Outros"). Mesma lista em src/lib/manuais.ts. */
+export const SECOES = Object.freeze({
+  funcionamento: ["equipe", "atendimento"],
+  marca: ["identidade", "logos", "placas", "redes"],
+});
+const MAX_DESCRICAO = 200;
 const INDICE = "manuais/indice.json";
 const caminhoDe = (id, parte) => `manuais/arquivos/${id}/${parte}`;
 
@@ -99,6 +105,21 @@ export async function baixarParte(sessao, { id, parte }) {
   const bytes = await lerBytes(caminhoDe(id, p));
   if (!bytes) throw new ErroManuais("arquivo não encontrado", 404);
   return { bytes };
+}
+
+/** Só o dono: muda a seção e a descrição de um arquivo que já está guardado. Seção vazia = "Outros". */
+export async function editarManual(sessao, { id, secao, descricao }) {
+  if (sessao?.papel !== "dono") throw new ErroManuais("só o dono edita manuais", 403);
+  const indice = await lerIndice();
+  const arquivo = indice.arquivos.find((a) => a.id === id);
+  if (!arquivo) throw new ErroManuais("não encontrado", 404);
+  const sec = secao == null || secao === "" ? "" : String(secao);
+  if (sec && !SECOES[arquivo.aba].includes(sec)) throw new ErroManuais("seção inválida");
+  const desc = String(descricao ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  if (desc.length > MAX_DESCRICAO) throw new ErroManuais(`a descrição pode ter até ${MAX_DESCRICAO} letras`);
+  const novo = { ...arquivo, secao: sec, descricao: desc };
+  await gravarJson(INDICE, { arquivos: indice.arquivos.map((a) => (a.id === id ? novo : a)) });
+  return novo;
 }
 
 /** Só o dono. */
