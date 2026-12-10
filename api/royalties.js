@@ -2,7 +2,7 @@
 // /api/estudos, /api/escalas e /api/obras e /api/fichas são rewrites).
 //   GET /api/documentos -> { unidades: [{ nome, pastas, arquivos, usado }], limites, podeApagar }; GET ?unidade=&arquivo=<id> -> o arquivo.
 //     POST (application/octet-stream, cabeçalho X-Atlas-Documento com { unidade, nome, pastaId }) -> envia; POST { acao: "pasta" | "apagar", ... }.
-//   GET /api/manuais -> { arquivos, limites, podeEnviar } (qualquer pessoa logada); GET ?arquivo=<id>&parte=<n> -> uma parte (até 3 MB); POST octet-stream + X-Atlas-Manual { id, parte, partes, nome, aba } e { acao: "apagar" }: só o dono (server/manuais.js).
+//   GET /api/manuais -> { arquivos, limites, podeEnviar } (qualquer pessoa logada); GET ?arquivo=<id>&parte=<n> -> uma parte (até 3 MB); POST octet-stream + X-Atlas-Manual { id, parte, partes, nome, aba } e { acao: "apagar" } ou { acao: "editar", id, secao, descricao }: só o dono (server/manuais.js).
 //     Dono e Master, todas as unidades; unidades só com a permissão "acessar documentos" e só as suas (server/documentos.js).
 //   GET /api/fichas -> { unidades: [{ nome, modelo, m2, abertura, vendas, alunos, ficha }] }; POST { acao: "salvar", unidade, ficha } (só o dono: aluguel é dado comercial).
 //   GET /api/obras -> { obras, podeEditar, podeApagar, modelos? }; POST { acao: "salvar", obra } | { acao: "apagar", id } | fases e tarefas: "tarefas", "aplicar-modelo", "tarefa-salvar", "tarefa-apagar", "fase-salvar", "fase-apagar" (dono e Master cadastram e mudam, só o dono apaga; quem tem acesso a unidades e foi liberado em verObras consulta).
@@ -54,7 +54,7 @@ import { ErroLancamentos, lancamentosDaCidade } from "../server/lancamentosImove
 import { ErroMovimento, movimentoDaRegiao } from "../server/movimentoRegiao.js";
 import { lerAlunosHex } from "../server/alunosHex.js";
 import { ErroFichas, lerFichas, salvarFicha } from "../server/fichas.js";
-import { ErroManuais, apagarManual, baixarParte, enviarParte, lerManuais } from "../server/manuais.js";
+import { ErroManuais, apagarManual, baixarParte, editarManual, enviarParte, lerManuais } from "../server/manuais.js";
 import { ErroDocumentos, apagarDocumento, baixarArquivo, criarPasta, enviarArquivo, lerDocumentos } from "../server/documentos.js";
 import { ErroObras, apagarFase, apagarObra, apagarTarefa, aplicarModelo, lerModelos as lerModelosDeObra, lerObras, lerTarefas, resumoDosModelos, salvarFase, salvarObra, salvarTarefa } from "../server/obras.js";
 import { ErroEscalas, UNIDADES_ESCALA, acharEscala, apagarEscala, escalasDoMes, importarDoSistemaAntigo, lerConfigUnidade, lerEquipe, lerEscala, lerPrazo, listarEscalas, restaurarVersao, salvarConfigUnidade, salvarEquipe, salvarEscala, salvarPrazo, ultimaEscala, unidadesDaSessao, versoesDaEscala } from "../server/escalas.js";
@@ -352,6 +352,7 @@ async function manuais(req, res, sessao) {
   }
   const c = doCorpo(req);
   if (c.acao === "apagar") { await apagarManual(sessao, c); return res.status(200).json({ ok: true }); }
+  if (c.acao === "editar") return res.status(200).json({ arquivo: await editarManual(sessao, c) });
   return res.status(400).json({ error: "ação inválida" });
 }
 
