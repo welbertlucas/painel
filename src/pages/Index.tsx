@@ -220,7 +220,7 @@ const Index = () => {
   const soAsProprias = unidadesProprias();
   const semFiltroDeUnidade = false;
   /** Telas sem mês nem unidade: Usuários, Novidades e Central de ajuda. */
-  const semFiltros = activeTab === "acessos" || activeTab === "relatorios" || activeTab === "franqueadora" || activeTab === "documentos" || activeTab === "qualidade" || activeTab === "escalas" || activeTab === "estudos-de-ponto" || activeTab === "unidades-em-obra" || activeTab === "ajuda" || activeTab === "novidades";
+  const semFiltros = activeTab === "acessos" || activeTab === "relatorios" || activeTab === "franqueadora" || activeTab === "documentos" || activeTab === "manuais" || activeTab === "qualidade" || activeTab === "escalas" || activeTab === "estudos-de-ponto" || activeTab === "unidades-em-obra" || activeTab === "ajuda" || activeTab === "novidades";
   const comBotaoDeUnidade = !semFiltroDeUnidade && !seletorProprio && !semFiltros;
   const comparison = compareMonth ? comparePeriods(fullMonthData.month, compareMonth, semFiltroDeUnidade || activeTab === "benchmark" ? null : selectedUnit) : null;
 
@@ -567,6 +567,18 @@ const Index = () => {
         })()}
 
         {activeTab === "documentos" && podeVerDocumentos() && <DocumentosTab />}
+
+        {activeTab === "manuais" && ehDono() && (() => {
+          const aba = abaAtiva(SUBMENUS.manuais, subAba);
+          const nome = SUBMENUS.manuais.find((a) => a.id === aba)?.rotulo ?? "";
+          return (
+            <section className="space-y-4">
+              <SectionTitle level="page">Manuais</SectionTitle>
+              <Abas tela="manuais" titulo="Manuais" abas={SUBMENUS.manuais} ativa={aba} onChange={(s) => changeTab(`manuais/${s}`)} />
+              <EmBreve titulo={`Manual de ${nome.toLowerCase()}`} descricao="O conteúdo deste manual ainda vai ser colocado aqui." />
+            </section>
+          );
+        })()}
 
         {activeTab === "qualidade" && (podeVerQualidade() || podePreencherChecklist()) && <QualidadeTab />}
 
