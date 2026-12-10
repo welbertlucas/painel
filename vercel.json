@@ -37,7 +37,8 @@
     { "source": "/api/escalas", "destination": "/api/royalties?modulo=escalas" },
     { "source": "/api/obras", "destination": "/api/royalties?modulo=obras" },
     { "source": "/api/fichas", "destination": "/api/royalties?modulo=fichas" },
-    { "source": "/api/documentos", "destination": "/api/royalties?modulo=documentos" }
+    { "source": "/api/documentos", "destination": "/api/royalties?modulo=documentos" },
+    { "source": "/api/manuais", "destination": "/api/royalties?modulo=manuais" }
   ],
   "headers": [
     {

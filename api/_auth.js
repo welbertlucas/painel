@@ -206,6 +206,6 @@ export function cors(req, res) {
   if (origin && ORIGENS.has(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Vary", `Origin, Authorization, ${CABECALHO_VER_COMO}`);
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", `Authorization, Content-Type, ${CABECALHO_VER_COMO}, X-Atlas-Documento`);
+  res.setHeader("Access-Control-Allow-Headers", `Authorization, Content-Type, ${CABECALHO_VER_COMO}, X-Atlas-Documento, X-Atlas-Manual`);
   res.setHeader("Access-Control-Expose-Headers", CABECALHO_TOKEN);
 }

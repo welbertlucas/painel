@@ -40,6 +40,7 @@ import { EmBreve } from "@/components/EmBreve";
 import { ObrasTab } from "@/components/tabs/ObrasTab";
 import { FichasTab } from "@/components/tabs/FichasTab";
 import { DocumentosTab } from "@/components/tabs/DocumentosTab";
+import { ManuaisTab } from "@/components/tabs/ManuaisTab";
 import { SectionTitle } from "@/components/SectionTitle";
 import { ExecutivaTab } from "@/components/tabs/ExecutivaTab";
 import { KpiGrid, type KpiContext } from "@/components/kpi/KpiGrid";
@@ -568,14 +569,13 @@ const Index = () => {
 
         {activeTab === "documentos" && podeVerDocumentos() && <DocumentosTab />}
 
-        {activeTab === "manuais" && ehDono() && (() => {
+        {activeTab === "manuais" && (() => {
           const aba = abaAtiva(SUBMENUS.manuais, subAba);
-          const nome = SUBMENUS.manuais.find((a) => a.id === aba)?.rotulo ?? "";
           return (
             <section className="space-y-4">
               <SectionTitle level="page">Manuais</SectionTitle>
               <Abas tela="manuais" titulo="Manuais" abas={SUBMENUS.manuais} ativa={aba} onChange={(s) => changeTab(`manuais/${s}`)} />
-              <EmBreve titulo={`Manual de ${nome.toLowerCase()}`} descricao="O conteúdo deste manual ainda vai ser colocado aqui." />
+              <ManuaisTab aba={aba as "funcionamento" | "marca"} />
             </section>
           );
         })()}

@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from "react";
+import { Download, Eye, FileText, Trash2, Upload } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ChartCard } from "@/components/ChartCard";
+import { type DadosManuais, type Manual, EXTENSOES_MANUAIS, apagarManual, baixarManual, carregarManuais, enviarManual, tamanhoLegivel } from "@/lib/manuais";
+
+const dia = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+const TITULOS: Record<Manual["aba"], { titulo: string; vazio: string }> = {
+  funcionamento: { titulo: "Manuais de funcionamento", vazio: "Nenhum manual de funcionamento guardado ainda." },
+  marca: { titulo: "Marca e visual", vazio: "Nenhum material de marca e visual guardado ainda." },
+};
+const podeVer = (m: Manual) => m.tipo === "application/pdf" || m.tipo.startsWith("image/");
+
+/**
+ * Manuais da World Gym (funcionamento, marca e visual). Qualquer pessoa com login abre e baixa; só o dono envia e apaga.
+ * Os arquivos ficam no armazenamento privado do Atlas, nunca no repositório (que é público).
+ */
+export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
+  const [dados, setDados] = useState<DadosManuais | null>(null);
+  const [erro, setErro] = useState<string | null>(null);
+  const [andamento, setAndamento] = useState<string | null>(null);
+  const [vendo, setVendo] = useState<{ m: Manual; url: string } | null>(null);
+  const campo = useRef<HTMLInputElement>(null);
+
+  const recarregar = async () => setDados(await carregarManuais());
+  useEffect(() => {
+    let vivo = true;
+    carregarManuais().then((d) => vivo && setDados(d)).catch((e: Error) => vivo && setErro(e.message));
+    return () => { vivo = false; };
+  }, []);
+  useEffect(() => () => { if (vendo) URL.revokeObjectURL(vendo.url); }, [vendo]);
+
+  const fazer = async (texto: string, f: () => Promise<void>) => {
+    setErro(null); setAndamento(texto);
+    try { await f(); } catch (e) { setErro(e instanceof Error ? e.message : "Não consegui agora."); } finally { setAndamento(null); }
+  };
+  const passo = (texto: string) => (feitas: number, total: number) => setAndamento(total > 1 ? `${texto} (${feitas} de ${total})` : texto);
+  const ver = (m: Manual) => void fazer("Abrindo…", async () => setVendo({ m, url: URL.createObjectURL(await baixarManual(m, passo("Abrindo…"))) }));
+  const baixar = (m: Manual) => void fazer("Baixando…", async () => {
+    const url = URL.createObjectURL(await baixarManual(m, passo("Baixando…")));
+    const link = document.createElement("a");
+    link.href = url; link.download = m.nome; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  });
+  const apagar = (m: Manual) => {
+    if (!window.confirm(`Apagar "${m.nome}"? Não dá para desfazer.`)) return;
+    void fazer("Apagando…", async () => { await apagarManual(m.id); await recarregar(); });
+  };
+  const enviar = (arquivos: FileList | null) => {
+    if (!arquivos || !dados) return;
+    const lista = [...arquivos];
+    void fazer("Enviando…", async () => {
+      for (const f of lista) { await enviarManual(f, aba, dados.limites.parte, passo(`Enviando ${f.name}`)); }
+      await recarregar();
+    }).finally(() => { if (campo.current) campo.current.value = ""; });
+  };
+
+  const { titulo, vazio } = TITULOS[aba];
+  const lista = (dados?.arquivos ?? []).filter((m) => m.aba === aba).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  return (
+    <section className="space-y-3">
+      {erro && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erro}</p>}
+      <ChartCard title={titulo} subtitle="Arquivos guardados no Atlas: só abre quem entra com login." legend={dados?.podeEnviar ? (
+        <>
+          <input ref={campo} type="file" multiple accept={EXTENSOES_MANUAIS} className="sr-only" aria-label="Escolher arquivos para enviar" onChange={(e) => enviar(e.target.files)} />
+          <Button size="sm" variant="outline" disabled={!!andamento} onClick={() => campo.current?.click()}><Upload className="h-4 w-4" aria-hidden />Enviar arquivo</Button>
+        </>
+      ) : undefined}>
+        {andamento && <p role="status" className="mb-3 text-sm text-muted-foreground">{andamento}</p>}
+        {!dados && !erro && <p className="text-sm text-muted-foreground">Carregando…</p>}
+        {dados && lista.length === 0 && <p className="rounded-xl bg-secondary/40 px-4 py-6 text-sm text-muted-foreground">{vazio}</p>}
+        {lista.length > 0 && (
+          <ul className="divide-y divide-border">
+            {lista.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
+                <FileText className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium text-foreground" title={m.nome}>{m.nome}</p>
+                  <p className="text-xs text-muted-foreground">{tamanhoLegivel(m.tamanho)} · enviado em {dia(m.enviadoEm)}</p>
+                </div>
+                {podeVer(m) && <Button size="sm" variant="outline" disabled={!!andamento} onClick={() => ver(m)}><Eye className="h-4 w-4" aria-hidden />Abrir</Button>}
+                <Button size="sm" variant="outline" disabled={!!andamento} onClick={() => baixar(m)}><Download className="h-4 w-4" aria-hidden />Baixar</Button>
+                {dados?.podeEnviar && <Button size="sm" variant="ghost" disabled={!!andamento} onClick={() => apagar(m)} aria-label={`Apagar ${m.nome}`}><Trash2 className="h-4 w-4" aria-hidden /></Button>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </ChartCard>
+      {vendo && (
+        <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 p-3" role="dialog" aria-modal="true" aria-label={vendo.m.nome}>
+          <div className="flex h-[92vh] w-full max-w-4xl flex-col rounded-xl border border-border bg-white p-3 shadow-xl">
+            <div className="flex items-center gap-2 pb-2">
+              <p className="min-w-0 flex-1 truncate text-sm font-semibold">{vendo.m.nome}</p>
+              <Button variant="outline" onClick={() => baixar(vendo.m)}>Baixar</Button>
+              <Button variant="ghost" onClick={() => setVendo(null)}>Fechar</Button>
+            </div>
+            {vendo.m.tipo.startsWith("image/")
+              ? <div className="min-h-0 flex-1 overflow-auto"><img src={vendo.url} alt={vendo.m.nome} className="mx-auto max-w-full" /></div>
+              : <iframe src={vendo.url} title={vendo.m.nome} className="min-h-0 w-full flex-1 rounded-md border border-border" />}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
