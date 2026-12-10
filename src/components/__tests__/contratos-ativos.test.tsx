@@ -7,18 +7,34 @@ const u = (name: string, especiais: number) =>
   ({ name, contratosAtivos: 1000, contratosEspeciais: especiais, contratosPersonal: 10, contratosLocal: 600, contratosParcial: 100, contratosRede: 300 }) as unknown as UnitData;
 
 describe("Contratos ativos (Alunos › Contratos)", () => {
-  const units = [u("Gama", 50), u("Itapoã", 30), u("Taguatinga", 10)];
-  const ordem = (html: string) => [...html.matchAll(/<h5[^>]*>.*?<\/h5>/g)].map((m) => m[0].replace(/<[^>]+>/g, ""));
+  const u = (name: string, esp: number, alunos: number) => ({
+    name, alunosAtivos: alunos, contratosAtivos: 1000, contratosEspeciais: esp, contratosPersonal: 10, contratosLocal: 600, contratosRede: 300, contratosWg30: 80, contratosOutros: 20,
+    alunosGrupos: { local: 550, rede: 280, wg30: 75, outros: 18, especiais: esp, personal: 9 },
+  }) as unknown as UnitData;
+  const units = [u("Gama", 50, 900), u("Itapoã", 30, 800)];
+  const limpo = (html: string) => html.replace(/<!-- -->/g, "");
 
-  it("a unidade selecionada vem no primeiro card, mesmo não sendo a primeira da ordem", () => {
-    const html = renderToString(<ContratosAtivos units={units} foco="Taguatinga" />);
-    expect(ordem(html)).toEqual(["Taguatinga", "Gama", "Itapoã"]);
-    expect(html.replace(/<!-- -->/g, "")).toContain("Taguatinga é a 3ª de 3");
-    expect(html).not.toContain("Exportar PDF");
+  it("mostra contratos e alunos ativos por grupo, com o WG 30", () => {
+    const html = limpo(renderToString(<ContratosAtivos units={units} />));
+    expect(html).toContain("WG 30");
+    expect(html).toContain("2.000 contratos ativos de 1.700 alunos ativos");
+    expect(html).toContain("150 alunos ativos"); // WG 30: 75 + 75
   });
 
-  it("sem unidade selecionada, segue a ordem", () => {
-    expect(ordem(renderToString(<ContratosAtivos units={units} />))).toEqual(["Gama", "Itapoã", "Taguatinga"]);
+  it("não compara unidades: sem cartão por unidade, sem ordenação e sem percentual da rede", () => {
+    const html = limpo(renderToString(<ContratosAtivos units={units} foco="Gama" />));
+    expect(html).not.toContain("Por unidade");
+    expect(html).not.toContain("Ordenar por");
+    expect(html).not.toMatch(/Rede: \d/);
+    expect(html).not.toContain("Itapoã");
+    expect(html).toContain("900 alunos ativos");
+  });
+
+  it("foto antiga, sem contagem de alunos, continua só com contratos", () => {
+    const antiga = { name: "Gama", contratosAtivos: 100, contratosLocal: 60, contratosRede: 40 } as unknown as UnitData;
+    const html = limpo(renderToString(<ContratosAtivos units={[antiga]} />));
+    expect(html).not.toMatch(/\d aluno/);
+    expect(html).not.toContain("Outros planos"); // sem WG 30 e outros nas fotos antigas
   });
 });
 
