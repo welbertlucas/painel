@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, Eye, FileText, Trash2, Upload } from "lucide-react";
+import { Download, Eye, FileText, Search, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChartCard } from "@/components/ChartCard";
 import { type DadosManuais, type Manual, EXTENSOES_MANUAIS, apagarManual, baixarManual, carregarManuais, enviarManual, tamanhoLegivel } from "@/lib/manuais";
@@ -9,6 +9,8 @@ const TITULOS: Record<Manual["aba"], { titulo: string; vazio: string }> = {
   funcionamento: { titulo: "Manuais de funcionamento", vazio: "Nenhum manual de funcionamento guardado ainda." },
   marca: { titulo: "Marca e visual", vazio: "Nenhum material de marca e visual guardado ainda." },
 };
+/** Sem acento e sem diferença de maiúscula: "logo" acha "Logos", "ceilandia" acha "Ceilândia". */
+export const normalizar = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const podeVer = (m: Manual) => m.tipo === "application/pdf" || m.tipo.startsWith("image/");
 
 /**
@@ -19,6 +21,7 @@ export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
   const [dados, setDados] = useState<DadosManuais | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [andamento, setAndamento] = useState<string | null>(null);
+  const [busca, setBusca] = useState("");
   const [vendo, setVendo] = useState<{ m: Manual; url: string } | null>(null);
   const campo = useRef<HTMLInputElement>(null);
 
@@ -56,7 +59,12 @@ export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
   };
 
   const { titulo, vazio } = TITULOS[aba];
-  const lista = (dados?.arquivos ?? []).filter((m) => m.aba === aba).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const termo = normalizar(busca);
+  const acha = (m: Manual) => !termo || normalizar(m.nome).includes(termo);
+  const todos = dados?.arquivos ?? [];
+  const lista = todos.filter((m) => m.aba === aba && acha(m)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+  const naOutraAba = termo ? todos.filter((m) => m.aba !== aba && acha(m)).length : 0;
+  const nomeOutraAba = aba === "marca" ? "Funcionamento" : "Marca e visual";
   return (
     <section className="space-y-3">
       {erro && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erro}</p>}
@@ -68,7 +76,19 @@ export function ManuaisTab({ aba }: { aba: Manual["aba"] }) {
       ) : undefined}>
         {andamento && <p role="status" className="mb-3 text-sm text-muted-foreground">{andamento}</p>}
         {!dados && !erro && <p className="text-sm text-muted-foreground">Carregando…</p>}
-        {dados && lista.length === 0 && <p className="rounded-xl bg-secondary/40 px-4 py-6 text-sm text-muted-foreground">{vazio}</p>}
+        {dados && todos.length > 0 && (
+          <label className="relative mb-3 block">
+            <span className="sr-only">Pesquisar pelo nome do arquivo</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar pelo nome do arquivo" className="h-9 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+          </label>
+        )}
+        {dados && lista.length === 0 && (
+          <p className="rounded-xl bg-secondary/40 px-4 py-6 text-sm text-muted-foreground">
+            {termo ? `Nenhum arquivo com "${busca.trim()}" nesta aba.${naOutraAba > 0 ? ` Há ${naOutraAba} em ${nomeOutraAba}.` : ""}` : vazio}
+          </p>
+        )}
+        {termo && lista.length > 0 && naOutraAba > 0 && <p className="mb-2 text-xs text-muted-foreground">Também há {naOutraAba} em {nomeOutraAba}.</p>}
         {lista.length > 0 && (
           <ul className="divide-y divide-border">
             {lista.map((m) => (
