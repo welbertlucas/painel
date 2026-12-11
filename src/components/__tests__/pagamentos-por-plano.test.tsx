@@ -53,10 +53,12 @@ describe("forma de pagamento por tipo de plano (tela)", () => {
     expect(pagamentosPorPlano([{ name: "Gama" } as UnitData])).toBeNull();
     expect(renderToString(<PagamentosPorPlano units={[{ name: "Gama" } as UnitData]} monthLabel="dezembro de 2026" />)).toBe("");
   });
-  it("mostra as quatro formas, mesmo as sem cobrança, e as outras juntas", () => {
+  it("mostra a legenda das cinco formas, uma barra por tipo e só as formas com cobrança na tabela", () => {
     const html = renderToString(<PagamentosPorPlano units={units} monthLabel="dezembro de 2026" />).replace(/<!-- -->/g, "");
     for (const f of ["Cartão de crédito", "Cartão de débito", "Pix e depósito", "Dinheiro", "Outras"]) expect(html).toContain(f);
     expect(html).toContain("WG 30");
     expect(html).toContain("12 cobranças");
+    expect(html).toContain("Ver cobranças e valores");
+    expect(html).not.toContain("R$ 0,00");
   });
 });
