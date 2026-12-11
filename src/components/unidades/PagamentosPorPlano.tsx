@@ -40,7 +40,7 @@ export function PagamentosPorPlano({ units, foco = null, monthLabel }: { units: 
               ...FORMAS.map((forma) => l.formas.find((f) => f.forma === forma) ?? { forma, cobrancas: 0, valor: 0 }),
               { forma: "Outras", cobrancas: outras.reduce((s, f) => s + f.cobrancas, 0), valor: Math.round(outras.reduce((s, f) => s + f.valor, 0) * 100) / 100 },
             ];
-            const usadas = itens.filter((f) => f.cobrancas > 0);
+            const usadas = itens.filter((f) => f.cobrancas > 0).sort((x, y) => y.cobrancas - x.cobrancas || y.valor - x.valor); // do maior para o menor
             const pct = (q: number) => (l.cobrancas ? (q / l.cobrancas) * 100 : 0);
             const foco30 = l.tipo === "WG 30";
             return (
