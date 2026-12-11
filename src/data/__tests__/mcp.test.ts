@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error módulo JS do servidor
-import { atenderMcp, totalDaRede, chaveConfere } from "../../../server/mcp.js";
+import { atenderMcp, totalDaRede, chaveConfere, bairroDoEndereco } from "../../../server/mcp.js";
+// @ts-expect-error módulo JS do servidor
+import { ENDERECOS_UNIDADES } from "../../../server/units.js";
 
 // Dados INVENTADOS. Nomes de unidades são os reais da rede (públicos); valores, não.
 const meses = [
@@ -27,7 +29,7 @@ async function chamar(body: unknown, { auth = "Bearer segredo", method = "POST",
     send(b: string) { out.body = JSON.parse(b); return res; },
     end() { return res; },
   };
-  const fontes = { chave, hoje: "2026-11-20", carregarMeses: async () => meses, carregarPremissas: async () => ({ unidades: { Gama: { abertura: "2019-05", modelo: "low", m2: 1200, aluguel: 12345 } } }) };
+  const fontes = { chave, hoje: "2026-11-20", carregarMeses: async () => meses, carregarPremissas: async () => ({ unidades: { Gama: { abertura: "2019-05", modelo: "low", m2: 1200, aluguel: 12345 } } }), carregarFichas: async () => ({ Gama: { aluguel: 45678.9, contratoAte: "2031-03-31", obs: "Observação inventada" } }) };
   await atenderMcp({ method, headers: auth ? { authorization: auth } : {}, body, query }, res, fontes);
   return out;
 }
@@ -75,11 +77,13 @@ describe("MCP do Atlas: dados", () => {
     expect(asa.faturamento).toBe(300);
     expect(asa.nps).toBe(60);
   });
-  it("não sai nome de colaborador, bairro, aluguel nem unidade fora da rede", async () => {
+  it("não sai nome de colaborador, bairro dos alunos, fim de contrato, observação da ficha nem unidade fora da rede", async () => {
     const tudo = JSON.stringify(await ferramenta("indicadores_unidades", { mes: "2026-10" })) + JSON.stringify(await ferramenta("cadastro_unidades"));
     expect(tudo).not.toContain("Pessoa Inventada");
     expect(tudo).not.toContain("Bairro Inventado");
-    expect(tudo).not.toContain("12345");
+    expect(tudo).not.toContain("12345"); // aluguel pedido dos Estudos de ponto não é o aluguel da unidade
+    expect(tudo).not.toContain("2031-03-31");
+    expect(tudo).not.toContain("Observação inventada");
     expect(tudo).not.toContain("LUZIANA");
   });
   it("rede: taxas refeitas das somas, não média de percentuais", () => {
@@ -95,7 +99,15 @@ describe("MCP do Atlas: dados", () => {
     const ev = (await ferramenta("evolucao_unidade", { unidade: "Gama", indicadores: ["ativosFim"] })).structuredContent;
     expect(ev.serie).toEqual([{ mes: "2026-10", ativosFim: 1010 }, { mes: "2026-11", ativosFim: 1030 }]);
     const cad = (await ferramenta("cadastro_unidades")).structuredContent.unidades;
-    expect(cad.find((u: { unidade: string }) => u.unidade === "Gama")).toMatchObject({ abertura: "2019-05", modelo: "low", m2: 1200 });
+    expect(cad.find((u: { unidade: string }) => u.unidade === "Gama")).toMatchObject({ abertura: "2019-05", modelo: "low", m2: 1200, bairro: "Gama", aluguelMensal: 45678.9 });
+    expect(cad.find((u: { unidade: string }) => u.unidade === "Asa Norte")).toMatchObject({ bairro: "Asa Norte", aluguelMensal: null });
+  });
+  it("bairro sai do endereço comercial de todas as unidades", () => {
+    expect(bairroDoEndereco("Av. Comercial, 1521 (prédio X) - São Sebastião, Brasília - DF, 71691-082")).toBe("São Sebastião");
+    expect(bairroDoEndereco("Praça Jorge Freire, 170 - Costa Azul, Salvador - BA, 41760-070")).toBe("Costa Azul");
+    expect(bairroDoEndereco("R. G, 10 - 11/12 - St. Leste, Planaltina - GO, 73752-105")).toBe("St. Leste");
+    expect(bairroDoEndereco("sem formato")).toBeNull();
+    for (const e of Object.values(ENDERECOS_UNIDADES)) expect(bairroDoEndereco(e)).toBeTruthy();
   });
   it("mês que não existe e unidade desconhecida voltam como erro da ferramenta", async () => {
     expect((await ferramenta("visao_geral_rede", { mes: "2020-01" })).isError).toBe(true);
