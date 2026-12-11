@@ -58,6 +58,7 @@ export function ArtesAvisosTab() {
   const largura = formato?.w ?? LARGURA, altura = formato?.h ?? ALTURA;
   const [logo, setLogo] = useState<{ img: ImageBitmap; w: number; h: number } | null>(null);
   const [globo, setGlobo] = useState<HTMLImageElement | null>(null);
+  const [fundoGrade, setFundoGrade] = useState<HTMLImageElement | null>(null);
   const [joe, setJoe] = useState<HTMLImageElement | null>(null);
   const [mega, setMega] = useState<HTMLImageElement | null>(null);
   const tela = useRef<HTMLCanvasElement>(null);
@@ -68,6 +69,7 @@ export function ArtesAvisosTab() {
     return () => { vivo = false; };
   }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setGlobo(i); i.src = `${import.meta.env.BASE_URL}globo-wg.png`; }, []);
+  useEffect(() => { const i = new Image(); i.onload = () => setFundoGrade(i); i.src = `${import.meta.env.BASE_URL}fundo-grade.jpg`; }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setJoe(i); i.src = `${import.meta.env.BASE_URL}joe-wg.png`; }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setMega(i); i.src = `${import.meta.env.BASE_URL}megafone-3d.png`; }, []);
 
@@ -115,9 +117,9 @@ export function ArtesAvisosTab() {
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     let vivo = true;
-    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo, joe, joeTam: joe ? { w: joe.naturalWidth, h: joe.naturalHeight } : undefined, megafone: mega, megafoneTam: mega ? { w: mega.naturalWidth, h: mega.naturalHeight } : undefined }); });
+    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo, joe, joeTam: joe ? { w: joe.naturalWidth, h: joe.naturalHeight } : undefined, megafone: mega, megafoneTam: mega ? { w: mega.naturalWidth, h: mega.naturalHeight } : undefined, fundoGrade }); });
     return () => { vivo = false; };
-  }, [modelo, v, logo, globo, joe, mega, largura, altura]);
+  }, [modelo, v, logo, globo, joe, mega, fundoGrade, largura, altura]);
 
   const falta = modelo.falta(v);
   // A unidade vale para todos os modelos: escolher uma vez já deixa a logo certa em cada um.

@@ -154,7 +154,7 @@ export function dobras(ctx: Ctx, x: number, y: number, w: number, h: number, sem
   }
 }
 
-export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null; /** O mascote Joe (gorila), para o crachá da vaga. */ joe?: CanvasImageSource | null; joeTam?: { w: number; h: number }; /** Megafone 3D (recorte do modelo de vaga). */ megafone?: CanvasImageSource | null; megafoneTam?: { w: number; h: number } }
+export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null; /** O mascote Joe (gorila), para o crachá da vaga. */ joe?: CanvasImageSource | null; joeTam?: { w: number; h: number }; /** Megafone 3D (recorte do modelo de vaga). */ megafone?: CanvasImageSource | null; megafoneTam?: { w: number; h: number }; /** Fundo da grade de aulas (foto escura de academia com vermelho). */ fundoGrade?: CanvasImageSource | null }
 
 /** Desenha o aviso "Unidade fechada" no canvas (1080x1920). `logo` é a logo horizontal branca da unidade (ou null: usa só o nome). */
 /** Fundo dos avisos: preto com granulado, o globo bem escuro em vermelho. */

@@ -79,15 +79,14 @@ describe("artes: grade de aulas e vaga", () => {
     expect(diasDaGrade({ sabado: true }).at(-1)).toBe("Sábado");
     expect(diasDaGrade({ sabado: true, domingo: true })).toHaveLength(7);
   });
-  it("a grade pede unidade e ao menos um horário; sai em A4 ou Story", () => {
+  it("a grade pede unidade e ao menos um horário; sai em A4 horizontal", () => {
     const base = { ...grade.inicial, unidade: "Gama" };
     expect(grade.falta({ ...base, unidade: "" })).toMatch(/unidade/);
     expect(grade.falta(base)).toMatch(/horário/);
     expect(grade.falta({ ...base, grade: JSON.stringify([{ hora: "", aulas: [], profs: ["Ana"] }]) })).toBeNull();
     expect(grade.falta({ ...base, grade: JSON.stringify([{ hora: "07h", aulas: ["Pilates"] }]) })).toBeNull();
     expect(GRADE_VAZIA).toContain("aulas");
-    expect(grade.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
-    expect(grade.arquivo({ ...base }, "story")).toBe("grade-de-aulas-gama-story.png");
+    expect(grade.formatos?.map((f) => f.id)).toEqual(["a4"]);
     expect(grade.arquivo({ ...base }, "a4")).toBe("grade-de-aulas-gama-a4.png");
   });
   it("o local fixo da vaga só aparece para quem vê a rede toda", () => {
