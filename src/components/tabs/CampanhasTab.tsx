@@ -45,6 +45,7 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
     anuncios: "Os anúncios que trazem contato mais barato, os horários dos contatos e as campanhas que estão veiculando. A conta Institucional fica separada das unidades",
     instagram: "Seguidores, ritmo de postagem, stories e feed do Instagram das unidades, da unidade escolhida no alto à direita (na rede, todas as contas, inclusive a Institucional)",
     influenciadores: "Os contratos dos influenciadores da rede: o @, a unidade e quanto de stories, feed e reels foi combinado por mês. Segue a unidade escolhida no alto à direita",
+    artes: "Escolha o modelo, preencha os campos e baixe a arte pronta para postar ou imprimir. A unidade escolhida vale para todos os modelos",
     concorrencia: "O que as grandes redes estão anunciando no Facebook e no Instagram: inaugurações nas nossas praças, promoções locais com preço e campanhas nacionais. Lido toda terça",
   };
   return (

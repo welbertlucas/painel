@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download } from "lucide-react";
-import { ChartCard } from "@/components/ChartCard";
+import { Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Pilula } from "@/components/ui/pilula";
+import { toast } from "@/hooks/use-toast";
 import { Select } from "@/components/ui/select";
 import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
 import { DIAS_SEMANA, LINHAS_GRADE, MAX_LINHAS_GRADE, MODELOS, diasDaGrade, lerGrade, linhaGradeVazia, type LinhaGrade, type Valores } from "@/lib/artesModelos";
@@ -53,6 +54,7 @@ export function ArtesAvisosTab() {
   const modelo = MODELOS.find((m) => m.id === modeloId) ?? MODELOS[0];
   const [valores, setValores] = useState<Record<string, Valores>>(() => Object.fromEntries(MODELOS.map((m) => [m.id, m.inicial])));
   const v = valores[modelo.id];
+  const [visiveis, setVisiveis] = useState(4); // blocos de horário mostrados na grade (os preenchidos aparecem sempre)
   const [formatos, setFormatos] = useState<Record<string, string>>({});
   const formato = modelo.formatos?.find((f) => f.id === formatos[modelo.id]) ?? modelo.formatos?.[0];
   const largura = formato?.w ?? LARGURA, altura = formato?.h ?? ALTURA;
@@ -133,6 +135,7 @@ export function ArtesAvisosTab() {
       const a = document.createElement("a"); a.href = url; a.download = modelo.arquivo(v, formato?.id); a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
       registrarExportacao("artes", { unidade });
+      toast({ title: "Arte baixada", description: a.download });
     }, "image/png");
   };
 
@@ -140,39 +143,39 @@ export function ArtesAvisosTab() {
     <section className="space-y-3">
       {erro && <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{erro}</p>}
       <div role="group" aria-label="Modelo da arte" className="flex flex-wrap gap-2">
-        {MODELOS.map((m) => (
-          <button key={m.id} type="button" aria-pressed={m.id === modelo.id} onClick={() => setModeloId(m.id)}
-            className={cn("rounded-full border px-4 py-1.5 text-sm transition-colors", m.id === modelo.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-secondary")}>{m.titulo}</button>
-        ))}
+        {MODELOS.map((m) => <Pilula key={m.id} ativo={m.id === modelo.id} tamanho="md" onClick={() => setModeloId(m.id)}>{m.titulo}</Pilula>)}
       </div>
-      <ChartCard title={modelo.titulo} subtitle={`${modelo.descricao} Baixe a arte pronta (${formato ? formato.rotulo : "Story, 1080 × 1920"}); ela não é editável: para mudar, altere os campos.`}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
-          <div className="space-y-3">
+      <div className="card-surface p-5 sm:p-6 min-w-0">
+        <p className="mb-4 text-sm text-muted-foreground">{modelo.descricao}</p>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)]">
+          <div className="space-y-4">
             {modelo.formatos && modelo.formatos.length > 1 && (
               <div role="group" aria-label="Formato" className="flex flex-wrap gap-2">
-                {modelo.formatos.map((f) => (
-                  <button key={f.id} type="button" aria-pressed={f.id === formato?.id} onClick={() => setFormatos((t) => ({ ...t, [modelo.id]: f.id }))}
-                    className={cn("rounded-full border px-3 py-1 text-xs transition-colors", f.id === formato?.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white text-foreground hover:bg-secondary")}>{f.rotulo}</button>
-                ))}
+                {modelo.formatos.map((f) => <Pilula key={f.id} ativo={f.id === formato?.id} onClick={() => setFormatos((t) => ({ ...t, [modelo.id]: f.id }))}>{f.rotulo}</Pilula>)}
               </div>
             )}
+            <div className="grid gap-4 sm:grid-cols-2">
             {modelo.campos.filter((c) => (!c.mostrarSe || c.mostrarSe(v)) && (!c.soRede || proprias === null)).map((c) => {
               if (c.tipo === "grade") {
                 const linhas = lerGrade(v[c.id]);
                 const dias = diasDaGrade(v);
+                const ultimo = linhas.reduce((u, l, i) => (l.hora || l.aulas.some(Boolean) || l.profs.some(Boolean) ? i : u), -1);
+                const mostrar = Math.min(linhas.length, Math.max(visiveis, ultimo + 1));
                 const guardar = (novas: LinhaGrade[]) => mudar(c.id, JSON.stringify(novas));
                 const salvar = (i: number, campoL: "hora" | "aulas" | "profs", d: number | null, texto: string) =>
                   guardar(linhas.map((l, j) => (j !== i ? l : campoL === "hora" ? { ...l, hora: texto } : { ...l, [campoL]: l[campoL].map((a, k) => (k === d ? texto : a)) })));
                 const inp = "h-9 w-full rounded-lg border border-input bg-white px-2 text-sm";
                 return (
-                  <div key={c.id} className="space-y-2">
+                  <div key={c.id} className="space-y-3 sm:col-span-2">
                     <p className="text-xs text-muted-foreground">{c.rotulo}</p>
-                    {linhas.map((l, i) => (
+                    {linhas.slice(0, mostrar).map((l, i) => (
                       <div key={i} className="rounded-xl border border-border bg-secondary/30 p-3">
                         <div className="mb-2 flex items-center gap-2">
                           <input aria-label={`Horário do bloco ${i + 1}`} className={`${inp} w-28 font-medium`} maxLength={10} placeholder="Ex.: 07h" value={l.hora} onChange={(e) => salvar(i, "hora", null, e.target.value)} />
-                          {linhas.length > LINHAS_GRADE && (
-                            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => guardar(linhas.filter((_, j) => j !== i))}>Remover este horário</button>
+                          {mostrar > 1 && (
+                            <Button type="button" variant="ghost" size="sm" className="ml-auto h-8 text-muted-foreground" onClick={() => { guardar(linhas.filter((_, j) => j !== i)); setVisiveis(Math.max(1, mostrar - 1)); }}>
+                              <Trash2 className="h-4 w-4" aria-hidden />Remover horário
+                            </Button>
                           )}
                         </div>
                         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(7rem, 1fr))` }}>
@@ -186,19 +189,19 @@ export function ArtesAvisosTab() {
                         </div>
                       </div>
                     ))}
-                    {linhas.length < MAX_LINHAS_GRADE && (
-                      <Button type="button" variant="outline" onClick={() => guardar([...linhas, linhaGradeVazia()])}>Adicionar horário</Button>
+                    {mostrar < MAX_LINHAS_GRADE && (
+                      <Button type="button" variant="outline" onClick={() => { if (mostrar >= linhas.length) guardar([...linhas, linhaGradeVazia()]); setVisiveis(mostrar + 1); }}>Adicionar horário</Button>
                     )}
                   </div>
                 );
               }
               if (c.tipo === "check") return (
-                <label key={c.id} className="flex items-center gap-2 text-sm text-foreground">
+                <label key={c.id} className="flex items-center gap-2 text-sm text-foreground sm:col-span-2">
                   <input type="checkbox" checked={v[c.id] === true} onChange={(e) => mudar(c.id, e.target.checked)} />{c.rotulo}
                 </label>
               );
               return (
-                <label key={c.id} className="block text-xs text-muted-foreground">{c.rotulo}
+                <label key={c.id} className={cn("block text-xs text-muted-foreground", (c.tipo === "area" || (c.tipo === "texto" && (c.max ?? 0) > 30)) && "sm:col-span-2")}>{c.rotulo}
                   {c.tipo === "unidade" && (
                     <Select className="mt-1" value={unidade} onChange={(e) => mudar("unidade", e.target.value)} disabled={!lista || unica}>
                       <option value="">{lista ? (lista.length ? "Escolha a unidade" : "Nenhuma unidade sua tem logo nos Manuais") : "Carregando…"}</option>
@@ -213,17 +216,21 @@ export function ArtesAvisosTab() {
                 </label>
               );
             })}
-            {unidade && !logo && unidades && <p className="text-xs text-muted-foreground">Carregando a logo da unidade… se não aparecer, a arte sai só com o nome.</p>}
+            </div>
+            {unidade && !logo && unidades && <p className="text-xs text-muted-foreground">Buscando a logo da unidade; se não vier, a arte sai só com o nome</p>}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Button disabled={!!falta} onClick={baixar}><Download className="h-4 w-4" aria-hidden />Baixar PNG</Button>
-              {falta && <span className="text-xs text-muted-foreground">{falta}</span>}
+              {falta && <span role="status" className="text-xs text-muted-foreground">{falta}</span>}
             </div>
           </div>
-          <div>
-            <canvas ref={tela} width={largura} height={altura} aria-label="Prévia da arte" className="w-full max-w-[20rem] rounded-xl border border-border" />
-          </div>
+          <figure className="min-w-0 lg:sticky lg:top-4 lg:self-start">
+            <div className="rounded-2xl bg-secondary/50 p-4">
+              <canvas ref={tela} width={largura} height={altura} aria-label="Prévia da arte" className="mx-auto block h-auto max-h-[calc(100vh-12rem)] w-auto max-w-full rounded-lg shadow-sm" />
+            </div>
+            <figcaption className="mt-2 text-center text-xs text-muted-foreground tabular-nums">{formato ? formato.rotulo : `Story (${LARGURA} × ${ALTURA})`} · a arte não é editável: para mudar, altere os campos</figcaption>
+          </figure>
         </div>
-      </ChartCard>
+      </div>
     </section>
   );
 }
