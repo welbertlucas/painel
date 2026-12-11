@@ -5,8 +5,8 @@ import type { QuadroBaseProjetada } from "@/data/baseProjetada";
 
 const TOTAL = "hsl(222 25% 22%)";
 const PROJ = "hsl(222 25% 22% / 0.45)";
-const GOOD = "hsl(142 71% 45%)";
-const BAD = "hsl(0 72% 51%)";
+const GOOD = "hsl(152 38% 42%)";
+const BAD = "hsl(4 55% 50%)";
 const int = (n: number) => Math.round(n).toLocaleString("pt-BR");
 const comSinal = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${Math.abs(n).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
 const mesCurto = (m: string) => new Date(Number(m.slice(0, 4)), Number(m.slice(5)) - 1, 1).toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
@@ -52,7 +52,7 @@ export function BaseProjetadaCard({ quadro, unitLabel, monthLabel }: { quadro: Q
         </div>
       }
     >
-      <ResponsiveContainer width="100%" height={280}>
+      <ResponsiveContainer width="100%" height={200}>
         <BarChart data={dados} margin={{ top: 22, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke={GRID} vertical={false} />
           <XAxis dataKey="nome" tick={AXIS_TICK} interval={0} />
@@ -88,9 +88,8 @@ export function BaseProjetadaCard({ quadro, unitLabel, monthLabel }: { quadro: Q
         </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Hoje = alunos ativos no último dia lido do EVO, o mesmo número do indicador Alunos Ativos. Novos e retornos = a média de quantos entraram, nos 3 meses
-        anteriores, nos mesmos dias que faltam do mês; cancelamentos e vencimentos = a parte da base que saiu nesses mesmos dias, aplicada aos alunos de hoje.
-        A faixa é o erro médio da mesma conta nos meses fechados, não uma garantia. Os meses passados são refeitos com o histórico de hoje, então o "Fechou com" pode diferir em poucos alunos do Alunos Ativos guardado naquele mês (cancelamentos lançados com data antiga). Escala do gráfico a partir de {int(piso)} alunos.
+        Hoje é o número de Alunos Ativos do último dia lido do EVO. Novos e retornos seguem a média dos 3 meses anteriores nos mesmos dias; cancelamentos e vencimentos, a parte da base que saiu nesses dias.
+        A faixa é o erro médio nos meses fechados, não uma garantia. Os meses passados usam o histórico de hoje, então o "Fechou com" pode diferir em poucos alunos. O gráfico começa em {int(piso)} alunos.
         {quadro.unidades < quadro.esperadas ? ` Soma de ${quadro.unidades} de ${quadro.esperadas} unidades (as demais entram na próxima carga).` : ""}
       </p>
     </ChartCard>

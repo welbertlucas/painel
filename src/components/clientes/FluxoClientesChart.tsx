@@ -4,8 +4,8 @@ import { AXIS_TICK, GRID, TOOLTIP_STYLE } from "@/components/chartTheme";
 import { type UnitData } from "@/data/dashboardData";
 
 const TOTAL = "hsl(222 25% 22%)";
-const GOOD = "hsl(142 71% 45%)";
-const BAD = "hsl(0 72% 51%)";
+const GOOD = "hsl(152 38% 42%)";
+const BAD = "hsl(4 55% 50%)";
 const int = (n: number) => Math.round(n).toLocaleString("pt-BR");
 
 interface Passo { nome: string; base: number; valor: number; cor: string; texto: string; detalhe: string }

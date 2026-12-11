@@ -44,8 +44,8 @@ describe("motivos de cancelamento", () => {
 
 describe("saldo de alunos por unidade", () => {
   it("cor: verde quando cresce, vermelho quando encolhe, sem cor quando zero ou sem dado", () => {
-    expect(corDaCelula(40, 1000)).toContain("142");
-    expect(corDaCelula(-40, 1000)).toContain("0 72%");
+    expect(corDaCelula(40, 1000)).toContain("152 38%");
+    expect(corDaCelula(-40, 1000)).toContain("4 55%");
     expect(corDaCelula(0, 1000)).toBeUndefined();
     expect(corDaCelula(undefined, 1000)).toBeUndefined();
   });
