@@ -48,7 +48,7 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
           {s.ativos && <HeadlineStat label={`De alunos ativos · ${int(s.ativos[1])} pessoas`} value={brlResumo(s.ativos[0])} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />}
           <HeadlineStat label="Vencido há até 90 dias (ou no prazo)" value={brlResumo(recente(s))} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
           {!partial && anterior !== null && anterior > 0 && (
-            <HeadlineStat label="Contra o mês anterior" value={`${s.valor >= anterior ? "+" : "−"}${brl(Math.abs(s.valor - anterior))}`} swatch={<span className={`h-2 w-2 rounded-full ${s.valor > anterior ? "bg-destructive" : "bg-foreground/30"}`} />} />
+            <HeadlineStat label="Contra o mês anterior" value={`${s.valor >= anterior ? "+" : "−"}${brlResumo(Math.abs(s.valor - anterior))}`} swatch={<span className={`h-2 w-2 rounded-full ${s.valor > anterior ? "bg-destructive" : "bg-foreground/30"}`} />} />
           )}
         </div>
       }
@@ -65,7 +65,7 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
                   <span className="hidden h-2.5 overflow-hidden rounded-full bg-secondary sm:block" aria-hidden>
                     <span className={`block h-full rounded-full ${k <= 2 ? "bg-primary" : "bg-foreground/40"}`} style={{ width: `${(v / maiorFaixa) * 100}%` }} />
                   </span>
-                  <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{brl(v)}</span> · {int(p)} pess.</span>
+                  <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{brlResumo(v)}</span> · {int(p)} pess.</span>
                 </li>
               );
             })}
@@ -85,7 +85,7 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
                     <span className="hidden h-2.5 overflow-hidden rounded-full bg-secondary sm:block" aria-hidden>
                       <span className="block h-full rounded-full bg-primary/80" style={{ width: `${(v / maiorUnid) * 100}%` }} />
                     </span>
-                    <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{brl(v)}</span> · {int(p)} pess.</span>
+                    <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{brlResumo(v)}</span> · {int(p)} pess.</span>
                   </li>
                 );
               })}

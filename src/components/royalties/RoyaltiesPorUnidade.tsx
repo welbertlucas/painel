@@ -1,3 +1,4 @@
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { useState } from "react";
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ReferenceArea } from "recharts";
 import { ChartCard, ChartEmpty } from "@/components/ChartCard";
@@ -40,7 +41,7 @@ export function RoyaltiesPorUnidade({ c, f, onUnidade }: { c: ContextoRoyalties;
                 <button type="button" onClick={() => onUnidade?.(u)} className="flex items-center gap-2 rounded-xl border border-border px-3 py-1.5 text-left text-xs hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="h-2 w-2 rounded-full" style={{ background: corDaUnidade(todas, u) }} aria-hidden />
                   <span className="font-medium text-foreground">{u}</span>
-                  <span className="tabular-nums text-muted-foreground">{brl0(recebidoDe(c, u, ks))}</span>
+                  <span className="tabular-nums text-muted-foreground">{brlResumo(recebidoDe(c, u, ks))}</span>
                 </button>
               </li>
             ))}
