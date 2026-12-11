@@ -147,7 +147,7 @@ export function PlanoAcaoTab({ res, unit = null, atualizadoEm, unidades = [], on
                             {g.atencao > 0 && <span className="shrink-0 rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-medium text-warning">{g.atencao} em atenção</span>}
                           </span>
                           <span>
-                            <span className="font-display text-[2rem] font-semibold leading-none tracking-tight tabular-nums text-foreground">{fx}<span className="text-lg text-muted-foreground"> de {g.itens.length}</span></span>
+                            <span className="font-display text-2xl font-semibold leading-none tracking-tight tabular-nums text-foreground">{fx}<span className="text-base text-muted-foreground"> de {g.itens.length}</span></span>
                             <span className="mt-1 block text-xs text-muted-foreground">{fx === g.itens.length ? "tudo feito" : "itens feitos"}</span>
                           </span>
                           <span className="h-1.5 rounded-full bg-secondary" aria-hidden><span className="block h-full rounded-full bg-success" style={{ width: `${Math.max(pct * 100, fx ? 4 : 0)}%` }} /></span>

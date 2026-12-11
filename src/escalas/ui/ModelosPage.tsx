@@ -71,7 +71,7 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { r
             <p className="modelo-mini-sub">Todas as coordenações</p>
             <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana (40 h a partir de dez/2027)</p>
             <div className="modelo-mini-acoes">
-              <button type="button" className="btn primary small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
+              <button type="button" className="btn small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
             </div>
           </article>
         )}
@@ -89,7 +89,7 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { r
               <p className="modelo-mini-nums"><b>{total}</b> pessoas <span>· sáb <b>{sab}</b> · dom <b>{dom}</b></span></p>
               <div className="modelo-mini-acoes">
                 <button type="button" className="btn ghost small" onClick={() => void verExemplo(m)}><Eye size={14} aria-hidden /> Exemplo</button>
-                <button type="button" className="btn primary small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={() => onUsar(m)}>Usar</button>
+                <button type="button" className="btn small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={() => onUsar(m)}>Usar</button>
               </div>
             </article>
           );

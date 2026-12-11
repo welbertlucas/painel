@@ -31,8 +31,8 @@ export function ItemVigente({ a, comUnidade = true, onAbrirTela }: { a: AlertaVi
         {comUnidade && <span className="text-sm font-semibold text-foreground">{a.unit === "Rede" ? "Rede" : <UnitLink name={a.unit} />}</span>}
         <span className="text-sm font-semibold text-foreground">{comUnidade ? `· ${a.title}` : a.title}</span>
       </div>
-      <p className="text-sm text-foreground">{a.fact}</p>
-      <p className="text-sm text-muted-foreground"><b className="font-medium text-foreground">O que fazer:</b> {a.action}</p>
+      <p className="line-clamp-3 text-sm text-foreground" title={a.fact}>{a.fact}</p>
+      <p className="line-clamp-2 text-sm text-muted-foreground" title={a.action}><b className="font-medium text-foreground">O que fazer:</b> {a.action}</p>
       {onAbrirTela && (
         <button type="button" onClick={() => onAbrirTela(a.tela)} className="inline-flex items-center gap-1 text-xs font-medium text-primary-ink underline-offset-4 hover:underline">
           Ver o detalhe
