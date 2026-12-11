@@ -38,7 +38,7 @@ export function Abertura({ mensagem, azul = false }: { mensagem?: string; azul?:
         }}
       />
       <p className="text-center font-['Cinzel'] uppercase leading-none">
-        <span className={`block text-[13px] font-medium tracking-[0.42em] ${claro ? "text-[#6B7078]" : "text-white/80"}`}>World Gym</span>
+        <span className={`block text-[13px] font-medium tracking-[0.42em] ${claro ? "text-muted-foreground" : "text-white/80"}`}>World Gym</span>
         <span className="mt-2 block text-[34px] font-bold tracking-[0.12em]">Atlas</span>
       </p>
       {mensagem && (
@@ -49,7 +49,7 @@ export function Abertura({ mensagem, azul = false }: { mensagem?: string; azul?:
               style={{ animation: "atlas-barra 1.5s ease-in-out infinite" }}
             />
           </div>
-          <p className={`whitespace-nowrap text-xs tracking-[0.18em] ${claro ? "text-[#6B7078]" : "text-white/70"}`}>{mensagem}</p>
+          <p className={`whitespace-nowrap text-xs tracking-[0.18em] ${claro ? "text-muted-foreground" : "text-white/70"}`}>{mensagem}</p>
         </div>
       )}
     </div>

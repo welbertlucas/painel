@@ -37,7 +37,7 @@ export function IdadeColunas({ itens }: { itens: Item[] }) {
         const semData = k === itens.length - 1;
         return (
           <li key={i.rotulo} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
-            <span className="text-[10px] font-semibold tabular-nums tracking-tight text-foreground sm:text-xs sm:tracking-normal">{pct(i.n, total)}</span>
+            <span className="text-[11px] font-semibold tabular-nums tracking-tight text-foreground sm:text-xs sm:tracking-normal">{pct(i.n, total)}</span>
             <div className="mt-1 flex flex-1 items-end">
               <div className={cn("w-full rounded-t-lg", semData ? "bg-foreground/15" : k === topo ? "bg-primary" : "bg-primary/45")} style={{ height: `${Math.max(2, (i.n / maior) * 100)}%`, maxHeight: "100%" }} title={`${i.rotulo}: ${fmt(i.n)}`} />
             </div>

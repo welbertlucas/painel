@@ -258,7 +258,7 @@ export function UnitsRanking({ units, monthLabel, partial, variationView, destaq
                   <Fragment key={r.name}>
                   {salto && <li aria-hidden className="pl-[2.25rem] text-xs leading-none text-muted-foreground">⋮</li>}
                   {cruzaMedia && (
-                    <li aria-hidden className="flex items-center gap-3 py-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <li aria-hidden className="flex items-center gap-3 py-1 text-[11px] font-medium text-muted-foreground">
                       <span className="h-px flex-1 border-t border-dashed border-foreground/30" />média da rede: {formatIndicator(ind, media)}<span className="h-px flex-1 border-t border-dashed border-foreground/30" />
                     </li>
                   )}

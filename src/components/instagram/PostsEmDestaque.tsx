@@ -27,7 +27,7 @@ export function PostsEmDestaque({ posts, quem, dias, mostrarConta }: { posts: Po
                   <div className="relative">
                     <Miniatura id={p.id} temMidia={p.midia} className="w-full aspect-square" alt={p.legenda ? p.legenda.slice(0, 80) : `Post ${i + 1} em destaque`} legenda={p.legenda} />
                     <span className={cn("absolute left-2 top-2 flex h-7 min-w-7 items-center justify-center rounded-full px-2 font-display text-sm font-semibold", destaque ? "bg-primary text-primary-foreground" : "bg-black/65 text-white")}>{i + 1}º</span>
-                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white">
                       {Icone && <Icone className="h-3 w-3" aria-hidden />}{NOME_DO_TIPO[p.tipo] ?? p.tipo}
                     </span>
                   </div>

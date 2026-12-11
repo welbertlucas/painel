@@ -41,7 +41,7 @@ export function SecaoPrecos({ c, area, ticket, rotuloArea }: { c: [number, numbe
       {mostrar.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[680px] text-[12.5px]">
-            <thead><tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead><tr className="border-b text-left text-[11px] text-muted-foreground">
               <th className="py-1.5 pr-2 font-medium">Rede</th><th className="py-1.5 pr-2 font-medium">Unidade</th><th className="py-1.5 pr-2 text-right font-medium">Distância</th>
               <th className="py-1.5 pr-2 text-right font-medium">Mais barato</th><th className="py-1.5 pr-2 font-medium">Planos (mensalidade cheia e promoção de entrada)</th><th className="py-1.5 font-medium" />
             </tr></thead>

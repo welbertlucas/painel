@@ -202,7 +202,7 @@ function EntregasDoCartao({ i, e }: { i: Influenciador; e: EntregasDoMes }) {
                   <div className={cn("h-full rounded-full", cheio ? "bg-success" : "bg-primary")} style={{ width: `${Math.min(100, ((feito as number) / meta) * 100)}%` }} />
                 </div>
               )}
-              {t.id === "stories" && meta > 0 && conferido && <p className="mt-1 text-[10px] leading-tight text-muted-foreground">combinado, não conferido</p>}
+              {t.id === "stories" && meta > 0 && conferido && <p className="mt-1 text-[11px] leading-tight text-muted-foreground">combinado, não conferido</p>}
             </li>
           );
         })}

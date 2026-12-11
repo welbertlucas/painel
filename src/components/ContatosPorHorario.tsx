@@ -21,7 +21,7 @@ const PERIODOS = [
 function Colunas({ titulo, itens, maior }: { titulo: string; itens: { rotulo: string; n: number; destaque: boolean }[]; maior: number }) {
   return (
     <div>
-      <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{titulo}</h4>
+      <h4 className="mb-3 text-xs font-medium text-muted-foreground">{titulo}</h4>
       <ul className="flex h-36 items-end gap-2" aria-label={titulo}>
         {itens.map((i) => (
           <li key={i.rotulo} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">

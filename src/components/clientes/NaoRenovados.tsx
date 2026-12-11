@@ -35,7 +35,7 @@ export function NaoRenovados({ total, monthLabel, partial, unitLabel, porTipo }:
         </div>
       }
     >
-      <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{porTipo ? "Não renovados por tipo de contrato" : "Planos que não foram renovados"}</h4>
+      <h4 className="mb-3 text-xs font-medium text-muted-foreground">{porTipo ? "Não renovados por tipo de contrato" : "Planos que não foram renovados"}</h4>
       {linhas.length ? (
         <ol className="space-y-2" aria-label={porTipo ? "Contratos não renovados por tipo" : "Planos não renovados"}>
           {linhas.map(([nome, n]) => (

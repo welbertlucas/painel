@@ -23,7 +23,7 @@ export function ExemploMeta() {
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 id="metas-exemplo" className="text-base font-semibold text-foreground">Como funciona a meta</h3>
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Exemplo</span>
+          <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Exemplo</span>
         </div>
         <p className="text-sm text-muted-foreground">
           A meta do mês tem três níveis de faturamento. Quanto mais alto o nível alcançado, maior o percentual de premiação.

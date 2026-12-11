@@ -54,7 +54,7 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
     >
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
         <div>
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Há quanto tempo venceu</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Há quanto tempo venceu</h4>
           <ul className="space-y-2" aria-label="Saldo devedor por tempo de atraso">
             {FAIXAS.map((f, k) => {
               const [v, p] = s.faixas[k] ?? [0, 0];
@@ -74,7 +74,7 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
 
         {unidades.length > 0 ? (
           <div>
-            <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Unidades: saldo de alunos ativos</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">Unidades: saldo de alunos ativos</h4>
             <ol className="space-y-2" aria-label="Unidades pelo saldo devedor de alunos ativos">
               {unidades.map((u) => {
                 const [v, p] = u.saldoDevedor!.ativos!;
@@ -92,12 +92,12 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
           </div>
         ) : serie.length >= 2 ? (
           <div>
-            <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Em aberto no fim de cada mês</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">Em aberto no fim de cada mês</h4>
             <div className="flex h-28 items-end gap-1" role="img" aria-label="Saldo devedor em aberto no fim de cada mês">
               {serie.map(([m, v]) => (
                 <div key={m} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${curto(m)}: ${brl(v)}`}>
                   <div className={`w-full rounded-t-sm ${m === month ? "bg-primary" : "bg-foreground/45"}`} style={{ height: `${Math.max((v / maiorSerie) * 88, 2)}px` }} />
-                  <span className="truncate text-[10px] text-muted-foreground">{m === month && partial ? "hoje" : curto(m)}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">{m === month && partial ? "hoje" : curto(m)}</span>
                 </div>
               ))}
             </div>

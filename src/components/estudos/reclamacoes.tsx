@@ -65,7 +65,7 @@ export function SecaoReclamacoes({ pois, podeBuscar }: { pois: ResultadoPois | n
           </div>}
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[560px] text-[12.5px]">
-              <thead><tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+              <thead><tr className="border-b text-left text-[11px] text-muted-foreground">
                 <th className="py-1.5 pr-2 font-medium">Academia</th><th className="py-1.5 pr-2 text-right font-medium">Nota</th>
                 <th className="py-1.5 pr-2 text-right font-medium">Avaliações</th><th className="py-1.5 pr-2 text-right font-medium">Reclamações</th>
                 <th className="py-1.5 font-medium">Principais queixas</th>

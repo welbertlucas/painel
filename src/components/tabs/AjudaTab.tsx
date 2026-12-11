@@ -74,7 +74,7 @@ function Avatar({ autora, tamanho }: { autora: string; tamanho: "p" | "g" }) {
   const foto = FOTO_DA_AUTORA[autora];
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => { if (!foto) return; let vivo = true; imagemAjuda(foto).then((u) => vivo && setSrc(u)); return () => { vivo = false; }; }, [foto]);
-  const medida = tamanho === "g" ? "h-10 w-10 text-sm" : "h-6 w-6 text-[10px]";
+  const medida = tamanho === "g" ? "h-10 w-10 text-sm" : "h-6 w-6 text-[11px]";
   return src
     ? <img src={src} alt="" aria-hidden className={cn("shrink-0 rounded-full object-cover ring-2 ring-white", medida)} />
     : <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full bg-secondary font-semibold text-muted-foreground ring-2 ring-white", medida)}>{iniciais(autora)}</span>;
@@ -360,7 +360,7 @@ export function NovidadesTab({ onAbrirTela }: { onAbrirTela: (destino: string) =
       {!achadas.length && <p className="text-sm text-muted-foreground">Nenhuma novidade com "{consulta}". Tente outra palavra.</p>}
       {meses.map((m) => (
         <section key={m} className="space-y-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{nomeDoMes(m)}</h3>
+          <h3 className="text-sm font-semibold text-muted-foreground">{nomeDoMes(m)}</h3>
           <ul className="space-y-3">{mostradas.filter((n) => n.data.startsWith(m)).map((n) => <CartaoNovidade key={n.id} n={n} nova={novas.has(n.id)} onAbrirTela={onAbrirTela} />)}</ul>
         </section>
       ))}

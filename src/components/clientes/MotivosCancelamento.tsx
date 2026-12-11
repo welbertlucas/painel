@@ -68,11 +68,11 @@ export function MotivosCancelamento({ total, monthLabel, partial, unitLabel, por
     >
       <div className={cn("grid grid-cols-1 gap-8", mostrarPlanos && "xl:grid-cols-2")}>
         <div>
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Motivos</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Motivos</h4>
           <Barras linhas={linhas} soma={soma} rotulo="Motivos de cancelamento, do mais para o menos frequente" destaque={INADIMPLENCIA} />
         </div>
         {mostrarPlanos && <div>
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{porTipo ? "Contratos cancelados por tipo" : "Planos cancelados"}</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">{porTipo ? "Contratos cancelados por tipo" : "Planos cancelados"}</h4>
           {contratos.length
             ? <Barras linhas={contratos} soma={soma} rotulo={porTipo ? "Contratos cancelados por tipo" : "Planos cancelados"} />
             : <p className="rounded-xl bg-secondary/40 px-4 py-6 text-center text-sm text-muted-foreground">Os contratos cancelados aparecem depois da próxima carga do EVO deste mês.</p>}

@@ -886,7 +886,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
                   {compParec.itens.map((it) => (
                     <div key={it.u.nome} className={`rounded-xl border p-3 ${it.parecida ? "" : "border-dashed opacity-80"}`}>
-                      <div className="flex items-center justify-between gap-2"><b className="text-sm">{it.u.nome}</b><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${it.parecida ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{it.parecida ? "parecida" : "só referência"}</span></div>
+                      <div className="flex items-center justify-between gap-2"><b className="text-sm">{it.u.nome}</b><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${it.parecida ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{it.parecida ? "parecida" : "só referência"}</span></div>
                       <Linha rotulo="Vendas por mês" valor={it.u.vendas ? reais(it.u.vendas) : "—"} />
                       <Linha rotulo="Moradores a até 2 km" valor={`${Math.round(it.moradores / 1000).toLocaleString("pt-BR")} mil`} />
                       <Linha rotulo="Renda média" valor={it.renda ? `R$ ${Math.round(it.renda).toLocaleString("pt-BR")}` : "—"} />

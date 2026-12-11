@@ -17,10 +17,10 @@ function Lista({ titulo, fluxo, rotulo }: { titulo: string; fluxo: FluxoUnidades
   const maior = Math.max(...fluxo.unidades.map(([, p]) => p), 1);
   return (
     <div>
-      <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{titulo}</h4>
+      <h4 className="mb-3 text-xs font-medium text-muted-foreground">{titulo}</h4>
       {fluxo.unidades.length === 0 ? <p className="text-sm text-muted-foreground">Ninguém neste mês.</p> : (
         <ol className="space-y-1.5" aria-label={titulo}>
-          <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_3.5rem] gap-3 text-[11px] sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] uppercase tracking-wide text-muted-foreground">
+          <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_3.5rem] gap-3 text-[11px] sm:grid-cols-[minmax(0,11rem)_minmax(0,1fr)_3.5rem] text-muted-foreground">
             <span /><span className="hidden sm:block" /><span className="text-right">{rotulo}</span>
           </li>
           {fluxo.unidades.map(([nome, p]) => (
@@ -70,7 +70,7 @@ export function OutrasUnidadesCard({ total, month, monthLabel, partial, unit }: 
       >
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-2">
           <div>
-            <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Maiores fluxos (de onde para onde)</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">Maiores fluxos (de onde para onde)</h4>
             <ol className="space-y-2" aria-label="Maiores fluxos de alunos entre unidades">
               {fluxos.map(([de, para, p]) => (
                 <li key={`${de}>${para}`} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3 text-sm sm:grid-cols-[minmax(0,1fr)_6rem_5rem]">

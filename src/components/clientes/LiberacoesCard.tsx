@@ -62,7 +62,7 @@ export function LiberacoesCard({ total, month, monthLabel, partial, unit }: { to
       )}
       {grupos && (
         <div className="mb-6">
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Quem foi liberado</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Quem foi liberado</h4>
           <ul className="grid grid-cols-1 gap-x-8 gap-y-2 xl:grid-cols-2" aria-label="Liberações manuais por grupo">
             {GRUPOS.map((g, k) => (
               <li key={g} className="grid grid-cols-[minmax(0,13rem)_minmax(0,1fr)_6.5rem] items-center gap-3 text-sm">
@@ -78,7 +78,7 @@ export function LiberacoesCard({ total, month, monthLabel, partial, unit }: { to
       )}
       <div className={unidades.length ? "grid grid-cols-1 gap-8 xl:grid-cols-2" : ""}>
         <div>
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Por que a catraca tinha barrado</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Por que a catraca tinha barrado</h4>
           <ul className="space-y-2" aria-label="Liberações manuais por motivo do bloqueio">
             {motivos.map(([m, q]) => (
               <li key={m} className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_6.5rem] items-center gap-3 text-sm">
@@ -93,7 +93,7 @@ export function LiberacoesCard({ total, month, monthLabel, partial, unit }: { to
         </div>
         {unidades.length > 0 && (
           <div>
-            <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Unidades: liberações no mês</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">Unidades: liberações no mês</h4>
             <ol className="space-y-2" aria-label="Unidades pelo total de liberações manuais">
               {unidades.map((u) => {
                 const tot = u.liberacoes ?? 0, rec = liberacoesDeReceita(u) ?? 0, a = emAlerta.get(u.name);

@@ -110,13 +110,13 @@ export function PlanoAcaoTab({ res, unit = null, atualizadoEm, unidades = [], on
             <div className="space-y-5 p-4 sm:p-5">
               {pend.length > 0 && (
                 <section>
-                  <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Resolver agora</h4>
+                  <h4 className="mb-3 text-xs font-semibold text-muted-foreground">Resolver agora</h4>
                   <ol className="space-y-5">{pend.map((a, i) => item(g.unit, a, i))}</ol>
                 </section>
               )}
               {ritmo.length > 0 && (
                 <section>
-                  <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Acelerar o mês</h4>
+                  <h4 className="mb-3 text-xs font-semibold text-muted-foreground">Acelerar o mês</h4>
                   <ol className="space-y-5">{ritmo.map((a, i) => item(g.unit, a, i))}</ol>
                 </section>
               )}
@@ -215,7 +215,7 @@ function UsoDoPlanoCard({ grupos, feitos, unidades, atualizadoEm }: { grupos: Re
         {visao === "ranking" ? <RankingDoPlano rank={rank} /> : (
           <>
             <ul className="space-y-2" aria-label="Uso do plano por unidade">
-              <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_3.5rem_5.5rem] gap-3 text-[11px] uppercase tracking-wide text-muted-foreground sm:grid-cols-[minmax(0,1fr)_6rem_minmax(0,12rem)]">
+              <li aria-hidden className="grid grid-cols-[minmax(0,1fr)_3.5rem_5.5rem] gap-3 text-[11px] text-muted-foreground sm:grid-cols-[minmax(0,1fr)_6rem_minmax(0,12rem)]">
                 <span>Unidade</span><span className="text-right">Marcados</span><span className="text-right">Última marcação</span>
               </li>
               {uso.map((u) => (
@@ -252,7 +252,7 @@ function RankingDoPlano({ rank }: { rank: ReturnType<typeof rankingDoPlano> }) {
   return (
     <div className="space-y-5">
       <section>
-        <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quem mais resolveu o plano no mês</h4>
+        <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Quem mais resolveu o plano no mês</h4>
         {rank.disputa.length === 0
           ? <p className="text-sm text-muted-foreground">Nenhuma unidade com {MIN_ITENS_NA_DISPUTA} itens ou mais no mês ainda.</p>
           : resolveram.length === 0
@@ -261,19 +261,19 @@ function RankingDoPlano({ rank }: { rank: ReturnType<typeof rankingDoPlano> }) {
       </section>
       {nenhum.length > 0 && (
         <section>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ainda sem nenhum item resolvido ({nenhum.length})</h4>
+          <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Ainda sem nenhum item resolvido ({nenhum.length})</h4>
           <ul className="flex flex-wrap gap-1.5">{nenhum.map((p) => <li key={p.unit} className="rounded-full bg-secondary px-2.5 py-1 text-xs text-muted-foreground"><UnitLink name={p.unit} /> · {p.resolvidos} de {p.total}{p.aguardando > 0 && ` · ${p.aguardando} aguardando`}</li>)}</ul>
         </section>
       )}
       {rank.poucos.length > 0 && (
         <section>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Poucos itens no mês (fora da disputa)</h4>
+          <h4 className="mb-2 text-xs font-semibold text-muted-foreground">Poucos itens no mês (fora da disputa)</h4>
           <ul className="space-y-2">{rank.poucos.map(linha)}</ul>
         </section>
       )}
       {rank.limpas.length > 0 && (
         <section>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-success">Plano limpo: nenhuma pendência no mês</h4>
+          <h4 className="mb-2 text-xs font-semibold text-success">Plano limpo: nenhuma pendência no mês</h4>
           <ul className="flex flex-wrap gap-1.5">{rank.limpas.map((p) => <li key={p.unit} className="rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"><UnitLink name={p.unit} /></li>)}</ul>
         </section>
       )}

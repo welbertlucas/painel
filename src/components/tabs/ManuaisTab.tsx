@@ -97,7 +97,7 @@ export function ManuaisTab({ aba }: { aba: AbaLista }) {
         {termo && lista.length > 0 && naOutraAba > 0 && <p className="mb-2 text-xs text-muted-foreground">Também há {naOutraAba} em {nomeOutraAba}.</p>}
         {agruparPorSecao(lista, aba).map((g) => (
           <div key={g.id} className="mb-4 last:mb-0">
-            <h3 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.rotulo} <span className="font-normal">({g.arquivos.length})</span></h3>
+            <h3 className="mb-1 text-xs font-semibold text-muted-foreground">{g.rotulo} <span className="font-normal">({g.arquivos.length})</span></h3>
             <ul className="divide-y divide-border">
               {g.arquivos.map((m) => (
                 <li key={m.id} className="py-3">

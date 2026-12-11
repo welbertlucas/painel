@@ -23,7 +23,7 @@ export function MatrizSituacao({ c, f, onUnidade }: { c: ContextoRoyalties; f: F
       subtitle={`${todos || periodoTodo.length <= 12 ? "Todos os meses do período" : "Últimos 12 meses do período"}. Mostra o que está nas células da planilha de controle, sem recalcular`}
       legend={
         <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          {(["pago", "naopago"] as const).map((s) => <span key={s} className="flex items-center gap-1.5"><span className={cn("inline-flex h-4 w-4 items-center justify-center rounded text-[10px] font-semibold", SIT[s].classe)} aria-hidden>{SIT[s].marca}</span>{SIT[s].texto}</span>)}
+          {(["pago", "naopago"] as const).map((s) => <span key={s} className="flex items-center gap-1.5"><span className={cn("inline-flex h-4 w-4 items-center justify-center rounded text-[11px] font-semibold", SIT[s].classe)} aria-hidden>{SIT[s].marca}</span>{SIT[s].texto}</span>)}
         </div>
       }
     >

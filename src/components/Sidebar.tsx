@@ -88,7 +88,7 @@ function ItemDoMenu({ item, active, onChange, collapsed, numero = 0, criticos = 
         <Icon className="w-[18px] h-[18px] shrink-0 text-primary" aria-hidden />
         <span className={cn("flex-1 whitespace-nowrap text-left", collapsed && "sr-only")}>{item.label}</span>
         {MENUS_EM_BREVE.has(item.id) && !collapsed && (
-          <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[9px] font-semibold leading-none text-muted-foreground">Em breve</span>
+          <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[11px] font-semibold leading-none text-muted-foreground">Em breve</span>
         )}
         {MENUS_NOVIDADE.has(item.id) && !collapsed && (
           <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" title="Novidade"><span className="sr-only">Novidade</span></span>
@@ -103,7 +103,7 @@ function ItemDoMenu({ item, active, onChange, collapsed, numero = 0, criticos = 
         )}
         {numero > 0 && (
           <span
-            className={cn("rounded-full bg-primary text-center text-[10px] font-semibold leading-none text-primary-foreground", collapsed ? "absolute right-1.5 top-1 h-2 w-2" : "min-w-[1.1rem] px-1.5 py-0.5")}
+            className={cn("rounded-full bg-primary text-center text-[11px] font-semibold leading-none text-primary-foreground", collapsed ? "absolute right-1.5 top-1 h-2 w-2" : "min-w-[1.1rem] px-1.5 py-0.5")}
             aria-label={`${numero} ${numero === 1 ? "novidade" : "novidades"}`}
           >
             {!collapsed && (numero > 9 ? "9+" : numero)}

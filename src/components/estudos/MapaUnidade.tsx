@@ -540,7 +540,7 @@ function EstudoDaUnidade({ u, porM2, mediana, area10, parte10, onde80, moradores
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
             {compParec.itens.map((it) => (
               <div key={it.u.nome} className={`rounded-xl border p-2.5 ${it.parecida ? "" : "border-dashed opacity-80"}`}>
-                <div className="flex items-center justify-between gap-1"><b className="truncate text-[13px]">{it.u.nome}</b><span className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${it.parecida ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{it.parecida ? "parecida" : "referência"}</span></div>
+                <div className="flex items-center justify-between gap-1"><b className="truncate text-[13px]">{it.u.nome}</b><span className={`rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${it.parecida ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"}`}>{it.parecida ? "parecida" : "referência"}</span></div>
                 <p className="mt-1 text-[13px] tabular-nums">{it.u.vendas ? reais(it.u.vendas) : "—"} <span className="text-muted-foreground">por mês</span></p>
                 <p className="mt-1 text-[11px] text-muted-foreground">{it.leitura}</p>
               </div>

@@ -421,7 +421,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
       {aviso && <p className="mt-2 rounded-md bg-warning/10 px-2 py-1.5 text-[12px] text-foreground">{aviso}</p>}
       {n > 0 && (
         <div className="mt-3 overflow-x-auto">
-          <table className="border-separate border-spacing-[2px] text-[10px] text-muted-foreground" aria-label="Lotação média das concorrentes por dia e hora">
+          <table className="border-separate border-spacing-[2px] text-[11px] text-muted-foreground" aria-label="Lotação média das concorrentes por dia e hora">
             <thead><tr><th />{HORAS_QUADRO.map((h) => <th key={h} className="w-5 font-normal">{h % 3 === 0 ? `${h}h` : ""}</th>)}</tr></thead>
             <tbody>{ORDEM_DIAS.map((d) => (
               <tr key={d}><th className="pr-1 text-left font-normal">{NOME_DIA[d]}</th>
