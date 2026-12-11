@@ -118,7 +118,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
       <div>
         <SectionTitle level="page" hint={`Acompanhamento de ${formatMonthLong(shownMonth)}${shownMonth !== month ? " (último mês com meta)" : ""}`}>Metas</SectionTitle>
         {partial && (
-          <Notice>
+          <Notice discreto>
             <b>Mês em andamento:</b> o realizado é parcial até o mês fechar e se atualiza a cada 5 minutos com a tela aberta.
           </Notice>
         )}

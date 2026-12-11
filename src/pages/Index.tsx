@@ -403,7 +403,7 @@ const Index = () => {
         )}
 
         {partialSelected && activeTab !== "executiva" && activeTab !== "metas" && !seletorProprio && !semMes && !semFiltros && (
-          <Notice><b className="inline-block first-letter:uppercase">{formatDate(fullMonthData.month)}</b> está em andamento: os valores são parciais.</Notice>
+          <Notice discreto><b className="inline-block first-letter:uppercase">{formatDate(fullMonthData.month)}</b> está em andamento: os valores são parciais.</Notice>
         )}
 
         {activeTab === "executiva" && (
