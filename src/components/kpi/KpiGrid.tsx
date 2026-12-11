@@ -111,7 +111,7 @@ export function KpiTile({ ctx, spec }: { ctx: KpiContext; spec: KpiSpec }) {
   const proj = spec.projecao && partial ? projetarFechamento(cur, fracaoDoMes(curV.month, evoAtualizadoEm ? new Date(evoAtualizadoEm) : new Date())) : null;
   const projDetalhe: MetricDetail | undefined = proj ? { text: `Projeção do mês: ${spec.fmt(proj)}`, tone: "neutral" } : undefined;
   const details = spec.kind === "flow" && partial
-    ? only(...extra, projDetalhe, base && base > 0 && !spec.semTextoDoMesAnterior ? { text: `${Math.floor((cur / base) * 100)}% de ${spec.fmt(base)} de ${prevLabel}`, tone: "neutral" } : undefined)
+    ? only(...extra, projDetalhe, base && base > 0 && cur >= 0 && !spec.semTextoDoMesAnterior ? { text: `${Math.floor((cur / base) * 100)}% de ${spec.fmt(base)} de ${prevLabel}`, tone: "neutral" } : base !== undefined && !spec.semTextoDoMesAnterior ? { text: `Em ${prevLabel}: ${spec.fmt(base)}`, tone: "neutral" } : undefined)
     : only(...extra, variation(cur, base, mode, higher, prevLabel), variation(cur, lyVal, mode, higher, lyLabel));
 
   // Mês em andamento: as variações das taxas também ficam neutras (a base ainda é pequena).
