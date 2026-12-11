@@ -8,7 +8,7 @@ import { motivoLocal } from "@/components/TrocarSenha";
 const ENTRANDO_MIN_MS = 1500;
 
 // Visual dos campos e botões, o mesmo nas três telas (entrar, esqueci a senha, nova senha).
-const CAMPO = "login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]";
+const CAMPO = "login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#D6DCEA] bg-[#F4F6FB] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]";
 const ENTRADA = "min-w-0 flex-1 border-0 bg-transparent px-[1.1rem] py-4 text-[1.05rem] text-black outline-none";
 const BOTAO = "mt-5 rounded-[14px] bg-primary p-[1.05rem] font-['Montserrat'] text-base font-bold text-white transition-[background-color,opacity] hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230] disabled:opacity-60";
 const TITULO = "mb-2 text-balance font-['Montserrat'] text-[clamp(1.75rem,2.4vw,2.1rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-black";
@@ -78,7 +78,7 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
           {comEmail && (
             <label className="mb-4 flex flex-col gap-2">
               <span className="text-[0.88rem] font-semibold text-black">E-mail</span>
-              <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
+              <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#D6DCEA] bg-[#F4F6FB] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
                 <input
                   type="email"
                   autoComplete="username"
@@ -93,7 +93,7 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
           )}
           <label className="flex flex-col gap-2">
             <span className="text-[0.88rem] font-semibold text-black">Senha de acesso</span>
-            <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
+            <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#D6DCEA] bg-[#F4F6FB] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
               <input
                 type={mostrar ? "text" : "password"}
                 autoComplete="current-password"
@@ -131,7 +131,7 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
           </button>
         </form>
         )}
-        <p className="mt-10 text-center text-[11.4px] text-[#8A8F96]">Desenvolvido por Flag Holding LTDA - WG Master Franchise Brasil</p>
+        <p className="mt-10 text-center text-[11.4px] text-[#7C86A0]">Desenvolvido por Flag Holding LTDA - WG Master Franchise Brasil</p>
       </section>
     </main>
     </>
