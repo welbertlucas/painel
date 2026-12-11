@@ -49,7 +49,7 @@ export function ListaDeUnidades({ unidades, limite, abrir, rede, abrirPastaDaRed
         {rede && pastasDaRede.map((p) => {
           const n = arquivosNaPasta(rede, p.id);
           return (
-            <button key={p.id} type="button" onClick={() => abrirPastaDaRede?.(p.id)} className="card-surface flex flex-col gap-1.5 border-primary/30 bg-primary/5 px-4 py-3 text-left transition hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <button key={p.id} type="button" onClick={() => abrirPastaDaRede?.(p.id)} className="card-surface flex flex-col gap-1.5 px-4 py-3 text-left transition hover:border-foreground/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <span className="flex items-center gap-2 text-sm font-semibold"><Folder className="h-4 w-4 text-primary" aria-hidden />{p.nome}</span>
               <span className="text-xs text-muted-foreground">{n === 0 ? "Nenhum arquivo" : `${n} ${n === 1 ? "arquivo" : "arquivos"}`}</span>
             </button>
