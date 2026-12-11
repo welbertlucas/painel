@@ -449,7 +449,7 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
     // etiqueta "ATENÇÃO!"
     const ey = cy0 + rr - 30 * k, ew = 560 * k, eh = 130 * k;
     ctx.fillStyle = "#D43A30"; ctx.beginPath(); ctx.roundRect(cx0 - ew / 2, ey, ew, eh, 26 * k); ctx.fill();
-    fonte(ctx, 900, 78 * k, FONTES.titulo); letras(ctx, -2 * k); ctx.fillStyle = "#fff"; ctx.fillText("ATENÇÃO!", cx0, ey + eh / 2 + 28 * k); letras(ctx, 0);
+    fonte(ctx, 900, 78 * k, FONTES.titulo); letras(ctx, 1 * k); ctx.fillStyle = "#fff"; ctx.fillText("ATENÇÃO!", cx0, ey + eh / 2 + 28 * k); letras(ctx, 0);
     escreverParagrafos(ctx, texto, { topo: ey + eh + 30 * k, limite: fy + fh - alt, largura: fw - 170 * k, tamMax: 58 * k, tamMin: 30 * k, espaco: 46 * k, cx: W / 2 });
     logo(fy + fh - 50 * k);
   }
