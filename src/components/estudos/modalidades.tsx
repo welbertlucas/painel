@@ -113,7 +113,7 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
           <Nota>{leituraDeModalidades(res, linhas).map((t, i) => <p key={i} className={i ? "mt-1" : ""}>{t}</p>)}</Nota>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[620px] text-[12.5px]">
-              <thead><tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+              <thead><tr className="border-b text-left text-[11px] text-muted-foreground">
                 <th className="py-1.5 pr-2 font-medium">Modalidade</th><th className="py-1.5 pr-2 text-right font-medium">Buscas por mês</th>
                 <th className="py-1.5 pr-2 text-right font-medium">A cada mil moradores</th><th className="py-1.5 pr-2 font-medium">Tendência</th>
                 <th className="py-1.5 font-medium">Concorrentes que oferecem</th>

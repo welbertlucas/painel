@@ -127,7 +127,7 @@ export function VendasPorDia({ total, month, partial, unit, atualizadoEm, metas 
                         className={`h-11 cursor-default rounded-md p-1 align-top ${aberto ? "border border-dashed border-border" : ""} ${foco === d ? "ring-2 ring-primary ring-inset" : ""}`}
                         style={aberto ? undefined : { background: q > 0 ? `hsl(4 90% 50% / ${0.06 + i * 0.84})` : "hsl(var(--secondary))" }}
                       >
-                        <span className={`block text-[10px] ${i > 0.55 && !aberto ? "text-white/85" : "text-muted-foreground"}`}>{d}</span>
+                        <span className={`block text-[11px] ${i > 0.55 && !aberto ? "text-white/85" : "text-muted-foreground"}`}>{d}</span>
                         {!aberto && <span className={`block text-center text-sm font-semibold tabular-nums ${i > 0.55 ? "text-white" : "text-foreground"}`}>{q}</span>}
                       </td>
                     );
@@ -145,7 +145,7 @@ export function VendasPorDia({ total, month, partial, unit, atualizadoEm, metas 
 
         {(mediaMes || hist.length > 0) && (
           <div>
-            <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Média por dia da semana</h4>
+            <h4 className="mb-2 text-xs font-medium text-muted-foreground">Média por dia da semana</h4>
             <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {mediaMes && <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-primary" />{maiusc(mesNome)}{partial && " (até agora)"}</span>}
               {hist.length > 0 && <span className="inline-flex items-center gap-1.5"><span className="h-2 w-3 rounded-sm bg-foreground/30" />Média {refNome}</span>}

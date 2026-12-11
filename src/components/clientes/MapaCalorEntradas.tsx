@@ -112,7 +112,7 @@ export function MapaCalorEntradas({ total, month, monthLabel, partial, unitLabel
 
       {porDia.length > 0 && (
         <div className="mt-6">
-          <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">Entradas por dia do mês</h4>
+          <h4 className="mb-2 text-xs font-medium text-muted-foreground">Entradas por dia do mês</h4>
           <p className="mb-2 min-h-[1.25rem] text-sm text-foreground" aria-live="polite">
             {(() => {
               const k = dia ?? porDia.indexOf(maiorDia);

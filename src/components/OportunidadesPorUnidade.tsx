@@ -20,7 +20,7 @@ export function OportunidadesPorUnidade({ units, monthLabel, partial }: { units:
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground">
+            <tr className="text-left text-xs text-muted-foreground">
               <th scope="col" className="py-2 pr-3 font-medium">Unidade</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">Cadastradas</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">Convertidas</th>

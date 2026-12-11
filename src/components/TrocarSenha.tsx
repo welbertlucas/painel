@@ -43,19 +43,19 @@ export function TrocarSenha({ obrigatoria = false, onFeito, onCancelar, onSair }
         onChange={(e) => set(e.target.value)}
         autoComplete={auto}
         aria-invalid={!!erro}
-        className="h-11 w-full rounded-lg border border-[#D5D8DD] bg-white px-3.5 text-[0.95rem] text-black outline-none focus:border-[#C41230] focus:ring-2 focus:ring-[#C41230]/20"
+        className="h-11 w-full rounded-lg border border-[#D5D8DD] bg-white px-3.5 text-[0.95rem] text-black outline-none focus:border-primary focus:ring-2 focus:ring-[#C41230]/20"
       />
-      {dica && <span className="text-xs text-[#6B7078]">{dica}</span>}
+      {dica && <span className="text-xs text-muted-foreground">{dica}</span>}
     </label>
   );
 
   const corpo = (
     <form onSubmit={enviar} className="flex w-full max-w-[400px] flex-col gap-4 rounded-2xl bg-white p-6 shadow-xl sm:p-8">
       <div>
-        <h2 className="font-['Montserrat'] text-[1.5rem] font-extrabold leading-tight tracking-[-0.02em] text-black">
+        <h2 className="font-['Montserrat'] text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-black">
           {obrigatoria ? "Escolha a sua senha" : "Trocar senha"}
         </h2>
-        <p className="mt-2 text-sm leading-normal text-[#6B7078]">
+        <p className="mt-2 text-sm leading-normal text-muted-foreground">
           {obrigatoria
             ? "Você entrou com uma senha provisória. Para continuar, crie uma senha só sua. A provisória deixa de valer depois disso."
             : "Informe a senha atual e escolha uma nova."}
@@ -64,18 +64,18 @@ export function TrocarSenha({ obrigatoria = false, onFeito, onCancelar, onSair }
       {campo(obrigatoria ? "Senha provisória (a que você recebeu)" : "Senha atual", atual, setAtual, "current-password")}
       {campo("Senha nova", nova, setNova, "new-password", "Pelo menos 10 caracteres. Não use o seu e-mail nem sequências fáceis.")}
       {campo("Repita a senha nova", confirmar, setConfirmar, "new-password")}
-      <button type="button" onClick={() => setMostrar((v) => !v)} className="flex items-center gap-2 self-start text-xs font-medium text-[#6B7078] hover:text-black">
+      <button type="button" onClick={() => setMostrar((v) => !v)} className="flex items-center gap-2 self-start text-xs font-medium text-muted-foreground hover:text-black">
         {mostrar ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
         {mostrar ? "Esconder as senhas" : "Mostrar as senhas"}
       </button>
-      {erro && <p role="alert" className="text-sm text-[#C41230]">{erro}</p>}
+      {erro && <p role="alert" className="text-sm text-primary">{erro}</p>}
       <div className="flex flex-wrap items-center gap-3 pt-1">
-        <button type="submit" disabled={salvando} className="h-11 rounded-lg bg-[#C41230] px-5 text-sm font-semibold text-white hover:bg-[#A50F28] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C41230]/40 disabled:opacity-60">
+        <button type="submit" disabled={salvando} className="h-11 rounded-lg bg-primary px-5 text-sm font-semibold text-white hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C41230]/40 disabled:opacity-60">
           {salvando ? "Salvando…" : "Salvar senha"}
         </button>
         {obrigatoria
-          ? onSair && <button type="button" onClick={onSair} className="text-sm font-medium text-[#6B7078] hover:text-black">Sair</button>
-          : onCancelar && <button type="button" onClick={onCancelar} className="text-sm font-medium text-[#6B7078] hover:text-black">Cancelar</button>}
+          ? onSair && <button type="button" onClick={onSair} className="text-sm font-medium text-muted-foreground hover:text-black">Sair</button>
+          : onCancelar && <button type="button" onClick={onCancelar} className="text-sm font-medium text-muted-foreground hover:text-black">Cancelar</button>}
       </div>
     </form>
   );

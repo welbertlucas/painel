@@ -39,7 +39,7 @@ export function MelhorHorario({ posts, quem, dias }: { posts: PostInstagram[]; q
           {FAIXAS.map((f, fi) => (
             <tr key={f.id}>
               <th scope="row" className="pr-2 text-left align-middle text-[11px] font-medium text-muted-foreground">
-                {f.rotulo}<span className="hidden text-[10px] font-normal sm:block">{f.horas}</span>
+                {f.rotulo}<span className="hidden text-[11px] font-normal sm:block">{f.horas}</span>
               </th>
               {DIAS_SEMANA.map((_, di) => {
                 const c = celulas.find((x) => x.dia === di && x.faixa === fi)!;

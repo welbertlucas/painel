@@ -70,7 +70,7 @@ export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2 }: { c
       {mostrar.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[640px] text-[12.5px]">
-            <thead><tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead><tr className="border-b text-left text-[11px] text-muted-foreground">
               <th className="py-1.5 pr-2 font-medium">Nº</th><th className="py-1.5 pr-2 font-medium">Onde</th><th className="py-1.5 pr-2 font-medium">Tipo</th>
               <th className="py-1.5 pr-2 text-right font-medium">Área</th><th className="py-1.5 pr-2 text-right font-medium">Aluguel</th><th className="py-1.5 pr-2 text-right font-medium">Por m²</th>
               <th className="py-1.5 pr-2 text-right font-medium">Distância</th><th className="py-1.5 font-medium" />

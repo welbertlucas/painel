@@ -346,7 +346,7 @@ export function NovaVisita({ dados, hoje, modo = "visita", onSalvou }: { dados: 
           </p>
           {grupos.map(([grupo, itens]) => (
             <section key={grupo || "geral"} className="space-y-2">
-              {grupo && <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{grupo}</h4>}
+              {grupo && <h4 className="text-xs font-semibold text-muted-foreground">{grupo}</h4>}
               <ul className="space-y-2">{itens.map((i) => <Item key={i.id} item={i} r={respostas[i.id] ?? vazia()} dataVisita={hoje} mostraPeso={!daUnidade && ehDono()} pedePlano={!daUnidade && modelo ? exigePlano(modelo) : false} onChange={(r) => setRespostas((s) => ({ ...s, [i.id]: r }))} />)}</ul>
             </section>
           ))}

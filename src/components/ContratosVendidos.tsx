@@ -131,14 +131,14 @@ export function ContratosVendidos({ total, monthLabel, partial, unitLabel, porFa
         )}
         <div className="space-y-6">
           <div>
-            <h4 className="mb-3 flex items-center gap-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">Tipo de venda<InfoTip label="tipo de venda">{AJUDA_TIPO_VENDA}</InfoTip></h4>
+            <h4 className="mb-3 flex items-center gap-1 text-xs font-medium text-muted-foreground">Tipo de venda<InfoTip label="tipo de venda">{AJUDA_TIPO_VENDA}</InfoTip></h4>
             <MiniRosca rotulo="Tipo de venda" tamanho="h-24 w-24" fatias={linhasTipoVenda(tv).map((l, i) => ({
               rotulo: l.rotulo, n: l.n, detalhe: moeda(l.v),
               cor: ["hsl(var(--foreground) / 0.8)", "hsl(var(--primary))", "hsl(var(--foreground) / 0.35)"][i],
             }))} />
           </div>
           <div>
-            <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Duração do plano</h4>
+            <h4 className="mb-3 text-xs font-medium text-muted-foreground">Duração do plano</h4>
             <BarraPartes rotulo="Duração dos planos vendidos" partes={DURACOES.map((nome, k) => ({ nome, n: dur[k] ?? 0, cor: CORES_DURACAO[k] }))} />
           </div>
         </div>

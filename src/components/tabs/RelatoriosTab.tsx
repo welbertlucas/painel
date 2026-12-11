@@ -201,7 +201,7 @@ export function RelatoriosTab({ dados, atualizadoEm = null, metas = [], vigentes
             <div className="mt-4 space-y-5">
               {GRUPOS_DO_RELATORIO.map((g) => (
                 <div key={g.titulo}>
-                  <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.titulo}</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground">{g.titulo}</h4>
                   <div className="mt-2 grid gap-x-4 gap-y-2 sm:grid-cols-2">
                     {g.itens.map((it) => {
                       const existe = tipo === "mes" ? it.mes : it.semana;

@@ -175,13 +175,13 @@ export function BarraMapa({ mapa, fundo, setFundo, verRua, setVerRua, simples = 
           <button key={f.id} type="button" onClick={() => { setFundo(f.id); setEscolhendo(false); }} title={`Fundo: ${f.rotulo}`}
             className="relative h-12 w-16 overflow-hidden rounded-xl border-[3px] border-white bg-muted shadow-lg">
             <img src={azulejo(f.url)} alt="" aria-hidden className={`absolute inset-0 h-full w-full scale-125 object-cover ${f.cinza ? "grayscale" : ""}`} />
-            <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[10px] font-medium leading-4 text-white">{f.rotulo}</span>
+            <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[11px] font-medium leading-4 text-white">{f.rotulo}</span>
           </button>
         ))}
         <button type="button" onClick={() => setEscolhendo((e) => !e)} onMouseEnter={() => setEscolhendo(true)} aria-expanded={escolhendo} title="Trocar o fundo do mapa" aria-label={`Fundo do mapa: ${atual.rotulo}. Trocar`}
           className="relative h-12 w-16 overflow-hidden rounded-xl border-[3px] border-white bg-muted shadow-lg ring-2 ring-foreground/70">
           <img src={azulejo(atual.url)} alt="" aria-hidden className={`absolute inset-0 h-full w-full scale-125 object-cover ${atual.cinza ? "grayscale" : ""}`} />
-          <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[10px] font-medium leading-4 text-white">{atual.rotulo}</span>
+          <span className="absolute inset-x-0 bottom-0 bg-black/55 text-center text-[11px] font-medium leading-4 text-white">{atual.rotulo}</span>
         </button>
       </div>}
       <div className="flex h-12 items-center rounded-xl bg-white px-1 shadow-lg">

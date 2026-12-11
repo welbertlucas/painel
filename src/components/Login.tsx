@@ -8,11 +8,11 @@ import { motivoLocal } from "@/components/TrocarSenha";
 const ENTRANDO_MIN_MS = 1500;
 
 // Visual dos campos e botões, o mesmo nas três telas (entrar, esqueci a senha, nova senha).
-const CAMPO = "login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-[#C41230] focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]";
+const CAMPO = "login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]";
 const ENTRADA = "min-w-0 flex-1 border-0 bg-transparent px-[1.1rem] py-4 text-[1.05rem] text-black outline-none";
-const BOTAO = "mt-5 rounded-[14px] bg-[linear-gradient(#D0183A,#B10F2B)] p-[1.05rem] font-['Montserrat'] text-base font-bold text-white shadow-[0_10px_24px_-12px_rgba(196,18,48,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[filter,opacity] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230] disabled:opacity-60";
-const TITULO = "mb-2 text-balance font-['Montserrat'] text-[clamp(1.75rem,2.4vw,2.1rem)] font-extrabold leading-[1.2] tracking-[-0.025em] text-black";
-const LINK = "text-[0.88rem] font-semibold text-[#6B7078] underline-offset-2 hover:text-[#C41230] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230]";
+const BOTAO = "mt-5 rounded-[14px] bg-primary p-[1.05rem] font-['Montserrat'] text-base font-bold text-white transition-[background-color,opacity] hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230] disabled:opacity-60";
+const TITULO = "mb-2 text-balance font-['Montserrat'] text-[clamp(1.75rem,2.4vw,2.1rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-black";
+const LINK = "text-[0.88rem] font-semibold text-muted-foreground underline-offset-2 hover:text-primary hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230]";
 
 type Modo = "entrar" | "esqueci" | "redefinir";
 
@@ -69,16 +69,16 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
         {modo === "redefinir" && tokenRedefinir && <NovaSenha token={tokenRedefinir} onEntrar={() => setModo("entrar")} onPedirNovo={() => setModo("esqueci")} />}
         {modo === "entrar" && (
         <form onSubmit={enviar} className="my-auto flex w-full max-w-[380px] flex-col">
-          <h2 className="mb-2 text-balance font-['Montserrat'] text-[clamp(1.75rem,2.4vw,2.1rem)] font-extrabold leading-[1.2] tracking-[-0.025em] text-black">
+          <h2 className="mb-2 text-balance font-['Montserrat'] text-[clamp(1.75rem,2.4vw,2.1rem)] font-semibold leading-[1.2] tracking-[-0.025em] text-black">
             Entrar no Atlas
           </h2>
-          <p className="mb-2 leading-normal text-[#6B7078]">{comEmail ? "Entre com o seu e-mail e a senha de acesso." : "Digite a senha de acesso para ver os resultados da rede."}</p>
-          <p className="mb-8 text-sm leading-normal text-[#6B7078]">O Atlas está em fase beta: continua evoluindo e pode ter ajustes e pequenas falhas.</p>
+          <p className="mb-2 leading-normal text-muted-foreground">{comEmail ? "Entre com o seu e-mail e a senha de acesso." : "Digite a senha de acesso para ver os resultados da rede."}</p>
+          <p className="mb-8 text-sm leading-normal text-muted-foreground">O Atlas está em fase beta: continua evoluindo e pode ter ajustes e pequenas falhas.</p>
 
           {comEmail && (
             <label className="mb-4 flex flex-col gap-2">
               <span className="text-[0.88rem] font-semibold text-black">E-mail</span>
-              <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-[#C41230] focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
+              <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
                 <input
                   type="email"
                   autoComplete="username"
@@ -93,7 +93,7 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
           )}
           <label className="flex flex-col gap-2">
             <span className="text-[0.88rem] font-semibold text-black">Senha de acesso</span>
-            <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-[#C41230] focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
+            <span className="login-campo flex items-stretch overflow-hidden rounded-[14px] border-[1.5px] border-[#DCDFE3] bg-[#F7F8F9] transition-[border-color,box-shadow,background-color] duration-150 focus-within:border-primary focus-within:bg-white focus-within:shadow-[0_0_0_4px_rgba(196,18,48,0.13)]">
               <input
                 type={mostrar ? "text" : "password"}
                 autoComplete="current-password"
@@ -109,13 +109,13 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
                 type="button"
                 onClick={() => setMostrar((m) => !m)}
                 aria-label={mostrar ? "Esconder senha" : "Mostrar senha"}
-                className="rounded-r-[14px] px-[1.1rem] text-[0.82rem] font-semibold text-[#6B7078] hover:text-[#C41230] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#C41230]"
+                className="rounded-r-[14px] px-[1.1rem] text-[0.82rem] font-semibold text-muted-foreground hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#C41230]"
               >
                 {mostrar ? "Esconder" : "Mostrar"}
               </button>
             </span>
           </label>
-          {erro && <p id="senha-erro" role="alert" className="mt-2 text-sm text-[#C41230]">{erro}</p>}
+          {erro && <p id="senha-erro" role="alert" className="mt-2 text-sm text-primary">{erro}</p>}
           {comEmail && (
             <button type="button" onClick={() => { setErro(""); setModo("esqueci"); }} className={`mt-3 self-start ${LINK}`}>
               Esqueci minha senha
@@ -125,7 +125,7 @@ export function Login({ onEntrou, tokenRedefinir = null }: { onEntrou: () => voi
           <button
             type="submit"
             disabled={!senha || enviando}
-            className="mt-5 rounded-[14px] bg-[linear-gradient(#D0183A,#B10F2B)] p-[1.05rem] font-['Montserrat'] text-base font-bold text-white shadow-[0_10px_24px_-12px_rgba(196,18,48,0.75),inset_0_1px_0_rgba(255,255,255,0.18)] transition-[filter,opacity] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230] disabled:opacity-60"
+            className="mt-5 rounded-[14px] bg-primary p-[1.05rem] font-['Montserrat'] text-base font-bold text-white transition-[background-color,opacity] hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C41230] disabled:opacity-60"
           >
             {enviando ? "Entrando..." : "Entrar"}
           </button>
@@ -160,10 +160,10 @@ function EsqueciSenha({ emailInicial, onVoltar }: { emailInicial: string; onVolt
     return (
       <div className="my-auto flex w-full max-w-[380px] flex-col" role="status">
         <h2 className={TITULO}>Confira o seu e-mail</h2>
-        <p className="mb-2 leading-normal text-[#6B7078]">
+        <p className="mb-2 leading-normal text-muted-foreground">
           Se <b className="break-all text-black">{email.trim()}</b> tiver acesso ao Atlas, enviamos um link para criar uma nova senha. Ele vale por 30 minutos e só pode ser usado uma vez.
         </p>
-        <p className="mb-6 text-sm leading-normal text-[#6B7078]">Não chegou? Olhe também a caixa de spam. A sua senha atual continua valendo até você criar a nova.</p>
+        <p className="mb-6 text-sm leading-normal text-muted-foreground">Não chegou? Olhe também a caixa de spam. A sua senha atual continua valendo até você criar a nova.</p>
         <button type="button" onClick={onVoltar} className={`self-start ${LINK}`}>Voltar para o login</button>
       </div>
     );
@@ -171,14 +171,14 @@ function EsqueciSenha({ emailInicial, onVoltar }: { emailInicial: string; onVolt
   return (
     <form onSubmit={enviar} className="my-auto flex w-full max-w-[380px] flex-col">
       <h2 className={TITULO}>Esqueci minha senha</h2>
-      <p className="mb-8 leading-normal text-[#6B7078]">Digite o e-mail do seu acesso. Enviaremos um link para você criar uma nova senha.</p>
+      <p className="mb-8 leading-normal text-muted-foreground">Digite o e-mail do seu acesso. Enviaremos um link para você criar uma nova senha.</p>
       <label className="flex flex-col gap-2">
         <span className="text-[0.88rem] font-semibold text-black">E-mail</span>
         <span className={CAMPO}>
           <input type="email" autoComplete="username" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!erro} aria-describedby={erro ? "esqueci-erro" : undefined} className={ENTRADA} />
         </span>
       </label>
-      {erro && <p id="esqueci-erro" role="alert" className="mt-2 text-sm text-[#C41230]">{erro}</p>}
+      {erro && <p id="esqueci-erro" role="alert" className="mt-2 text-sm text-primary">{erro}</p>}
       <button type="submit" disabled={!email.trim() || enviando} className={BOTAO}>{enviando ? "Enviando..." : "Enviar link"}</button>
       <button type="button" onClick={onVoltar} className={`mt-4 self-start ${LINK}`}>Voltar para o login</button>
     </form>
@@ -211,7 +211,7 @@ function NovaSenha({ token, onEntrar, onPedirNovo }: { token: string; onEntrar: 
     return (
       <div className="my-auto flex w-full max-w-[380px] flex-col" role="status">
         <h2 className={TITULO}>Senha alterada</h2>
-        <p className="mb-2 leading-normal text-[#6B7078]">Pronto. Agora entre no Atlas com a sua nova senha.</p>
+        <p className="mb-2 leading-normal text-muted-foreground">Pronto. Agora entre no Atlas com a sua nova senha.</p>
         <button type="button" onClick={onEntrar} className={BOTAO}>Ir para o login</button>
       </div>
     );
@@ -220,12 +220,12 @@ function NovaSenha({ token, onEntrar, onPedirNovo }: { token: string; onEntrar: 
   return (
     <form onSubmit={enviar} className="my-auto flex w-full max-w-[380px] flex-col">
       <h2 className={TITULO}>Criar nova senha</h2>
-      <p className="mb-8 leading-normal text-[#6B7078]">Escolha a nova senha do Atlas. Ela precisa ter pelo menos 10 caracteres.</p>
+      <p className="mb-8 leading-normal text-muted-foreground">Escolha a nova senha do Atlas. Ela precisa ter pelo menos 10 caracteres.</p>
       <label className="mb-4 flex flex-col gap-2">
         <span className="text-[0.88rem] font-semibold text-black">Nova senha</span>
         <span className={CAMPO}>
           <input type={mostrar ? "text" : "password"} autoComplete="new-password" autoFocus required value={nova} onChange={(e) => setNova(e.target.value)} aria-invalid={!!erro} aria-describedby={erro ? "nova-erro" : undefined} className={ENTRADA} />
-          <button type="button" onClick={() => setMostrar((m) => !m)} aria-label={mostrar ? "Esconder senha" : "Mostrar senha"} className="rounded-r-[14px] px-[1.1rem] text-[0.82rem] font-semibold text-[#6B7078] hover:text-[#C41230] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#C41230]">
+          <button type="button" onClick={() => setMostrar((m) => !m)} aria-label={mostrar ? "Esconder senha" : "Mostrar senha"} className="rounded-r-[14px] px-[1.1rem] text-[0.82rem] font-semibold text-muted-foreground hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#C41230]">
             {mostrar ? "Esconder" : "Mostrar"}
           </button>
         </span>
@@ -236,7 +236,7 @@ function NovaSenha({ token, onEntrar, onPedirNovo }: { token: string; onEntrar: 
           <input type={mostrar ? "text" : "password"} autoComplete="new-password" required value={confirmar} onChange={(e) => setConfirmar(e.target.value)} className={ENTRADA} />
         </span>
       </label>
-      {erro && <p id="nova-erro" role="alert" className="mt-2 text-sm text-[#C41230]">{erro}</p>}
+      {erro && <p id="nova-erro" role="alert" className="mt-2 text-sm text-primary">{erro}</p>}
       <button type="submit" disabled={!nova || !confirmar || enviando} className={BOTAO}>{enviando ? "Salvando..." : "Salvar nova senha"}</button>
       {linkInvalido && <button type="button" onClick={onPedirNovo} className={`mt-4 self-start ${LINK}`}>Pedir um novo link</button>}
     </form>

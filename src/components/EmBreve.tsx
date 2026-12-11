@@ -2,7 +2,7 @@ import { ChartCard } from "@/components/ChartCard";
 
 /** Selo pequeno "Em breve" para telas que ainda vão ser feitas. */
 export function SeloEmBreve() {
-  return <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Em breve</span>;
+  return <span className="rounded-full border border-border bg-secondary px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">Em breve</span>;
 }
 
 /** Tela reservada: o título, o selo "Em breve" e uma linha dizendo o que vem. */

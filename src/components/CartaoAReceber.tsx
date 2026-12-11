@@ -67,7 +67,7 @@ export function CartaoAReceber({ total, units, month, hoje, unitLabel, porUnidad
                         className={`h-12 cursor-default rounded-md p-1 align-top ${foco === iso(d) ? "ring-2 ring-primary ring-inset" : ""} ${iso(d) === hoje ? "outline outline-1 outline-foreground/60" : ""}`}
                         style={{ background: !x ? "hsl(var(--secondary))" : passado ? `hsl(222 14% 52% / ${0.12 + i * 0.3})` : `hsl(4 90% 50% / ${0.1 + i * 0.8})` }}
                       >
-                        <span className={`block text-[10px] ${i > 0.6 && !passado ? "text-white/85" : "text-muted-foreground"}`}>{d}</span>
+                        <span className={`block text-[11px] ${i > 0.6 && !passado ? "text-white/85" : "text-muted-foreground"}`}>{d}</span>
                         {x && <span className={`block text-center text-[11px] font-semibold tabular-nums ${i > 0.6 && !passado ? "text-white" : "text-foreground"}`}>{formatAbbreviatedNumber(x.valor)}</span>}
                       </td>
                     );
@@ -89,7 +89,7 @@ export function CartaoAReceber({ total, units, month, hoje, unitLabel, porUnidad
 
         {porUnidade && (
           <div>
-            <h4 className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">A receber por unidade</h4>
+            <h4 className="mb-2 text-xs font-medium text-muted-foreground">A receber por unidade</h4>
             {linhas.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma unidade tem cartão a receber até o fim do mês.</p> : (
               <ul className="space-y-2" aria-label="Cartão de crédito a receber por unidade">
                 {linhas.map((l) => (

@@ -71,7 +71,7 @@ export function SecaoMovimento({ pois, res, erro, podeBuscar }: { pois: Resultad
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}
       {q && q.n > 0 && (
         <div className="mt-3 overflow-x-auto">
-          <table className="border-separate border-spacing-[2px] text-[10px] text-muted-foreground" aria-label="Movimento médio da região por dia e hora">
+          <table className="border-separate border-spacing-[2px] text-[11px] text-muted-foreground" aria-label="Movimento médio da região por dia e hora">
             <thead><tr><th />{HORAS_QUADRO.map((h) => <th key={h} className="w-5 font-normal">{h % 3 === 0 ? `${h}h` : ""}</th>)}</tr></thead>
             <tbody>{ORDEM_DIAS.map((d) => (
               <tr key={d}><th className="pr-1 text-left font-normal">{NOME_DIA[d]}</th>

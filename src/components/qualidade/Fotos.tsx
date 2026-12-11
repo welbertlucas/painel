@@ -19,8 +19,8 @@ export function FotoGuardada({ id, selfie = false }: { id: string; /** Foto de s
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [aberta]);
-  if (falhou) return <span className="inline-flex h-16 w-16 items-center justify-center rounded-lg bg-secondary text-[10px] text-muted-foreground">sem foto</span>;
-  if (!src) return <span className="inline-block h-16 w-16 animate-pulse rounded-lg bg-secondary" aria-hidden />;
+  if (falhou) return <span className="inline-flex h-16 w-16 items-center justify-center rounded-lg bg-secondary text-[11px] text-muted-foreground">sem foto</span>;
+  if (!src) return <span className="inline-block h-16 w-16 rounded-lg bg-secondary" aria-hidden />;
   return (
     <>
       <button type="button" onClick={() => setAberta(true)} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Ampliar a foto">

@@ -297,7 +297,7 @@ const Index = () => {
 
       <div className="flex-1 min-w-0">
         <div role="note" className="flex items-center justify-center gap-2 border-b border-border px-3 py-1.5 text-center text-xs text-muted-foreground sm:text-sm">
-          <span className="rounded-full bg-primary px-2 py-px text-[10px] font-bold uppercase tracking-wider text-primary-foreground">Beta</span>
+          <span className="rounded-full bg-primary px-2 py-px text-[11px] font-bold text-primary-foreground">Beta</span>
           <span>Você está usando uma versão beta do Atlas: ela continua evoluindo e pode ter ajustes e pequenas falhas.</span>
         </div>
         <header className="border-b border-border sticky top-0 z-40 bg-white/85 backdrop-blur-md">

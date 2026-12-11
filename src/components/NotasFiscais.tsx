@@ -71,7 +71,7 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
 
       {unidades.length > 0 && (
         <div className="mt-5">
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Unidades: recebido com nota</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Unidades: recebido com nota</h4>
           <ol className="grid grid-cols-1 gap-x-8 gap-y-2 xl:grid-cols-2" aria-label="Unidades pela parte do recebido com nota fiscal">
             {unidades.map((u) => {
               const c = cobertura(u.notas!)!;
@@ -92,15 +92,15 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
 
       {serie.length >= 2 && (
         <div className="mt-5">
-          <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Recebido com nota, mês a mês</h4>
+          <h4 className="mb-3 text-xs font-medium text-muted-foreground">Recebido com nota, mês a mês</h4>
           <div className="flex h-24 items-end gap-1" role="img" aria-label="Parte do recebido com nota fiscal em cada mês">
             {serie.map(([m, x]) => {
               const c = cobertura(x)!;
               return (
                 <div key={m} className="flex min-w-0 flex-1 flex-col items-center gap-1" title={`${curto(m)}: ${pct1(c)}`}>
-                  <span className="text-[10px] tabular-nums text-muted-foreground">{Math.round(c)}%</span>
+                  <span className="text-[11px] tabular-nums text-muted-foreground">{Math.round(c)}%</span>
                   <div className={`w-full rounded-t-sm ${c < COBERTURA_MINIMA ? "bg-destructive/75" : m === month ? "bg-foreground/70" : "bg-foreground/40"}`} style={{ height: `${Math.max(c * 0.6, 2)}px` }} />
-                  <span className="truncate text-[10px] text-muted-foreground">{curto(m)}</span>
+                  <span className="truncate text-[11px] text-muted-foreground">{curto(m)}</span>
                 </div>
               );
             })}

@@ -13,7 +13,7 @@ export function NotasRoyalties({ c }: { c: ContextoRoyalties }) {
         {notas.length > 0 && <ul className="list-disc space-y-1.5 pl-5">{notas.map((n, i) => <li key={i}>{n}</li>)}</ul>}
         {ajustes.length > 0 && (
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ajustes manuais na matriz</h4>
+            <h4 className="text-xs font-semibold text-muted-foreground">Ajustes manuais na matriz</h4>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-muted-foreground">
               {ajustes.map((a, i) => <li key={i}>{a.unidade}, {c.rotulo[a.mes] ?? a.mes}: a planilha diz “{a.planilha}” e o painel mostra “{a.exibido}”.</li>)}
             </ul>

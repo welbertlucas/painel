@@ -43,7 +43,7 @@ export function CancelPlanosCard({ quadro, unitLabel, porTipo }: { quadro: Quadr
         </div>
       }
     >
-      <div className="mb-2 hidden grid-cols-[minmax(0,14rem)_minmax(0,1fr)_9rem_5.5rem] gap-3 text-xs font-medium uppercase tracking-wide text-muted-foreground sm:grid">
+      <div className="mb-2 hidden grid-cols-[minmax(0,14rem)_minmax(0,1fr)_9rem_5.5rem] gap-3 text-xs font-medium text-muted-foreground sm:grid">
         <span>{porTipo ? "Tipo" : "Plano"}</span><span>Cancelamento por mês</span><span className="text-right">Taxa · cancelados de ativos</span><span className="text-right">Tempo de casa</span>
       </div>
       <ul className="space-y-2" aria-label={`${titulo}: taxa média por mês e tempo de casa de quem saiu`}>

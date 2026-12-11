@@ -60,7 +60,7 @@ export function SecaoLancamentos({ c, area, podeBuscar }: { c: [number, number];
       {mostrar.length > 0 && (
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] text-[12.5px]">
-            <thead><tr className="border-b text-left text-[11px] uppercase tracking-wide text-muted-foreground">
+            <thead><tr className="border-b text-left text-[11px] text-muted-foreground">
               <th className="py-1.5 pr-2 font-medium">Lançamento</th><th className="py-1.5 pr-2 font-medium">Bairro</th>
               <th className="py-1.5 pr-2 text-right font-medium">A partir de</th><th className="py-1.5 pr-2 text-right font-medium">Menor planta</th>
               <th className="py-1.5 pr-2 text-right font-medium">Distância</th><th className="py-1.5 font-medium" />

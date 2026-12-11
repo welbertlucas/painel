@@ -15,7 +15,7 @@ const quando = (haMin: number) => (haMin < 1 ? "agora" : `há ${haMin} min`);
 
 function Avatar({ nome, className }: { nome: string; className?: string }) {
   return (
-    <span aria-hidden className={cn("relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold text-foreground ring-2 ring-white", className)}>
+    <span aria-hidden className={cn("relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-foreground ring-2 ring-white", className)}>
       {iniciais(nome)}
       <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-success ring-2 ring-white" />
     </span>
@@ -37,7 +37,7 @@ export function ListaOnline({ pessoas, janelaMin, eu }: { pessoas: PessoaOnline[
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-2 text-sm font-medium text-foreground">
                   <span className="truncate">{p.nome}</span>
-                  {eu && p.nome === eu && p.papel === "dono" && <span className="shrink-0 rounded border border-border px-1.5 text-[10px] font-normal text-muted-foreground">Você</span>}
+                  {eu && p.nome === eu && p.papel === "dono" && <span className="shrink-0 rounded border border-border px-1.5 text-[11px] font-normal text-muted-foreground">Você</span>}
                 </p>
                 <p className="truncate text-xs text-muted-foreground">{ondeEsta(p)} · {quando(p.haMin)}</p>
               </div>
@@ -98,7 +98,7 @@ export function ColegasOnline({ className }: { className?: string }) {
         ) : (
           <span className="flex -space-x-2">
             {outros.slice(0, 3).map((p) => <Avatar key={p.id} nome={p.nome} />)}
-            {outros.length > 3 && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-[10px] font-semibold text-muted-foreground ring-2 ring-white">+{outros.length - 3}</span>}
+            {outros.length > 3 && <span className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-[11px] font-semibold text-muted-foreground ring-2 ring-white">+{outros.length - 3}</span>}
           </span>
         )}
       </button>

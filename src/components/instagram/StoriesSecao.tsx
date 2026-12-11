@@ -40,13 +40,13 @@ function BarrasPorDia({ stories }: { stories: StoryInstagram[] }) {
       <ul className="flex h-20 items-end gap-1.5" aria-label="Stories por dia, nos últimos 14 dias">
         {dias.map((d, i) => (
           <li key={d.dia} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={`${diaCurto(d.dia)}: ${d.n} ${d.n === 1 ? "story" : "stories"}`}>
-            <span className="mb-1 text-center text-[10px] tabular-nums text-muted-foreground">{d.n || ""}</span>
+            <span className="mb-1 text-center text-[11px] tabular-nums text-muted-foreground">{d.n || ""}</span>
             <span className={cn("block w-full rounded-t-sm", d.n === 0 ? "h-0.5 bg-border" : i === dias.length - 1 ? "bg-primary" : "bg-primary/45")} style={d.n ? { height: `${Math.max((d.n / maior) * 100 - 18, 6)}%` } : undefined} />
           </li>
         ))}
       </ul>
       <ul className="mt-1 flex gap-1.5" aria-hidden>
-        {dias.map((d) => <li key={d.dia} className="min-w-0 flex-1 text-center text-[10px] tabular-nums text-muted-foreground">{d.dia.slice(8)}</li>)}
+        {dias.map((d) => <li key={d.dia} className="min-w-0 flex-1 text-center text-[11px] tabular-nums text-muted-foreground">{d.dia.slice(8)}</li>)}
       </ul>
     </div>
   );

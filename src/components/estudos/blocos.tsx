@@ -35,7 +35,7 @@ export function Nota({ children }: { children: ReactNode }) {
 /** Faixa com o veredito (cor do veredito, texto branco). */
 export function Faixa({ tom, children }: { tom: "bom" | "atencao" | "ruim"; children: ReactNode }) {
   const fundo = tom === "bom" ? "bg-success" : tom === "atencao" ? "bg-warning" : "bg-primary";
-  return <div className={`rounded-md px-4 py-2.5 text-sm font-semibold uppercase tracking-wide text-white ${fundo}`}>{children}</div>;
+  return <div className={`rounded-md px-4 py-2.5 text-sm font-semibold text-white ${fundo}`}>{children}</div>;
 }
 
 /** Linha "rótulo ........ valor". */

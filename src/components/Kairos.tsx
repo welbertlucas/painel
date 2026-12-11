@@ -181,7 +181,7 @@ export function Kairos({ onAbrirTela }: { onAbrirTela: (destino: string) => void
         </section>
       )}
       <button type="button" onClick={abrirConversa} aria-expanded={aberto} aria-label={aberto ? "Fechar o Kairós" : "Abrir o Kairós, assistente do Atlas"} title="Kairós, assistente do Atlas"
-        className="relative grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 hover:bg-primary/90 active:scale-95">
+        className="relative grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90">
         {/* o botão é de conversa (pedido do dono, 02/12/2026): a foto do Kairós fica só dentro da janela */}
         {aberto ? <X className="h-6 w-6" /> : <BalaoSorrindo />}
         {!visto && !aberto && <span aria-hidden className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full bg-amber-400 ring-2 ring-white" />}

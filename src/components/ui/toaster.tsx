@@ -17,7 +17,7 @@ export function Toaster() {
         <div
           key={t.id}
           className={cn(
-            "flex items-start gap-3 rounded-lg border p-4 shadow-lg transition-all",
+            "flex items-start gap-3 rounded-lg border p-4 shadow-lg transition-[opacity,transform]",
             t.variant === "destructive"
               ? "border-destructive/50 bg-destructive text-destructive-foreground"
               : "border-border bg-secondary text-foreground"

@@ -39,7 +39,7 @@ export function AcademiasNovas({ unit = null }: { unit?: string | null }) {
         <p className="mt-3 text-sm text-muted-foreground">{res.ultimaRodada ? `Nenhuma academia nova perto ${unit ? `de ${unit}` : "das unidades"} nos últimos meses.` : "Ainda não há conferência feita."}</p>
       ) : grupos.map((g) => (
         <div key={g.mes} className="mt-3">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{formatMonthLong(g.mes)}</p>
+          <p className="text-[11px] font-medium text-muted-foreground">{formatMonthLong(g.mes)}</p>
           <ul className="mt-1 divide-y">
             {g.lista.map((a, i) => (
               <li key={`${a.unidade}-${a.nome}-${i}`} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 text-[13px]">

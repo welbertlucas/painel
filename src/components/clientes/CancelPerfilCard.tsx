@@ -24,7 +24,7 @@ function Lista({ titulo, acao, linhas, geral }: { titulo: string; acao: string; 
   const maior = Math.max(...linhas.filter((l) => l.base >= BASE_MINIMA).map((l) => l.t ?? 0), geral ?? 0, 0.1);
   return (
     <div>
-      <h4 className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{titulo}</h4>
+      <h4 className="mb-3 text-xs font-medium text-muted-foreground">{titulo}</h4>
       <ul className="space-y-2" aria-label={`${acao} ${titulo.toLowerCase()}`}>
         {linhas.map((l) => {
           const pequena = l.base < BASE_MINIMA;
