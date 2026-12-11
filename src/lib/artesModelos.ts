@@ -1,6 +1,6 @@
 // Modelos de arte do módulo "Artes e avisos" (Marketing). Cada modelo diz quais campos o gestor preenche e como desenhar (Story 1080x1920).
 // Mesmo visual da marca nos quatro: fundo preto/vinho com granulado, títulos condensados em branco e vermelho, etiquetas vermelhas, logo da unidade no pé.
-import { ALTURA, LARGURA, FONTES, fundoAviso, MARGEM_ALTA, MARGEM_BAIXA, VERMELHO, ajustarTexto, desenharUnidadeFechada, dobras, faltaPreencher as faltaFechada, fonte, granulado, letras, nomeDoArquivo, quebrarLinhas, quebrarTrechos, AVISO_VAZIO, MOTIVOS, SITUACOES, LIMITES as LIMITES_FECHADA, type AvisoFechada, type Ctx, type Imagens, type Trecho } from "./artes";
+import { ALTURA, LARGURA, FONTES, fundoAviso, MARGEM_ALTA, MARGEM_BAIXA, VERMELHO, ajustarTexto, desenharUnidadeFechada, dobras, faltaPreencher as faltaFechada, fonte, granulado, letras, nomeDoArquivo, nomeNoPe, textoNoPe, quebrarLinhas, quebrarTrechos, AVISO_VAZIO, MOTIVOS, SITUACOES, LIMITES as LIMITES_FECHADA, type AvisoFechada, type Ctx, type Imagens, type Trecho } from "./artes";
 
 export type Valores = Record<string, string | boolean>;
 export interface CampoDef { id: string; rotulo: string; tipo: "unidade" | "texto" | "area" | "select" | "check" | "grade"; max?: number; opcoes?: readonly string[]; dica?: string; mostrarSe?: (v: Valores) => boolean; /** Só aparece para quem vê a rede toda (dono e Master). */ soRede?: boolean }
@@ -109,7 +109,7 @@ function rodape(ctx: Ctx, img: Imagens, unidade: string, base: number, maxW = 60
     // sem unidade (ex.: escritório): marca da rede, com o globo
     fonte(ctx, 400, 120, FONTES.condensada); const t = "WORLD GYM"; const tw = ctx.measureText(t).width; const g = 124;
     ctx.drawImage(img.globo, W / 2 - (tw + g + 20) / 2, base - g, g, g); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(t, W / 2 - (tw + g + 20) / 2 + g + 20, base - 18); ctx.textAlign = "center";
-  } else { fonte(ctx, 800, 56, FONTES.destaque); ctx.fillStyle = "#fff"; ctx.fillText(`WORLD GYM ${unidade.toUpperCase()}`, W / 2, base - 30); }
+  } else textoNoPe(ctx, nomeNoPe(unidade), W / 2, base - 30, W - 240);
 }
 
 /** Parágrafos centrados: começa em `tamMax` e diminui até caber entre `topo` e `limite`. Devolve o fim do texto. */
@@ -377,7 +377,7 @@ function desenharGrade(ctx: Ctx, v: Valores, img: Imagens) {
   if (img.logo && img.logoTam) {
     const esc = Math.min(330 * k / img.logoTam.w, 100 * k / img.logoTam.h), w = img.logoTam.w * esc, h = img.logoTam.h * esc;
     ctx.drawImage(img.logo, 60 * k, 70 * k + (100 * k - h) / 2, w, h);
-  } else if (v.unidade) { ctx.textAlign = "left"; fonte(ctx, 800, 34 * k, FONTES.destaque); ctx.fillStyle = "#fff"; ctx.fillText(`WORLD GYM ${String(v.unidade).toUpperCase()}`, 60 * k, 130 * k); ctx.textAlign = "center"; }
+  } else if (v.unidade) { ctx.textAlign = "left"; textoNoPe(ctx, nomeNoPe(String(v.unidade)), 60 * k + 200 * k, 130 * k, 400 * k, 34 * k); ctx.textAlign = "center"; }
   // tabela
   const dias = diasDaGrade(v), linhas = linhasUsadas(v);
   const x0 = 70 * k, largTab = W - 140 * k, colHora = 170 * k, colDia = (largTab - colHora) / dias.length;
@@ -501,7 +501,7 @@ export const MODELOS: ModeloDef[] = [
       { id: "texto", rotulo: `Texto do aviso (até ${LIMITE_TEXTO} letras)`, tipo: "area", max: LIMITE_TEXTO, dica: "Escreva o aviso. Use *asteriscos* para pôr em negrito e Enter para separar os parágrafos." },
     ],
     inicial: { unidade: "", estilo: ESTILOS_AVISO[0], texto: "" },
-    falta: (v) => (!v.unidade ? "Escolha a unidade." : !txt(v, "texto", LIMITE_TEXTO) ? "Escreva o texto do aviso." : null),
+    falta: (v) => (!v.unidade ? "Escolha a unidade" : !txt(v, "texto", LIMITE_TEXTO) ? "Escreva o texto do aviso" : null),
     desenhar: desenharAviso,
     arquivo: (v, formato) => nomeArq("aviso")(v).replace("-story.png", `-${formato ?? "a4"}.png`),
     formatos: FORMATOS_AVISO,
@@ -517,7 +517,7 @@ export const MODELOS: ModeloDef[] = [
       { id: "mostrarLogo", rotulo: "Mostrar a logo da unidade no pé", tipo: "check" },
     ],
     inicial: { unidade: "", dia1: "", hora1: "", dia2: "", hora2: "", dia3: "", hora3: "", dia4: "", hora4: "", mostrarLogo: true },
-    falta: (v) => (!v.unidade ? "Escolha a unidade." : !(txt(v, "dia1", 40) && txt(v, "hora1", 30)) ? "Preencha ao menos a primeira faixa (dias e horário)." : null),
+    falta: (v) => (!v.unidade ? "Escolha a unidade" : !(txt(v, "dia1", 40) && txt(v, "hora1", 30)) ? "Preencha ao menos a primeira faixa (dias e horário)" : null),
     desenhar: desenharHorario, arquivo: nomeArq("horario-de-funcionamento"),
   },
   {
@@ -528,7 +528,7 @@ export const MODELOS: ModeloDef[] = [
       { id: "horario", rotulo: "Horário", tipo: "texto", max: 24, dica: "Ex.: 08h às 13h" },
     ],
     inicial: { unidade: "", ocasiao: "", horario: "" },
-    falta: (v) => (!v.unidade ? "Escolha a unidade." : !txt(v, "horario", 24) ? "Escreva o horário." : null),
+    falta: (v) => (!v.unidade ? "Escolha a unidade" : !txt(v, "horario", 24) ? "Escreva o horário" : null),
     desenhar: desenharHorarioEspecial,
     arquivo: (v, formato) => nomeArq("horario-especial")(v).replace("-story.png", `-${formato ?? "a4"}.png`),
     formatos: FORMATOS_AVISO,
@@ -543,7 +543,7 @@ export const MODELOS: ModeloDef[] = [
       { id: "contato", rotulo: "Como enviar o currículo", tipo: "texto", max: 60, dica: "E-mail ou WhatsApp" },
     ],
     inicial: { unidade: "", outroLocal: "", cargo: "", horario: "", contato: "" },
-    falta: (v) => (!localDaVaga(v) ? "Escolha a unidade ou o local." : !txt(v, "cargo", 40) ? "Diga para qual vaga." : !txt(v, "contato", 60) ? "Diga como enviar o currículo." : null),
+    falta: (v) => (!localDaVaga(v) ? "Escolha a unidade ou o local" : !txt(v, "cargo", 40) ? "Diga para qual vaga" : !txt(v, "contato", 60) ? "Diga como enviar o currículo" : null),
     desenhar: desenharVaga, arquivo: (v) => nomeArq("vaga")({ ...v, unidade: localDaVaga(v) }),
   },
   {
@@ -555,7 +555,7 @@ export const MODELOS: ModeloDef[] = [
       { id: "grade", rotulo: "Grade (um horário por bloco; em cada dia escreva a aula e, se quiser, o professor; deixe vazio onde não há aula e sai um X; para duas aulas no mesmo horário, separe com /)", tipo: "grade" },
     ],
     inicial: { unidade: "", sabado: false, domingo: false, grade: GRADE_VAZIA },
-    falta: (v) => (!v.unidade ? "Escolha a unidade." : linhasUsadas(v).length === 0 ? "Preencha ao menos um horário da grade." : null),
+    falta: (v) => (!v.unidade ? "Escolha a unidade" : linhasUsadas(v).length === 0 ? "Preencha ao menos um horário da grade" : null),
     desenhar: desenharGrade,
     arquivo: (v) => nomeArq("grade-de-aulas")(v).replace("-story.png", "-a4.png"),
     formatos: FORMATOS_GRADE,

@@ -19,8 +19,8 @@ const limpar = (t: string, max: number) => t.replace(/[\u0000-\u001f\u007f]/g, "
 export const motivoDoAviso = (a: Pick<AvisoFechada, "motivo" | "motivoOutro">) => (a.motivo === "Outro motivo" ? limpar(a.motivoOutro, LIMITES.motivoOutro) : a.motivo);
 /** Falta algo obrigatório? Devolve o aviso para a pessoa (ou null se pode gerar). */
 export function faltaPreencher(a: AvisoFechada): string | null {
-  if (!a.unidade) return "Escolha a unidade.";
-  if (!motivoDoAviso(a)) return "Escreva o motivo.";
+  if (!a.unidade) return "Escolha a unidade";
+  if (!motivoDoAviso(a)) return "Escreva o motivo";
   return null;
 }
 
@@ -236,8 +236,17 @@ export function desenharUnidadeFechada(ctx: Ctx, a: AvisoFechada, img: Imagens) 
     const esc = Math.min(620 / img.logoTam.w, 190 / img.logoTam.h);
     const w = img.logoTam.w * esc, h = img.logoTam.h * esc;
     ctx.drawImage(img.logo, (LARGURA - w) / 2, baseLogo - h, w, h);
-  } else { fonte(ctx, 800, 56, FONTES.destaque); ctx.fillStyle = "#fff"; ctx.fillText(`WORLD GYM ${a.unidade.toUpperCase()}`, LARGURA / 2, baseLogo - 30); }
+  } else textoNoPe(ctx, nomeNoPe(a.unidade), LARGURA / 2, baseLogo - 30, LARGURA - 240);
   ctx.restore();
+}
+
+/** Texto do pé da arte quando não há logo. A unidade ainda não escolhida chega como "Unidade": nesse caso fica só a marca. */
+export const nomeNoPe = (unidade: string) => (unidade && unidade !== "Unidade" ? `WORLD GYM ${unidade.toUpperCase()}` : "WORLD GYM");
+/** Escreve o texto centrado em `x`, diminuindo a letra até caber em `maxW`. */
+export function textoNoPe(ctx: CanvasRenderingContext2D, texto: string, x: number, y: number, maxW: number, tam = 56) {
+  let t = tam; fonte(ctx, 800, t, FONTES.destaque);
+  while (t > 20 && ctx.measureText(texto).width > maxW) { t -= 2; fonte(ctx, 800, t, FONTES.destaque); }
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(texto, x, y);
 }
 
 export const nomeDoArquivo = (a: Pick<AvisoFechada, "unidade">) => `aviso-unidade-fechada-${a.unidade.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-story.png`;
