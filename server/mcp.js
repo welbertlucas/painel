@@ -9,14 +9,28 @@
 // A chave vai no cabeçalho "Authorization: Bearer <chave>" ou, para clientes que não deixam pôr cabeçalho, no endereço (?chave=...).
 // Quem tem a chave vê o mesmo que o dono vê nos totais (todas as unidades, com nome).
 //
-// O que NÃO sai daqui, de propósito (LGPD e dado comercial): nada de aluno ou colaborador (nomes de consultores e vendedores,
-// bairros, perfis, listas de planos com nome), nada de aluguel (fichas) e nenhuma ferramenta que grave. Só números agregados por
-// unidade e mês, numa lista fechada de indicadores (INDICADORES abaixo), e o cadastro público das unidades.
+// O que NÃO sai daqui, de propósito (LGPD): nada de aluno ou colaborador (nomes de consultores e vendedores, bairros onde moram os
+// alunos, perfis, listas de planos com nome) e nenhuma ferramenta que grave. Só números agregados por unidade e mês, numa lista fechada
+// de indicadores (INDICADORES abaixo), e o cadastro das unidades. O cadastro traz o bairro da unidade (do endereço comercial) e o aluguel
+// mensal da ficha da unidade (dado comercial, liberado pelo dono em 11/12/2026); o fim do contrato e as observações da ficha não saem.
 import { timingSafeEqual, createHash } from "node:crypto";
 import { COORDENADAS_UNIDADES, ENDERECOS_UNIDADES, UNIT_NAMES } from "./units.js";
 
+/**
+ * Bairro da unidade, tirado do endereço comercial no formato do Google Maps: "Rua... - Bairro, Cidade - UF, CEP".
+ * É o trecho antes da vírgula no penúltimo pedaço separado por " - " (o último é "UF, CEP"; a rua pode ter " - " no meio,
+ * como "R. G, 10 - 11/12 - St. Leste, Planaltina - GO"). Endereço fora desse formato devolve null.
+ */
+export function bairroDoEndereco(endereco) {
+  if (typeof endereco !== "string") return null;
+  const partes = endereco.split(" - ");
+  if (partes.length < 3) return null;
+  const bairro = partes[partes.length - 2].split(",")[0].trim();
+  return bairro || null;
+}
+
 export const NOME_SERVIDOR = "world-gym-atlas";
-export const VERSAO_SERVIDOR = "0.1.0";
+export const VERSAO_SERVIDOR = "0.2.0";
 export const VERSOES_PROTOCOLO = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -255,7 +269,7 @@ export const FERRAMENTAS = [
   {
     name: "cadastro_unidades",
     title: "Cadastro das unidades",
-    description: "As unidades da rede: nome, número no EVO, endereço, posição no mapa e, quando cadastrados nos Estudos de ponto, mês de abertura (AAAA-MM), modelo (low ou pro) e área em m².",
+    description: "As unidades da rede: nome, número no EVO, endereço, bairro, posição no mapa, aluguel mensal em reais (quando preenchido na ficha da unidade) e, quando cadastrados nos Estudos de ponto, mês de abertura (AAAA-MM), modelo (low ou pro) e área em m².",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { title: "Cadastro das unidades", ...SO_LEITURA },
   },
@@ -295,7 +309,8 @@ const variacao = (atual, anterior) => {
 };
 
 /**
- * Roda uma ferramenta. `fontes`: { carregarMeses(): Promise<mês[]>, carregarPremissas(): Promise<premissas|null>, hoje: "AAAA-MM-DD" }.
+ * Roda uma ferramenta. `fontes`: { carregarMeses(): Promise<mês[]>, carregarPremissas(): Promise<premissas|null>,
+ * carregarFichas(): Promise<{ [unidade]: ficha }|null>, hoje: "AAAA-MM-DD" }.
  * Devolve um objeto (vira JSON no resultado do MCP).
  */
 export async function rodarFerramenta(nome, args, fontes) {
@@ -354,13 +369,23 @@ export async function rodarFerramenta(nome, args, fontes) {
       return { unidade, de, ate, mesEmAndamento: mesHoje, serie };
     }
     case "cadastro_unidades": {
-      const premissas = await fontes.carregarPremissas().catch(() => null);
+      const [premissas, fichas] = await Promise.all([
+        fontes.carregarPremissas().catch(() => null),
+        (fontes.carregarFichas ? fontes.carregarFichas() : Promise.resolve(null)).catch(() => null),
+      ]);
+      const observacoes = [
+        premissas ? null : "As premissas dos Estudos de ponto não foram lidas agora: abertura, modelo e m² ficaram vazios.",
+        fichas ? null : "As fichas das unidades não foram lidas agora: o aluguel ficou vazio.",
+      ].filter(Boolean);
       return {
         unidades: Object.entries(UNIT_NAMES).map(([id, nome]) => {
           const p = premissas?.unidades?.[nome] ?? {};
-          return { unidade: nome, idEvo: Number(id), endereco: ENDERECOS_UNIDADES[id] ?? null, posicao: COORDENADAS_UNIDADES[id] ?? null, abertura: typeof p.abertura === "string" ? p.abertura : null, modelo: typeof p.modelo === "string" ? p.modelo : null, m2: num(p.m2) };
+          const endereco = ENDERECOS_UNIDADES[id] ?? null;
+          // da ficha sai só o aluguel; fim do contrato e observações ficam de fora
+          const aluguel = num(fichas?.[nome]?.aluguel);
+          return { unidade: nome, idEvo: Number(id), endereco, bairro: bairroDoEndereco(endereco), posicao: COORDENADAS_UNIDADES[id] ?? null, aluguelMensal: aluguel !== null && aluguel > 0 ? aluguel : null, abertura: typeof p.abertura === "string" ? p.abertura : null, modelo: typeof p.modelo === "string" ? p.modelo : null, m2: num(p.m2) };
         }).sort((x, y) => x.unidade.localeCompare(y.unidade, "pt-BR")),
-        observacao: premissas ? null : "As premissas dos Estudos de ponto não foram lidas agora: abertura, modelo e m² ficaram vazios.",
+        observacao: observacoes.length ? observacoes.join(" ") : null,
       };
     }
     default:
@@ -478,6 +503,8 @@ const TTL_MS = 10 * 60 * 1000;
 let memo = null;
 /** Mesmo arquivo de server/estudos.js (ARQUIVO_PREMISSAS); repetido aqui para não carregar os Estudos inteiros a cada pedido. */
 const ARQUIVO_PREMISSAS = "estudos/premissas.json";
+/** Mesmo arquivo de server/fichas.js (ARQUIVO_FICHAS); repetido pelo mesmo motivo. */
+const ARQUIVO_FICHAS = "unidades/fichas.json";
 /** Hoje no horário de Brasília (igual a server/evo.js hojeBR). */
 const hojeBR = (agora = Date.now()) => new Date(agora - 3 * 3600 * 1000).toISOString().slice(0, 10);
 async function fontesReais() {
@@ -493,5 +520,9 @@ async function fontesReais() {
       return dados;
     },
     carregarPremissas: () => lerJsonGuardado(ARQUIVO_PREMISSAS, TTL_MS),
+    async carregarFichas() {
+      const d = await lerJsonGuardado(ARQUIVO_FICHAS, TTL_MS);
+      return d?.fichas && typeof d.fichas === "object" ? d.fichas : {}; // sem arquivo: nenhuma ficha preenchida ainda
+    },
   };
 }
