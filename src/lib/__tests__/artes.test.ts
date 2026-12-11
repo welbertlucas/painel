@@ -83,6 +83,7 @@ describe("artes: grade de aulas e vaga", () => {
     const base = { ...grade.inicial, unidade: "Gama" };
     expect(grade.falta({ ...base, unidade: "" })).toMatch(/unidade/);
     expect(grade.falta(base)).toMatch(/horário/);
+    expect(grade.falta({ ...base, grade: JSON.stringify([{ hora: "", aulas: [], profs: ["Ana"] }]) })).toBeNull();
     expect(grade.falta({ ...base, grade: JSON.stringify([{ hora: "07h", aulas: ["Pilates"] }]) })).toBeNull();
     expect(GRADE_VAZIA).toContain("aulas");
     expect(grade.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
@@ -112,5 +113,12 @@ describe("artes: grade de aulas e vaga", () => {
     expect(m.falta({ ...m.inicial, unidade: "Gama", horario: "08h às 13h" })).toBeNull();
     expect(m.arquivo({ unidade: "Gama" }, "story")).toBe("horario-especial-gama-story.png");
     expect(m.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
+  });
+  it("a grade aceita mais horários (até 14) e guarda o professor de cada aula", () => {
+    const muitas = JSON.stringify(Array.from({ length: 30 }, (_, i) => ({ hora: `${i}h`, aulas: ["Spinning"], profs: ["  Carlos   Silva  "] })));
+    const l = lerGrade(muitas);
+    expect(l).toHaveLength(14);
+    expect(l[0].profs[0]).toBe("Carlos Silva");
+    expect(lerGrade(JSON.stringify(Array.from({ length: 10 }, () => ({ hora: "7h" }))))).toHaveLength(10);
   });
 });
