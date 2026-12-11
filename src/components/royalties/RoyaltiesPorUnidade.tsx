@@ -12,7 +12,7 @@ import {
 } from "@/data/royaltiesUnidades";
 
 const mil = (v: number) => (Math.abs(v) >= 1000 ? `R$ ${Math.round(v / 1000).toLocaleString("pt-BR")} mil` : `R$ ${Math.round(v)}`);
-const VERMELHO = "hsl(4 90% 50%)";
+const VERMELHO = "hsl(350 83% 42%)";
 const TINTA = "hsl(222 14% 25%)";
 const PILULA: Record<TomMarcacao, string> = { bad: "bg-red-100 text-red-800", peak: "bg-amber-100 text-amber-800", drop: "bg-orange-100 text-orange-800", open: "bg-sky-100 text-sky-800" };
 

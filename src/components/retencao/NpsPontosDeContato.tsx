@@ -91,7 +91,7 @@ export function NpsPontosDeContato({ units, unit, monthLabel }: { units: UnitDat
             <YAxis axisLine={false} tickLine={false} tick={AXIS_TICK} domain={[0, 100]} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v, _n, p) => [v === null || v === undefined ? "sem respostas" : `${nps1(Number(v))} (${(p.payload as { resp: number }).resp} respostas)`, "NPS"]} />
             <ReferenceLine y={75} stroke="hsl(152 55% 40%)" strokeDasharray="4 4" strokeWidth={1} />
-            <ReferenceLine y={50} stroke="hsl(38 92% 50%)" strokeDasharray="4 4" strokeWidth={1} />
+            <ReferenceLine y={50} stroke="hsl(32 92% 45%)" strokeDasharray="4 4" strokeWidth={1} />
             <Line type="monotone" dataKey="nps" stroke="hsl(222 25% 22%)" strokeWidth={2} dot={{ r: 2 }} connectNulls={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>

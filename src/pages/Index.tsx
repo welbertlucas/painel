@@ -458,10 +458,10 @@ const Index = () => {
                 empty="Sem receitas complementares lançadas neste mês."
                 items={[
                   { label: "Diárias", value: rc.diarias, color: "hsl(222 25% 22%)", valueText: formatCurrency(rc.diarias) },
-                  { label: "Taxa de personal", value: rc.personal, color: "hsl(4 90% 50%)", valueText: formatCurrency(rc.personal) },
-                  { label: "Brinquedoteca", value: rc.kids ?? 0, color: "hsl(142 50% 38%)", valueText: formatCurrency(rc.kids ?? 0) },
-                  { label: "WG Plus", value: rc.plus ?? 0, color: "hsl(32 85% 50%)", valueText: formatCurrency(rc.plus ?? 0) },
-                  { label: "Pro+", value: rc.proMais ?? 0, color: "hsl(262 45% 52%)", valueText: formatCurrency(rc.proMais ?? 0) },
+                  { label: "Taxa de personal", value: rc.personal, color: "hsl(350 83% 42%)", valueText: formatCurrency(rc.personal) },
+                  { label: "Brinquedoteca", value: rc.kids ?? 0, color: "hsl(222 14% 40%)", valueText: formatCurrency(rc.kids ?? 0) },
+                  { label: "WG Plus", value: rc.plus ?? 0, color: "hsl(222 12% 55%)", valueText: formatCurrency(rc.plus ?? 0) },
+                  { label: "Pro+", value: rc.proMais ?? 0, color: "hsl(222 12% 68%)", valueText: formatCurrency(rc.proMais ?? 0) },
                   { label: "Camisetas", value: rc.camisetas, color: "hsl(222 14% 52%)", valueText: formatCurrency(rc.camisetas) },
                   { label: "Coqueteleiras", value: rc.coqueteleiras, color: "hsl(220 14% 78%)", valueText: formatCurrency(rc.coqueteleiras) },
                 ].sort((a, b) => b.value - a.value)}

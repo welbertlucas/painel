@@ -5,8 +5,8 @@ import { type UnitDelta, type TrendKey, TREND_META } from "@/data/unitMetrics";
 import { Select } from "@/components/ui/select";
 import { formatMonthLong } from "@/data/periods";
 
-const GOOD = "hsl(142 71% 45%)";
-const BAD = "hsl(0 72% 51%)";
+const GOOD = "hsl(152 38% 42%)";
+const BAD = "hsl(4 55% 50%)";
 
 export function UnitDeltaChart({ deltas, curMonth, prevMonth }: { deltas: UnitDelta[]; curMonth: string; prevMonth: string }) {
   const [key, setKey] = useState<TrendKey>("faturamento");

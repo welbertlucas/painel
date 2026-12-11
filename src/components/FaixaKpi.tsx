@@ -86,8 +86,8 @@ export function Sparkline({ valores, rotulo, className }: { valores: number[]; r
   const linha = pontos.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   return (
     <svg role="img" aria-label={rotulo} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className={cn("h-7 w-full", className)}>
-      <path d={`${linha} L${W} ${H} L0 ${H} Z`} fill="hsl(4 90% 50% / 0.10)" />
-      <path d={linha} fill="none" stroke="hsl(4 90% 50%)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+      <path d={`${linha} L${W} ${H} L0 ${H} Z`} fill="hsl(350 83% 42% / 0.10)" />
+      <path d={linha} fill="none" stroke="hsl(350 83% 42%)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   );
 }

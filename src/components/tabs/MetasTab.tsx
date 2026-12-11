@@ -219,7 +219,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
               {comAcumulado && <YAxis yAxisId="acum" orientation="right" tick={AXIS_TICK} axisLine={false} tickLine={false} width={64} tickFormatter={(v) => (META_INDICATORS[evoKey].format === "currency" ? new Intl.NumberFormat("pt-BR", { notation: "compact" }).format(v) : String(v))} />}
               <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number, n: string) => [formatMetaValue(evoKey, v), n]} />
               <Legend wrapperStyle={{ fontSize: 11 }} />
-              <Bar dataKey="realizado" name="Realizado" fill="hsl(4 90% 50%)" radius={[4, 4, 0, 0]} maxBarSize={16} />
+              <Bar dataKey="realizado" name="Realizado" fill="hsl(350 83% 42%)" radius={[4, 4, 0, 0]} maxBarSize={16} />
               {comAcumulado && <Line yAxisId="acum" dataKey="acumulado" name="Acumulado no ano" stroke="hsl(222 25% 22%)" strokeWidth={2.5} dot={{ r: 2 }} connectNulls={false} />}
               {comAcumulado && <Line yAxisId="acum" dataKey="metaAcumulada" name="Meta ouro acumulada" stroke="hsl(222 25% 22%)" strokeWidth={1.5} strokeDasharray="2 3" dot={false} connectNulls={false} />}
               {TIERS.map((t) => <Line key={t} dataKey={t} name={TIER_LABEL[t]} stroke={TIER_COLOR[t]} strokeWidth={2} strokeDasharray={t === "ouro" ? undefined : "5 3"} dot={{ r: 2 }} connectNulls />)}

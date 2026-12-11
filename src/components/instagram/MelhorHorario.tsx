@@ -44,14 +44,14 @@ export function MelhorHorario({ posts, quem, dias }: { posts: PostInstagram[]; q
               {DIAS_SEMANA.map((_, di) => {
                 const c = celulas.find((x) => x.dia === di && x.faixa === fi)!;
                 const forte = c.n >= MIN_POSTS_CELULA && c.media != null;
-                const alfa = forte ? 0.08 + 0.82 * ((c.media as number) / maior) : 0;
+                const alfa = forte ? 0.08 + 0.56 * ((c.media as number) / maior) : 0;
                 const ehMelhor = melhor?.dia === di && melhor.faixa === fi;
                 const titulo = c.n === 0 ? `${nomeDaCelula(di, fi)}: nenhum post` : `${nomeDaCelula(di, fi)}: ${dec(c.media as number)} interações por post, em ${c.n} ${c.n === 1 ? "post" : "posts"}${forte ? "" : " (poucos posts: a média diz pouco)"}`;
                 return (
                   <td key={di} title={titulo} className="p-0">
                     <div
                       className={cn("flex h-12 items-center justify-center rounded-md text-sm tabular-nums sm:h-14", !forte && (c.n ? "bg-secondary text-muted-foreground" : "bg-secondary/40"), ehMelhor && "ring-2 ring-foreground")}
-                      style={forte ? { background: `hsl(4 90% 50% / ${alfa})`, color: alfa > 0.5 ? "white" : "hsl(222 25% 14%)" } : undefined}
+                      style={forte ? { background: `hsl(350 83% 42% / ${alfa})`, color: alfa > 0.5 ? "white" : "hsl(222 25% 14%)" } : undefined}
                     >
                       <span className={cn("font-semibold", !forte && "font-normal")}>{c.n ? Math.round(c.media as number) : ""}</span>
                     </div>

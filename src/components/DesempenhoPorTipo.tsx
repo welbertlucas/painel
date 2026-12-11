@@ -19,7 +19,7 @@ const dec = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: n 
 
 /** As partes de uma interação, na ordem da barra: cor da marca para a maior parte (curtidas), cinzas para as demais. */
 const PARTES = [
-  { id: "curtidas", rotulo: "Curtidas", cor: "hsl(4 90% 50%)", Icone: Heart },
+  { id: "curtidas", rotulo: "Curtidas", cor: "hsl(350 83% 42%)", Icone: Heart },
   { id: "comentarios", rotulo: "Comentários", cor: "hsl(222 25% 28%)", Icone: MessageCircle },
   { id: "salvos", rotulo: "Salvos", cor: "hsl(220 9% 58%)", Icone: Bookmark },
   { id: "compartilhamentos", rotulo: "Compartilhamentos", cor: "hsl(220 14% 82%)", Icone: Share2 },

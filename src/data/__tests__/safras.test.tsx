@@ -72,7 +72,7 @@ describe("quadro das safras na tela", () => {
     expect(h).toContain("75%");
     expect(h).toContain("Soma de 2 de 3 unidades");
     expect(h).toContain("Fluxo de clientes");
-    expect(corDaRetencao(100)).toBe("hsl(0 72% 51% / 0.06)");
+    expect(corDaRetencao(100)).toBe("hsl(4 55% 50% / 0.06)");
     expect(corDaRetencao(null)).toBeUndefined();
   });
 

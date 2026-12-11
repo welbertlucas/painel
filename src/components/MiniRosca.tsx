@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export interface FatiaRosca {
   rotulo: string;
   n: number;
-  /** Cor CSS da fatia (ex.: "hsl(var(--success))" ou "#8b5cf6"). */
+  /** Cor CSS da fatia (ex.: "hsl(var(--success))" ou "hsl(222 25% 22%)"). */
   cor: string;
   /** Texto extra abaixo do número (ex.: "12,3% convertem"). */
   detalhe?: ReactNode;

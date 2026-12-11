@@ -2,10 +2,10 @@ import { dashboardData, type MonthData, type UnitData } from "@/data/dashboardDa
 
 /** Faixas de frequência semanal (server/frequencia.js), na ordem gravada em `faixasFreq`. */
 export const FAIXAS_FREQ = [
-  { rotulo: "Não veio", cor: "bg-destructive/80" },
-  { rotulo: "Até 2 vezes por semana", cor: "bg-warning" },
-  { rotulo: "3 a 4 vezes", cor: "bg-success/50" },
-  { rotulo: "5 vezes ou mais", cor: "bg-success" },
+  { rotulo: "Não veio", cor: "bg-destructive/70" },
+  { rotulo: "Até 2 vezes por semana", cor: "bg-warning/70" },
+  { rotulo: "3 a 4 vezes", cor: "bg-success/40" },
+  { rotulo: "5 vezes ou mais", cor: "bg-success/70" },
 ] as const;
 
 export interface QuadroFrequencia {

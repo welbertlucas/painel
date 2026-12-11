@@ -5,7 +5,7 @@ import { perfilMaisRecente } from "@/data/mapaAlunos";
 import { MiniRosca } from "@/components/MiniRosca";
 import { formatMonthLong } from "@/data/periods";
 
-const CORES_CIVIL = ["hsl(var(--primary))", "hsl(222 25% 30%)", "hsl(222 14% 55%)", "hsl(35 90% 50%)", "hsl(220 14% 80%)"];
+const CORES_CIVIL = ["hsl(var(--primary))", "hsl(222 25% 30%)", "hsl(222 14% 55%)", "hsl(222 12% 68%)", "hsl(220 14% 80%)"];
 
 /** Quem são os alunos ativos: gênero, faixa etária e estado civil (quando o cadastro tem). Foto de hoje, só no mês em andamento. */
 export function PerfilAlunosCard({ total, monthLabel, unit }: { total: UnitData; monthLabel: string; unit: string | null }) {

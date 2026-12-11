@@ -4,7 +4,7 @@ import { type SeriesRow } from "@/data/unitSeries";
 import { formatMonthLong } from "@/data/periods";
 import { AXIS_TICK, GRID } from "@/components/chartTheme";
 
-const BRAND = "hsl(4 90% 50%)";
+const BRAND = "hsl(350 83% 42%)";
 const short = (m: string) => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleDateString("pt-BR", { month: "short", year: "2-digit" }); };
 const compact = (ind: Indicator) => (v: number) =>
   ind.format === "currency" ? new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v)

@@ -11,7 +11,7 @@ interface NovosContratosChartProps {
 }
 
 // Regra de cor do sistema: vermelho da marca na série principal (novos contratos); ardósia neutra na secundária.
-const BRAND = "hsl(4 90% 50%)";
+const BRAND = "hsl(350 83% 42%)";
 const SLATE = "hsl(222 14% 40%)";
 
 export interface FlowRow {

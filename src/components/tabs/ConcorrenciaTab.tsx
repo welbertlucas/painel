@@ -166,7 +166,7 @@ function TipoDeOferta({ cartoes, abrir }: { cartoes: CartaoConcorrente[]; abrir:
                   const alfa = n ? 0.12 + 0.78 * (n / maior) : 0;
                   return (
                     <td key={t} className="p-0">
-                      {n ? <button type="button" onClick={() => abrir(c, t)} title={`${c.rede}: ${n} ${n === 1 ? "anúncio" : "anúncios"} com ${ROTULO_OFERTA[t].toLowerCase()}`} className="flex h-11 w-full items-center justify-center rounded-md text-sm font-semibold tabular-nums" style={{ background: `hsl(4 90% 50% / ${alfa})`, color: alfa > 0.5 ? "white" : "hsl(222 25% 14%)" }}>{n}</button>
+                      {n ? <button type="button" onClick={() => abrir(c, t)} title={`${c.rede}: ${n} ${n === 1 ? "anúncio" : "anúncios"} com ${ROTULO_OFERTA[t].toLowerCase()}`} className="flex h-11 w-full items-center justify-center rounded-md text-sm font-semibold tabular-nums" style={{ background: `hsl(350 83% 42% / ${alfa})`, color: alfa > 0.5 ? "white" : "hsl(222 25% 14%)" }}>{n}</button>
                         : <div className="h-11 rounded-md bg-secondary/40" />}
                     </td>);
                 })}

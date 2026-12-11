@@ -122,7 +122,7 @@ function EvolucaoDaNota({ visitas, grupo }: { visitas: Visita[]; grupo: string }
             <ReferenceLine y={NOTA_BOA} stroke="hsl(152 55% 38%)" {...REF_LINE} />
             <ReferenceLine y={NOTA_ATENCAO} stroke="hsl(32 92% 45%)" {...REF_LINE} />
             <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number, _n, item) => [`${pctTexto(v)} (${(item.payload as { visitas: number }).visitas} ${(item.payload as { visitas: number }).visitas === 1 ? "visita" : "visitas"})`, "Nota"]} />
-            <Line type="monotone" dataKey="nota" stroke="hsl(4 90% 50%)" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
+            <Line type="monotone" dataKey="nota" stroke="hsl(350 83% 42%)" strokeWidth={2.5} dot={{ r: 3 }} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>

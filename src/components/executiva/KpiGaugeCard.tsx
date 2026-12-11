@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 // Mesmas cores semânticas do restante do dashboard.
 const TONE_COLOR: Record<KpiTone, string> = {
-  good: "hsl(142 55% 40%)", warn: "hsl(38 92% 50%)", bad: "hsl(0 72% 51%)", neutral: "hsl(222 16% 45%)",
+  good: "hsl(142 55% 40%)", warn: "hsl(32 92% 45%)", bad: "hsl(0 72% 51%)", neutral: "hsl(222 16% 45%)",
 };
 const chipTone = { good: "bg-success/10 text-success", bad: "bg-destructive/10 text-destructive", neutral: "bg-secondary text-muted-foreground" };
 const arrow = { up: ArrowUpRight, down: ArrowDownRight, flat: Minus };

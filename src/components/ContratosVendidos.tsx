@@ -56,7 +56,7 @@ const TIPOS_DA_ROSCA: { nome: string; cor: string }[] = [
   { nome: "WG Local", cor: "hsl(var(--primary))" },
   { nome: "WG Rede", cor: "hsl(222 25% 25%)" },
   { nome: "WG 30", cor: "hsl(222 14% 55%)" },
-  { nome: "Aquática", cor: "hsl(200 70% 45%)" },
+  { nome: "Aquática", cor: "hsl(222 12% 64%)" },
 ];
 
 /**

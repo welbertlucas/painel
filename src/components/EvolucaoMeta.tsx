@@ -39,7 +39,7 @@ function Destaque({ titulo, valor, atual, anterior, anoAnterior, ym, melhorSeSob
 }
 
 // Regra de cor do sistema (igual ao Faturamento × Pagamentos dos clientes): vermelho da marca na série; cinza tracejado no ano anterior.
-const BRAND = "hsl(4 90% 50%)";
+const BRAND = "hsl(350 83% 42%)";
 const ANO_ANTERIOR = "hsl(220 9% 62%)";
 
 type Metrica = "investimento" | "custo";
