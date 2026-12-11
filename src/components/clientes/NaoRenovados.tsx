@@ -52,10 +52,8 @@ export function NaoRenovados({ total, monthLabel, partial, unitLabel, porTipo }:
         <p className="rounded-xl bg-secondary/40 px-4 py-6 text-center text-sm text-muted-foreground">O detalhe dos contratos não renovados aparece depois da próxima carga do EVO deste mês.</p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Contratos de prazo fixo (sem cobrança recorrente) que terminaram no mês e não foram cancelados; não renovados vêm do relatório de Renovações do EVO.
-        {" "}Os números e a taxa são os do EVO. Diária, free pass e experimental entram na conta, como no EVO, mas não aparecem na lista{total.naoRenovadosFora ? ` (${total.naoRenovadosFora.toLocaleString("pt-BR")} não renovados neste mês)` : ""}; promoção de 1º mês, parcerias, militares e gift card aparecem como Promoções.
+        Contratos de prazo fixo (sem cobrança recorrente) que terminaram no mês e não foram cancelados. Números e taxa são os do EVO; diária, free pass e experimental entram na conta, mas não na lista{total.naoRenovadosFora ? ` (${total.naoRenovadosFora.toLocaleString("pt-BR")} não renovados neste mês)` : ""}. Promoção de 1º mês, parcerias, militares e gift card aparecem como Promoções.
         {porTipo ? " Escolha uma unidade para ver os planos pelo nome." : " Planos pelo nome no EVO."}
-        {" "}Só contagens: nenhum dado do aluno é guardado.
       </p>
     </ChartCard>
   );

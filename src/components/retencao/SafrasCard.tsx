@@ -71,13 +71,9 @@ export function SafrasCard({ quadro, unitLabel }: { quadro: QuadroSafras | null;
         </table>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        Safra = mês do primeiro contrato do aluno; diária, free pass e aula experimental não contam como entrada (a entrada é o primeiro plano de verdade).
-        Cada célula é a % da safra ativa no último dia do mês: "No mês" é o fim do próprio mês de entrada, "1" o fim do mês seguinte e assim por diante.
-        Quem saiu e voltou conta de novo como ativo. Os destaques são a média das {SAFRAS_NA_MEDIA} safras mais recentes que já chegaram ao mês; safras com
-        menos de {SAFRA_MINIMA} alunos aparecem apagadas e ficam fora das médias. A safra não bate com os "Novos" do Fluxo de clientes: o Fluxo conta só quem
-        seguia ativo no fim do mês, a safra conta todo mundo que entrou, inclusive quem saiu no mesmo mês.
-        {quadro.unidades < quadro.esperadas ? ` Soma de ${quadro.unidades} de ${quadro.esperadas} unidades (as demais entram na próxima carga).` : ""} Atualizado toda noite; vale para
-        qualquer mês escolhido. Só contagens: nenhum dado do aluno é guardado.
+        Safra = mês do primeiro contrato do aluno (diária, free pass e aula experimental não contam). Cada célula é a % da safra ativa no fim do mês: "No mês" é o próprio mês de entrada, "1" o mês seguinte e assim por diante.
+        Destaques = média das {SAFRAS_NA_MEDIA} safras mais recentes; safras com menos de {SAFRA_MINIMA} alunos ficam apagadas e fora das médias. Não bate com os "Novos" do Fluxo de clientes, que conta só quem seguia ativo no fim do mês.
+        {quadro.unidades < quadro.esperadas ? ` Soma de ${quadro.unidades} de ${quadro.esperadas} unidades (as demais entram na próxima carga).` : ""} Só contagens, atualizadas toda noite.
       </p>
     </ChartCard>
   );

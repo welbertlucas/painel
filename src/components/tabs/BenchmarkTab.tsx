@@ -69,9 +69,11 @@ export function BenchmarkTab({ selectedMonth, evalMonth, prevEvalMonth, deltas, 
 
       {aba === "posicao" && ranking}
 
-      {aba === "evolucao" && (foco
-        ? <EvolucaoDaUnidade unit={foco} />
-        : <Secao id="bm-evolucao" titulo="Evolução da unidade" descricao="Escolha uma unidade no botão de unidade, no alto à direita, para ver a evolução dela mês a mês, contra a rede ou outra unidade."><p className="text-sm text-muted-foreground">Nenhuma unidade escolhida.</p></Secao>)}
+      {aba === "evolucao" && (() => {
+        // sem unidade escolhida, abre na que mais faturou no mês (a escolha continua no botão de unidade)
+        const inicial = foco ?? [...units].sort((a, b) => b.faturamento - a.faturamento)[0]?.name;
+        return inicial ? <EvolucaoDaUnidade unit={inicial} /> : <Secao id="bm-evolucao" titulo="Evolução da unidade" descricao="Sem unidades neste mês."><p className="text-sm text-muted-foreground">Nenhuma unidade com dados.</p></Secao>;
+      })()}
 
       {aba === "comparar" && (() => {
         const mesComp = partial ? getLastClosedMonth(dashboardData.map((d) => d.month)) ?? selectedMonth : selectedMonth;

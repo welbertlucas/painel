@@ -1,4 +1,5 @@
 import { Download } from "lucide-react";
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import { corDaModalidade } from "@/components/royalties/cores";
 import { cn } from "@/lib/utils";
@@ -47,7 +48,7 @@ export function QuemDeve({ c, f, onUnidade }: { c: ContextoRoyalties; f: FiltroR
       ) : (
         <>
           <div className="flex flex-wrap gap-x-10 gap-y-3">
-            <HeadlineStat label="Total em aberto" value={brl(total)} swatch={<span className="h-2 w-2 rounded-full bg-destructive" />} />
+            <HeadlineStat label="Total em aberto" value={brlResumo(total)} swatch={<span className="h-2 w-2 rounded-full bg-destructive" />} />
             <HeadlineStat label={`Maior: ${lista[0].unidade}`} value={brl0(lista[0].saldo)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/75" />} />
             <HeadlineStat label="Média por unidade devedora" value={brl0(media)} swatch={<span className="h-3 w-0 border-l-2 border-dashed border-foreground/60" />} />
           </div>
