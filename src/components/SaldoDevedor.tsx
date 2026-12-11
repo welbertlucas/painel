@@ -1,4 +1,5 @@
 import { UnitLink } from "@/components/UnitLink";
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import { dashboardData, getDataByMonth, getUnitData, type SaldoDevedor, type UnitData } from "@/data/dashboardData";
 
@@ -43,9 +44,9 @@ export function SaldoDevedorCard({ total, month, monthLabel, partial, unit }: { 
       subtitle={subtitle}
       headline={
         <div className="flex flex-wrap gap-x-10 gap-y-3">
-          <HeadlineStat label={`Em aberto · ${int(s.pessoas)} pessoas`} value={brl(s.valor)} swatch={<span className="h-2 w-2 rounded-full bg-foreground" />} />
-          {s.ativos && <HeadlineStat label={`De alunos ativos · ${int(s.ativos[1])} pessoas`} value={brl(s.ativos[0])} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />}
-          <HeadlineStat label="Vencido há até 90 dias (ou no prazo)" value={brl(recente(s))} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
+          <HeadlineStat label={`Em aberto · ${int(s.pessoas)} pessoas`} value={brlResumo(s.valor)} swatch={<span className="h-2 w-2 rounded-full bg-foreground" />} />
+          {s.ativos && <HeadlineStat label={`De alunos ativos · ${int(s.ativos[1])} pessoas`} value={brlResumo(s.ativos[0])} swatch={<span className="h-2 w-2 rounded-full bg-primary" />} />}
+          <HeadlineStat label="Vencido há até 90 dias (ou no prazo)" value={brlResumo(recente(s))} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
           {!partial && anterior !== null && anterior > 0 && (
             <HeadlineStat label="Contra o mês anterior" value={`${s.valor >= anterior ? "+" : "−"}${brl(Math.abs(s.valor - anterior))}`} swatch={<span className={`h-2 w-2 rounded-full ${s.valor > anterior ? "bg-destructive" : "bg-foreground/30"}`} />} />
           )}

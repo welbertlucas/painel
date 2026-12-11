@@ -135,9 +135,8 @@ export function MapaCalorEntradas({ total, month, monthLabel, partial, unitLabel
         </div>
       )}
       <p className="mt-4 text-xs text-muted-foreground">
-        Entradas liberadas na catraca (reconhecimento facial, teclado, app ou liberação manual); saídas e acessos bloqueados ficam de fora.
-        Cada célula é a média de entradas naquela hora em um dia daquele tipo no mês. Fim de semana em cinza no gráfico por dia; passe o mouse ou toque numa barra para ver o dia.
-        Idas por aluno = entradas ÷ pessoas diferentes que vieram{unitLabel === "Rede" ? " (na rede, quem treina em duas unidades conta nas duas)" : ""}. Só contagens: ninguém é identificado.
+        Entradas liberadas na catraca (facial, teclado, app ou liberação manual); saídas e acessos bloqueados ficam de fora. Cada célula é a média de entradas naquela hora, nos dias daquele tipo no mês. Fim de semana em cinza no gráfico por dia.
+        Idas por aluno = entradas ÷ pessoas diferentes que vieram{unitLabel === "Rede" ? " (na rede, quem treina em duas unidades conta nas duas)" : ""}. Só contagens.
       </p>
     </ChartCard>
   );

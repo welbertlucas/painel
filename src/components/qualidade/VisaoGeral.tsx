@@ -46,7 +46,7 @@ export function VisaoGeral({ dados, hoje, onUnidade, onPedidos, onPlanos }: { da
       </div>
 
       <ChartCard title="Nota por unidade" subtitle={`Média das visitas dos últimos ${DIAS_DA_MEDIA} dias. Verde a partir de ${NOTA_BOA}%, amarelo a partir de ${NOTA_ATENCAO}%, vermelho abaixo.`}>
-        <ol className="space-y-1" aria-label="Nota por unidade">
+        {linhas.every((l) => l.media === null) ? <p className="text-sm text-muted-foreground">Nenhuma unidade teve visita nos últimos {DIAS_DA_MEDIA} dias.</p> : <ol className="space-y-1" aria-label="Nota por unidade">
           {linhas.map((l, i) => (
             <li key={l.unidade}>
               <button type="button" onClick={() => onUnidade(l.unidade)} className="grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] sm:grid-cols-[1.75rem_12rem_minmax(0,1fr)_11rem] items-center gap-x-3 gap-y-1 rounded-lg px-1 py-1 text-left hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -62,7 +62,7 @@ export function VisaoGeral({ dados, hoje, onUnidade, onPedidos, onPlanos }: { da
               </button>
             </li>
           ))}
-        </ol>
+        </ol>}
       </ChartCard>
 
       {parados.length > 0 && (

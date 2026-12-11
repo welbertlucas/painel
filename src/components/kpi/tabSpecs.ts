@@ -24,6 +24,13 @@ export const oportunidadesCadastradas = (v: MonthView): MetricDetail[] => {
 };
 
 /** Número do cartão de faturamento: exato até 1 milhão (como no EVO) e "R$ 5,57 mi" daí para cima, para caber no medidor. */
+/** Número grande de tela: "R$ 7,96 mi", "R$ 815 mil" e, abaixo de R$ 100 mil, o valor inteiro. Metas não usam: lá o valor é completo. */
+export const brlResumo = (v: number) => {
+  const a = Math.abs(v);
+  if (a >= 1e6) return brlCurto(v);
+  if (a >= 1e5) return `${v < 0 ? "−" : ""}R$ ${Math.round(a / 1e3).toLocaleString("pt-BR")} mil`;
+  return brlCurto(v);
+};
 export const brlCurto = (v: number) => (Math.abs(v) >= 1e6 ? `R$ ${(v / 1e6).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mi` : v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0, maximumFractionDigits: 0 }));
 
 /**

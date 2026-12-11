@@ -63,12 +63,10 @@ export function FrequenciaSemanalCard({ quadro, month, monthLabel, unit }: { qua
         </ul>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Alunos ativos no mês, pelas entradas na catraca: visitas por semana = dias com entrada ÷ semanas em que o aluno esteve ativo (quem entrou ou
-        saiu no meio do mês é medido só pelos dias em que esteve ativo; dias com o contrato trancado não contam). Duas entradas no mesmo dia são uma visita,
-        e entrada em outra unidade da rede conta para a unidade do aluno. {quadro.fora > 0 ? `${quadro.fora.toLocaleString("pt-BR")} alunos ativos menos de 7 dias no período ficaram de fora. ` : ""}
+        Visitas por semana = dias com entrada ÷ semanas em que o aluno esteve ativo (dias com o contrato trancado não contam; duas entradas no mesmo dia são uma visita). Entrada em outra unidade conta para a unidade do aluno. {quadro.fora > 0 ? `${quadro.fora.toLocaleString("pt-BR")} alunos ativos menos de 7 dias no período ficaram de fora. ` : ""}
         {unit ? "" : "A coluna da direita é a parcela que não veio no mês. "}
         {quadro.unidades.length < quadro.esperadas ? `Soma de ${quadro.unidades.length} de ${quadro.esperadas} unidades (as demais entram na próxima carga). ` : ""}
-        Diferente do "Último check-in", que é a foto de hoje (há quantos dias foi a última visita); por isso os dois "não veio" não batem.
+        Não bate com o "Último check-in", que é a foto de hoje.
       </p>
     </ChartCard>
   );

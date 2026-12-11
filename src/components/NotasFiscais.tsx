@@ -1,4 +1,5 @@
 import { UnitLink } from "@/components/UnitLink";
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import { dashboardData, getDataByMonth, getUnitData, type NotasMes, type UnitData } from "@/data/dashboardData";
 import { isPartialMonth } from "@/data/periods";
@@ -53,8 +54,8 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
       headline={
         <div className="flex flex-wrap gap-x-10 gap-y-3">
           <HeadlineStat label={aberta ? "Recebido com nota até agora" : "Recebido com nota"} value={cob === null ? "—" : pct1(cob)} swatch={<span className={`h-2 w-2 rounded-full ${cob !== null && cob < COBERTURA_MINIMA ? "bg-destructive" : "bg-foreground"}`} />} />
-          <HeadlineStat label="Recebido sem nota" value={brl(semNota)} swatch={<span className="h-2 w-2 rounded-full bg-destructive/70" />} />
-          <HeadlineStat label={`Notas emitidas no mês · ${int(n.emitidas[0])}`} value={brl(n.emitidas[1])} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
+          <HeadlineStat label="Recebido sem nota" value={brlResumo(semNota)} swatch={<span className="h-2 w-2 rounded-full bg-destructive/70" />} />
+          <HeadlineStat label={`Notas emitidas no mês · ${int(n.emitidas[0])}`} value={brlResumo(n.emitidas[1])} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
           <HeadlineStat label="ISS das notas" value={brl(n.iss)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/30" />} />
         </div>
       }
@@ -109,8 +110,7 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
       )}
 
       <p className="mt-4 text-xs text-muted-foreground">
-        Notas fiscais emitidas pelo EVO. “Recebido com nota” = do que foi pago no mês, quanto tem nota autorizada emitida no próprio mês ou no seguinte (cada nota aponta para o pagamento que cobre),
-        por isso não depende de a nota sair no mesmo mês do pagamento. Em vermelho, abaixo de {COBERTURA_MINIMA}%. Notas emitidas e ISS contam só as autorizadas.
+        “Recebido com nota” = do que foi pago no mês, quanto tem nota autorizada no próprio mês ou no seguinte. Em vermelho, abaixo de {COBERTURA_MINIMA}%. Emitidas e ISS contam só as autorizadas.
         {unit === null && " Unidade que não emite nota pelo EVO aparece com 0%."}
       </p>
     </ChartCard>

@@ -1,4 +1,5 @@
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { type UnitData } from "@/data/dashboardData";
 
 const MAX_LINHAS = 8;
@@ -31,7 +32,7 @@ export function CobrancasRecusa({ total, monthLabel, partial, unitLabel }: { tot
         <div className="flex flex-wrap gap-x-10 gap-y-3">
           <HeadlineStat label="Falharam no vencimento" value={c.falhas.toLocaleString("pt-BR")} swatch={<span className="h-2 w-2 rounded-full bg-foreground" />} />
           <HeadlineStat label="Recuperadas" value={pct(c.recuperadas, c.falhas)} swatch={<span className="h-2 w-2 rounded-full bg-success" />} />
-          <HeadlineStat label="Ainda em aberto" value={formatCurrency(c.valorAberto)} swatch={<span className="h-2 w-2 rounded-full bg-destructive" />} />
+          <HeadlineStat label="Ainda em aberto" value={brlResumo(c.valorAberto)} swatch={<span className="h-2 w-2 rounded-full bg-destructive" />} />
         </div>
       }
     >

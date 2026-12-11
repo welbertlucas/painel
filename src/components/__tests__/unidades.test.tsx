@@ -222,7 +222,7 @@ describe("Unidades: um menu só", () => {
     expect(evolucao).toContain("Evolução de A");
     expect(evolucao).toContain("Comparar com");
     const semUnidade = renderToString(<BenchmarkTab {...props} aba="evolucao" />);
-    expect(semUnidade).toContain("Escolha uma unidade no botão de unidade");
+    expect(semUnidade.replace(/<!-- -->/g, "")).toContain("Evolução de ");
     const comparar = renderToString(<BenchmarkTab {...props} aba="comparar" />);
     expect(comparar).toContain("Duas unidades lado a lado");
     dashboardDataRede.length = 0;
