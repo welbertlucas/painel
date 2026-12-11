@@ -11,7 +11,7 @@ const fmtPct = (p: number | null | undefined) => (p === null || p === undefined 
 export function corDaRetencao(pct: number | null | undefined): string | undefined {
   if (pct === null || pct === undefined) return undefined;
   const perda = Math.min(Math.max(1 - pct / 100, 0), 1);
-  return `hsl(0 72% 51% / ${0.06 + perda * 0.6})`;
+  return `hsl(4 55% 50% / ${0.06 + perda * 0.6})`;
 }
 
 /**

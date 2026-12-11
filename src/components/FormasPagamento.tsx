@@ -3,7 +3,7 @@ import type { DetGateway, UnitData } from "@/data/dashboardData";
 import { brlCurto } from "@/components/kpi/tabSpecs";
 
 const moeda = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(v);
-const CORES = ["hsl(222 25% 22%)", "hsl(4 90% 50%)", "hsl(222 14% 52%)", "hsl(142 50% 38%)", "hsl(220 14% 78%)", "hsl(35 90% 50%)"];
+const CORES = ["hsl(222 25% 22%)", "hsl(350 83% 42%)", "hsl(222 14% 45%)", "hsl(222 12% 64%)", "hsl(220 14% 78%)", "hsl(222 10% 88%)"];
 
 /** Formas de pagamento ordenadas pelo valor; da 6ª em diante viram "Outras". */
 export function formasOrdenadas(f: Record<string, number>): [string, number][] {
@@ -26,7 +26,7 @@ export function FormasPagamento({ total, monthLabel, unitLabel }: { total: UnitD
   );
 }
 
-const CORES_BANDEIRA: Record<string, string> = { Visa: "hsl(222 60% 35%)", Mastercard: "hsl(4 90% 50%)", Elo: "hsl(35 90% 50%)", Amex: "hsl(200 70% 45%)", Hipercard: "hsl(142 50% 38%)" };
+const CORES_BANDEIRA: Record<string, string> = { Visa: "hsl(222 25% 22%)", Mastercard: "hsl(350 83% 42%)", Elo: "hsl(222 14% 45%)", Amex: "hsl(222 12% 64%)", Hipercard: "hsl(220 14% 78%)" };
 
 /** Quanto do recebido em cartão (crédito e débito) entrou por bandeira. */
 export function BandeirasCartao({ total, monthLabel, unitLabel }: { total: UnitData; monthLabel: string; unitLabel: string }) {
@@ -43,7 +43,7 @@ export function BandeirasCartao({ total, monthLabel, unitLabel }: { total: UnitD
   );
 }
 
-const CORES_GATEWAY: Record<string, string> = { Stone: "hsl(142 50% 38%)", Rede: "hsl(4 90% 50%)", Cielo: "hsl(205 80% 45%)", Getnet: "hsl(0 70% 40%)", PagSeguro: "hsl(35 90% 50%)" };
+const CORES_GATEWAY: Record<string, string> = { Stone: "hsl(222 25% 22%)", Rede: "hsl(350 83% 42%)", Cielo: "hsl(222 14% 45%)", Getnet: "hsl(222 12% 64%)", PagSeguro: "hsl(220 14% 78%)" };
 
 /** Por qual gateway / adquirente (Stone, Rede, Cielo...) passou o recebido em cartão. */
 /** "689 cobranças · ticket R$ 159": só quando o mês tem o detalhe (meses antigos não têm). As taxas não aparecem aqui; a comparação delas é do dono, em Taxa de cartão por unidade. */

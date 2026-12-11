@@ -125,7 +125,7 @@ export function VendasPorDia({ total, month, partial, unit, atualizadoEm, metas 
                         onMouseEnter={() => !aberto && setSel(d)}
                         onClick={() => !aberto && setSel(d)}
                         className={`h-11 cursor-default rounded-md p-1 align-top ${aberto ? "border border-dashed border-border" : ""} ${foco === d ? "ring-2 ring-primary ring-inset" : ""}`}
-                        style={aberto ? undefined : { background: q > 0 ? `hsl(4 90% 50% / ${0.06 + i * 0.84})` : "hsl(var(--secondary))" }}
+                        style={aberto ? undefined : { background: q > 0 ? `hsl(350 83% 42% / ${0.06 + i * 0.58})` : "hsl(var(--secondary))" }}
                       >
                         <span className={`block text-[11px] ${i > 0.55 && !aberto ? "text-white/85" : "text-muted-foreground"}`}>{d}</span>
                         {!aberto && <span className={`block text-center text-sm font-semibold tabular-nums ${i > 0.55 ? "text-white" : "text-foreground"}`}>{q}</span>}

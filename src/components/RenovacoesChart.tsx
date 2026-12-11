@@ -41,7 +41,7 @@ export function RenovacoesChart({ selectedUnit }: RenovacoesChartProps) {
             contentStyle={TOOLTIP_STYLE}
             formatter={(v: number, n: string) => [`${v}%`, n === "parcial" ? "Em andamento (parcial)" : n === "anterior" ? "Ano anterior" : "Renovação"]}
           />
-          <ReferenceLine y={60} stroke="hsl(142 71% 45%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "60%", fill: "hsl(142 71% 45%)", fontSize: 11, position: "insideTopRight" }} />
+          <ReferenceLine y={60} stroke="hsl(152 38% 42%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "60%", fill: "hsl(152 38% 42%)", fontSize: 11, position: "insideTopRight" }} />
           <Line type="monotone" dataKey="anterior" stroke="hsl(220 9% 62%)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} connectNulls isAnimationActive={false} />
           <Line type="monotone" dataKey="renovacoes" stroke="hsl(222 25% 22%)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           <Line type="monotone" dataKey="parcial" stroke="none" dot={partialDot((v) => `${v.toLocaleString("pt-BR")}%`)} activeDot={false} legendType="none" isAnimationActive={false} />

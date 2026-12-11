@@ -88,7 +88,7 @@ export function MapaCalorEntradas({ total, month, monthLabel, partial, unitLabel
                       onMouseLeave={() => setCel(null)}
                       onClick={() => setCel(d.sem * 24 + h)}
                       className={topo || cel === d.sem * 24 + h ? "h-7 cursor-default rounded-[4px] ring-2 ring-primary ring-inset" : "h-7 cursor-default rounded-[4px]"}
-                      style={{ background: v > 0 ? `hsl(4 90% 50% / ${0.06 + i * 0.84})` : "hsl(var(--secondary))" }}
+                      style={{ background: v > 0 ? `hsl(350 83% 42% / ${0.06 + i * 0.58})` : "hsl(var(--secondary))" }}
                     >
                       <span className="sr-only">{dec(v)}</span>
                     </td>
@@ -106,7 +106,7 @@ export function MapaCalorEntradas({ total, month, monthLabel, partial, unitLabel
       </p>
       <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground" aria-hidden>
         <span>menos</span>
-        <span className="h-2 w-24 rounded-full" style={{ background: "linear-gradient(to right, hsl(4 90% 50% / 0.06), hsl(4 90% 50% / 0.9))" }} />
+        <span className="h-2 w-24 rounded-full" style={{ background: "linear-gradient(to right, hsl(350 83% 42% / 0.06), hsl(350 83% 42% / 0.64))" }} />
         <span>mais movimento</span>
       </div>
 

@@ -41,8 +41,8 @@ export function ChurnChart({ selectedUnit }: ChurnChartProps) {
             contentStyle={TOOLTIP_STYLE}
             formatter={(v: number, n: string) => [`${v}%`, n === "parcial" ? "Em andamento (parcial)" : n === "anterior" ? "Ano anterior" : "Churn"]}
           />
-          <ReferenceLine y={5} stroke="hsl(38 92% 50%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "5%", fill: "hsl(38 92% 50%)", fontSize: 11, position: "insideTopRight" }} />
-          <ReferenceLine y={8} stroke="hsl(0 72% 51%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "8%", fill: "hsl(0 72% 51%)", fontSize: 11, position: "insideTopRight" }} />
+          <ReferenceLine y={5} stroke="hsl(32 92% 45%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "5%", fill: "hsl(32 92% 45%)", fontSize: 11, position: "insideTopRight" }} />
+          <ReferenceLine y={8} stroke="hsl(4 55% 50%)" strokeDasharray="4 4" strokeWidth={1} label={{ value: "8%", fill: "hsl(4 55% 50%)", fontSize: 11, position: "insideTopRight" }} />
           <Line type="monotone" dataKey="anterior" stroke="hsl(220 9% 62%)" strokeWidth={1.5} strokeDasharray="4 4" dot={false} connectNulls isAnimationActive={false} />
           <Line type="monotone" dataKey="churn" stroke="hsl(222 25% 22%)" strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
           <Line type="monotone" dataKey="parcial" stroke="none" dot={partialDot((v) => `${v.toLocaleString("pt-BR")}%`)} activeDot={false} legendType="none" isAnimationActive={false} />
