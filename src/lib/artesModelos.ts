@@ -206,11 +206,21 @@ function cracha(ctx: Ctx, img: Imagens, cargo: string) {
   if (img.globo) { ctx.globalAlpha = 0.5; ctx.drawImage(img.globo, -170, 70, 340, 340); ctx.globalAlpha = 1; }
   if (img.joe && img.joeTam) { const h = 380, w = h * (img.joeTam.w / img.joeTam.h); ctx.drawImage(img.joe, -w / 2 + 10, 430 - h, w, h); }
   ctx.restore();
-  // etiqueta com a vaga
-  ctx.fillStyle = "#B0141B"; ctx.beginPath(); ctx.roundRect(-135, 430, 270, 76, 38); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; let ts = 36; const rot = cargo.toUpperCase();
-  while (ts > 18) { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 1); if (ctx.measureText(rot).width <= 225) break; ts -= 2; }
-  ctx.fillText(rot, 0, 430 + 38 + ts * 0.34); letras(ctx, 0);
+  // etiqueta com a vaga: cabe numa linha ou, se for longa, se divide em duas; nunca passa do cartão
+  const rot = cargo.toUpperCase(), larg = 225;
+  const medir = (t: string, ts: number) => { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 1); return ctx.measureText(t).width; };
+  let ts = 36; while (ts > 22 && medir(rot, ts) > larg) ts -= 2;
+  let linhas = [rot];
+  if (medir(rot, ts) > larg) {
+    const pal = rot.split(" "); let melhor = [rot, ""]; let menor = Infinity;
+    for (let i = 1; i < pal.length; i += 1) { const l1 = pal.slice(0, i).join(" "), l2 = pal.slice(i).join(" "); const m = Math.max(medir(l1, 22), medir(l2, 22)); if (m < menor) { menor = m; melhor = [l1, l2]; } }
+    linhas = melhor.filter(Boolean); ts = 30; while (ts > 12 && Math.max(...linhas.map((l) => medir(l, ts))) > larg) ts -= 1;
+  }
+  const alt = linhas.length > 1 ? 104 : 76;
+  ctx.fillStyle = "#B0141B"; ctx.beginPath(); ctx.roundRect(-135, 430, 270, alt, alt / 2 > 40 ? 40 : alt / 2); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center";
+  linhas.forEach((l, i) => { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 1); ctx.fillText(l, 0, 430 + alt / 2 + ts * 0.34 + (i - (linhas.length - 1) / 2) * ts * 1.25); });
+  letras(ctx, 0);
   ctx.restore();
 }
 
@@ -225,11 +235,11 @@ function desenharVaga(ctx: Ctx, v: Valores, img: Imagens) {
   cracha(ctx, img, cargo);
   const COL = 700;
   let y = 360;
-  y = linhaTitulo(ctx, "FAÇA PARTE", VERMELHO, y, { alinhar: "left", x: 60, largura: COL + 90, max: 250, folga: 0.96 });
-  y = linhaTitulo(ctx, "DO NOSSO TIME!", "#F4F1EF", y, { alinhar: "left", x: 60, largura: COL + 90, max: 250, folga: 1.0 });
+  y = linhaTitulo(ctx, "FAÇA PARTE", VERMELHO, y, { alinhar: "left", x: 60, largura: 690, max: 250, folga: 0.96 });
+  y = linhaTitulo(ctx, "DO NOSSO TIME!", "#F4F1EF", y, { alinhar: "left", x: 60, largura: 690, max: 250, folga: 1.0 });
   y += 36;
   etiqueta(ctx, "UNIDADE", 60, y); y += 80 + 12;
-  y = linhaTitulo(ctx, localDaVaga(v).toUpperCase(), VERMELHO, y, { alinhar: "left", x: 60, largura: COL - 60, max: 150, min: 70, folga: 1.1 });
+  y = linhaTitulo(ctx, localDaVaga(v).toUpperCase(), "#F4F1EF", y, { alinhar: "left", x: 60, largura: 600, max: 150, min: 50, folga: 1.1 });
   // barra "VAGA PARA"
   y += 4;
   ctx.fillStyle = VERMELHO; ctx.beginPath(); ctx.roundRect(30, y, 700, 170, 85); ctx.fill();
