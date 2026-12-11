@@ -65,8 +65,8 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
         <AlertasMeta unit={unit} />
         {!unit && <div id="mkt-unidades" className="scroll-mt-4 empty:hidden"><UnidadesMeta unit={unit} month={mes} /></div>}
         <div className={unit ? "space-y-6" : "grid items-start gap-6 xl:grid-cols-2"}>
-          {!unit && <div id="mkt-custo" className="scroll-mt-4"><CustoPorContatoUnidades unit={unit} month={mes} /></div>}
-          <div id="mkt-evolucao" className="scroll-mt-4"><EvolucaoMeta unit={unit} month={mes} /></div>
+          {!unit && <div id="mkt-custo" className="scroll-mt-4 min-w-0"><CustoPorContatoUnidades unit={unit} month={mes} /></div>}
+          <div id="mkt-evolucao" className="scroll-mt-4 min-w-0"><EvolucaoMeta unit={unit} month={mes} /></div>
         </div>
         <CampanhasDoMes unit={unit} month={mes} />
         <div id="mkt-detalhes" className="scroll-mt-4"><InvestimentoMeta unit={unit} month={mes} /></div>
@@ -75,8 +75,8 @@ export function CampanhasTab({ initialUnit, onUnitChange, month, aba: pedida = n
         <FaixaAnuncios unit={unit} />
         <div id="mkt-galeria" className="scroll-mt-4"><RankingAnuncios unit={unit} /></div>
         <div className="grid items-start gap-6 xl:grid-cols-2">
-          <div id="mkt-horario" className="scroll-mt-4"><ContatosPorHorario unit={unit} /></div>
-          <div id="mkt-objetivo" className="scroll-mt-4"><ObjetivosCampanhas unit={unit} /></div>
+          <div id="mkt-horario" className="scroll-mt-4 min-w-0"><ContatosPorHorario unit={unit} /></div>
+          <div id="mkt-objetivo" className="scroll-mt-4 min-w-0"><ObjetivosCampanhas unit={unit} /></div>
         </div>
         <div id="mkt-no-ar" className="scroll-mt-4"><CampanhasNoAr unit={unit} /></div>
       </>}
