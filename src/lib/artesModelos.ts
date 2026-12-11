@@ -161,7 +161,7 @@ function desenharHorario(ctx: Ctx, v: Valores, img: Imagens) {
   linhas.forEach((l, i) => {
     const base = topo + 45 + i * alturaLinha;
     if (l.dia) linhaTitulo(ctx, l.dia.toUpperCase(), "#F4F1EF", base, { largura: caixa.w - 120, max: 92, min: 50 });
-    if (l.hora) { fonte(ctx, 400, 78, FONTES.corpo); const aj = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, l.hora, caixa.w - 120, 1, 78, 40); fonte(ctx, 400, aj.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(aj.linhas[0], LARGURA / 2, base + 92 + 76 + 8); }
+    if (l.hora) { fonte(ctx, 400, 78, FONTES.corpo); const aj = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, l.hora, caixa.w - 120, 1, 78, 40); fonte(ctx, 400, aj.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText((aj.linhas[0] ?? ""), LARGURA / 2, base + 92 + 76 + 8); }
   });
   if (v.mostrarLogo === true) rodape(ctx, img, String(v.unidade ?? ""), ALTURA - MARGEM_BAIXA - 10, 480, 140);
   ctx.restore();
@@ -171,65 +171,94 @@ function desenharHorario(ctx: Ctx, v: Valores, img: Imagens) {
 /** Nome que sai na arte: o digitado em "outro local" (ex.: Escritório) ou a unidade escolhida. */
 const localDaVaga = (v: Valores) => txt(v, "outroLocal", 30) || String(v.unidade ?? "");
 
-/** Crachá com cordão, desenhado (sem imagem): faixa vermelha, cartão branco, globo vermelho e etiqueta. */
-function cracha(ctx: Ctx, img: Imagens, cx: number, topo: number) {
+/** Crachá pendurado num cordão vermelho, com o mascote Joe e a vaga na etiqueta de baixo. */
+function cracha(ctx: Ctx, img: Imagens, cargo: string) {
+  const W = ctx.canvas.width;
+  const px = W - 200, py = 790, ang = 0.09; // posição e inclinação do cartão
+  // ponto do furo do cartão, já no mundo: é aqui que o cordão se prende
+  const fx = px - 30 * Math.sin(ang), fy = py + 30 * Math.cos(ang);
   ctx.save();
-  // cordão
-  ctx.fillStyle = "#C4141A"; ctx.beginPath(); ctx.moveTo(cx + 30, 0); ctx.lineTo(cx + 120, 0); ctx.lineTo(cx + 100, topo + 40); ctx.lineTo(cx + 20, topo + 40); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = "rgba(255,255,255,0.9)"; fonte(ctx, 400, 54, FONTES.condensada); ctx.save(); ctx.translate(cx + 94, 120); ctx.rotate(Math.PI / 2); ctx.textAlign = "left"; ctx.fillText("WORLD GYM", 0, 0); ctx.restore();
-  // cartão
-  ctx.translate(cx, topo + 120); ctx.rotate(-0.1);
-  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14;
-  ctx.fillStyle = "#EEEAE8"; ctx.beginPath(); ctx.roundRect(-165, 0, 330, 470, 26); ctx.fill(); ctx.shadowColor = "transparent";
-  ctx.fillStyle = "#111"; ctx.beginPath(); ctx.roundRect(-30, 24, 60, 14, 7); ctx.fill();
-  ctx.fillStyle = "#C4141A"; ctx.beginPath(); ctx.roundRect(-140, 60, 280, 330, 30); ctx.fill();
-  if (img.globo) { ctx.globalAlpha = 0.55; ctx.drawImage(img.globo, -125, 90, 250, 250); ctx.globalAlpha = 1; }
-  ctx.fillStyle = "#EEEAE8"; ctx.beginPath(); ctx.roundRect(-110, 400, 220, 46, 23); ctx.fill();
-  ctx.fillStyle = "#C4141A"; fonte(ctx, 800, 26, FONTES.destaque); ctx.textAlign = "center"; letras(ctx, 2); ctx.fillText("WORLD GYM", 0, 432); letras(ctx, 0);
+  // cordão: do alto até o furo do cartão
+  const topoX = W - 98, larguraTopo = 150, larguraBase = 130;
+  ctx.fillStyle = "#C4141A"; ctx.beginPath(); ctx.moveTo(topoX - larguraTopo / 2, -10); ctx.lineTo(topoX + larguraTopo / 2, -10); ctx.lineTo(fx + larguraBase / 2, fy - 36); ctx.lineTo(fx - larguraBase / 2, fy - 36); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(topoX - larguraTopo / 2 + 10, -10); ctx.lineTo(fx - larguraBase / 2 + 8, fy - 36); ctx.stroke();
+  // logo na vertical, ao longo do cordão
+  if (img.logo && img.logoTam) {
+    const ax = (topoX + fx) / 2 + 4, ay0 = 70, ay1 = fy - 90, comp = ay1 - ay0, esp = larguraBase - 8;
+    const esc = Math.min(comp / img.logoTam.w, esp / img.logoTam.h);
+    const lw = img.logoTam.w * esc, lh = img.logoTam.h * esc, ang2 = Math.atan2(fx - topoX, fy);
+    ctx.save(); ctx.translate(ax, (ay0 + ay1) / 2); ctx.rotate(-Math.PI / 2 - ang2); ctx.drawImage(img.logo, -lw / 2, -lh / 2, lw, lh); ctx.restore();
+  }
+  // argola de metal no alto e presilha no furo do cartão
+  ctx.strokeStyle = "#C8CBD0"; ctx.lineWidth = 9; ctx.beginPath(); ctx.roundRect(topoX - 32, -34, 64, 70, 14); ctx.stroke();
+  ctx.fillStyle = "#9EA3AB"; ctx.beginPath(); ctx.roundRect(fx - 46, fy - 44, 92, 26, 8); ctx.fill();
+  ctx.strokeStyle = "#D6D9DE"; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(fx, fy - 4, 20, 30, ang, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  // cartão branco, levemente inclinado
+  ctx.save(); ctx.translate(px, py); ctx.rotate(ang);
+  ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20;
+  ctx.fillStyle = "#EEEAE8"; ctx.beginPath(); ctx.roundRect(-175, 0, 350, 540, 30); ctx.fill(); ctx.shadowColor = "transparent";
+  ctx.fillStyle = "#14141A"; ctx.beginPath(); ctx.roundRect(-34, 22, 68, 15, 8); ctx.fill();
+  // moldura vermelha com o globo e o mascote
+  ctx.save(); ctx.beginPath(); ctx.roundRect(-148, 60, 296, 370, 34); ctx.clip();
+  const gf = ctx.createLinearGradient(-148, 60, 148, 430); gf.addColorStop(0, "#D3181F"); gf.addColorStop(1, "#A50F15");
+  ctx.fillStyle = gf; ctx.fillRect(-148, 60, 296, 370);
+  if (img.globo) { ctx.globalAlpha = 0.5; ctx.drawImage(img.globo, -170, 70, 340, 340); ctx.globalAlpha = 1; }
+  if (img.joe && img.joeTam) { const h = 380, w = h * (img.joeTam.w / img.joeTam.h); ctx.drawImage(img.joe, -w / 2 + 10, 430 - h, w, h); }
+  ctx.restore();
+  // etiqueta com a vaga
+  ctx.fillStyle = "#B0141B"; ctx.beginPath(); ctx.roundRect(-135, 430, 270, 76, 38); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; let ts = 36; const rot = cargo.toUpperCase();
+  while (ts > 18) { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 1); if (ctx.measureText(rot).width <= 225) break; ts -= 2; }
+  ctx.fillText(rot, 0, 430 + 38 + ts * 0.34); letras(ctx, 0);
   ctx.restore();
 }
 
 function desenharVaga(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; letras(ctx, 0);
-  fundo(ctx, "preto", "esq");
-  const g = ctx.createRadialGradient(LARGURA, ALTURA, 0, LARGURA, ALTURA, 900); g.addColorStop(0, "rgba(196,20,26,0.5)"); g.addColorStop(1, "rgba(196,20,26,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, LARGURA, ALTURA);
-  cracha(ctx, img, 855, 560);
-  const COL = 640; // o texto fica na coluna da esquerda; a direita é do crachá
-  let y = MARGEM_ALTA + 20;
-  y = linhaTitulo(ctx, "FAÇA PARTE", VERMELHO, y, { alinhar: "left", x: 70, largura: COL + 40, max: 200, folga: 0.98 });
-  y = linhaTitulo(ctx, "DO NOSSO TIME!", "#F4F1EF", y, { alinhar: "left", x: 70, largura: COL + 40, max: 200, folga: 1.0 });
-  y += 40;
-  etiqueta(ctx, "UNIDADE", 70, y); y += 80 + 14;
-  y = linhaTitulo(ctx, localDaVaga(v).toUpperCase(), VERMELHO, y, { alinhar: "left", x: 70, largura: COL - 60, max: 150, min: 70, folga: 1.1 });
+  fundoModerno(ctx, img, "esq");
+  // luz vermelha forte no alto e no pé, como no modelo
+  const luz = (x: number, y: number, r: number, a: number) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(226,36,42,${a})`); g.addColorStop(1, "rgba(226,36,42,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, LARGURA, ALTURA); };
+  luz(0, 60, 620, 0.55); luz(0, 1600, 760, 0.6);
+  if (img.megafone && img.megafoneTam) { const h = 290, w = h * (img.megafoneTam.w / img.megafoneTam.h); ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.drawImage(img.megafone, 400 - w / 2, 90, w, h); ctx.restore(); }
+  const cargo = txt(v, "cargo", 40);
+  cracha(ctx, img, cargo);
+  const COL = 700;
+  let y = 360;
+  y = linhaTitulo(ctx, "FAÇA PARTE", VERMELHO, y, { alinhar: "left", x: 60, largura: COL + 90, max: 250, folga: 0.96 });
+  y = linhaTitulo(ctx, "DO NOSSO TIME!", "#F4F1EF", y, { alinhar: "left", x: 60, largura: COL + 90, max: 250, folga: 1.0 });
+  y += 36;
+  etiqueta(ctx, "UNIDADE", 60, y); y += 80 + 12;
+  y = linhaTitulo(ctx, localDaVaga(v).toUpperCase(), VERMELHO, y, { alinhar: "left", x: 60, largura: COL - 60, max: 150, min: 70, folga: 1.1 });
   // barra "VAGA PARA"
   y += 4;
-  ctx.fillStyle = VERMELHO; ctx.beginPath(); ctx.roundRect(40, y, 690, 170, 85); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(105, y + 85, 46, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = VERMELHO; ctx.lineWidth = 11; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(93, y + 63); ctx.lineTo(120, y + 85); ctx.lineTo(93, y + 107); ctx.stroke();
-  ctx.textAlign = "center"; fonte(ctx, 700, 38, FONTES.corpo); letras(ctx, 2); ctx.fillStyle = "#fff"; ctx.fillText("VAGA PARA", 430, y + 66); letras(ctx, 0);
-  const aj = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, txt(v, "cargo", 40), 540, 1, 82, 40);
-  fonte(ctx, 400, aj.tamanho, FONTES.corpo); ctx.fillText(aj.linhas[0], 430, y + 140);
+  ctx.fillStyle = VERMELHO; ctx.beginPath(); ctx.roundRect(30, y, 700, 170, 85); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(95, y + 85, 46, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = VERMELHO; ctx.lineWidth = 11; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(83, y + 63); ctx.lineTo(110, y + 85); ctx.lineTo(83, y + 107); ctx.stroke();
+  ctx.textAlign = "center"; fonte(ctx, 700, 38, FONTES.corpo); letras(ctx, 2); ctx.fillStyle = "#fff"; ctx.fillText("VAGA PARA", 420, y + 66); letras(ctx, 0);
+  const aj = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, cargo, 540, 1, 82, 40);
+  fonte(ctx, 400, aj.tamanho, FONTES.corpo); ctx.fillText(aj.linhas[0] ?? "", 420, y + 140);
   y += 170 + 46;
   const horario = txt(v, "horario", 30);
   if (horario) {
-    fonte(ctx, 700, 38, FONTES.corpo); letras(ctx, 3); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText("HORÁRIO", 70, y + 36); letras(ctx, 0); y += 54;
-    ctx.strokeStyle = VERMELHO; ctx.lineWidth = 9; ctx.fillStyle = "#1B1B1D"; ctx.beginPath(); ctx.arc(115, y + 48, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(115, y + 48); ctx.lineTo(115, y + 22); ctx.moveTo(115, y + 48); ctx.lineTo(137, y + 60); ctx.stroke();
-    const a2 = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, horario, 500, 1, 76, 40);
-    fonte(ctx, 400, a2.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(a2.linhas[0], 185, y + 48 + a2.tamanho * 0.34);
+    fonte(ctx, 700, 38, FONTES.corpo); letras(ctx, 3); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText("HORÁRIO", 60, y + 36); letras(ctx, 0); y += 54;
+    ctx.strokeStyle = VERMELHO; ctx.lineWidth = 9; ctx.fillStyle = "#1B1B1D"; ctx.beginPath(); ctx.arc(105, y + 48, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(105, y + 48); ctx.lineTo(105, y + 22); ctx.moveTo(105, y + 48); ctx.lineTo(127, y + 60); ctx.stroke();
+    const a2 = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, horario, 450, 1, 76, 40);
+    fonte(ctx, 400, a2.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.fillText(a2.linhas[0] ?? "", 175, y + 48 + a2.tamanho * 0.34);
   }
-  // caixa do currículo
-  const cy = 1370;
-  ctx.fillStyle = "rgba(14,14,15,0.92)"; ctx.beginPath(); ctx.roundRect(60, cy, 960, 200, 70); ctx.fill();
-  ctx.fillStyle = "#F4F1EF"; ctx.beginPath(); ctx.roundRect(88, cy + 32, 136, 136, 34); ctx.fill();
-  // ícone de corrente
-  ctx.save(); ctx.translate(156, cy + 100); ctx.rotate(-0.7); ctx.strokeStyle = VERMELHO; ctx.lineWidth = 11; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.roundRect(-46, -20, 54, 40, 20); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-8, -20, 54, 40, 20); ctx.stroke(); ctx.restore();
-  ctx.textAlign = "left"; ctx.fillStyle = VERMELHO;
-  { const t = "ENVIE SEU CURRÍCULO:"; let ts = 46; while (ts > 28) { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 2); if (ctx.measureText(t).width <= 730) break; ts -= 2; } ctx.fillText(t, 250, cy + 82); letras(ctx, 0); }
-  const a3 = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, txt(v, "contato", 60).toUpperCase(), 730, 1, 54, 28);
-  fonte(ctx, 400, a3.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.fillText(a3.linhas[0], 250, cy + 150);
-  rodape(ctx, img, txt(v, "outroLocal", 30) ? "" : String(v.unidade ?? ""), ALTURA - MARGEM_BAIXA + 20, 520, 150);
+  // caixa do currículo: larga, mais embaixo e com os textos centralizados
+  const cy = 1390, ch = 250;
+  ctx.fillStyle = "rgba(14,14,15,0.92)"; ctx.beginPath(); ctx.roundRect(50, cy, 980, ch, 80); ctx.fill();
+  ctx.fillStyle = "#F4F1EF"; ctx.beginPath(); ctx.roundRect(84, cy + (ch - 150) / 2, 150, 150, 38); ctx.fill();
+  ctx.save(); ctx.translate(159, cy + ch / 2); ctx.rotate(-0.7); ctx.strokeStyle = VERMELHO; ctx.lineWidth = 12; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.roundRect(-50, -22, 58, 44, 22); ctx.stroke(); ctx.beginPath(); ctx.roundRect(-8, -22, 58, 44, 22); ctx.stroke(); ctx.restore();
+  const tx = (270 + 1000) / 2; // centro da área de texto
+  ctx.textAlign = "center"; ctx.fillStyle = VERMELHO;
+  { const t = "ENVIE SEU CURRÍCULO:"; let ts = 48; while (ts > 28) { fonte(ctx, 800, ts, FONTES.destaque); letras(ctx, 2); if (ctx.measureText(t).width <= 700) break; ts -= 2; } ctx.fillText(t, tx, cy + ch / 2 - 14); letras(ctx, 0); }
+  const a3 = ajustarTexto((s) => (p) => { fonte(ctx, 400, s, FONTES.corpo); return ctx.measureText(p).width; }, txt(v, "contato", 60).toUpperCase(), 700, 1, 56, 28);
+  fonte(ctx, 400, a3.tamanho, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.fillText(a3.linhas[0] ?? "", tx, cy + ch / 2 + 58);
+  rodape(ctx, img, txt(v, "outroLocal", 30) ? "" : String(v.unidade ?? ""), ALTURA - 100, 600, 160);
   ctx.restore();
 }
 

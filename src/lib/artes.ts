@@ -154,10 +154,10 @@ export function dobras(ctx: Ctx, x: number, y: number, w: number, h: number, sem
   }
 }
 
-export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null }
+export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null; /** O mascote Joe (gorila), para o crachá da vaga. */ joe?: CanvasImageSource | null; joeTam?: { w: number; h: number }; /** Megafone 3D (recorte do modelo de vaga). */ megafone?: CanvasImageSource | null; megafoneTam?: { w: number; h: number } }
 
 /** Desenha o aviso "Unidade fechada" no canvas (1080x1920). `logo` é a logo horizontal branca da unidade (ou null: usa só o nome). */
-/** Fundo dos avisos: preto com granulado, o globo bem escuro em vermelho e o letreiro "WORLD GYM" vazado no pé. */
+/** Fundo dos avisos: preto com granulado, o globo bem escuro em vermelho. */
 export function fundoAviso(ctx: Ctx, img: Imagens, W: number, H: number) {
   const k = W / LARGURA;
   ctx.save(); ctx.textBaseline = "alphabetic";
@@ -170,9 +170,6 @@ export function fundoAviso(ctx: Ctx, img: Imagens, W: number, H: number) {
       ctx.globalAlpha = 0.28; ctx.drawImage(g, -170 * k, -120 * k, 900 * k, 900 * k); ctx.globalAlpha = 1;
     }
   }
-  ctx.save(); ctx.translate(0, H - 250 * k); ctx.rotate(-0.07);
-  ctx.strokeStyle = "rgba(196,20,26,0.55)"; ctx.lineWidth = 3 * k; fonte(ctx, 900, 210 * k, FONTES.titulo); ctx.textAlign = "left";
-  ctx.strokeText("WORLD GYM", -60 * k, 60 * k); ctx.strokeText("WORLD GYM", -190 * k, 260 * k); ctx.restore();
   ctx.textAlign = "center";
   granulado(ctx, 0, 0, W, H, 0.10, 11);
   ctx.restore();

@@ -15,6 +15,21 @@ const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, 
 const campo = "mt-1 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
 type LogoPronta = { img: ImageBitmap; w: number; h: number };
+
+/** Tira a margem transparente em volta da logo, para ela ocupar o tamanho que a arte reserva. */
+async function recortarMargens(img: ImageBitmap): Promise<LogoPronta> {
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const ctx = c.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return { img, w: img.width, h: img.height };
+  ctx.drawImage(img, 0, 0);
+  const { data, width, height } = ctx.getImageData(0, 0, c.width, c.height);
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y += 1) for (let x = 0; x < width; x += 1) if (data[(y * width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0 || y1 < y0) return { img, w: img.width, h: img.height };
+  const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  const rec = await createImageBitmap(c, x0, y0, w, h);
+  return { img: rec, w, h };
+}
 const logosBaixadas = new Map<string, Promise<LogoPronta | null>>();
 
 /** A logo branca da unidade (a horizontal, se existir), já pronta para desenhar. Cada logo é baixada uma vez só. */
@@ -23,7 +38,7 @@ function logoBranca(u: UnidadeLogos | undefined): Promise<LogoPronta | null> {
   if (!l) return Promise.resolve(null);
   let p = logosBaixadas.get(l.manual.id);
   if (!p) {
-    p = baixarManual(l.manual).then(createImageBitmap).then((img) => ({ img, w: img.width, h: img.height }));
+    p = baixarManual(l.manual).then(createImageBitmap).then(recortarMargens);
     p.catch(() => logosBaixadas.delete(l.manual.id)); // se falhar, tenta de novo na próxima vez
     logosBaixadas.set(l.manual.id, p);
   }
@@ -43,6 +58,8 @@ export function ArtesAvisosTab() {
   const largura = formato?.w ?? LARGURA, altura = formato?.h ?? ALTURA;
   const [logo, setLogo] = useState<{ img: ImageBitmap; w: number; h: number } | null>(null);
   const [globo, setGlobo] = useState<HTMLImageElement | null>(null);
+  const [joe, setJoe] = useState<HTMLImageElement | null>(null);
+  const [mega, setMega] = useState<HTMLImageElement | null>(null);
   const tela = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -51,6 +68,8 @@ export function ArtesAvisosTab() {
     return () => { vivo = false; };
   }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setGlobo(i); i.src = `${import.meta.env.BASE_URL}globo-wg.png`; }, []);
+  useEffect(() => { const i = new Image(); i.onload = () => setJoe(i); i.src = `${import.meta.env.BASE_URL}joe-wg.png`; }, []);
+  useEffect(() => { const i = new Image(); i.onload = () => setMega(i); i.src = `${import.meta.env.BASE_URL}megafone-3d.png`; }, []);
 
   // Quem tem acesso só a algumas unidades usa só essas; a primeira já vem escolhida. Dono e Master veem todas.
   const proprias = unidadesProprias();
@@ -96,9 +115,9 @@ export function ArtesAvisosTab() {
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     let vivo = true;
-    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo }); });
+    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo, joe, joeTam: joe ? { w: joe.naturalWidth, h: joe.naturalHeight } : undefined, megafone: mega, megafoneTam: mega ? { w: mega.naturalWidth, h: mega.naturalHeight } : undefined }); });
     return () => { vivo = false; };
-  }, [modelo, v, logo, globo, largura, altura]);
+  }, [modelo, v, logo, globo, joe, mega, largura, altura]);
 
   const falta = modelo.falta(v);
   // A unidade vale para todos os modelos: escolher uma vez já deixa a logo certa em cada um.
