@@ -105,4 +105,12 @@ describe("artes: grade de aulas e vaga", () => {
     expect(aviso.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
     expect(aviso.arquivo({ unidade: "São Sebastião" }, "a4")).toBe("aviso-sao-sebastiao-a4.png");
   });
+  it("o horário especial pede unidade e horário; a ocasião é opcional", () => {
+    const m = MODELOS.find((x) => x.id === "horarioEspecial")!;
+    expect(m.falta({ ...m.inicial, horario: "08h às 13h" })).toMatch(/unidade/);
+    expect(m.falta({ ...m.inicial, unidade: "Gama" })).toMatch(/horário/);
+    expect(m.falta({ ...m.inicial, unidade: "Gama", horario: "08h às 13h" })).toBeNull();
+    expect(m.arquivo({ unidade: "Gama" }, "story")).toBe("horario-especial-gama-story.png");
+    expect(m.formatos?.map((f) => f.id)).toEqual(["a4", "story"]);
+  });
 });

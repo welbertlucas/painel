@@ -262,6 +262,72 @@ function desenharVaga(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.restore();
 }
 
+// ---------- modelo: horário especial (feriado) ----------
+/** Despertador vermelho e branco, desenhado: duas campainhas, corpo, mostrador com ponteiros e pés. */
+function despertador(ctx: Ctx, cx: number, cy: number, r: number) {
+  ctx.save(); ctx.translate(cx, cy);
+  ctx.shadowColor = "rgba(0,0,0,0.5)"; ctx.shadowBlur = 30; ctx.shadowOffsetY = 16;
+  // pés
+  ctx.strokeStyle = "#8E8E93"; ctx.lineWidth = r * 0.1; ctx.lineCap = "round";
+  for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * r * 0.6, r * 0.8); ctx.lineTo(d * r * 0.78, r * 1.12); ctx.stroke(); }
+  // campainhas
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.rotate(d * 0.75); ctx.translate(0, -r * 1.0);
+    const g = ctx.createRadialGradient(-r * 0.1, -r * 0.1, r * 0.05, 0, 0, r * 0.36); g.addColorStop(0, "#F0484C"); g.addColorStop(1, "#A9121A");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, r * 0.4, r * 0.3, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  // corpo
+  const gc = ctx.createLinearGradient(-r, -r, r, r); gc.addColorStop(0, "#E8383D"); gc.addColorStop(1, "#8E0C11");
+  ctx.fillStyle = gc; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.shadowColor = "transparent";
+  // mostrador
+  const gm = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r * 0.82); gm.addColorStop(0, "#F4F2F0"); gm.addColorStop(1, "#BDBCBC");
+  ctx.fillStyle = gm; ctx.beginPath(); ctx.arc(0, 0, r * 0.82, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#555"; ctx.lineWidth = r * 0.03; ctx.lineCap = "round";
+  for (let i = 0; i < 12; i += 1) { const a = (Math.PI / 6) * i; ctx.beginPath(); ctx.moveTo(Math.sin(a) * r * 0.66, -Math.cos(a) * r * 0.66); ctx.lineTo(Math.sin(a) * r * 0.74, -Math.cos(a) * r * 0.74); ctx.stroke(); }
+  // ponteiros (2h00)
+  ctx.strokeStyle = "#B0141B"; ctx.lineWidth = r * 0.06;
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -r * 0.6); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.sin(Math.PI / 3) * r * 0.42, -Math.cos(Math.PI / 3) * r * 0.42); ctx.stroke();
+  ctx.fillStyle = "#B0141B"; ctx.beginPath(); ctx.arc(0, 0, r * 0.07, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function desenharHorarioEspecial(ctx: Ctx, v: Valores, img: Imagens) {
+  const Wc = ctx.canvas.width, Hc = ctx.canvas.height, k = Wc / LARGURA, story = Hc / Wc > 1.5, W = LARGURA;
+  ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
+  fundoModerno(ctx, img, "dir");
+  ctx.save(); ctx.scale(k, k); // o desenho é feito em 1080 de largura e escalado para o formato
+  ctx.save(); ctx.translate(0, story ? 110 : -140); // ajusta o conjunto à altura do formato
+  // título: "HORÁRIO DE" em vermelho largo e "FUNCIONAMENTO" branco condensado
+  let t1 = 92; while (t1 > 40) { fonte(ctx, 900, t1, FONTES.titulo); if (ctx.measureText("HORÁRIO DE").width <= 780) break; t1 -= 2; }
+  ctx.fillStyle = VERMELHO; ctx.fillText("HORÁRIO DE", W / 2, 560);
+  let y = linhaTitulo(ctx, "FUNCIONAMENTO", "#F4F1EF", 575, { x: W / 2, largura: 900, max: 210, min: 90, folga: 1.0 });
+  // etiqueta com a ocasião
+  const ocasiao = txt(v, "ocasiao", 50);
+  if (ocasiao) {
+    fonte(ctx, 400, 40, FONTES.corpo); const w = Math.min(900, ctx.measureText(ocasiao).width + 110), h = 88;
+    ctx.fillStyle = VERMELHO; ctx.beginPath(); ctx.roundRect(W / 2 - w / 2, y + 30, w, h, h / 2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillText(ocasiao, W / 2, y + 30 + h / 2 + 14);
+    y += 30 + h;
+  }
+  // painel branco com o horário e o despertador por cima
+  const py = y + 150, ph = 330, px = 110, pw = W - 220;
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+  const gp = ctx.createLinearGradient(0, py, 0, py + ph); gp.addColorStop(0, "#F2F2F2"); gp.addColorStop(1, "#D9D9DB");
+  ctx.fillStyle = gp; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 56); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#FBFBFB"; ctx.beginPath(); ctx.roundRect(px + 36, py + 70, pw - 72, 170, 40); ctx.fill();
+  ctx.fillStyle = "#BDBDC0"; ctx.beginPath(); ctx.roundRect(px + pw / 2 - 190, py + ph - 60, 380, 20, 10); ctx.fill();
+  const hora = txt(v, "horario", 24);
+  let ts = 120; while (ts > 40) { fonte(ctx, 900, ts, FONTES.titulo); letras(ctx, -2); if (ctx.measureText(hora).width <= pw - 150) break; ts -= 2; }
+  ctx.fillStyle = VERMELHO; ctx.fillText(hora, W / 2, py + 70 + 85 + ts * 0.36); letras(ctx, 0);
+  despertador(ctx, W / 2, py - 30, 118);
+  ctx.restore();
+  ctx.restore();
+  rodape(ctx, img, String(v.unidade ?? ""), story ? Hc - (MARGEM_BAIXA - 20) * k : Hc - 90 * k, 620 * k, (story ? 180 : 150) * k);
+  ctx.restore();
+}
+
 // ---------- modelo: grade de aulas coletivas ----------
 export const DIAS_SEMANA = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] as const;
 export const LINHAS_GRADE = 8;
@@ -427,6 +493,19 @@ export const MODELOS: ModeloDef[] = [
     inicial: { unidade: "", dia1: "", hora1: "", dia2: "", hora2: "", dia3: "", hora3: "", dia4: "", hora4: "", mostrarLogo: true },
     falta: (v) => (!v.unidade ? "Escolha a unidade." : !(txt(v, "dia1", 40) && txt(v, "hora1", 30)) ? "Preencha ao menos a primeira faixa (dias e horário)." : null),
     desenhar: desenharHorario, arquivo: nomeArq("horario-de-funcionamento"),
+  },
+  {
+    id: "horarioEspecial", titulo: "Horário especial (feriado)", descricao: "Um único horário para uma data especial, como feriado ou dia de evento.",
+    campos: [
+      campoUnidade,
+      { id: "ocasiao", rotulo: "Ocasião (opcional)", tipo: "texto", max: 50, dica: "Ex.: 30 de novembro - Dia do Evangélico" },
+      { id: "horario", rotulo: "Horário", tipo: "texto", max: 24, dica: "Ex.: 08h às 13h" },
+    ],
+    inicial: { unidade: "", ocasiao: "", horario: "" },
+    falta: (v) => (!v.unidade ? "Escolha a unidade." : !txt(v, "horario", 24) ? "Escreva o horário." : null),
+    desenhar: desenharHorarioEspecial,
+    arquivo: (v, formato) => nomeArq("horario-especial")(v).replace("-story.png", `-${formato ?? "a4"}.png`),
+    formatos: FORMATOS_AVISO,
   },
   {
     id: "vaga", titulo: "Vaga (processo seletivo)", descricao: "Chamada para uma vaga, com cargo, horário e como enviar o currículo.",
