@@ -1,17 +1,12 @@
-import { vencimentoDoToken } from "@/lib/auth";
-
 // Tela de abertura enquanto o app confere se a pessoa já entrou ou carrega os dados. Repete a do index.html (mostrada antes do JavaScript
-// carregar), para não piscar entre uma e outra. Quem já tem sessão guardada vê a versão clara, que combina com o painel; quem não tem vê a
-// azul, que é a do login. Com `mensagem`, mostra também a barra de progresso e a frase.
-// Sessão guardada e ainda dentro do prazo: token vencido (sem uso ou passou do teto) leva ao login, então fica a abertura azul.
-const sessaoGuardada = () => { try { const v = vencimentoDoToken(); return v !== null && v > Date.now(); } catch { return false; } };
+// carregar), para não piscar entre uma e outra. É sempre azul, como o login: o globo fica sob um céu azul, com ou sem sessão guardada.
+// Com `mensagem`, mostra também a barra de progresso e a frase.
 
-// Quem acabou de entrar pelo login (azul) segue vendo a tela azul até o painel aparecer, para não virar de azul para claro no meio do caminho.
-let seguirAzul = false;
-export const seguirComAbeturaAzul = (v: boolean) => { seguirAzul = v; };
+// Mantida para o login avisar que a abertura segue azul até o painel aparecer (hoje ela é sempre azul).
+export const seguirComAbeturaAzul = (_v: boolean) => {};
 
-export function Abertura({ mensagem, azul = false }: { mensagem?: string; azul?: boolean }) {
-  const claro = !azul && !seguirAzul && sessaoGuardada();
+export function Abertura({ mensagem }: { mensagem?: string; azul?: boolean }) {
+  const claro = false;
   return (
     <div
       role="status"

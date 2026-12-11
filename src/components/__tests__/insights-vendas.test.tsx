@@ -458,11 +458,11 @@ describe("tela de carregar", () => {
     expect(h).toContain("#21398A"); // o fundo azul do login
     expect(h).not.toContain("#FAFAFB"); // e não o claro
   });
-  it("com a regra de seguir azul ligada, mesmo com sessão guardada a tela continua azul; desligada, volta ao normal", async () => {
-    const { Abertura, seguirComAbeturaAzul } = await import("@/components/Abertura");
-    seguirComAbeturaAzul(true);
-    expect(renderToString(<Abertura mensagem="Carregando" />)).toContain("#21398A");
-    seguirComAbeturaAzul(false);
+  it("a abertura é sempre azul, também para quem volta com a sessão guardada", async () => {
+    const { Abertura } = await import("@/components/Abertura");
+    const h = renderToString(<Abertura mensagem="Carregando" />);
+    expect(h).toContain("#21398A");
+    expect(h).not.toContain("#FAFAFB");
   });
 });
 
