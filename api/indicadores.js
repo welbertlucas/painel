@@ -1,7 +1,9 @@
 // Totais mensais por unidade calculados a partir do EVO (gravados por /api/evo-sync).
 // GET /api/indicadores            -> lista de meses disponíveis
 // GET /api/indicadores?month=AAAA-MM -> unidades daquele mês
+// /api/mcp (rewrite para ?modulo=mcp) -> servidor MCP só de leitura (server/mcp.js), com a própria chave (ATLAS_MCP_CHAVE), sem o login do painel.
 import { loadMonth, listMonths, loadAll } from "../server/store.js";
+import { atenderMcp } from "../server/mcp.js";
 import { cors, exigirLogin } from "./_auth.js";
 import { filtrarMes, filtrarMeses } from "../server/visibilidade.js";
 
@@ -22,6 +24,8 @@ async function todosOsMeses(fresco = false) {
 }
 
 export default async function handler(req, res) {
+  // O MCP vem de um cliente de servidor (não do navegador): sem CORS e sem o login do painel; a chave é conferida lá dentro.
+  if (req.query?.modulo === "mcp") return atenderMcp(req, res);
   cors(req, res);
   if (req.method === "OPTIONS") return res.status(204).end();
   const sessao = await exigirLogin(req, res);
