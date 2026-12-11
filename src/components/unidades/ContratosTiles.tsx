@@ -1,8 +1,8 @@
 import { type ContratosView, pctTexto } from "@/data/contratosAtivos";
 
 export const COR_LOCAL = "hsl(222 25% 22%)";
-export const COR_REDE = "hsl(4 90% 50%)";
-export const COR_WG30 = "hsl(32 90% 48%)";
+export const COR_REDE = "hsl(222 16% 45%)";
+export const COR_WG30 = "hsl(350 83% 42%)";
 export const COR_OUTROS = "hsl(222 10% 62%)";
 
 const n = (v: number) => v.toLocaleString("pt-BR");

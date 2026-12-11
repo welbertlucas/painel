@@ -241,7 +241,7 @@ describe("Alunos, Acessos na catraca e Retenção por assunto", () => {
     expect(alunos).toContain("Onde moram");
     expect(alunos).toContain("Contratos"); // aba nova: contratos ativos (saiu do Ranking da rede)
     const contratos = renderToString(<AlunosTab ctx={ctx} month="2026-09" unit={null} aba="contratos" />);
-    expect(contratos).toContain("contratos ativos especiais");
+    expect(contratos).toContain("Contratos ativos hoje, por grupo e por plano");
     const { SUBMENUS, enderecoAtual } = await import("@/components/nav");
     expect(SUBMENUS.benchmark.some((a) => a.id === "contratos")).toBe(false);
     expect(enderecoAtual("benchmark/contratos")).toBe("alunos/contratos"); // link antigo leva para o novo

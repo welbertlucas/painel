@@ -25,7 +25,7 @@ export function ContratosPorPlano({ units, foco = null }: { units: UnitData[]; f
       <div>
         <h3 id="contratos-plano-titulo" className="text-base font-semibold text-foreground">Contratos ativos por plano</h3>
         <p className="text-sm text-muted-foreground">
-          Foto de hoje, direto do EVO{foco ? <> · <b className="font-semibold text-foreground">{foco}</b></> : " · rede"}. {n(dados.total)} contratos em {n(dados.planos.length)} planos; o percentual é sobre o total de contratos ativos.{dados.alunos ? " Em cada plano, os alunos são pessoas distintas; quem tem mais de um contrato ativo aparece em cada plano dele." : " Uma pessoa com mais de um contrato ativo aparece em cada um deles."}
+          Direto do EVO{foco ? <> · <b className="font-semibold text-foreground">{foco}</b></> : " · rede"}. {n(dados.total)} contratos em {n(dados.planos.length)} planos; o percentual é sobre o total de contratos ativos.{dados.alunos ? " Quando o número de alunos é menor que o de contratos, é porque alguns alunos têm mais de um contrato no plano." : " Uma pessoa com mais de um contrato ativo aparece em cada um deles."}
         </p>
       </div>
       <div className="card-surface p-4">
@@ -46,9 +46,9 @@ export function ContratosPorPlano({ units, foco = null }: { units: UnitData[]; f
             <li key={nome} className="text-sm">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="min-w-0 truncate font-medium text-foreground" title={nome}>{nome}</span>
-                <span className="shrink-0 tabular-nums text-foreground">{n(q)} <span className="text-xs text-muted-foreground">({pctTexto((q / dados.total) * 100)}){dados.alunos ? ` · ${n(dados.alunos.get(nome) ?? 0)} ${(dados.alunos.get(nome) ?? 0) === 1 ? "aluno" : "alunos"}` : ""}</span></span>
+                <span className="shrink-0 tabular-nums text-foreground">{n(q)} <span className="text-xs text-muted-foreground">({pctTexto((q / dados.total) * 100)}){dados.alunos && (dados.alunos.get(nome) ?? 0) !== q ? ` · ${n(dados.alunos.get(nome) ?? 0)} ${(dados.alunos.get(nome) ?? 0) === 1 ? "aluno" : "alunos"}` : ""}</span></span>
               </div>
-              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden><div className="h-full rounded-full bg-[#3b82f6]/70" style={{ width: `${(q / max) * 100}%` }} /></div>
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden><div className="h-full rounded-full bg-muted-foreground/60" style={{ width: `${(q / max) * 100}%` }} /></div>
             </li>
           ))}
           {visiveis.length === 0 && <li className="text-sm text-muted-foreground">Nenhum plano com “{busca}”.</li>}

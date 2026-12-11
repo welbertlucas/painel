@@ -23,8 +23,7 @@ export function ContratosAtivos({ units, foco = null }: { units: UnitData[]; foc
         <h3 id="contratos-titulo" className="text-base font-semibold text-foreground">Contratos e alunos ativos: especiais, personal e plano local, rede ou WG 30</h3>
         <p className="hidden text-xs text-muted-foreground print:block">World Gym · emitido em {new Date().toLocaleDateString("pt-BR")}</p>
         <p className="text-sm text-muted-foreground">
-          Foto de hoje{foco ? <> de <b className="font-semibold text-foreground">{foco}</b></> : ""}, direto do EVO. {n(v.total)} contratos ativos{v.alunos !== undefined ? <> de {n(v.alunos)} alunos ativos</> : ""}; o percentual é sobre os contratos.
-          {v.alunos !== undefined && v.especiais.alunos !== undefined && " Em cada grupo, os alunos são pessoas distintas: quem tem dois contratos ativos conta uma vez em cada grupo."}
+          Foto de hoje{foco ? <> de <b className="font-semibold text-foreground">{foco}</b></> : ""}. {n(v.total)} contratos ativos{v.alunos !== undefined ? <> de {n(v.alunos)} alunos ativos</> : ""}; o percentual é sobre os contratos.{v.alunos !== undefined && v.especiais.alunos !== undefined && " Os alunos de cada grupo são pessoas distintas."}
         </p>
       </div>
       <ContratosTiles v={v} />

@@ -50,7 +50,7 @@ export function AlunosTab({ ctx, month, unit, aba: pedida = null, onAba = () => 
         <MapaAlunosTab unit={unit} />
       </Secao>}
 
-      {aba === "contratos" && <Secao id="al-contratos" titulo="Contratos" descricao="Foto de hoje do EVO: contratos ativos especiais/VIP, de personal e de plano local, rede ou WG 30, e a forma de pagamento de cada tipo de plano no mês. Com uma unidade no filtro, o percentual da rede aparece ao lado.">
+      {aba === "contratos" && <Secao id="al-contratos" titulo="Contratos" descricao="Contratos ativos hoje, por grupo e por plano, e a forma de pagamento de cada tipo de plano no mês. Com uma unidade no filtro, o percentual da rede aparece ao lado.">
         {(() => {
           const units = getDataByMonthRede(month)?.units ?? [];
           const foco = unit && units.some((u) => u.name === unit) ? unit : null;
