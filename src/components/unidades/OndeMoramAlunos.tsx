@@ -209,10 +209,10 @@ export function OndeMoramAlunos({ unit, dados }: { unit: string; dados: MapaDado
             {top.map(([nome, cidade, n]) => (
               <li key={`${nome}|${cidade}`} className="text-sm">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate font-medium text-foreground" title={cidade ? `${nome} · ${cidade}` : nome}>{nome}{cidade && <span className="font-normal text-muted-foreground"> · {cidade}</span>}</span>
+                  <span className="min-w-0 font-medium text-foreground" title={cidade ? `${nome} · ${cidade}` : nome}><span className="block truncate">{nome}</span>{cidade && <span className="block truncate text-xs font-normal text-muted-foreground">{cidade}</span>}</span>
                   <span className="shrink-0 tabular-nums text-foreground">{fmt(n)} <span className="text-xs text-muted-foreground">({pct(n)}%)</span></span>
                 </div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden><div className={`h-full rounded-full ${modo === "inativos" ? "bg-[#f59e0b]/80" : "bg-[#3b82f6]/70"}`} style={{ width: `${(n / max) * 100}%` }} /></div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden><div className={`h-full rounded-full ${modo === "inativos" ? "bg-[#f59e0b]/80" : "bg-muted-foreground/60"}`} style={{ width: `${(n / max) * 100}%` }} /></div>
               </li>
             ))}
             {restoBairros > 0 && (

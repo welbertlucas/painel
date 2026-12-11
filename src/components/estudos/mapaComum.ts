@@ -86,7 +86,7 @@ export function fraseDosBairros(itens: { nome: string; n: number }[]): string {
   const lista = nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
   const resto = v.length - k;
   const pct = (x: number) => `${Math.round(x * 100)}%`;
-  return `Cada bolha é um bairro, desenhada no centro dele. ${pct(cum)} dos alunos moram em ${lista}${resto > 0 ? `; ${resto === 1 ? "o outro bairro soma" : `os outros ${resto} bairros somam`} ${pct(1 - cum)}` : ""}.`;
+  return `Cada bolha é um bairro, desenhada no centro dele. ${pct(cum)} dos alunos moram em ${lista}${resto > 0 ? `; ${resto === 1 ? "o outro bairro soma" : `os outros ${resto.toLocaleString("pt-BR")} bairros somam`} ${pct(1 - cum)}` : ""}.`;
 }
 
 export function pino(L: Leaflet, cor: string, alto = 34, letra = "") {

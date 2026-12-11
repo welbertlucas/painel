@@ -15,7 +15,7 @@ export function corDaCelula(saldo: number | undefined, base: number | undefined)
   if (saldo === undefined || !base) return undefined;
   const i = Math.min(Math.abs(saldo) / base / ESCALA, 1);
   if (saldo === 0) return undefined;
-  return saldo > 0 ? `hsl(142 60% 45% / ${0.12 + i * 0.5})` : `hsl(0 72% 51% / ${0.1 + i * 0.5})`;
+  return saldo > 0 ? `hsl(152 38% 42% / ${0.1 + i * 0.35})` : `hsl(4 55% 50% / ${0.08 + i * 0.35})`;
 }
 
 export function SaldoHeatmap({ selectedMonth, selectedUnit }: { selectedMonth: string; selectedUnit: string | null }) {

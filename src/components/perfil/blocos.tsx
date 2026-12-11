@@ -6,8 +6,8 @@ const fmt = (n: number) => n.toLocaleString("pt-BR");
 
 export const ROTULOS_IDADE = ["Até 17", "18–24", "25–34", "35–44", "45–54", "55–64", "65+", "Sem data"] as const;
 export const GENEROS = [
-  { rotulo: "Feminino", cor: "#8b5cf6" },
-  { rotulo: "Masculino", cor: "#0ea5e9" },
+  { rotulo: "Feminino", cor: "hsl(222 25% 22%)" },
+  { rotulo: "Masculino", cor: "hsl(222 12% 64%)" },
   { rotulo: "Não informado", cor: "hsl(var(--foreground) / 0.22)" },
 ] as const;
 
