@@ -45,7 +45,7 @@ export function CobrancasRecusa({ total, monthLabel, partial, unitLabel }: { tot
             {linhas.map(([nome, x]) => (
               <li key={nome} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
                 <span className="truncate text-sm text-foreground" title={nome}>{nome}</span>
-                <span className="text-sm font-semibold tabular-nums text-foreground">{x.abertas.toLocaleString("pt-BR")} <span className="font-normal text-muted-foreground">· {pct(x.abertas, abertasComMotivo)} · {formatCurrency(x.valorAberto)}</span></span>
+                <span className="text-sm font-semibold tabular-nums text-foreground">{x.abertas.toLocaleString("pt-BR")} <span className="font-normal text-muted-foreground">· {pct(x.abertas, abertasComMotivo)} · {brlResumo(x.valorAberto)}</span></span>
                 <div className="col-span-2 h-2 rounded-full bg-secondary" aria-hidden>
                   <div className="h-full rounded-full bg-destructive/70" style={{ width: `${Math.max((x.abertas / maior) * 100, 1.5)}%` }} />
                 </div>

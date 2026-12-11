@@ -1,3 +1,4 @@
+import { brlResumo } from "@/components/kpi/tabSpecs";
 import { useState } from "react";
 import { ChartCard, ChartEmpty, HeadlineStat } from "@/components/ChartCard";
 import type { UnitData } from "@/data/dashboardData";
@@ -7,7 +8,7 @@ import { formatAbbreviatedNumber } from "@/lib/utils";
 
 const SEMANA = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const NOME_LONGO = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
-const moeda = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }).format(v);
+const moeda = (v: number) => brlResumo(v);
 const dm = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /**

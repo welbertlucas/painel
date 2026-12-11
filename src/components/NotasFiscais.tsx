@@ -56,14 +56,14 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
           <HeadlineStat label={aberta ? "Recebido com nota até agora" : "Recebido com nota"} value={cob === null ? "—" : pct1(cob)} swatch={<span className={`h-2 w-2 rounded-full ${cob !== null && cob < COBERTURA_MINIMA ? "bg-destructive" : "bg-foreground"}`} />} />
           <HeadlineStat label="Recebido sem nota" value={brlResumo(semNota)} swatch={<span className="h-2 w-2 rounded-full bg-destructive/70" />} />
           <HeadlineStat label={`Notas emitidas no mês · ${int(n.emitidas[0])}`} value={brlResumo(n.emitidas[1])} swatch={<span className="h-2 w-2 rounded-full bg-foreground/50" />} />
-          <HeadlineStat label="ISS das notas" value={brl(n.iss)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/30" />} />
+          <HeadlineStat label="ISS das notas" value={brlResumo(n.iss)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/30" />} />
         </div>
       }
     >
       <div className="space-y-1 text-sm text-muted-foreground">
         {n.outrosMeses[1] > 0 && (
           <p>
-            <span className="font-semibold text-foreground">{brl(n.outrosMeses[1])}</span> ({int(n.outrosMeses[0])} notas) das notas emitidas no mês cobrem pagamentos de outros meses
+            <span className="font-semibold text-foreground">{brlResumo(n.outrosMeses[1])}</span> ({int(n.outrosMeses[0])} notas) das notas emitidas no mês cobrem pagamentos de outros meses
             {unit ? "" : ", quase sempre notas atrasadas do mês anterior"}.
           </p>
         )}
@@ -83,7 +83,7 @@ export function NotasFiscaisCard({ total, month, monthLabel, partial, unit }: { 
                   <span className="hidden h-2.5 overflow-hidden rounded-full bg-secondary sm:block" aria-hidden>
                     <span className={`block h-full rounded-full ${c < COBERTURA_MINIMA ? "bg-destructive/75" : "bg-foreground/55"}`} style={{ width: `${Math.min(100, c)}%` }} />
                   </span>
-                  <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{pct1(c)}</span>{falta >= 1 ? ` · falta ${brl(falta)}` : ""}</span>
+                  <span className="text-right tabular-nums text-muted-foreground"><span className="font-semibold text-foreground">{pct1(c)}</span>{falta >= 1 ? ` · falta ${brlResumo(falta)}` : ""}</span>
                 </li>
               );
             })}

@@ -49,8 +49,8 @@ export function QuemDeve({ c, f, onUnidade }: { c: ContextoRoyalties; f: FiltroR
         <>
           <div className="flex flex-wrap gap-x-10 gap-y-3">
             <HeadlineStat label="Total em aberto" value={brlResumo(total)} swatch={<span className="h-2 w-2 rounded-full bg-destructive" />} />
-            <HeadlineStat label={`Maior: ${lista[0].unidade}`} value={brl0(lista[0].saldo)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/75" />} />
-            <HeadlineStat label="Média por unidade devedora" value={brl0(media)} swatch={<span className="h-3 w-0 border-l-2 border-dashed border-foreground/60" />} />
+            <HeadlineStat label={`Maior: ${lista[0].unidade}`} value={brlResumo(lista[0].saldo)} swatch={<span className="h-2 w-2 rounded-full bg-foreground/75" />} />
+            <HeadlineStat label="Média por unidade devedora" value={brlResumo(media)} swatch={<span className="h-3 w-0 border-l-2 border-dashed border-foreground/60" />} />
           </div>
           <ol className="mt-5 space-y-1" aria-label="Unidades com saldo devedor, da maior para a menor">
             {lista.map((d, i) => (
@@ -63,7 +63,7 @@ export function QuemDeve({ c, f, onUnidade }: { c: ContextoRoyalties; f: FiltroR
                 >
                   <span className={cn("flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums", i < 3 ? "bg-foreground text-background" : "bg-secondary text-muted-foreground")}>{i + 1}</span>
                   <span className="truncate text-sm font-medium text-foreground">{d.unidade}</span>
-                  <span className="sm:order-4 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-foreground">{brl0(d.saldo)} <span className="text-xs font-normal text-muted-foreground">{pct(d.saldo / total)}</span></span>
+                  <span className="sm:order-4 whitespace-nowrap text-right text-sm font-semibold tabular-nums text-foreground">{brlResumo(d.saldo)} <span className="text-xs font-normal text-muted-foreground">{pct(d.saldo / total)}</span></span>
                   <span className="relative col-span-3 h-5 rounded-md bg-secondary/70 sm:order-3 sm:col-span-1" aria-hidden>
                     <span className="absolute inset-y-0 left-0 rounded-md" style={{ width: `${Math.max((d.saldo / maior) * 100, 0.8)}%`, background: corDaModalidade(d.tipo) }} />
                     <span className="absolute inset-y-[-4px] border-l-2 border-dashed border-foreground/50" style={{ left: `${(media / maior) * 100}%` }} />
