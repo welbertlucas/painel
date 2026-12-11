@@ -4,7 +4,7 @@ import { ChartCard } from "@/components/ChartCard";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
-import { DIAS_SEMANA, MODELOS, diasDaGrade, lerGrade, type Valores } from "@/lib/artesModelos";
+import { DIAS_SEMANA, LINHAS_GRADE, MAX_LINHAS_GRADE, MODELOS, diasDaGrade, lerGrade, linhaGradeVazia, type LinhaGrade, type Valores } from "@/lib/artesModelos";
 import { baixarManual, carregarManuais, logosPorUnidade, type UnidadeLogos } from "@/lib/manuais";
 import { registrarExportacao } from "@/lib/atividade";
 import { cn } from "@/lib/utils";
@@ -158,26 +158,35 @@ export function ArtesAvisosTab() {
               if (c.tipo === "grade") {
                 const linhas = lerGrade(v[c.id]);
                 const dias = diasDaGrade(v);
-                const salvar = (i: number, d: number | null, texto: string) => {
-                  const novas = linhas.map((l, j) => (j !== i ? l : d === null ? { ...l, hora: texto } : { ...l, aulas: l.aulas.map((a, k) => (k === d ? texto : a)) }));
-                  mudar(c.id, JSON.stringify(novas));
-                };
+                const guardar = (novas: LinhaGrade[]) => mudar(c.id, JSON.stringify(novas));
+                const salvar = (i: number, campoL: "hora" | "aulas" | "profs", d: number | null, texto: string) =>
+                  guardar(linhas.map((l, j) => (j !== i ? l : campoL === "hora" ? { ...l, hora: texto } : { ...l, [campoL]: l[campoL].map((a, k) => (k === d ? texto : a)) })));
+                const inp = "h-9 w-full rounded-lg border border-input bg-white px-2 text-sm";
                 return (
-                  <div key={c.id} className="space-y-1">
+                  <div key={c.id} className="space-y-2">
                     <p className="text-xs text-muted-foreground">{c.rotulo}</p>
-                    <div className="overflow-x-auto">
-                      <table className="w-full min-w-[34rem] border-separate border-spacing-1 text-xs">
-                        <thead><tr><th className="w-20 text-left font-medium text-muted-foreground">Horário</th>{dias.map((d) => <th key={d} className="text-left font-medium text-muted-foreground">{d}</th>)}</tr></thead>
-                        <tbody>
-                          {linhas.map((l, i) => (
-                            <tr key={i}>
-                              <td><input aria-label={`Horário da linha ${i + 1}`} className="h-8 w-full rounded-lg border border-input bg-white px-2 text-xs" maxLength={10} placeholder="07h" value={l.hora} onChange={(e) => salvar(i, null, e.target.value)} /></td>
-                              {dias.map((d) => { const di = DIAS_SEMANA.indexOf(d); return <td key={d}><input aria-label={`${d}, linha ${i + 1}`} className="h-8 w-full rounded-lg border border-input bg-white px-2 text-xs" maxLength={28} value={l.aulas[di]} onChange={(e) => salvar(i, di, e.target.value)} /></td>; })}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    {linhas.map((l, i) => (
+                      <div key={i} className="rounded-xl border border-border bg-secondary/30 p-3">
+                        <div className="mb-2 flex items-center gap-2">
+                          <input aria-label={`Horário do bloco ${i + 1}`} className={`${inp} w-28 font-medium`} maxLength={10} placeholder="Ex.: 07h" value={l.hora} onChange={(e) => salvar(i, "hora", null, e.target.value)} />
+                          {linhas.length > LINHAS_GRADE && (
+                            <button type="button" className="text-xs text-muted-foreground underline" onClick={() => guardar(linhas.filter((_, j) => j !== i))}>Remover este horário</button>
+                          )}
+                        </div>
+                        <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(7rem, 1fr))` }}>
+                          {dias.map((d) => { const di = DIAS_SEMANA.indexOf(d); return (
+                            <div key={d} className="space-y-1">
+                              <p className="text-[11px] font-medium text-muted-foreground">{d}</p>
+                              <input aria-label={`${d}, aula, bloco ${i + 1}`} className={inp} maxLength={28} placeholder="Aula" value={l.aulas[di]} onChange={(e) => salvar(i, "aulas", di, e.target.value)} />
+                              <input aria-label={`${d}, professor, bloco ${i + 1}`} className={inp} maxLength={22} placeholder="Professor" value={l.profs[di]} onChange={(e) => salvar(i, "profs", di, e.target.value)} />
+                            </div>
+                          ); })}
+                        </div>
+                      </div>
+                    ))}
+                    {linhas.length < MAX_LINHAS_GRADE && (
+                      <Button type="button" variant="outline" onClick={() => guardar([...linhas, linhaGradeVazia()])}>Adicionar horário</Button>
+                    )}
                   </div>
                 );
               }

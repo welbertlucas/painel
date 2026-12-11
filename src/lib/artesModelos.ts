@@ -308,7 +308,7 @@ function desenharHorarioEspecial(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
   fundoModerno(ctx, img, "dir");
   ctx.save(); ctx.scale(k, k); // o desenho é feito em 1080 de largura e escalado para o formato
-  ctx.save(); ctx.translate(0, story ? 110 : -140); // ajusta o conjunto à altura do formato
+  ctx.save(); ctx.translate(0, story ? 55 : -170); // ajusta o conjunto à altura do formato
   // título: "HORÁRIO DE" em vermelho largo e "FUNCIONAMENTO" branco condensado
   let t1 = 92; while (t1 > 40) { fonte(ctx, 900, t1, FONTES.titulo); if (ctx.measureText("HORÁRIO DE").width <= 780) break; t1 -= 2; }
   ctx.fillStyle = VERMELHO; ctx.fillText("HORÁRIO DE", W / 2, 560);
@@ -322,7 +322,7 @@ function desenharHorarioEspecial(ctx: Ctx, v: Valores, img: Imagens) {
     y += 30 + h;
   }
   // painel branco com o horário e o despertador por cima
-  const py = y + 150, ph = 330, px = 110, pw = W - 220;
+  const py = y + 215, ph = 330, px = 110, pw = W - 220;
   ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
   const gp = ctx.createLinearGradient(0, py, 0, py + ph); gp.addColorStop(0, "#F2F2F2"); gp.addColorStop(1, "#D9D9DB");
   ctx.fillStyle = gp; ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 56); ctx.fill(); ctx.restore();
@@ -341,74 +341,88 @@ function desenharHorarioEspecial(ctx: Ctx, v: Valores, img: Imagens) {
 // ---------- modelo: grade de aulas coletivas ----------
 export const DIAS_SEMANA = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] as const;
 export const LINHAS_GRADE = 8;
-export interface LinhaGrade { hora: string; aulas: string[] }
-export const GRADE_VAZIA = JSON.stringify(Array.from({ length: LINHAS_GRADE }, () => ({ hora: "", aulas: DIAS_SEMANA.map(() => "") })));
+export const MAX_LINHAS_GRADE = 14;
+export interface LinhaGrade { hora: string; aulas: string[]; profs: string[] }
+const limpar = (x: unknown, n: number) => String(x ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+export const linhaGradeVazia = (): LinhaGrade => ({ hora: "", aulas: DIAS_SEMANA.map(() => ""), profs: DIAS_SEMANA.map(() => "") });
+export const GRADE_VAZIA = JSON.stringify(Array.from({ length: LINHAS_GRADE }, linhaGradeVazia));
 
-/** Lê a grade guardada nos campos (texto JSON). Entrada estragada vira grade vazia; textos são limpos e cortados. */
+/** Lê a grade guardada nos campos (texto JSON). Entrada estragada vira grade vazia; textos são limpos e cortados.
+ *  Tem sempre ao menos 8 horários e no máximo 14. */
 export function lerGrade(bruto: unknown): LinhaGrade[] {
   let dados: unknown = [];
   try { dados = JSON.parse(String(bruto ?? "[]")); } catch { dados = []; }
   const lista = Array.isArray(dados) ? dados : [];
-  return Array.from({ length: LINHAS_GRADE }, (_, i) => {
-    const l = (lista[i] ?? {}) as { hora?: unknown; aulas?: unknown };
-    const aulas = Array.isArray(l.aulas) ? l.aulas : [];
-    return { hora: String(l.hora ?? "").replace(/\s+/g, " ").trim().slice(0, 10), aulas: DIAS_SEMANA.map((_, d) => String(aulas[d] ?? "").replace(/\s+/g, " ").trim().slice(0, 28)) };
+  const total = Math.min(MAX_LINHAS_GRADE, Math.max(LINHAS_GRADE, lista.length));
+  return Array.from({ length: total }, (_, i) => {
+    const l = (lista[i] ?? {}) as { hora?: unknown; aulas?: unknown; profs?: unknown };
+    const aulas = Array.isArray(l.aulas) ? l.aulas : [], profs = Array.isArray(l.profs) ? l.profs : [];
+    return { hora: limpar(l.hora, 10), aulas: DIAS_SEMANA.map((_, d) => limpar(aulas[d], 28)), profs: DIAS_SEMANA.map((_, d) => limpar(profs[d], 22)) };
   });
 }
 export const diasDaGrade = (v: Valores) => DIAS_SEMANA.filter((_, i) => i < 5 || (i === 5 && v.sabado === true) || (i === 6 && v.domingo === true));
-const linhasUsadas = (v: Valores) => lerGrade(v.grade).filter((l) => l.hora || l.aulas.some(Boolean));
+const linhasUsadas = (v: Valores) => lerGrade(v.grade).filter((l) => l.hora || l.aulas.some(Boolean) || l.profs.some(Boolean));
 
 export const FORMATOS_GRADE = [{ id: "a4", rotulo: "Cartaz A4 (1240 × 1754)", w: 1240, h: 1754 }, { id: "story", rotulo: "Story (1080 × 1920)", w: 1080, h: 1920 }] as const;
 
 function desenharGrade(ctx: Ctx, v: Valores, img: Imagens) {
-  const W = ctx.canvas.width, H = ctx.canvas.height, story = H / W > 1.5;
+  const W = ctx.canvas.width, H = ctx.canvas.height, story = H / W > 1.5, k = W / 1080;
   ctx.save(); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center"; letras(ctx, 0);
-  fundo(ctx, "preto", "esq");
-  const g = ctx.createLinearGradient(0, 0, 0, H * 0.45); g.addColorStop(0, "rgba(160,16,22,0.65)"); g.addColorStop(1, "rgba(160,16,22,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const k = W / 1080;
-  let y = (story ? MARGEM_ALTA : 110 * k) + 10;
-  // título: "AULAS COLETIVAS" (largo) e a unidade bem grande
-  let tam = 84 * k; fonte(ctx, 900, tam, FONTES.titulo);
+  fundoModerno(ctx, img, "esq");
+  let y = (story ? MARGEM_ALTA - 40 * k : 90 * k);
+  // título e, logo abaixo, a logo da unidade (no lugar do nome grande)
+  let tam = 80 * k; fonte(ctx, 900, tam, FONTES.titulo);
   while (ctx.measureText("AULAS COLETIVAS").width > W - 160 * k && tam > 30) { tam -= 2; fonte(ctx, 900, tam, FONTES.titulo); }
-  ctx.fillStyle = "#F4F1EF"; ctx.fillText("AULAS COLETIVAS", W / 2, y + tam * 0.8); y += tam * 1.05;
-  y = linhaTitulo(ctx, String(v.unidade ?? "").toUpperCase(), "#F4F1EF", y + 6 * k, { largura: W - 240 * k, max: 230 * k, min: 90 * k, folga: 1.05 });
+  ctx.fillStyle = "#F4F1EF"; ctx.fillText("AULAS COLETIVAS", W / 2, y + tam * 0.8); y += tam * 1.0;
+  const altLogo = 120 * k;
+  rodape(ctx, img, String(v.unidade ?? ""), y + 30 * k + altLogo, 480 * k, altLogo);
+  y += 30 * k + altLogo;
   // tabela
   const dias = diasDaGrade(v), linhas = linhasUsadas(v);
   const nota = txt(v, "observacao", 70);
-  const x0 = 40 * k, largTab = W - 80 * k, colHora = 140 * k, colDia = (largTab - colHora) / dias.length;
-  const topo = y + 40 * k;
-  const fundoRodape = (story ? MARGEM_BAIXA : 90 * k) + 190 * k + (nota ? 70 * k : 0);
-  const alturaLinha = Math.min(130 * k, (H - fundoRodape - topo) / (linhas.length + 0.7));
-  const altCab = alturaLinha * 0.7;
-  const gradV = (x: number, yy: number, w: number, h: number) => { const gg = ctx.createLinearGradient(x, yy, x + w, yy); gg.addColorStop(0, "#8E0C11"); gg.addColorStop(1, "#D0161C"); return gg; };
-  const celula = (x: number, yy: number, w: number, h: number, texto: string, cor: string, fundoCel: string | CanvasGradient, peso: number, max: number) => {
-    ctx.fillStyle = fundoCel; ctx.fillRect(x + 1.5, yy + 1.5, w - 3, h - 3);
+  const x0 = 40 * k, largTab = W - 80 * k, colHora = 130 * k, colDia = (largTab - colHora) / dias.length;
+  const topo = y + 36 * k;
+  const fundoRodape = (story ? 150 * k : 90 * k) + (nota ? 70 * k : 0);
+  const alturaLinha = Math.min(160 * k, (H - fundoRodape - topo) / (linhas.length + 0.6));
+  const altCab = alturaLinha * 0.55;
+  const gradV = (x: number, yy: number, w: number) => { const gg = ctx.createLinearGradient(x, yy, x + w, yy); gg.addColorStop(0, "#8E0C11"); gg.addColorStop(1, "#D0161C"); return gg; };
+  const ls = (px: number) => { (ctx as unknown as { letterSpacing: string }).letterSpacing = `${(px * 0.05).toFixed(1)}px`; };
+  /** Maior letra em que nenhuma palavra se parte e o texto cabe em até `maxLin` linhas. */
+  const ajustar = (texto: string, peso: number, max: number, larg: number, maxLin: number) => {
+    const T = texto.toUpperCase(), minimo = Math.max(8, 9 * k);
+    const mede = (t: number) => (p: string) => { fonte(ctx, peso, t, FONTES.corpo); ls(t); return ctx.measureText(p).width; };
+    for (let t = max; t >= minimo; t -= 1) { const l = quebrarLinhas(mede(t), T, larg); if (l.length <= maxLin && l.join(" ") === T) return { t, l }; }
+    return { t: minimo, l: quebrarLinhas(mede(minimo), T, larg).slice(0, maxLin) };
+  };
+  const escrever = (l: string[], t: number, peso: number, cx: number, y0: number, cor: string, alt = 1.2) => { fonte(ctx, peso, t, FONTES.corpo); ls(t); ctx.fillStyle = cor; l.forEach((x, i) => ctx.fillText(x, cx + t * 0.025, y0 + i * t * alt)); };
+  const celulaSimples = (x: number, yy: number, w: number, h: number, texto: string, max: number, peso: number) => {
+    ctx.fillStyle = gradV(x, yy, w); ctx.fillRect(x + 1.5, yy + 1.5, w - 3, h - 3);
     if (!texto) return;
-    // maior letra em que nenhuma palavra se parte no meio e o texto cabe em até 3 linhas
-    const larg = w - 14 * k, minimo = Math.max(8, 9 * k);
-    const mede = (s: number) => (p: string) => { fonte(ctx, peso, s, FONTES.corpo); (ctx as unknown as { letterSpacing: string }).letterSpacing = `${(s * 0.06).toFixed(1)}px`; return ctx.measureText(p).width; };
-    let aj = { tamanho: minimo, linhas: quebrarLinhas(mede(minimo), texto.toUpperCase(), larg) };
-    for (let t = max; t >= minimo; t -= 1) {
-      const m = mede(t); const ls = quebrarLinhas(m, texto.toUpperCase(), larg);
-      if (ls.length <= 3 && ls.join(" ") === texto.toUpperCase()) { aj = { tamanho: t, linhas: ls }; break; } // se juntar as linhas não der o texto original, uma palavra foi partida
-    }
-    fonte(ctx, peso, aj.tamanho, FONTES.corpo); (ctx as unknown as { letterSpacing: string }).letterSpacing = `${(aj.tamanho * 0.06).toFixed(1)}px`; ctx.fillStyle = cor; ctx.textAlign = "center";
-    const alt = aj.linhas.length * aj.tamanho * 1.22; let ty = yy + h / 2 - alt / 2 + aj.tamanho * 0.95;
-    for (const l of aj.linhas) { ctx.fillText(l, x + w / 2 + aj.tamanho * 0.06, ty); ty += aj.tamanho * 1.22; }
-    (ctx as unknown as { letterSpacing: string }).letterSpacing = "0px";
+    const a = ajustar(texto, peso, max, w - 14 * k, 2); const alt = a.l.length * a.t * 1.2;
+    escrever(a.l, a.t, peso, x + w / 2, yy + h / 2 - alt / 2 + a.t * 0.95, "#fff"); ls(0);
   };
   ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(x0 - 2, topo - 2, largTab + 4, altCab + 4);
-  celula(x0, topo, colHora, altCab, "Horário", "#fff", gradV(x0, topo, colHora, altCab), 700, 30 * k);
-  dias.forEach((d, i) => celula(x0 + colHora + i * colDia, topo, colDia, altCab, d, "#fff", gradV(x0 + colHora + i * colDia, topo, colDia, altCab), 700, 26 * k));
+  celulaSimples(x0, topo, colHora, altCab, "Horário", 30 * k, 700);
+  dias.forEach((d, i) => celulaSimples(x0 + colHora + i * colDia, topo, colDia, altCab, d, 28 * k, 700));
   let yy = topo + altCab + 10 * k;
   linhas.forEach((l, r) => {
-    celula(x0, yy, colHora, alturaLinha, l.hora, "#fff", gradV(x0, yy, colHora, alturaLinha), 600, 30 * k);
-    const preto = r % 2 === 0;
-    dias.forEach((_, i) => celula(x0 + colHora + i * colDia, yy, colDia, alturaLinha, l.aulas[i], preto ? "#fff" : "#000", preto ? "#050505" : "#F4F4F4", 600, 28 * k));
+    celulaSimples(x0, yy, colHora, alturaLinha, l.hora, 34 * k, 700);
+    const escuro = r % 2 === 0, fundoC = escuro ? "#070707" : "#F4F4F4", corA = escuro ? "#fff" : "#111", corP = escuro ? "#F0A0A0" : "#B0141B";
+    dias.forEach((d, i) => {
+      const di = DIAS_SEMANA.indexOf(d), x = x0 + colHora + i * colDia, aula = l.aulas[di], prof = l.profs[di];
+      ctx.fillStyle = fundoC; ctx.fillRect(x + 1.5, yy + 1.5, colDia - 3, alturaLinha - 3);
+      if (!aula && !prof) return;
+      const larg = colDia - 14 * k;
+      const a = aula ? ajustar(aula, 700, 30 * k, larg, prof ? 2 : 3) : null;
+      const p = prof ? ajustar(prof, 500, Math.min(22 * k, a ? a.t * 0.78 : 22 * k), larg, 1) : null;
+      const hA = a ? a.l.length * a.t * 1.2 : 0, hP = p ? p.t * 1.2 + (a ? 6 * k : 0) : 0, y0 = yy + alturaLinha / 2 - (hA + hP) / 2;
+      if (a) escrever(a.l, a.t, 700, x + colDia / 2, y0 + a.t * 0.95, corA);
+      if (p) escrever(p.l, p.t, 500, x + colDia / 2, y0 + hA + (a ? 6 * k : 0) + p.t * 0.95, corP);
+      ls(0);
+    });
     yy += alturaLinha;
   });
   if (nota) { ctx.textAlign = "left"; fonte(ctx, 600, 32 * k, FONTES.corpo); ctx.fillStyle = "#fff"; ctx.fillText(nota, x0 + 6 * k, yy + 56 * k); ctx.textAlign = "center"; }
-  rodape(ctx, img, String(v.unidade ?? ""), H - (story ? MARGEM_BAIXA : 90 * k) + 10 * k, 560 * k, 170 * k);
   ctx.restore();
 }
 
@@ -536,7 +550,7 @@ export const MODELOS: ModeloDef[] = [
       campoUnidade,
       { id: "sabado", rotulo: "Incluir sábado", tipo: "check" },
       { id: "domingo", rotulo: "Incluir domingo", tipo: "check" },
-      { id: "grade", rotulo: "Grade (um horário por linha; deixe vazio onde não há aula)", tipo: "grade" },
+      { id: "grade", rotulo: "Grade (um horário por bloco; em cada dia escreva a aula e, se quiser, o professor)", tipo: "grade" },
       { id: "observacao", rotulo: "Observação (opcional)", tipo: "texto", max: 70, dica: "Ex.: *Será necessário marcação" },
     ],
     inicial: { unidade: "", sabado: false, domingo: false, grade: GRADE_VAZIA, observacao: "" },
