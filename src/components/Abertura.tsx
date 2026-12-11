@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+
 // Tela de abertura enquanto o app confere se a pessoa já entrou ou carrega os dados. Repete a do index.html (mostrada antes do JavaScript
 // carregar), para não piscar entre uma e outra. É sempre azul, como o login: o globo fica sob um céu azul, com ou sem sessão guardada.
 // Com `mensagem`, mostra também a barra de progresso e a frase.
@@ -7,8 +9,25 @@ export const seguirComAbeturaAzul = (_v: boolean) => {};
 
 export function Abertura({ mensagem }: { mensagem?: string; azul?: boolean }) {
   const claro = false;
+  const raiz = useRef<HTMLDivElement>(null);
+  // Ao sair, deixa uma cópia da tela azul por cima do que vem depois e some com ela em meio segundo, em vez de cortar de azul para claro.
+  useLayoutEffect(() => {
+    const no = raiz.current;
+    return () => {
+      if (!no || typeof document === "undefined" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+      const copia = no.cloneNode(true) as HTMLElement;
+      copia.removeAttribute("role");
+      copia.removeAttribute("aria-live");
+      copia.setAttribute("aria-hidden", "true");
+      Object.assign(copia.style, { zIndex: "60", pointerEvents: "none", transition: "opacity 450ms ease-out", opacity: "1" });
+      document.body.appendChild(copia);
+      requestAnimationFrame(() => requestAnimationFrame(() => { copia.style.opacity = "0"; }));
+      setTimeout(() => copia.remove(), 700);
+    };
+  }, []);
   return (
     <div
+      ref={raiz}
       role="status"
       aria-live="polite"
       aria-label={mensagem ?? "Carregando o World Gym Atlas"}
