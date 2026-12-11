@@ -35,7 +35,7 @@ function projetar(key: MetaKey, u: UnitData | undefined, month: string, partial:
 function LinhaProjecao({ metaKey, valor, meta }: { metaKey: MetaKey; valor: number; meta: Meta }) {
   const nivel = tierReached(metaKey, valor, meta);
   return (
-    <p className="text-xs text-muted-foreground tabular-nums">
+    <p className="text-sm text-muted-foreground tabular-nums">
       Projeção de fechamento: <span className="font-semibold text-foreground">{metaKey === "novosContratos" ? `≈ ${Math.round(valor).toLocaleString("pt-BR")}` : `≈ ${formatMetaValue(metaKey, valor)}`}</span>
       {" "}no ritmo atual, {nivel === "abaixo" ? (isSingleGoal(meta) ? "abaixo da meta" : "abaixo do bronze") : isSingleGoal(meta) ? "meta atingida" : `nível ${TIER_LABEL[nivel]}`}
     </p>
@@ -151,7 +151,7 @@ export function MetasTab({ data, metas, month, unit = null, atualizadoEm = null 
             title={META_INDICATORS[rk].label}
             subtitle={`${ringName} • ${formatMonthLong(shownMonth)}${ring.units ? ` • soma das ${ring.units} ${ring.units === 1 ? "unidade" : "unidades"} com meta (realizado e metas só dela${ring.units === 1 ? "" : "s"})` : ""}`}
           />
-          {ringProj !== null && <div className="mt-2 px-1"><LinhaProjecao metaKey={rk} valor={ringProj} meta={ring.meta} /></div>}
+          {ringProj !== null && <div className="mt-3 px-1"><LinhaProjecao metaKey={rk} valor={ringProj} meta={ring.meta} /></div>}
         </>) : (
           <div className="space-y-4">
             <p className="card-surface px-5 py-6 text-center text-sm text-muted-foreground">

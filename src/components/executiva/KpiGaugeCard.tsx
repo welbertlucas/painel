@@ -58,9 +58,11 @@ export function KpiGaugeCard({ title, value, fill, marker, tone, details, partia
         </div>
       )}
       {details.length > 0 && (
-        <ul className="flex flex-wrap justify-center gap-1.5">
+        <ul className="flex flex-col items-center gap-1.5">
           {details.map((d) => {
             const Arrow = d.direction ? arrow[d.direction] : null;
+            // Texto de apoio neutro (ontem, projeção, % da meta) fica como linha discreta; só variação com cor ou seta vira etiqueta.
+            if (!Arrow && d.tone === "neutral") return <li key={d.text} className="text-center text-xs tabular-nums text-muted-foreground">{d.text}</li>;
             return (
               <li key={d.text} className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums", chipTone[d.tone])}>
                 {Arrow && <Arrow className="h-3 w-3" aria-hidden />}
