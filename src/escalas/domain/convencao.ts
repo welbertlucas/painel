@@ -1,6 +1,7 @@
 // Convenção coletiva e termo aditivo cadastrados por unidade: dão base para a compensação entre dias e para a exceção das folgas.
 // Só valem com o registro da convenção no Mediador, a data de assinatura do aditivo e a UF. A compensação sem acordo individual é só do DF
-// (termo aditivo à CCT 2026/2027, cláusula terceira: até 42h na semana, sem homologação do sindicato nem acordo individual).
+// (termo aditivo à CCT 2026/2027, cláusula terceira: até 42h na semana, sem homologação do sindicato nem acordo individual;
+// o teto de 10h por dia vem das cláusulas 28ª e 29ª da convenção, que também limitam a 176h a cada 4 meses no regime de compensação).
 import type { InstrumentoColetivo } from './types';
 
 /**
@@ -9,7 +10,7 @@ import type { InstrumentoColetivo } from './types';
  */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 
-/** Compensação entre dias pela convenção do DF: 42h na semana (cláusula terceira do aditivo) e até 10h no dia (limite da CLT, art. 59). */
+/** Compensação entre dias pela convenção do DF: 42h na semana (cláusula terceira do aditivo) e até 10h no dia (cláusulas 28ª e 29ª da convenção 2026/2027). */
 export const COMPENSACAO_DF = { semanaHoras: 42, diaHoras: 10 } as const;
 
 const ultimoDia = (ano: number, mes: number) => new Date(Date.UTC(ano, mes, 0)).getUTCDate();
