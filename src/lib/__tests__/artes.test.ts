@@ -94,8 +94,9 @@ describe("artes: grade de aulas e vaga", () => {
     expect(vaga.falta({ ...vaga.inicial, outroLocal: "Escritório", cargo: "Social Media", contato: "x" })).toBeNull();
     expect(vaga.arquivo({ ...vaga.inicial, outroLocal: "Escritório" })).toBe("vaga-escritorio-story.png");
   });
-  it("o campo Local da vaga é só para dono e Master", () => {
-    expect(vaga.campos.find((c) => c.id === "outroLocal")?.soRede).toBe(true);
+  it("o Escritório da vaga fica na lista de unidade (sem campo Local à parte); a tela só o mostra para dono e Master", () => {
+    expect(vaga.campos.find((c) => c.id === "outroLocal")).toBeUndefined();
+    expect(vaga.campos.find((c) => c.tipo === "unidade")?.outros).toEqual({ id: "outroLocal", opcoes: ["Escritório"] });
   });
   it("o aviso em cartão pede unidade e texto e sai em A4 ou Story", () => {
     const aviso = MODELOS.find((m) => m.id === "aviso")!;

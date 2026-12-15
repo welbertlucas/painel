@@ -126,7 +126,7 @@ export function ArtesAvisosTab() {
   const falta = modelo.falta(v);
   // A unidade vale para todos os modelos: escolher uma vez já deixa a logo certa em cada um.
   const mudar = (id: string, valor: string | boolean) => setValores((t) => id === "unidade"
-    ? Object.fromEntries(MODELOS.map((m) => [m.id, m.campos.some((c) => c.tipo === "unidade") ? { ...t[m.id], unidade: valor } : t[m.id]]))
+    ? Object.fromEntries(MODELOS.map((m) => [m.id, m.campos.some((c) => c.tipo === "unidade") ? { ...t[m.id], unidade: valor, ...("outroLocal" in t[m.id] ? { outroLocal: "" } : {}) } : t[m.id]]))
     : { ...t, [modelo.id]: { ...t[modelo.id], [id]: valor } });
   const baixar = () => {
     tela.current?.toBlob((b) => {
@@ -200,12 +200,14 @@ export function ArtesAvisosTab() {
                   <input type="checkbox" checked={v[c.id] === true} onChange={(e) => mudar(c.id, e.target.checked)} />{c.rotulo}
                 </label>
               );
+              const outroEscolhido = c.outros && proprias === null ? String(v[c.outros.id] ?? "") : "";
               return (
                 <label key={c.id} className={cn("block text-xs text-muted-foreground", (c.tipo === "area" || (c.tipo === "texto" && (c.max ?? 0) > 30)) && "sm:col-span-2")}>{c.rotulo}
                   {c.tipo === "unidade" && (
-                    <Select className="mt-1" value={unidade} onChange={(e) => mudar("unidade", e.target.value)} disabled={!lista || unica}>
+                    <Select className="mt-1" value={outroEscolhido || unidade} onChange={(e) => (c.outros && proprias === null && c.outros.opcoes.includes(e.target.value) ? mudar(c.outros.id, e.target.value) : (c.outros && mudar(c.outros.id, ""), mudar("unidade", e.target.value)))} disabled={!lista || unica}>
                       <option value="">{lista ? (lista.length ? "Escolha a unidade" : "Nenhuma unidade sua tem logo nos Manuais") : "Carregando…"}</option>
                       {lista?.map((u) => <option key={u.unidade} value={u.unidade}>{u.unidade}</option>)}
+                      {proprias === null && c.outros?.opcoes.map((o) => <option key={o} value={o}>{o}</option>)}
                     </Select>
                   )}
                   {c.tipo === "select" && (
