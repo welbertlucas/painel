@@ -6,8 +6,9 @@ import type { InstrumentoColetivo } from './types';
 
 /**
  * Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado).
- * Fonte: Emenda Constitucional 141/2026 (dois repousos semanais, art. 7º, XV), já que a convenção 2026/2027 e o termo aditivo não tratam de folgas
- * agrupadas (decisão do dono: o que não está na convenção vale o que está na emenda). Redação a conferir no Planalto.
+ * Base: termo aditivo à CCT 2026/2027, cláusulas terceira e quarta (o acréscimo de horas pode ser compensado pelo não trabalho em outro dia, com
+ * remanejamento a critério do empregador, até 42h na semana) e Emenda Constitucional 141/2026 (dois repousos semanais, art. 7º, XV, a conferir no Planalto).
+ * O número 8 vem da emenda; o aditivo não fixa quantidade.
  */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 

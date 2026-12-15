@@ -335,7 +335,7 @@ export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): vo
     if (t.workDays > maxDays && folgasAgrupadasPermitidas(res, e)) {
       out.push(alert('atencao', 'FOLGAS_AGRUPADAS', ctx, {
         e, d: d0, title: 'Folgas agrupadas pelo instrumento coletivo',
-        message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${plural(t.offDays, 'folga', 'folgas')}, abaixo das 2 folgas da semana. Exceção permitida: o mês tem ao menos ${FOLGAS_MINIMAS_NO_MES} folgas e a unidade tem convenção cadastrada (${ctx.config.labor.instrumentoColetivo!.registro}). Fonte: Emenda Constitucional 141/2026 (repouso semanal, art. 7º, XV), no que a convenção e o aditivo não tratam.`,
+        message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${plural(t.offDays, 'folga', 'folgas')}, abaixo das 2 folgas da semana. Exceção permitida: o mês tem ao menos ${FOLGAS_MINIMAS_NO_MES} folgas e a unidade tem convenção cadastrada (${ctx.config.labor.instrumentoColetivo!.registro}). Base: termo aditivo à convenção (cláusulas terceira e quarta: compensação pelo não trabalho em outro dia, com remanejamento a critério do empregador, até 42h na semana) e Emenda Constitucional 141/2026 (repouso semanal).`,
         suggestion: 'Use só quando as duas folgas não couberem na mesma semana, e conceda as folgas que faltam em outra semana do mês.',
       }));
     } else if (t.workDays > maxDays)
