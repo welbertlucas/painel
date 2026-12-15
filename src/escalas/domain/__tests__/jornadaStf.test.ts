@@ -130,6 +130,7 @@ describe('Exceção das 8 folgas no mês', () => {
     expect(a?.severity).toBe('atencao');
     expect(a?.message).toContain('DF000203/2026');
     expect(a?.message).toContain('cláusulas terceira e quarta');
+    expect(a?.suggestion).toMatch(/limite de 42h na semana continua valendo/);
     expect(alertas.map((x) => x.code)).not.toContain('MODELO_5X2');
   });
 });
