@@ -6,7 +6,8 @@ import type { InstrumentoColetivo } from './types';
 
 /**
  * Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado).
- * Fonte da regra: a informar (o termo aditivo de 2026 não trata de folgas agrupadas).
+ * Fonte: Emenda Constitucional 141/2026 (dois repousos semanais, art. 7º, XV), já que a convenção 2026/2027 e o termo aditivo não tratam de folgas
+ * agrupadas (decisão do dono: o que não está na convenção vale o que está na emenda). Redação a conferir no Planalto.
  */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 
