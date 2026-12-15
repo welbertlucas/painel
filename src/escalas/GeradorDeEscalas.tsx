@@ -9,6 +9,7 @@ import { Abas } from '@/components/Abas';
 import { SectionTitle } from '@/components/SectionTitle';
 import { Select } from '@/components/ui/select';
 import type { Schedule, Team } from './domain/types';
+import { setJornadaStf } from './domain/defaults';
 import { ApiScheduleRepository } from './storage/apiRepository';
 import { UNIDADES, type Unidade } from './config/unidades';
 import { Home } from './ui/Home';
@@ -22,7 +23,8 @@ import { setUsuarioAtual } from './ui/usuarioAtual';
 
 const UNIT_KEY = 'wg-escala5x2:unidade';
 
-interface Info { unidades: { id: string; nome: string }[]; papel: 'dono' | 'master' | 'unidades'; nome: string; mudaRegras: boolean }
+interface JornadaStf { ligada: boolean; fundamento: string; updatedAt?: string; updatedBy?: string }
+interface Info { unidades: { id: string; nome: string }[]; papel: 'dono' | 'master' | 'unidades'; nome: string; mudaRegras: boolean; jornadaStf?: JornadaStf }
 
 function unidadeLembrada(): string | null {
   try { return window.localStorage.getItem(UNIT_KEY); } catch { return null; }
@@ -45,6 +47,8 @@ export default function GeradorDeEscalas() {
     authFetch(`${API_BASE}/escalas`).then(async (r) => {
       if (!r.ok) throw new Error(r.status === 403 ? 'Você ainda não tem acesso ao Gerador de escalas. Peça a liberação ao dono.' : 'Não consegui abrir o Gerador de escalas agora.');
       const j = await r.json();
+      // A chave da rede vale antes de qualquer escala abrir.
+      setJornadaStf((j as Info).jornadaStf?.ligada !== false);
       if (vivo) setInfo(j as Info);
     }).catch((e) => { if (vivo) setErro(e instanceof Error ? e.message : 'Não consegui abrir o Gerador de escalas agora.'); });
     return () => { vivo = false; };
@@ -109,7 +113,7 @@ export default function GeradorDeEscalas() {
       <div className="escalas">
         <main className="main">
           {info.papel !== 'unidades' && page === 'painel' && (
-            <PainelPage repo={repo} onOpen={(u, s) => { chooseUnit(u); openSchedule(s); }} />
+            <PainelPage repo={repo} podeMudarRegras={info.mudaRegras} jornadaStf={info.jornadaStf} onOpen={(u, s) => { chooseUnit(u); openSchedule(s); }} />
           )}
           {page === 'relatorio' && <RelatorioPage repo={repo} units={units} />}
           {page === 'escalas' && (

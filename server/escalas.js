@@ -225,15 +225,37 @@ export async function salvarConfigUnidade(sessao, unidade, settings, { incluirJo
   await gravarJson(caminhos.config(unidade), { funcionamento, jornada, atualizadaPor: autorDe(sessao), atualizadaEm: agora.toISOString() });
 }
 
+/** Fundamento da chave "Jornada diária pela decisão do STF" (sem data final). */
+export const FUNDAMENTO_JORNADA_STF =
+  "Decisão do STF (plenário, 15/12/2026), com o voto do ministro Flávio Dino: a jornada de 42 horas semanais pode ser distribuída em 5 dias com expedientes de até 8h24min, sem adicional de hora extra nos 24 minutos acima de 8h, sem reduzir salário nem piso.";
+
 export async function lerPrazo() {
   const d = await lerJson(caminhos.rede);
-  return d ? { day: d.prazoDia, updatedAt: d.atualizadaEm, updatedBy: d.atualizadaPor?.nome ?? undefined } : { day: 20 };
+  return d ? { day: d.prazoDia ?? 20, updatedAt: d.atualizadaEm, updatedBy: d.atualizadaPor?.nome ?? undefined } : { day: 20 };
 }
 export async function salvarPrazo(sessao, dia, { agora = new Date() } = {}) {
   if (!ehDonoOuMaster(sessao)) throw new ErroEscalas("Só o Dono ou o Master mudam o prazo da rede.", 403);
   const n = Number(dia);
   if (!Number.isInteger(n) || n < 1 || n > 28) throw new ErroEscalas("O prazo é um dia de 1 a 28.", 400);
-  await gravarJson(caminhos.rede, { prazoDia: n, atualizadaPor: autorDe(sessao), atualizadaEm: agora.toISOString() });
+  const antes = (await lerJson(caminhos.rede)) ?? {};
+  await gravarJson(caminhos.rede, { ...antes, prazoDia: n, atualizadaPor: autorDe(sessao), atualizadaEm: agora.toISOString() });
+}
+
+/** Chave da rede "Jornada diária pela decisão do STF": ligada por padrão (só o dono e o Master desligam). */
+export async function lerJornadaStf() {
+  const d = await lerJson(caminhos.rede);
+  return {
+    ligada: d?.jornadaStf !== false,
+    fundamento: FUNDAMENTO_JORNADA_STF,
+    updatedAt: d?.jornadaStfEm ?? undefined,
+    updatedBy: d?.jornadaStfPor?.nome ?? undefined,
+  };
+}
+export async function salvarJornadaStf(sessao, ligada, { agora = new Date() } = {}) {
+  if (!ehDonoOuMaster(sessao)) throw new ErroEscalas("Só o Dono ou o Master mudam a jornada da rede.", 403);
+  if (typeof ligada !== "boolean") throw new ErroEscalas("Informe ligada ou desligada.", 400);
+  const antes = (await lerJson(caminhos.rede)) ?? {};
+  await gravarJson(caminhos.rede, { ...antes, jornadaStf: ligada, jornadaStfPor: autorDe(sessao), jornadaStfEm: agora.toISOString() });
 }
 
 // ---------- Importação do sistema antigo (só o dono) ----------

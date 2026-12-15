@@ -66,6 +66,8 @@ export interface ScheduleRepository {
   getNetworkDeadline?(): Promise<{ day: number; updatedAt?: string; updatedBy?: string } | null>;
   /** Só Dono e Master. */
   saveNetworkDeadline?(day: number): Promise<void>;
+  /** Chave da rede "Jornada diária pela decisão do STF". Só Dono e Master ligam e desligam. */
+  saveJornadaStf?(ligada: boolean): Promise<void>;
 }
 
 export interface StoredSettings {

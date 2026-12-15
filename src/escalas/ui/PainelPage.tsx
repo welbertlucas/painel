@@ -8,6 +8,7 @@ import { analyze } from '../domain/scheduleOps';
 import { TEAMS, type Schedule, type Team } from '../domain/types';
 import type { ApiScheduleRepository } from '../storage/apiRepository';
 import { Segmented } from './components/form';
+import { FUNDAMENTO_JORNADA_STF, setJornadaStf } from '../domain/defaults';
 import { diasAtePrazo, PRAZO_PADRAO, prazoDaEscala, textoDias } from '../domain/prazo';
 import { formatDayMonth } from '../domain/calendar';
 import { porQuem } from './usuarioAtual';
@@ -53,7 +54,29 @@ function prazo(ano: number, mes: number): { texto: string; urgente: boolean } {
 const situacao = (c: Celula) => (c.schedule.status === 'confirmada' ? 'Confirmada' : c.schedule.cells ? 'Rascunho' : 'Em configuração');
 const dia = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-export function PainelPage({ repo, onOpen }: { repo: ApiScheduleRepository; onOpen: (unitId: string, s: Schedule) => void }) {
+interface JornadaStfInfo { ligada: boolean; fundamento: string; updatedBy?: string }
+
+export function PainelPage({ repo, onOpen, podeMudarRegras = false, jornadaStf }: {
+  repo: ApiScheduleRepository; onOpen: (unitId: string, s: Schedule) => void;
+  /** Só o Dono e o Master mudam as regras da rede. */
+  podeMudarRegras?: boolean; jornadaStf?: JornadaStfInfo;
+}) {
+  const [stfLigada, setStfLigada] = useState(jornadaStf?.ligada !== false);
+  const [stfErro, setStfErro] = useState<string | null>(null);
+  const [stfAviso, setStfAviso] = useState(false);
+  const mudarStf = async (ligada: boolean) => {
+    const antes = stfLigada;
+    setStfLigada(ligada);
+    setStfErro(null);
+    try {
+      await repo.saveJornadaStf(ligada);
+      setJornadaStf(ligada);
+      setStfAviso(true);
+    } catch (e) {
+      setStfLigada(antes);
+      setStfErro(e instanceof Error ? e.message : 'Não consegui salvar a jornada da rede.');
+    }
+  };
   const hoje = new Date();
   const prox = hoje.getMonth() === 11 ? { y: hoje.getFullYear() + 1, m: 1 } : { y: hoje.getFullYear(), m: hoje.getMonth() + 2 };
   const [ano, setAno] = useState(prox.y);
@@ -178,6 +201,16 @@ export function PainelPage({ repo, onOpen }: { repo: ApiScheduleRepository; onOp
         <span>do mês anterior.</span>
         {prazoErro ? <span className="form-error">{prazoErro}</span> : prazoInfo && <span className="muted small">{prazoInfo}</span>}
       </div>
+
+      {podeMudarRegras && (
+        <div className="painel-prazo-config">
+          <label htmlFor="jornada-stf">
+            <input id="jornada-stf" type="checkbox" checked={stfLigada} onChange={(e) => void mudarStf(e.target.checked)} /> Jornada diária pela decisão do STF (8h24min por dia, 42h por semana)
+          </label>
+          <span className="muted small">{jornadaStf?.fundamento ?? FUNDAMENTO_JORNADA_STF}</span>
+          {stfErro ? <span className="form-error">{stfErro}</span> : stfAviso && <span className="muted small">Salvo para toda a rede. Vale para as escalas de dezembro de 2026 a novembro de 2027 que forem abertas daqui para frente.</span>}
+        </div>
+      )}
 
       {erro && <div className="banner danger left" role="alert">{erro}</div>}
       {!dados && !erro && <p className="muted">Carregando…</p>}

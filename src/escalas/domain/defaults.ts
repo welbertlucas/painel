@@ -10,18 +10,27 @@ import {
 export const ALL_WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
 /**
- * Jornada da rede no 5x2 pela Emenda Constitucional 141/2026 (fim da 6x1), sem acordo coletivo para ampliar o dia:
- * - escalas até novembro de 2026: 8h24min por dia (42h em 5 dias), a regra antiga;
- * - a partir das escalas de dezembro de 2026 (o limite de 8h por dia vale de 16/12/2026): 8h por dia, limite de 42h por semana;
+ * Jornada da rede no 5x2:
+ * - escalas até novembro de 2026: 8h24min por dia (42h em 5 dias);
+ * - de dezembro de 2026 a novembro de 2027: com "Jornada diária pela decisão do STF" ligada (padrão), 8h24min por dia e 42h por semana;
+ *   desligada, 8h por dia e 42h por semana (Emenda Constitucional 141/2026);
  * - a partir das escalas de dezembro de 2027 (40h de 16/12/2027): 8h por dia e 40h por semana.
- * O mês inteiro segue a regra nova (decisão do dono, 07/12/2026): mais simples e sempre dentro da lei.
+ * A chave é da rede (só o dono e o Master mudam). O limite semanal e o salário não mudam com ela.
  */
 export interface JornadaDaRede { dailyNormalHours: number; dailyNormalMinutes: number; weeklyLimitHours: number }
 export const JORNADA_ANTIGA: JornadaDaRede = { dailyNormalHours: 8.4, dailyNormalMinutes: 504, weeklyLimitHours: 42 };
-export function jornadaDaRede(year: number, month: number): JornadaDaRede {
+/** Fundamento da chave da rede. Sem data final: vale enquanto a decisão valer. */
+export const FUNDAMENTO_JORNADA_STF =
+  'Decisão do STF (plenário, 15/12/2026), com o voto do ministro Flávio Dino: a jornada de 42 horas semanais pode ser distribuída em 5 dias com expedientes de até 8h24min, sem adicional de hora extra nos 24 minutos acima de 8h, sem reduzir salário nem piso.';
+let jornadaStfLigada = true;
+/** A tela carrega a chave da rede e a informa aqui antes de abrir as escalas. */
+export function setJornadaStf(ligada: boolean) { jornadaStfLigada = ligada; }
+export const jornadaStfAtiva = () => jornadaStfLigada;
+export function jornadaDaRede(year: number, month: number, stf: boolean = jornadaStfLigada): JornadaDaRede {
   const ym = year * 12 + month;
   if (ym < 2026 * 12 + 12) return JORNADA_ANTIGA;
-  return { dailyNormalHours: 8, dailyNormalMinutes: 480, weeklyLimitHours: ym < 2027 * 12 + 12 ? 42 : 40 };
+  if (ym < 2027 * 12 + 12) return stf ? JORNADA_ANTIGA : { dailyNormalHours: 8, dailyNormalMinutes: 480, weeklyLimitHours: 42 };
+  return { dailyNormalHours: 8, dailyNormalMinutes: 480, weeklyLimitHours: 40 };
 }
 /** Jornada da escala: a da rede para o mês, ou a antiga quando a escala foi gerada antes da regra das 8h. */
 export function jornadaDaEscala(c: Pick<ScheduleConfig, 'year' | 'month' | 'labor'>): JornadaDaRede {

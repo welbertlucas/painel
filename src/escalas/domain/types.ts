@@ -182,6 +182,17 @@ export interface BreakRule {
   minBreakMinutes: number;
 }
 
+/** Convenção ou acordo coletivo da unidade (registro no Mediador, vigência e UF). Só dono e Master cadastram. */
+export interface InstrumentoColetivo {
+  /** Número de registro no Mediador (ex.: DF000203/2026). */
+  registro: string;
+  /** Início da vigência (AAAA-MM-DD) e, se houver, o fim. */
+  vigenteDesde: string;
+  vigenteAte?: string;
+  /** Sigla da UF onde a unidade fica. */
+  uf: string;
+}
+
 export interface LaborParams {
   weeklyLimitHours: number;
   dailyLimitHours: number;
@@ -212,6 +223,8 @@ export interface LaborParams {
    * antiga (8h24min) até ser gerada de novo. Ausente = segue a jornada da rede para o mês.
    */
   jornadaAnterior?: boolean;
+  /** Convenção ou acordo coletivo da unidade; sem ele valem só as regras gerais. */
+  instrumentoColetivo?: InstrumentoColetivo;
   hourBankEnabled: boolean;
   effectiveFrom: string;
   normativeReference: string;

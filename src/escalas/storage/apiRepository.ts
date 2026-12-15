@@ -91,6 +91,10 @@ export class ApiScheduleRepository implements ScheduleRepository {
     await chamar('prazo-salvar', { dia: day }, 'Não consegui salvar o prazo da rede agora.');
   }
 
+  async saveJornadaStf(ligada: boolean): Promise<void> {
+    await chamar('jornada-stf-salvar', { ligada }, 'Não consegui salvar a jornada da rede agora.');
+  }
+
   async getUnitSettings(unitId: string): Promise<StoredSettings | null> {
     const j = await chamar<{ config: StoredSettings | null }>('config-ler', { unidade: unitId }, 'Não consegui carregar o funcionamento da unidade agora.');
     return j.config;

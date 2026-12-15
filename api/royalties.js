@@ -8,7 +8,7 @@
 //   GET /api/obras -> { obras, podeEditar, podeApagar, modelos? }; POST { acao: "salvar", obra } | { acao: "apagar", id } | fases e tarefas: "tarefas", "aplicar-modelo", "tarefa-salvar", "tarefa-apagar", "fase-salvar", "fase-apagar" (dono e Master cadastram e mudam, só o dono apaga; quem tem acesso a unidades e foi liberado em verObras consulta).
 //   GET /api/escalas -> { unidades, prazo, mudaRegras, papel }: as unidades que a pessoa enxerga (dono e Master, todas; unidades, só as suas, e só com a marca verEscalas).
 //   POST /api/escalas { acao: "listar" | "ler" | "achar" | "ultima" | "mes" | "salvar" | "apagar" | "versoes" | "restaurar" | "equipe-ler" | "equipe-salvar" |
-//     "config-ler" | "config-salvar" | "prazo-ler" | "prazo-salvar" | "importar", ... } -> escalas da equipe (nomes de colaboradores: Blob privado, permissão por unidade a cada pedido).
+//     "config-ler" | "config-salvar" | "prazo-ler" | "prazo-salvar" | "jornada-stf-salvar" | "importar", ... } -> escalas da equipe (nomes de colaboradores: Blob privado, permissão por unidade a cada pedido).
 //   GET /api/royalties -> { disponivel: false } enquanto a rotina de royalties não enviar dados, ou { disponivel: true, ...modelo }. Só dono, Master e liberados.
 //   GET /api/juridico  -> { disponivel: false } ou { disponivel: true, ...modelo }. Só o dono e quem ele liberou (modelo sem nome de parte contrária).
 //   GET /api/qualidade -> { modo, unidades, modelos, visitas, envios }; GET ?foto=<id> -> a foto (JPEG).
@@ -57,7 +57,7 @@ import { ErroFichas, lerFichas, salvarFicha } from "../server/fichas.js";
 import { ErroManuais, apagarManual, baixarParte, editarManual, enviarParte, lerManuais } from "../server/manuais.js";
 import { ErroDocumentos, apagarDocumento, baixarArquivo, criarPasta, enviarArquivo, lerDocumentos } from "../server/documentos.js";
 import { ErroObras, apagarFase, apagarObra, apagarTarefa, aplicarModelo, lerModelos as lerModelosDeObra, lerObras, lerTarefas, resumoDosModelos, salvarFase, salvarObra, salvarTarefa } from "../server/obras.js";
-import { ErroEscalas, UNIDADES_ESCALA, acharEscala, apagarEscala, escalasDoMes, importarDoSistemaAntigo, lerConfigUnidade, lerEquipe, lerEscala, lerPrazo, listarEscalas, restaurarVersao, salvarConfigUnidade, salvarEquipe, salvarEscala, salvarPrazo, ultimaEscala, unidadesDaSessao, versoesDaEscala } from "../server/escalas.js";
+import { ErroEscalas, UNIDADES_ESCALA, acharEscala, apagarEscala, escalasDoMes, importarDoSistemaAntigo, lerConfigUnidade, lerEquipe, lerJornadaStf, lerEscala, lerPrazo, listarEscalas, restaurarVersao, salvarConfigUnidade, salvarEquipe, salvarEscala, salvarJornadaStf, salvarPrazo, ultimaEscala, unidadesDaSessao, versoesDaEscala } from "../server/escalas.js";
 import { ErroFotosRua, fotosDaRua } from "../server/fotosRua.js";
 import { ErroCensoMun, censoDoPonto } from "../server/censoMunicipio.js";
 import { ErroCensoPedido, pedirCenso } from "../server/censoPedido.js";
@@ -301,7 +301,7 @@ async function obras(req, res, sessao) {
 async function escalas(req, res, sessao) {
   if (req.method === "GET") {
     const ids = unidadesDaSessao(sessao);
-    return res.status(200).json({ unidades: UNIDADES_ESCALA.filter((u) => ids.includes(u.id)), prazo: await lerPrazo(), mudaRegras: sessao.papel === "dono" || sessao.papel === "master", papel: sessao.papel, nome: sessao.nome });
+    return res.status(200).json({ unidades: UNIDADES_ESCALA.filter((u) => ids.includes(u.id)), prazo: await lerPrazo(), jornadaStf: await lerJornadaStf(), mudaRegras: sessao.papel === "dono" || sessao.papel === "master", papel: sessao.papel, nome: sessao.nome });
   }
   if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
   const { acao, ...c } = doCorpo(req);
@@ -322,6 +322,7 @@ async function escalas(req, res, sessao) {
     case "config-salvar": await salvarConfigUnidade(sessao, c.unidade, c.settings, { incluirJornada: c.incluirJornada === true }); return ok();
     case "prazo-ler": return ok({ prazo: await lerPrazo() });
     case "prazo-salvar": await salvarPrazo(sessao, c.dia); return ok({ prazo: await lerPrazo() });
+    case "jornada-stf-salvar": await salvarJornadaStf(sessao, c.ligada); return ok({ jornadaStf: await lerJornadaStf() });
     case "importar": return ok({ importado: await importarDoSistemaAntigo(sessao, c.backup) });
     default: return res.status(400).json({ error: "ação inválida" });
   }

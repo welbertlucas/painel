@@ -1,13 +1,17 @@
 // Jornada pela Emenda Constitucional 141/2026 (fim da 6x1), sem acordo coletivo para ampliar o dia (decisão do dono, 07/12/2026):
 // até nov/2026, 8h24min e 42h; de dez/2026 a nov/2027, 8h e 42h; de dez/2027 em diante, 8h e 40h. Dados fictícios.
-import { describe, expect, it } from 'vitest';
-import { defaultScheduleConfig, jornadaDaRede, SHIFT_TEMPLATES, turnoNaJornada, DEFAULT_BREAK_RULES } from '../defaults';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { defaultScheduleConfig, jornadaDaRede, setJornadaStf, SHIFT_TEMPLATES, turnoNaJornada, DEFAULT_BREAK_RULES } from '../defaults';
 import { generateSchedule } from '../generator';
 import { normalizeUnitRules, rosterDiff, rosterFromConfig, settingsFromConfig } from '../roster';
 import { applyGeneration, configSignature, createSchedule, normalizeSchedule } from '../scheduleOps';
 import { effectiveMinutes } from '../time';
 import { DEPT_IDS, type DeptId, type ScheduleConfig } from '../types';
 import { configWith, FIVE, THREE } from './fixtures';
+
+// Estes testes cobrem a regra com a chave "Jornada diária pela decisão do STF" desligada (8h por dia a partir de dez/2026).
+beforeAll(() => setJornadaStf(false));
+afterAll(() => setJornadaStf(true));
 
 const JORNADA_DIAS = ['recepcao', 'apoio'] as DeptId[];
 
