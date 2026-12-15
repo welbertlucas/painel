@@ -3,7 +3,7 @@
 import { ALTURA, LARGURA, FONTES, fundoAviso, MARGEM_ALTA, MARGEM_BAIXA, VERMELHO, ajustarTexto, desenharUnidadeFechada, dobras, faltaPreencher as faltaFechada, fonte, granulado, letras, nomeDoArquivo, nomeNoPe, textoNoPe, quebrarLinhas, quebrarTrechos, AVISO_VAZIO, MOTIVOS, SITUACOES, LIMITES as LIMITES_FECHADA, type AvisoFechada, type Ctx, type Imagens, type Trecho } from "./artes";
 
 export type Valores = Record<string, string | boolean>;
-export interface CampoDef { id: string; rotulo: string; tipo: "unidade" | "texto" | "area" | "select" | "check" | "grade"; max?: number; opcoes?: readonly string[]; dica?: string; mostrarSe?: (v: Valores) => boolean; /** Só aparece para quem vê a rede toda (dono e Master). */ soRede?: boolean }
+export interface CampoDef { id: string; rotulo: string; tipo: "unidade" | "texto" | "area" | "select" | "check" | "grade"; max?: number; opcoes?: readonly string[]; dica?: string; mostrarSe?: (v: Valores) => boolean; /** Só aparece para quem vê a rede toda (dono e Master). */ soRede?: boolean; /** Só na lista de unidade: lugares que não são unidade (ex.: Escritório), guardados em `id` e só para quem vê a rede toda. */ outros?: { id: string; opcoes: readonly string[] } }
 export interface ModeloDef {
   id: string; titulo: string; descricao: string; campos: CampoDef[]; inicial: Valores;
   falta: (v: Valores) => string | null; desenhar: (ctx: Ctx, v: Valores, img: Imagens) => void; arquivo: (v: Valores, formato?: string) => string;
@@ -536,8 +536,7 @@ export const MODELOS: ModeloDef[] = [
   {
     id: "vaga", titulo: "Vaga (processo seletivo)", descricao: "Chamada para uma vaga, com cargo, horário e como enviar o currículo.",
     campos: [
-      campoUnidade,
-      { id: "outroLocal", rotulo: "Local (opcional)", tipo: "select", opcoes: ["", "Escritório"], soRede: true },
+      { ...campoUnidade, outros: { id: "outroLocal", opcoes: ["Escritório"] } }, // o Escritório fica na própria lista de unidade (dono e Master)
       { id: "cargo", rotulo: "Vaga para", tipo: "texto", max: 40, dica: "Ex.: Professor" },
       { id: "horario", rotulo: "Horário (opcional)", tipo: "texto", max: 30, dica: "Ex.: 18:00 às 22:00" },
       { id: "contato", rotulo: "Como enviar o currículo", tipo: "texto", max: 60, dica: "E-mail ou WhatsApp" },
