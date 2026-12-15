@@ -134,6 +134,21 @@ describe("escalas: equipe, funcionamento e prazo", () => {
     await expect(E.salvarConfigUnidade(gestorGama, "gama", { ...base, labor: { diaria: "10h" } }, { incluirJornada: true })).rejects.toMatchObject({ status: 403 });
     expect((await E.lerConfigUnidade(gestorGama, "gama")).settings.labor).toEqual({ diaria: "8h24" });
   });
+  it("a jornada pela decisão do STF vem ligada, só dono e Master desligam e o prazo continua valendo", async () => {
+    expect(await E.lerJornadaStf()).toMatchObject({ ligada: true });
+    expect((await E.lerJornadaStf()).fundamento).toMatch(/Flávio Dino/);
+    await expect(E.salvarJornadaStf(gestorGama, false)).rejects.toMatchObject({ status: 403 });
+    await expect(E.salvarJornadaStf(dono, "nao")).rejects.toMatchObject({ status: 400 });
+    await E.salvarPrazo(master, 12, { agora: t0 });
+    await E.salvarJornadaStf(master, false, { agora: t0 });
+    expect(await E.lerJornadaStf()).toMatchObject({ ligada: false, updatedBy: "Master Teste" });
+    expect((await E.lerPrazo()).day).toBe(12);
+    await E.salvarPrazo(dono, 14, { agora: t0 });
+    expect((await E.lerJornadaStf()).ligada).toBe(false);
+    await E.salvarJornadaStf(dono, true, { agora: t0 });
+    expect((await E.lerJornadaStf()).ligada).toBe(true);
+  });
+
   it("o prazo da rede é de 1 a 28, só dono e Master mudam e todos leem (padrão 20)", async () => {
     expect((await E.lerPrazo()).day).toBe(20);
     await E.salvarPrazo(master, 15, { agora: t0 });

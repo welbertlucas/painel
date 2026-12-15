@@ -9,6 +9,7 @@ import {
   DEPARTMENTS, DEPT_IDS, isHourlyDept, teamDepts, type BreakRule, type DayHours, type DeptConfig, type DeptId, type Employee, type Headcount, type LaborParams, type LocalHoliday, type ScheduleConfig, type Shift, type Team,
 } from './types';
 import { buildRange } from './calendar';
+import { compensacaoDoDF } from './convencao';
 import { JORNADA_ANTIGA, jornadaDaEscala, turnoNaJornada } from './defaults';
 import { effectiveMinutes, shiftWithin } from './time';
 import { mergeLocalHolidays } from './holidays';
@@ -106,6 +107,7 @@ export function applySettings(config: ScheduleConfig, s: UnitSettings): Schedule
   if (s.labor) {
     const { validatedByLegal: _v, ...regras } = structuredClone(s.labor) as UnitLabor & { validatedByLegal?: boolean };
     c.labor = { ...c.labor, ...regras };
+    if (!regras.instrumentoColetivo) delete c.labor.instrumentoColetivo;
   }
   c.localHolidays = structuredClone(s.localHolidays ?? []);
   c.holidays = mergeLocalHolidays(c.holidays, c.localHolidays, buildRange(c.year, c.month).dates);
@@ -208,6 +210,12 @@ export function normalizeUnitRules(c: ScheduleConfig): boolean {
   }
   if (c.labor.dailyNormalHours !== jornada.dailyNormalHours) {
     c.labor.dailyNormalHours = jornada.dailyNormalHours;
+    mudou = true;
+  }
+  // Compensação entre dias sem acordo individual: só com a convenção do DF completa e vigente (Goiás fica fora).
+  const compensa = compensacaoDoDF(c.labor.instrumentoColetivo, c.year, c.month);
+  if (c.labor.compensationAllowed !== compensa) {
+    c.labor.compensationAllowed = compensa;
     mudou = true;
   }
   if (ajustarTurnosAJornada(c, jornada.dailyNormalMinutes)) mudou = true;

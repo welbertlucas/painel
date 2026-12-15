@@ -727,7 +727,7 @@ export function StepJornada({ config, update, cadastro = false, readOnly = false
         <div className="grid-3">
           <Field label="Limite semanal" hint="Fixo para toda a rede: 42h até as escalas de novembro de 2027 e 40h a partir de dezembro de 2027."><input className="input" readOnly value={`${l.weeklyLimitHours} horas por semana`} aria-label="Limite semanal" /></Field>
           <Field label="Limite diário (crítico acima)"><NumberInput value={l.dailyLimitHours} min={1} max={24} step={0.5} suffix="h" onChange={(v) => set((x) => { x.dailyLimitHours = v; })} ariaLabel="Limite diário" /></Field>
-          <Field label="Jornada diária normal" hint="Fixa para toda a rede: 8h por dia a partir das escalas de dezembro de 2026 (antes, 8h24min). Acima disso, horas adicionais."><input className="input" readOnly value={`${formatDuration(Math.round(l.dailyNormalHours * 60))} por dia`} aria-label="Jornada diária normal" /></Field>
+          <Field label="Jornada diária normal" hint="Fixa para toda a rede, pela chave “Jornada diária pela decisão do STF” (ligada: 8h24min por dia até novembro de 2027; desligada: 8h por dia a partir de dezembro de 2026). Acima disso, horas adicionais."><input className="input" readOnly value={`${formatDuration(Math.round(l.dailyNormalHours * 60))} por dia`} aria-label="Jornada diária normal" /></Field>
           <Field label="Intervalo mínimo entre jornadas"><NumberInput value={l.minInterJourneyRestHours} min={0} max={24} step={0.5} suffix="h" onChange={(v) => set((x) => { x.minInterJourneyRestHours = v; })} ariaLabel="Intervalo entre jornadas" /></Field>
         </div>
         <h3>Intervalo intrajornada</h3>
@@ -748,6 +748,16 @@ export function StepJornada({ config, update, cadastro = false, readOnly = false
           <Toggle checked={l.hourBankEnabled} onChange={(v) => set((x) => { x.hourBankEnabled = v; })} label="Banco de horas formalmente configurado" hint="Sem banco de horas, horas não trabalhadas nunca viram crédito da empresa; apenas horas adicionais são apontadas." />
         </div>
       </div>
+      {cadastro && <div className="card">
+        <h2>Convenção coletiva e termo aditivo da unidade</h2>
+        <p className="muted">Preencha só quando a unidade tiver convenção com termo aditivo assinado. Com o registro da convenção, a data de assinatura do aditivo e UF = DF, a compensação entre dias vale até 42h na semana, sem acordo individual (cláusula terceira do termo aditivo à CCT 2026/2027), e as folgas podem ser agrupadas quando as duas da semana não couberem (mês com ao menos 8 folgas). O termo aditivo ainda não tem registro próprio no Mediador. Unidades de Goiás não têm a compensação.</p>
+        <div className="grid-3">
+          <Field label="Registro da convenção no Mediador"><input className="input" value={l.instrumentoColetivo?.registro ?? ''} placeholder="Ex.: DF000203/2026" maxLength={60} onChange={(e) => set((x) => { x.instrumentoColetivo = { vigenteDesde: '', uf: '', ...x.instrumentoColetivo, registro: e.target.value }; })} /></Field>
+          <Field label="Termo aditivo assinado em" hint="O aditivo vale a partir da assinatura."><input className="input" type="date" value={l.instrumentoColetivo?.vigenteDesde ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', uf: '', ...x.instrumentoColetivo, vigenteDesde: e.target.value }; })} /></Field>
+          <Field label="Vale até (se houver)" hint="Fim da convenção 2026/2027."><input className="input" type="date" value={l.instrumentoColetivo?.vigenteAte ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', vigenteDesde: '', uf: '', ...x.instrumentoColetivo, vigenteAte: e.target.value || undefined }; })} /></Field>
+          <Field label="UF da unidade"><input className="input" value={l.instrumentoColetivo?.uf ?? ''} placeholder="DF" maxLength={2} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', vigenteDesde: '', ...x.instrumentoColetivo, uf: e.target.value.toUpperCase() }; })} /></Field>
+        </div>
+      </div>}
       <div className="card">
         <h2>{cadastro ? 'Referência normativa' : 'Vigência e referência normativa'}</h2>
         {!cadastro && <div className="grid-3">

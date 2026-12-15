@@ -5,6 +5,7 @@ import { formatDayMonth, WEEKDAY_SHORT } from './calendar';
 import {
   coversClosing, coversOpening, peakConcurrency, restBetween, type DeptContext, type ResolvedDept,
 } from './resolve';
+import { compensacaoDoDF, COMPENSACAO_DF, FOLGAS_MINIMAS_NO_MES, instrumentoVigente } from './convencao';
 import { breakMinutes, formatClock, formatDuration, requiredBreakMinutes, sameShift, type ShiftSpan } from './time';
 import { deptHourLimits, deptName, isIntermediate, outside5x2, hoursOnlyShown, isHourlyDept, memberLabel, SHIFT_KIND_LABEL, type Alert, type Severity } from './types';
 import { plural } from '../../lib/plural';
@@ -30,6 +31,8 @@ function alert(
     suggestion: parts.suggestion,
   };
 }
+
+const dataBr = (iso: string) => iso.split('-').reverse().join('/');
 
 const outsideMonthNote = (ctx: DeptContext, d: number) => (ctx.range.inMonth(ctx.dates[d]) ? '' : ' (dia de outro mês, na mesma semana)');
 
@@ -173,12 +176,16 @@ export function dayAlerts(res: ResolvedDept, d: number, out: Alert[]): void {
         message: `${empName(ctx, e)} em ${label}: ${formatDuration(c.minutes)} efetivas (limite ${dailyLimit}h${deptHourLimits(ctx.deptId) ? ', Lei do Estágio' : ''}).`,
         suggestion: 'Reduza o horário do dia.',
       }));
-    else if (c.minutes > labor.dailyNormalHours * 60 && !isHourlyDept(ctx.deptId))
-      out.push(alert('atencao', 'HORAS_ADICIONAIS_DIA', ctx, {
-        e, d, title: 'Horas adicionais no dia',
+    else if (c.minutes > labor.dailyNormalHours * 60 && !isHourlyDept(ctx.deptId)) {
+      const porConvencao = compensacaoDoDF(labor.instrumentoColetivo, ctx.config.year, ctx.config.month) && c.minutes <= COMPENSACAO_DF.diaHoras * 60;
+      out.push(alert(porConvencao ? 'info' : 'atencao', 'HORAS_ADICIONAIS_DIA', ctx, {
+        e, d, title: porConvencao ? 'Dia compensado pela convenção' : 'Horas adicionais no dia',
         message: `${empName(ctx, e)} em ${label}: ${formatDuration(c.minutes)} efetivas (jornada normal ${labor.dailyNormalHours}h; +${formatDuration(c.minutes - labor.dailyNormalHours * 60)}).`,
-        suggestion: 'Verifique se há autorização para horas adicionais ou ajuste o horário.',
+        suggestion: porConvencao
+          ? `Compensação entre dias prevista na convenção (convenção ${labor.instrumentoColetivo!.registro}, termo aditivo assinado em ${dataBr(labor.instrumentoColetivo!.vigenteDesde)}), até ${COMPENSACAO_DF.diaHoras}h no dia e ${COMPENSACAO_DF.semanaHoras}h na semana, sem acordo individual.`
+          : 'Verifique se há autorização para horas adicionais ou ajuste o horário.',
       }));
+    }
     const brk = breakMinutes(c.shift!);
     const reqBrk = requiredBreakMinutes(c.minutes, labor.breakRules);
     if (brk < reqBrk)
@@ -294,6 +301,18 @@ export function plannedWeekMinutes(res: ResolvedDept, e: number, weekIdx: number
   return (res.ctx.employees[e].weeklyPlannedHours * 60 * targetDays) / labor.workDaysPerWeek;
 }
 
+/**
+ * Exceção das 2 folgas por semana: só com instrumento coletivo completo e vigente na unidade, e quando o mês fecha com
+ * pelo menos 8 folgas da pessoa (folga de feriado não conta).
+ */
+function folgasAgrupadasPermitidas(res: ResolvedDept, e: number): boolean {
+  const { ctx } = res;
+  if (!instrumentoVigente(ctx.config.labor.instrumentoColetivo, ctx.config.year, ctx.config.month)) return false;
+  let folgas = 0;
+  for (let d = 0; d < ctx.dates.length; d++) if (ctx.range.inMonth(ctx.dates[d]) && res.cells[e][d].status === 'F') folgas++;
+  return folgas >= FOLGAS_MINIMAS_NO_MES;
+}
+
 export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): void {
   const { ctx } = res;
   const { labor } = ctx.config;
@@ -313,7 +332,13 @@ export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): vo
         suggestion: 'Reduza o horário de algum dia ou conceda folga adicional na semana.',
       }));
     const maxDays = maxWorkDays(res, t);
-    if (t.workDays > maxDays)
+    if (t.workDays > maxDays && folgasAgrupadasPermitidas(res, e)) {
+      out.push(alert('atencao', 'FOLGAS_AGRUPADAS', ctx, {
+        e, d: d0, title: 'Folgas agrupadas pelo instrumento coletivo',
+        message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${plural(t.offDays, 'folga', 'folgas')}, abaixo das 2 folgas da semana. Exceção permitida: o mês tem ao menos ${FOLGAS_MINIMAS_NO_MES} folgas e a unidade tem convenção cadastrada (${ctx.config.labor.instrumentoColetivo!.registro}). Base: termo aditivo à convenção, cláusulas terceira e quarta (compensação pelo não trabalho em outro dia, qualquer que seja o dia da semana, até 42h na semana).${t.offDays === 0 ? ' Atenção: semana sem nenhuma folga. A Emenda Constitucional 141/2026, art. 7º, § 2º, garante ao menos 1 folga em cada semana, e o art. 3º tira o efeito de cláusula de convenção incompatível com a emenda. Confirme com o jurídico.' : ''}`,
+        suggestion: `Use só quando as duas folgas não couberem na mesma semana; conceda as folgas que faltam em outra semana do mês. O limite de ${labor.weeklyLimitHours}h na semana continua valendo: com ${t.workDays} dias de trabalho, cada dia pode ter em média até ${formatDuration(Math.floor((labor.weeklyLimitHours * 60) / t.workDays))}${t.minutes > labor.weeklyLimitHours * 60 ? `; esta semana soma ${formatDuration(t.minutes)}, então encurte os turnos` : ' (esta semana cabe no limite)'}.`,
+      }));
+    } else if (t.workDays > maxDays)
       out.push(alert('critico', 'MODELO_5X2', ctx, {
         e, d: d0, title: 'Escala 5x2 não respeitada',
         message: `${empName(ctx, e)}, ${wl}: ${t.workDays} dias trabalhados e ${plural(t.offDays, 'folga', 'folgas')} (${t.vacationDays ? `semana com ${plural(t.vacationDays, 'dia', 'dias')} de férias: até ${maxDays} dias de trabalho` : `modelo ${maxDays}x${7 - maxDays}`}).`,
@@ -333,12 +358,16 @@ export function weekAlerts(res: ResolvedDept, weekIdx: number, out: Alert[]): vo
         suggestion: 'Revise as folgas ou o turno de fim de semana; horas não trabalhadas não geram crédito automático.',
       }));
     const contracted = ctx.employees[e].weeklyContractedHours * 60;
-    if (!hourly && t.minutes > contracted && t.minutes <= labor.weeklyLimitHours * 60)
-      out.push(alert('atencao', 'HORAS_ADICIONAIS_SEMANA', ctx, {
-        e, d: d0, title: 'Horas adicionais na semana',
+    if (!hourly && t.minutes > contracted && t.minutes <= labor.weeklyLimitHours * 60) {
+      const semanaPorConvencao = compensacaoDoDF(labor.instrumentoColetivo, ctx.config.year, ctx.config.month) && t.minutes <= COMPENSACAO_DF.semanaHoras * 60;
+      out.push(alert(semanaPorConvencao ? 'info' : 'atencao', 'HORAS_ADICIONAIS_SEMANA', ctx, {
+        e, d: d0, title: semanaPorConvencao ? 'Semana compensada pela convenção' : 'Horas adicionais na semana',
         message: `${empName(ctx, e)}, ${wl}: ${formatDuration(t.minutes)} escaladas para ${formatDuration(contracted)} contratadas (+${formatDuration(t.minutes - contracted)}).`,
-        suggestion: labor.compensationAllowed ? 'Registre a compensação conforme o acordo vigente.' : 'Sem regra de compensação configurada: confirme a autorização de horas adicionais.',
+        suggestion: semanaPorConvencao
+          ? `Compensação entre dias prevista na convenção (convenção ${labor.instrumentoColetivo!.registro}, termo aditivo assinado em ${dataBr(labor.instrumentoColetivo!.vigenteDesde)}), sem acordo individual.`
+          : labor.compensationAllowed ? 'Registre a compensação conforme o acordo vigente.' : 'Sem regra de compensação configurada: confirme a autorização de horas adicionais.',
       }));
+    }
   }
 }
 

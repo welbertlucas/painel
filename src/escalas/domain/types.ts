@@ -182,6 +182,21 @@ export interface BreakRule {
   minBreakMinutes: number;
 }
 
+/**
+ * Convenção coletiva da unidade e o termo aditivo que vale para ela. Só dono e Master cadastram.
+ * Ex.: DF — convenção 2026/2027 (registro DF000203/2026) e o termo aditivo assinado em dezembro de 2026.
+ */
+export interface InstrumentoColetivo {
+  /** Número de registro da convenção coletiva (base) no Mediador. O termo aditivo ainda não tem número próprio. */
+  registro: string;
+  /** Data de assinatura do termo aditivo (AAAA-MM-DD): o aditivo vale a partir dela (cláusula sexta). */
+  vigenteDesde: string;
+  /** Fim da vigência, se houver (o aditivo vai até o fim da convenção 2026/2027). */
+  vigenteAte?: string;
+  /** Sigla da UF onde a unidade fica. */
+  uf: string;
+}
+
 export interface LaborParams {
   weeklyLimitHours: number;
   dailyLimitHours: number;
@@ -212,6 +227,8 @@ export interface LaborParams {
    * antiga (8h24min) até ser gerada de novo. Ausente = segue a jornada da rede para o mês.
    */
   jornadaAnterior?: boolean;
+  /** Convenção ou acordo coletivo da unidade; sem ele valem só as regras gerais. */
+  instrumentoColetivo?: InstrumentoColetivo;
   hourBankEnabled: boolean;
   effectiveFrom: string;
   normativeReference: string;
