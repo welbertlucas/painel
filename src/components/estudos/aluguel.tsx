@@ -19,7 +19,7 @@ export async function aluguelGuardado(c: [number, number]): Promise<RespostaAlug
 const LIMITE_NA_TELA = 12;
 const reais = (x: number) => `R$ ${Math.round(x).toLocaleString("pt-BR")}`;
 
-export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2 }: { c: [number, number]; m2: number; area: Geometria | null; podeBuscar: boolean; aluguelDoEstudoM2: number | null }) {
+export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2, rotuloImovel }: { c: [number, number]; m2: number; area: Geometria | null; podeBuscar: boolean; aluguelDoEstudoM2: number | null; /** Como chamar o aluguel do próprio imóvel no texto (padrão: estudo de ponto). */ rotuloImovel?: string }) {
   const [res, setRes] = useState<RespostaAluguel | null>(null);
   const [buscando, setBuscando] = useState(false);
   const [erro, setErro] = useState("");
@@ -63,7 +63,7 @@ export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2 }: { c
     <Secao icone={KeyRound} titulo="Aluguéis próximos" className="lg:col-span-2">
       {!area ? <p className="text-sm text-muted-foreground">A lista aparece quando a área de 10 min de carro do ponto estiver pronta.</p>
         : rodando ? <p className="text-sm text-muted-foreground">Buscando imóveis de 800 m² ou mais para alugar na cidade (leva até 2 minutos)…</p>
-        : res && (res.em || res.semCidade) ? <Nota>{resumoDoAluguel(res, itens, semLocal, aluguelDoEstudoM2)}</Nota>
+        : res && (res.em || res.semCidade) ? <Nota>{resumoDoAluguel(res, itens, semLocal, aluguelDoEstudoM2, rotuloImovel)}</Nota>
         : res && !podeBuscar ? <p className="text-sm text-muted-foreground">Ainda não houve busca de imóveis para alugar nesta cidade.</p> : null}
       {res?.semSaldo && <p className="mt-2 text-[12px] text-warning">Limite mensal de buscas do Atlas quase no fim: {res.em ? "a lista pode estar incompleta" : "a busca não foi feita"}. Dá para buscar de novo quando o mês renovar{res.renovaEm ? ` (${new Date(res.renovaEm).toLocaleDateString("pt-BR")})` : ""}.</p>}
       {erro && <p role="alert" className="mt-2 text-[12px] font-medium text-red-700">{erro}</p>}

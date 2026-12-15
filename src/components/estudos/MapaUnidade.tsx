@@ -3,6 +3,13 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CREDITO_DO_MAPA, camadaRuas, zoomsDoSatelite, gradienteArco, aplicarFundo, bolinha, cartaoDoLugar, primeiraComImagem, carregarLeaflet, fotoEnquadrada, gradienteRampa, pausa, pinoUnidade, type Fundo, type Leaflet, camadaSatelite } from "@/components/estudos/mapaComum";
 import { StreetView } from "@/components/estudos/StreetView";
+import { SecaoAluguel } from "@/components/estudos/aluguel";
+import { SecaoPrecos } from "@/components/estudos/precos";
+import { SecaoModalidades } from "@/components/estudos/modalidades";
+import { SecaoReclamacoes } from "@/components/estudos/reclamacoes";
+import { SecaoMovimento, useMovimento } from "@/components/estudos/movimento";
+import type { Geometria } from "@/lib/estudoPonto";
+import type { RespostaMovimento } from "@/lib/movimentoRegiao";
 import { BarraMapa, PainelCamadas, TelaDeMapa, useAlturaAteOFim } from "@/components/estudos/controlesMapa";
 import { LEGENDA_DESLOCAMENTO, areaOficial, desenharDeslocamento, limitesDaArea, raioQueCobre, useDeslocamento, useReferenciaPopulacao } from "@/components/estudos/deslocamento";
 import { CSS_POIS, AcoesPois, ControlePois, SecaoPois, buscarPois, carregarServicos, ondePois, rotuloPois, totalPois, usePoisNoMapa, type ModoPois, type ResultadoPois } from "@/components/estudos/pois";
@@ -50,6 +57,20 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
   const [gerando, setGerando] = useState(false);
   const [avisoPdf, setAvisoPdf] = useState("");
   const [pois, setPois] = useState<ResultadoPois | null>(null);
+  // Movimento da região: aqui só lê o que já foi buscado (nunca dispara busca paga a partir da tela de uma unidade que já funciona).
+  const { res: movimento, erro: erroMovimento } = useMovimento(pois?.categoria === "academias" ? pois : null, false);
+  // Aluguel real da unidade (ficha): dado comercial que só o dono recebe; para os outros níveis a API devolve 403 e o bloco mostra só o mercado.
+  const [aluguelReal, setAluguelReal] = useState<number | null>(null);
+  useEffect(() => {
+    setAluguelReal(null);
+    if (!nome) return;
+    let vivo = true;
+    authFetch(`${API_BASE}/fichas`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { unidades?: { nome: string; ficha?: { aluguel: number | null } | null }[] } | null) => { const a = j?.unidades?.find((x) => x.nome === nome)?.ficha?.aluguel; if (vivo && a && a > 0) setAluguelReal(a); })
+      .catch(() => {});
+    return () => { vivo = false; };
+  }, [nome]);
   const [modoPois, setModoPois] = useState<ModoPois>("nomes");
   const [verPois, setVerPois] = useState(true);
   const [buscandoAcademias, setBuscandoAcademias] = useState(false);
@@ -420,6 +441,7 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
         estudo={<EstudoDaUnidade u={u} porM2={porM2} mediana={mediana} area10={!!area10} parte10={parte10} onde80={onde80}
           moradoresArea={moradoresArea} resumo={resumoCenso} topBairros={[...(u.bairros ?? [])].sort((a, b) => b[3] - a[3]).slice(0, 8)} alunosBairro={alunosBairro}
           divideCom={cap?.divideCom ?? null} observada={observada} compParec={compParec} faixaFatia={faixaDaFatia(refsModelo)} novaUnidade={candidatasNova ? novaUnidade : null} pois={pois} aoMudarPois={setPois}
+          areaGeo={area10} movimento={movimento} erroMovimento={erroMovimento} aluguelReal={aluguelReal}
           aoEstudar={estudarPosicao ? (s, i, e) => estudarPosicao(s.c, `Nova unidade ${i + 1} perto de ${u.nome}`, u, e) : undefined}
           aoVerNoMapa={() => { setVista("mapa"); setVerNova(true); setTimeout(verNovaUnidade, 60); }} />}
       />
@@ -454,10 +476,11 @@ function ListaDeBairros({ bairros, total, ativos }: { bairros: [string, number, 
   );
 }
 
-function EstudoDaUnidade({ u, porM2, mediana, area10, parte10, onde80, moradoresArea, resumo, topBairros, alunosBairro, divideCom, observada, compParec, faixaFatia, novaUnidade, pois, aoMudarPois, aoEstudar, aoVerNoMapa }: {
+function EstudoDaUnidade({ u, porM2, mediana, area10, parte10, onde80, moradoresArea, resumo, topBairros, alunosBairro, divideCom, observada, compParec, faixaFatia, novaUnidade, pois, aoMudarPois, areaGeo, movimento, erroMovimento, aluguelReal, aoEstudar, aoVerNoMapa }: {
   u: UnidadeEstudo; porM2: number | null; mediana: number | null; area10: boolean; parte10: number | null; onde80: string;
   moradoresArea: number | null; resumo: ResumoCenso | undefined; topBairros: [string, number, number, number][]; alunosBairro: number;
   divideCom: { nome: string; parte: number }[] | null; observada: ReturnType<typeof canibalizacaoObservada>; compParec: ReturnType<typeof compararComParecidas> | null; faixaFatia: ReturnType<typeof faixaDaFatia>;
+  areaGeo: Geometria | null; movimento: RespostaMovimento | null; erroMovimento: string; aluguelReal: number | null;
   novaUnidade: ResultadoSugestoes | null; pois: ResultadoPois | null; aoMudarPois?: (r: ResultadoPois) => void; aoEstudar?: (s: Sugestao, i: number, endereco?: string | null) => void; aoVerNoMapa: () => void;
 }) {
   const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -552,6 +575,16 @@ function EstudoDaUnidade({ u, porM2, mediana, area10, parte10, onde80, moradores
 
       {novaUnidade && <SecaoSugestoes res={novaUnidade} tipo="nova" nome={u.nome} aoEstudar={aoEstudar} aoVerNoMapa={aoVerNoMapa} />}
       {pois && <SecaoPois res={pois} aoMudar={aoMudarPois} />}
+      {/* Blocos do estudo de ponto que também servem para uma unidade que já funciona. Aqui só leem o que já foi buscado (sem gasto com buscas pagas). */}
+      {u.c && (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <SecaoPrecos c={u.c} area={areaGeo} ticket={u.ticket ?? null} rotuloArea={`a até ${MINUTOS_PADRAO} min de carro da unidade`} />
+          <SecaoAluguel c={u.c} m2={u.m2 ?? 0} area={areaGeo} podeBuscar={false} aluguelDoEstudoM2={aluguelReal && u.m2 ? aluguelReal / u.m2 : null} rotuloImovel="a unidade paga" />
+          {pois?.categoria === "academias" && <SecaoMovimento pois={pois} res={movimento} erro={erroMovimento} podeBuscar={false} />}
+          <SecaoModalidades c={u.c} pois={pois} podeBuscar={false} />
+          {pois && <SecaoReclamacoes pois={pois} podeBuscar={false} />}
+        </div>
+      )}
     </div>
   );
 }
