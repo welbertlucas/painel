@@ -85,6 +85,17 @@ export function logosPorUnidade(arquivos: Manual[]): UnidadeLogos[] {
     .sort((a, b) => a.unidade.localeCompare(b.unidade, "pt-BR"));
 }
 
+const semAcentoLogo = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+/** Unidades cujo nome nas logos (Manuais) é diferente do nome no acesso (sem acento e em minúsculas): nome do acesso -> nome da logo. */
+export const NOME_DA_LOGO: Record<string, string> = {
+  "aguas lindas-go": "aguas lindas", "arniqueira": "arniqueiras", "aguas claras metropole": "metropole", "novo gama-go": "novo gama",
+};
+/** Nomes (sem acento, minúsculos) com que a logo de uma unidade do acesso pode estar guardada: o próprio nome e, se houver, o da logo. */
+export const nomesDaLogoDe = (unidadeDoAcesso: string): string[] => {
+  const n = semAcentoLogo(unidadeDoAcesso);
+  return NOME_DA_LOGO[n] ? [n, NOME_DA_LOGO[n]] : [n];
+};
+
 /** A logo que aparece na miniatura: empilhada preta; sem ela, a primeira que existir. */
 export const logoDeCapa = (u: UnidadeLogos): LogoDaUnidade => u.logos[0];
 

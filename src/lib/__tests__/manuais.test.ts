@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { SECOES, agruparPorSecao, lerNomeDeLogo, logosPorUnidade, type Manual } from "../manuais";
+import { SECOES, agruparPorSecao, lerNomeDeLogo, logosPorUnidade, nomesDaLogoDe, type Manual } from "../manuais";
 // @ts-expect-error módulo JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulo JS do servidor
@@ -110,5 +110,17 @@ describe("logos das unidades", () => {
     const r = await enviarParte(dono, { id: ID, parte: 0, partes: 1, nome: "Gama - empilhada - preta.png", aba: "unidades" }, png);
     expect(r).toMatchObject({ aba: "unidades" });
     await expect(enviarParte(dono, { id: "33333333-3333-4333-8333-333333333333", parte: 0, partes: 1, nome: "a.png", aba: "outra" }, png)).rejects.toThrow(/aba inválida/);
+  });
+});
+
+describe("nome da logo x nome no acesso", () => {
+  it("unidades com nome diferente nos Manuais acham a logo pelo nome certo", () => {
+    expect(nomesDaLogoDe("Águas Lindas-GO")).toEqual(["aguas lindas-go", "aguas lindas"]);
+    expect(nomesDaLogoDe("Arniqueira")).toContain("arniqueiras");
+    expect(nomesDaLogoDe("Águas Claras Metrópole")).toContain("metropole");
+    expect(nomesDaLogoDe("Novo Gama-GO")).toContain("novo gama");
+  });
+  it("as demais ficam só com o próprio nome, sem acento", () => {
+    expect(nomesDaLogoDe("Itapoã")).toEqual(["itapoa"]);
   });
 });

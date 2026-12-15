@@ -6,7 +6,7 @@ import { toast } from "@/hooks/use-toast";
 import { Select } from "@/components/ui/select";
 import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
 import { DIAS_SEMANA, LINHAS_GRADE, MAX_LINHAS_GRADE, MODELOS, diasDaGrade, lerGrade, linhaGradeVazia, type LinhaGrade, type Valores } from "@/lib/artesModelos";
-import { baixarManual, carregarManuais, logosPorUnidade, type UnidadeLogos } from "@/lib/manuais";
+import { baixarManual, carregarManuais, logosPorUnidade, nomesDaLogoDe, type UnidadeLogos } from "@/lib/manuais";
 import { registrarExportacao } from "@/lib/atividade";
 import { cn } from "@/lib/utils";
 import { unidadesProprias } from "@/lib/auth";
@@ -80,7 +80,7 @@ export function ArtesAvisosTab() {
   const lista = useMemo(() => {
     if (!unidades) return null;
     if (proprias === null) return unidades;
-    const meus = new Set(proprias.map(semAcento));
+    const meus = new Set(proprias.flatMap(nomesDaLogoDe)); // o nome da logo nos Manuais nem sempre é igual ao do acesso
     return unidades.filter((u) => meus.has(semAcento(u.unidade)));
   }, [unidades, proprias]);
   // Com a lista pronta, já baixa as logos em segundo plano (duas por vez) para a prévia aparecer na hora ao escolher a unidade.
