@@ -6,12 +6,10 @@ import { toast } from "@/hooks/use-toast";
 import { Select } from "@/components/ui/select";
 import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
 import { DIAS_SEMANA, LINHAS_GRADE, MAX_LINHAS_GRADE, MODELOS, diasDaGrade, lerGrade, linhaGradeVazia, type LinhaGrade, type Valores } from "@/lib/artesModelos";
-import { baixarManual, carregarManuais, logosPorUnidade, type UnidadeLogos } from "@/lib/manuais";
+import { baixarManual, carregarManuais, logosPorUnidade, mesmaUnidade, type UnidadeLogos } from "@/lib/manuais";
 import { registrarExportacao } from "@/lib/atividade";
 import { cn } from "@/lib/utils";
 import { unidadesProprias } from "@/lib/auth";
-
-const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 
 const campo = "mt-1 h-10 w-full rounded-xl border border-input bg-white px-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
@@ -80,8 +78,7 @@ export function ArtesAvisosTab() {
   const lista = useMemo(() => {
     if (!unidades) return null;
     if (proprias === null) return unidades;
-    const meus = new Set(proprias.map(semAcento));
-    return unidades.filter((u) => meus.has(semAcento(u.unidade)));
+    return unidades.filter((u) => proprias.some((p) => mesmaUnidade(p, u.unidade)));
   }, [unidades, proprias]);
   // Com a lista pronta, já baixa as logos em segundo plano (duas por vez) para a prévia aparecer na hora ao escolher a unidade.
   useEffect(() => {

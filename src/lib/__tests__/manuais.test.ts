@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { SECOES, agruparPorSecao, lerNomeDeLogo, logosPorUnidade, type Manual } from "../manuais";
+import { SECOES, agruparPorSecao, lerNomeDeLogo, logosPorUnidade, mesmaUnidade, type Manual } from "../manuais";
 // @ts-expect-error módulo JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 // @ts-expect-error módulo JS do servidor
@@ -104,6 +104,16 @@ describe("logos das unidades", () => {
     ]);
     expect(g.map((u) => u.unidade)).toEqual(["Águas Lindas", "Gama"]);
     expect(g[1].logos.map((l) => `${l.forma}-${l.cor}`)).toEqual(["empilhada-preta", "horizontal-preta", "horizontal-branca"]);
+  });
+  it("casa a unidade do cadastro com o nome da logo mesmo com sufixo de estado diferente, sem misturar cidades homônimas", () => {
+    expect(mesmaUnidade("Águas Lindas-GO", "Águas Lindas")).toBe(true);
+    expect(mesmaUnidade("Águas Lindas", "Águas Lindas-GO")).toBe(true);
+    expect(mesmaUnidade("aguas lindas - go", "Águas Lindas-GO")).toBe(true);
+    expect(mesmaUnidade("Gama", " gama ")).toBe(true);
+    expect(mesmaUnidade("Planaltina-GO", "Planaltina-DF")).toBe(false);
+    expect(mesmaUnidade("Planaltina-GO", "Planaltina")).toBe(true);
+    expect(mesmaUnidade("Águas Claras Pro", "Águas Claras Metrópole")).toBe(false);
+    expect(mesmaUnidade("Novo Gama-GO", "Gama")).toBe(false);
   });
   it("o dono pode enviar na aba das unidades; outra aba continua inválida", async () => {
     const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(50, 1)]);

@@ -85,6 +85,20 @@ export function logosPorUnidade(arquivos: Manual[]): UnidadeLogos[] {
     .sort((a, b) => a.unidade.localeCompare(b.unidade, "pt-BR"));
 }
 
+const normalizar = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const SUFIXO_UF = /\s+(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)$/;
+
+/** O nome da unidade no cadastro do usuário ("Águas Lindas-GO") e o do arquivo da logo ("Águas Lindas") nem sempre
+ *  trazem o mesmo sufixo de estado. Ignora acento, caixa e pontuação; o sufixo só é descartado de um lado quando o
+ *  outro não tem nenhum (assim "Planaltina-GO" nunca pega a logo de "Planaltina-DF"). */
+export function mesmaUnidade(a: string, b: string): boolean {
+  const x = normalizar(a), y = normalizar(b);
+  if (x === y) return true;
+  const sx = SUFIXO_UF.test(x), sy = SUFIXO_UF.test(y);
+  if (sx === sy) return false;
+  return (sx ? x.replace(SUFIXO_UF, "") : x) === (sy ? y.replace(SUFIXO_UF, "") : y);
+}
+
 /** A logo que aparece na miniatura: empilhada preta; sem ela, a primeira que existir. */
 export const logoDeCapa = (u: UnidadeLogos): LogoDaUnidade => u.logos[0];
 
