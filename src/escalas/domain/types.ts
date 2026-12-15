@@ -182,12 +182,16 @@ export interface BreakRule {
   minBreakMinutes: number;
 }
 
-/** Convenção ou acordo coletivo da unidade (registro no Mediador, vigência e UF). Só dono e Master cadastram. */
+/**
+ * Convenção coletiva da unidade e o termo aditivo que vale para ela. Só dono e Master cadastram.
+ * Ex.: DF — convenção 2026/2027 (registro DF000203/2026) e o termo aditivo assinado em dezembro de 2026.
+ */
 export interface InstrumentoColetivo {
-  /** Número de registro no Mediador (ex.: DF000203/2026). */
+  /** Número de registro da convenção coletiva (base) no Mediador. O termo aditivo ainda não tem número próprio. */
   registro: string;
-  /** Início da vigência (AAAA-MM-DD) e, se houver, o fim. */
+  /** Data de assinatura do termo aditivo (AAAA-MM-DD): o aditivo vale a partir dela (cláusula sexta). */
   vigenteDesde: string;
+  /** Fim da vigência, se houver (o aditivo vai até o fim da convenção 2026/2027). */
   vigenteAte?: string;
   /** Sigla da UF onde a unidade fica. */
   uf: string;

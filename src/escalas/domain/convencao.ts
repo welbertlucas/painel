@@ -1,11 +1,15 @@
-// Instrumento coletivo (convenção ou acordo) cadastrado por unidade: dá base para as exceções de compensação e de folgas.
-// Só vale com número de registro no Mediador, data de início e UF. A compensação sem acordo individual é só do DF.
+// Convenção coletiva e termo aditivo cadastrados por unidade: dão base para a compensação entre dias e para a exceção das folgas.
+// Só valem com o registro da convenção no Mediador, a data de assinatura do aditivo e a UF. A compensação sem acordo individual é só do DF
+// (termo aditivo à CCT 2026/2027, cláusula terceira: até 42h na semana, sem homologação do sindicato nem acordo individual).
 import type { InstrumentoColetivo } from './types';
 
-/** Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado). */
+/**
+ * Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado).
+ * Fonte da regra: a informar (o termo aditivo de 2026 não trata de folgas agrupadas).
+ */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 
-/** Compensação entre dias pela convenção do DF: até 42h na semana e até 10h no dia. */
+/** Compensação entre dias pela convenção do DF: 42h na semana (cláusula terceira do aditivo) e até 10h no dia (limite da CLT, art. 59). */
 export const COMPENSACAO_DF = { semanaHoras: 42, diaHoras: 10 } as const;
 
 const ultimoDia = (ano: number, mes: number) => new Date(Date.UTC(ano, mes, 0)).getUTCDate();

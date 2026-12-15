@@ -749,12 +749,12 @@ export function StepJornada({ config, update, cadastro = false, readOnly = false
         </div>
       </div>
       {cadastro && <div className="card">
-        <h2>Convenção ou acordo coletivo da unidade</h2>
-        <p className="muted">Preencha só quando a unidade tiver instrumento registrado. Com registro no Mediador, vigência e UF = DF, a compensação entre dias vale até 42h na semana e 10h no dia, sem acordo individual, e as folgas podem ser agrupadas quando as duas da semana não couberem (mês com ao menos 8 folgas). Unidades de Goiás não têm a compensação.</p>
+        <h2>Convenção coletiva e termo aditivo da unidade</h2>
+        <p className="muted">Preencha só quando a unidade tiver convenção com termo aditivo assinado. Com o registro da convenção, a data de assinatura do aditivo e UF = DF, a compensação entre dias vale até 42h na semana, sem acordo individual (cláusula terceira do termo aditivo à CCT 2026/2027), e as folgas podem ser agrupadas quando as duas da semana não couberem (mês com ao menos 8 folgas). O termo aditivo ainda não tem registro próprio no Mediador. Unidades de Goiás não têm a compensação.</p>
         <div className="grid-3">
-          <Field label="Registro no Mediador"><input className="input" value={l.instrumentoColetivo?.registro ?? ''} placeholder="Ex.: DF000203/2026" maxLength={60} onChange={(e) => set((x) => { x.instrumentoColetivo = { vigenteDesde: '', uf: '', ...x.instrumentoColetivo, registro: e.target.value }; })} /></Field>
-          <Field label="Vigente desde"><input className="input" type="date" value={l.instrumentoColetivo?.vigenteDesde ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', uf: '', ...x.instrumentoColetivo, vigenteDesde: e.target.value }; })} /></Field>
-          <Field label="Vigente até (se houver)"><input className="input" type="date" value={l.instrumentoColetivo?.vigenteAte ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', vigenteDesde: '', uf: '', ...x.instrumentoColetivo, vigenteAte: e.target.value || undefined }; })} /></Field>
+          <Field label="Registro da convenção no Mediador"><input className="input" value={l.instrumentoColetivo?.registro ?? ''} placeholder="Ex.: DF000203/2026" maxLength={60} onChange={(e) => set((x) => { x.instrumentoColetivo = { vigenteDesde: '', uf: '', ...x.instrumentoColetivo, registro: e.target.value }; })} /></Field>
+          <Field label="Termo aditivo assinado em" hint="O aditivo vale a partir da assinatura."><input className="input" type="date" value={l.instrumentoColetivo?.vigenteDesde ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', uf: '', ...x.instrumentoColetivo, vigenteDesde: e.target.value }; })} /></Field>
+          <Field label="Vale até (se houver)" hint="Fim da convenção 2026/2027."><input className="input" type="date" value={l.instrumentoColetivo?.vigenteAte ?? ''} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', vigenteDesde: '', uf: '', ...x.instrumentoColetivo, vigenteAte: e.target.value || undefined }; })} /></Field>
           <Field label="UF da unidade"><input className="input" value={l.instrumentoColetivo?.uf ?? ''} placeholder="DF" maxLength={2} onChange={(e) => set((x) => { x.instrumentoColetivo = { registro: '', vigenteDesde: '', ...x.instrumentoColetivo, uf: e.target.value.toUpperCase() }; })} /></Field>
         </div>
       </div>}
