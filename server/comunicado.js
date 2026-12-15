@@ -103,6 +103,40 @@ export function comunicadoDocumentos({ nome, data, url, fontes = {} } = {}) {
   };
 }
 
+/** O comunicado do menu Artes e avisos (15/12/2026). */
+export function comunicadoArtes({ nome, data, url, fontes = {} } = {}) {
+  const base = url ?? "https://atlas.worldgymacademia.com.br";
+  return {
+    assunto: "Artes e avisos da sua unidade já estão no Atlas",
+    html: renderizarComunicado({
+      nome, data, url: base,
+      ...(fontes.banner ? { banner: fontes.banner } : {}), ...(fontes.logo ? { assinatura: { logo: fontes.logo, selo: fontes.selo } } : {}),
+      previa: "Menu novo no Marketing: escolha o modelo, preencha os campos e baixe a arte pronta da sua unidade.",
+      intro: `O Atlas ganhou um menu para criar ${b("artes e avisos")} da sua unidade. Ele fica em ${b("Marketing")}, na aba ${b("Artes e avisos")}: você escolhe o modelo, preenche os campos e baixa a imagem pronta para postar ou imprimir.`,
+      destaquesTitulo: "Na novidade de hoje",
+      destaques: [
+        ["🎨", `Aba ${b("Artes e avisos")} dentro do Marketing`],
+        ["🏢", `A ${b("unidade já vem preenchida")}, só entre as que você acessa`],
+        ["🖼️", `${b("Imagem pronta (PNG)")} para postar ou imprimir`],
+        ["📋", `${b("Seis modelos")} para os avisos do dia a dia`],
+      ],
+      secoes: [
+        { titulo: "Veja como fica", emoji: "👀", paragrafos: [`Dois exemplos da tela, com dados de teste: o aviso de unidade fechada e a chamada para uma vaga. A prévia da arte aparece ao lado enquanto você preenche.`], imagens: [
+          { src: fontes.fechada ?? "artes-unidade-fechada.png", alt: "Tela Artes e avisos com o modelo Unidade fechada: campos de unidade, motivo e situação, e a prévia do aviso ao lado", legenda: "Unidade fechada: escolha o motivo e a situação" },
+          { src: fontes.vaga ?? "artes-vaga.png", alt: "Tela Artes e avisos com o modelo Vaga: campos de cargo, horário e contato, e a prévia da arte ao lado", legenda: "Vaga: cargo, horário e como enviar o currículo" },
+        ] },
+        { titulo: "Modelos disponíveis", emoji: "🧩", paragrafos: [
+          `${b("Unidade fechada")} (falta de energia, manutenção, com convite para treinar em outras unidades), ${b("Aviso")}, ${b("Horário de funcionamento")}, ${b("Horário especial")} (feriado), ${b("Vaga")} (processo seletivo) e ${b("Grade de aulas")}.`,
+        ] },
+        { titulo: "Como começar", emoji: "🚀", paragrafos: [
+          `Entre no Atlas, abra ${b("Marketing")} no menu lateral e clique em ${b("Artes e avisos")}. Escolha o modelo, preencha os campos e use o botão ${b("Baixar PNG")}. A prévia da arte aparece ao lado enquanto você preenche.`,
+        ] },
+      ],
+      botao: { texto: "Abrir Artes e avisos", url: `${base}/#campanhas/artes` },
+    }),
+  };
+}
+
 /** Aviso da jornada de 8h nas escalas (Emenda Constitucional 141/2026), para todos os usuários do Atlas (07/12/2026). */
 export function comunicadoJornada({ nome, data, url, fontes = {} } = {}) {
   const base = url ?? "https://atlas.worldgymacademia.com.br";
