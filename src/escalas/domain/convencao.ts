@@ -6,9 +6,9 @@ import type { InstrumentoColetivo } from './types';
 
 /**
  * Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado).
- * Base: termo aditivo à CCT 2026/2027, cláusulas terceira e quarta (o acréscimo de horas pode ser compensado pelo não trabalho em outro dia, com
- * remanejamento a critério do empregador, até 42h na semana) e Emenda Constitucional 141/2026 (dois repousos semanais, art. 7º, XV, a conferir no Planalto).
- * O número 8 vem da emenda; o aditivo não fixa quantidade.
+ * Base: Emenda Constitucional 141/2026, art. 7º, § 2º (lido no Planalto em 15/12/2026): convenção ou acordo coletivo pode fixar regime compensatório com,
+ * na média, 2 dias de repouso no mês-calendário, garantido ao menos 1 dia em cada semana. Também o termo aditivo (cláusulas terceira e quarta).
+ * Atenção: o texto do aditivo não institui esse regime de repouso por si; a conferência jurídica fica com o dono.
  */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 
