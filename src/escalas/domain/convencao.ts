@@ -6,9 +6,9 @@ import type { InstrumentoColetivo } from './types';
 
 /**
  * Menor total de folgas no mês que permite agrupar folgas quando as duas da semana não couberem (com instrumento cadastrado).
- * Base: Emenda Constitucional 141/2026, art. 7º, § 2º (lido no Planalto em 15/12/2026): convenção ou acordo coletivo pode fixar regime compensatório com,
- * na média, 2 dias de repouso no mês-calendário, garantido ao menos 1 dia em cada semana. Também o termo aditivo (cláusulas terceira e quarta).
- * Atenção: o texto do aditivo não institui esse regime de repouso por si; a conferência jurídica fica com o dono.
+ * Base (decisão do dono, 15/12/2026): o termo aditivo, cláusulas terceira e quarta, permite compensar pelo não trabalho em outro dia, qualquer que seja o dia da semana.
+ * Risco: a EC 141/2026, art. 7º, § 2º, garante ao menos 1 folga por semana e o art. 3º tira o efeito de cláusula incompatível; por isso a semana sem folga
+ * mostra um aviso reforçado. A conferência jurídica fica com o dono.
  */
 export const FOLGAS_MINIMAS_NO_MES = 8;
 
