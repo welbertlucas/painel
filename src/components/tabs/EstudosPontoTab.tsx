@@ -14,6 +14,7 @@ import { CSS_POIS, AcoesPois, ControlePois, buscarPois, carregarServicos, picosG
 import { Destaque, Faixa, Linha, Nota, Secao } from "@/components/estudos/blocos";
 import { Building2, Calculator, Gavel, ListChecks, Pencil, Store, TrendingUp } from "lucide-react";
 import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
+import { registrarExportacao } from "@/lib/atividade";
 import { montarPdfPonto } from "@/components/estudos/pdfPonto";
 import { SecaoAluguel, aluguelGuardado } from "@/components/estudos/aluguel";
 import { SecaoPrecos, precosGuardados } from "@/components/estudos/precos";
@@ -586,6 +587,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
             parecidas: foraDaMalhaDoCenso(p.c, censo) ? { ...compararComParecidas(p.c, p.modelo, censo, dados.unidades!), itens: [] } : compararComParecidas(p.c, p.modelo, censo, dados.unidades!), foto: sats.get(p.id) ?? null, semCenso: foraDaMalhaDoCenso(p.c, censo) };
         }),
       }), ...paginasRua));
+      registrarExportacao("estudos-de-ponto");
     } catch (e) {
       // antes o erro sumia: o botão voltava a "Exportar PDF" e nada baixava (visto em 26/11/2026). Agora aparece ao lado do botão, com o motivo.
       console.error("Exportar PDF do estudo de ponto", e);

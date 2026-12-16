@@ -15,6 +15,7 @@ import { LEGENDA_DESLOCAMENTO, areaOficial, desenharDeslocamento, limitesDaArea,
 import { CSS_POIS, AcoesPois, ControlePois, SecaoPois, buscarPois, carregarServicos, ondePois, rotuloPois, totalPois, usePoisNoMapa, type ModoPois, type ResultadoPois } from "@/components/estudos/pois";
 import { API_BASE, authFetch } from "@/lib/auth";
 import { gerarPdfDoEstudo } from "@/lib/estudoPdf";
+import { registrarExportacao } from "@/lib/atividade";
 import { Barras, Destaque, Linha, Nota, Partes, ReguaSimples, Secao } from "@/components/estudos/blocos";
 import { ChevronsUpDown, MapPin, Network, TrendingUp, Users } from "lucide-react";
 import { LegendaCenso, type ResumoCenso, LegendaRenda, desenharCenso, desenharDemanda, ehCamadaCenso } from "@/components/estudos/camadasCenso";
@@ -355,6 +356,7 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
         proximas: u.c ? unidadesMaisProximas(u.c, dados.unidades ?? [], 3, u.nome) : [],
         esperadoNaArea, perfil, renda, rendaTotal: resumoCenso?.rendaTotal ?? null, comercio: resumoCenso?.comercio ?? null, novaUnidade, enderecosNova: novaUnidade?.sugestoes.length ? await Promise.all(novaUnidade.sugestoes.map((x) => enderecoDaPosicao(x.c))) : [], zonas: zonas ? { lista: zonas.lista, na10: zonas.na10, total: zonas.total } : null, canibalObservada: observada, parecidas: compParec, densidade: area10 && censo ? densidadeNaArea(censo, area10) : null, potencial: area10 && censo ? potencialNaArea(censo, area10) : null, pois: poisAntes, divideCom: cap?.divideCom ?? [], fotos,
       }), fotosRua));
+      registrarExportacao("estudos-de-ponto", { unidade: u.nome });
     } catch (e) {
       // antes o erro sumia: o botão voltava a "Exportar PDF" e nada baixava. Agora aparece ao lado do botão, com o motivo.
       console.error("Exportar PDF da unidade", e);

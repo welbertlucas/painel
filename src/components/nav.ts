@@ -166,7 +166,7 @@ const PALAVRAS: Record<string, string> = {
   documentos: "documentos arquivos pastas contrato social contratos locacao alvara licenca cnpj pdf anexo baixar enviar",
   escalas: "gerador de escalas escala 5x2 folga folgas equipe recepcao servicos gerais jornada turno feriado colaboradores pdf excel",
   qualidade: "qualidade checklist visita vistoria limpeza uniforme organizacao padrao unidade auditoria nota fotos roteiro",
-  "estudos-de-ponto": "estudos de ponto geomarketing geolocalizacao onde abrir nova unidade mapfry concorrentes regiao praca",
+  "estudos-de-ponto": "estudos de ponto geomarketing geolocalizacao onde abrir nova unidade concorrentes regiao praca",
   "unidades-em-obra": "unidades em obra construcao obras inauguracao nova unidade cronograma",
   "gerencial/despesas": "despesas contas a pagar contas pagas custos gastos fornecedores financeiro f360",
   relatorios: "relatorio apresentacao pptx powerpoint slides exportar baixar report operacional",
