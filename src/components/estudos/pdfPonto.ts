@@ -130,7 +130,7 @@ export function secaoDeModalidades(m: NonNullable<DadosPdfPonto["modalidades"]>)
   return {
     titulo: "Modalidades Procuradas", novaPagina: true, linhas: [],
     texto: [...leituraDeModalidades(m.resposta, m.linhas), ...(m.hyrox ? [`Hyrox: ${m.hyrox}`] : [])],
-    grafico: { tipo: "barras", titulo: `Buscas por mês no Google em ${m.resposta.cidade}`, itens: m.linhas.filter((l) => l.buscas > 0).map((l) => ({ rotulo: l.rotulo.replace(" / hidroginástica", "").replace(" / ginástica", ""), valor: l.buscas, texto: num(l.buscas), destaque: l.oportunidade })) },
+    grafico: { tipo: "barras", titulo: `Buscas por mês em ${m.resposta.cidade}`, itens: m.linhas.filter((l) => l.buscas > 0).map((l) => ({ rotulo: l.rotulo.replace(" / hidroginástica", "").replace(" / ginástica", ""), valor: l.buscas, texto: num(l.buscas), destaque: l.oportunidade })) },
     tabela: {
       colunas: ["Modalidade", "Buscas/mês", "Por mil hab.", "Tendência", "Oferta na área", "Leitura"], larguras: [15, 7.5, 7.5, 7, 9, 9],
       linhas: m.linhas.map((l) => [l.rotulo, num(l.buscas), l.porMil == null ? "—" : l.porMil.toLocaleString("pt-BR"), l.tendencia ?? "—", l.oferta ? `${l.oferta.n} de ${l.oferta.de}` : l.id === "hyrox" ? "não medido" : "não buscado", marca(l)]),
@@ -181,7 +181,7 @@ export function secaoDeAluguel(al: NonNullable<DadosPdfPonto["aluguel"]>, m2: nu
       colunas: ["Nº", "Onde", "Tipo", "Área", "Tamanho", "Aluguel", "Por m²", "km"], larguras: [3, 22.5, 10, 7, 8, 8.5, 6, 4.5], ajustar: true,
       linhas: al.itens.slice(0, MAX_NO_PDF).map((i, k) => [String(k + 1), [i.rua, i.bairro].filter(Boolean).join(", ") || "—", i.tipo, `${num(i.area)} m²`, i.tamanhoCerto ? "certo" : "", `R$ ${num(i.aluguel)}`, `R$ ${num(i.porM2)}`, i.km.toLocaleString("pt-BR")]),
     } } : {}),
-    paragrafo: `Ordem: primeiro os imóveis com tamanho perto do imóvel estudado (até 30% a mais ou a menos de ${num(m2)} m²), depois o menor aluguel por m².${al.itens.length > MAX_NO_PDF ? ` A tabela mostra os {n} primeiros de ${al.itens.length}.` : ""} Preço pedido no anúncio, não o valor fechado. Fonte: ZAP Imóveis / Viva Real, lidos pelo Atlas.`,
+    paragrafo: `Ordem: primeiro os imóveis com tamanho perto do imóvel estudado (até 30% a mais ou a menos de ${num(m2)} m²), depois o menor aluguel por m².${al.itens.length > MAX_NO_PDF ? ` A tabela mostra os {n} primeiros de ${al.itens.length}.` : ""} Preço pedido no anúncio, não o valor fechado.`,
   };
 }
 
@@ -198,7 +198,7 @@ export function secaoDeMovimento(mv: NonNullable<DadosPdfPonto["movimento"]>, pi
       linhas: ORDEM_DIAS.map((d) => NOME_DIA[d]), colunas: HORAS_QUADRO.map((h) => (h % 3 === 0 ? `${h}h` : "")),
       valores: ORDEM_DIAS.map((d) => HORAS_QUADRO.map((h) => q.media[d][h])), nota: `Das 5h às 23h. Cor mais forte = mais movimento (média de ${q.n} ${q.n === 1 ? "lugar" : "lugares"}).`,
     },
-    tabela: { colunas: ["Lugar", "Tipo", "Mais cheio (Google)"], larguras: [26, 12, 30], ajustar: true,
+    tabela: { colunas: ["Lugar", "Tipo", "Mais cheio"], larguras: [26, 12, 30], ajustar: true,
       linhas: mv.lugares.filter((l) => mv.porId[l.id]).map((l) => { const p = mv.porId[l.id]!; return [p.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo], ROTULO_TIPO_MOVIMENTO[l.tipo], temCurva(p) ? (linhaPico(p) ?? "—").replace(/^lota /, "") : "sem horário de pico"]; }) },
     paragrafo: NOTA_MOVIMENTO,
   };
@@ -211,7 +211,7 @@ export function secaoDeLancamentos(lc: NonNullable<DadosPdfPonto["lancamentos"]>
     titulo: "Lançamentos Perto do Ponto", novaPagina: true, linhas: [],
     texto: [resumoDosLancamentos(lc.resposta, lc.itens)],
     ...(lc.itens.length ? { tabela: {
-      colunas: ["Lançamento", "Bairro", "A partir de", "Menor planta", "km", "No ZAP desde"], larguras: [14, 12, 8, 7, 4, 8], ajustar: true,
+      colunas: ["Lançamento", "Bairro", "A partir de", "Menor planta", "km", "Anunciado desde"], larguras: [14, 12, 8, 7, 4, 8], ajustar: true,
       linhas: lc.itens.slice(0, MAX_LANCAMENTOS_PDF).map((l) => [l.nome, l.bairro ?? "—", precoCurto(l.preco), l.area ? `${l.area} m²` : "—", l.km.toLocaleString("pt-BR"), l.desde ? new Date(`${l.desde}T12:00:00`).toLocaleDateString("pt-BR", { month: "short", year: "numeric" }) : "—"]),
     } } : {}),
     paragrafo: `${NOTA_LANCAMENTOS}${lc.itens.length > MAX_LANCAMENTOS_PDF ? ` A tabela mostra os ${MAX_LANCAMENTOS_PDF} mais perto de ${lc.itens.length}.` : ""}`,
@@ -234,17 +234,17 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
     titulo: "Metodologia de Análise", subtitulo: "", numeros: [],
     secoes: [{
       titulo: "", linhas: [],
-      texto: ["A análise foi realizada considerando os seguintes critérios e fontes de dados:"],
+      texto: ["A análise foi realizada considerando os seguintes critérios:"],
       lista: [
-        d.temArea ? `Área de influência de até ${d.minutos} minutos de deslocamento de carro, calculada pelas ruas (Mapbox)` : "Área de influência num raio de 5 km",
-        "População total, faixa etária e domicílios (Censo 2022, IBGE, por setor censitário)",
-        "Renda média do responsável e classes de renda (Censo 2022)",
-        "Potencial de consumo em recreações e esportes (POF 2017-2018, IBGE)",
-        "Mapeamento das academias concorrentes (Google)",
+        d.temArea ? `Área de influência de até ${d.minutos} minutos de deslocamento de carro, calculada pelas ruas` : "Área de influência num raio de 5 km",
+        "População total, faixa etária e domicílios",
+        "Renda média do responsável e classes de renda",
+        "Potencial de consumo em recreações e esportes",
+        "Mapeamento das academias concorrentes",
         "Vendas previstas pelo tamanho do imóvel e pelas vendas por m² das unidades maduras da rede (EVO)",
         `Régua de retorno da rede: payback em até ${pr.regua.mesesAprovado} meses aprova; até ${pr.regua.mesesAtencao} meses pede atenção`,
       ],
-      paragrafo: `Os dados do Censo são agregados em hexágonos de cerca de 200 m e contados quando o centro do hexágono cai dentro da área.${d.fatorPadrao ? " Nesta cidade a renda do domicílio usa o fator nacional (1,50) no lugar do fator do estado, que ainda não foi calculado: a renda e o consumo são estimativas com margem de até uns 3%." : ""}`,
+      paragrafo: `Os dados da região são agregados em hexágonos de cerca de 200 m e contados quando o centro do hexágono cai dentro da área.${d.fatorPadrao ? " Nesta cidade a renda do domicílio usa o fator nacional (1,50) no lugar do fator do estado, que ainda não foi calculado: a renda e o consumo são estimativas com margem de até uns 3%." : ""}`,
     }],
   });
 
@@ -284,7 +284,7 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
               ...(canva ? [[`Estudos antigos: ${num(d.alunos!)} alunos ÷ (${pct(PENETRACAO_MERCADO)} × ${pct(PARTICIPACAO_CANVA[0])} a ${pct(PARTICIPACAO_CANVA[1])})`, `${mil(canva.min)} a ${mil(canva.max)}`]] : []),
             ],
           },
-          paragrafo: "A recomendação usa o que cada unidade madura do mesmo modelo vende por morador da própria área de 10 min de carro (EVO e Censo 2022). A conta dos estudos antigos aparece como referência: ela supõe uma participação de mercado fixa e costuma pedir mais gente do que as unidades da rede têm em volta.",
+          paragrafo: "A recomendação usa o que cada unidade madura do mesmo modelo vende por morador da própria área de 10 min de carro (vendas do EVO e moradores da área). A conta dos estudos antigos aparece como referência: ela supõe uma participação de mercado fixa e costuma pedir mais gente do que as unidades da rede têm em volta.",
         });
       }
       const mercadoP = merc ? separarConcorrencia(secoesDeMercado({ ...merc, tipo: "ponto", nome: p.nome, area, vendas: r?.meta ?? null, alunosNaArea: null })) : null;
@@ -292,7 +292,7 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
       secoes.push({
         titulo: "Canibalização com a Rede", novaPagina: true, linhas: [],
         texto: [d.semCenso
-          ? "Sem os dados do Censo desta região, o Atlas não calcula a divisão do público com a rede. No mapa aparecem as World Gym mais próximas e a área de cada uma."
+          ? "Sem os dados de moradores desta região, o Atlas não calcula a divisão do público com a rede. No mapa aparecem as World Gym mais próximas e a área de cada uma."
           : cap.divideCom.length
           ? `A área do ponto se sobrepõe à de ${cap.divideCom.length === 1 ? "uma unidade" : `${cap.divideCom.length} unidades`} World Gym: pelo modelo de captação, ${pct(cap.divideCom.reduce((a, x) => a + x.parte, 0))} do público seria dividido com a rede (por unidade, no gráfico abaixo). ${cap.divideCom.reduce((a, x) => a + x.parte, 0) >= 0.25 ? "É uma sobreposição alta: a nova unidade tiraria alunos da rede, o que precisa entrar na decisão." : "É uma sobreposição moderada, aceitável em redes adensadas."}`
           : "Nenhuma World Gym divide de forma relevante a área do ponto: a nova unidade não tiraria alunos da rede.",
@@ -359,7 +359,7 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
         texto: [leituraParecidas(pt.parecidas), ...pt.parecidas.itens.map((it) => `${it.leitura} A WG ${it.u.nome} vende ${it.u.vendas ? reais(it.u.vendas) : "—"} por mês${it.parecida ? "." : " (vizinhança diferente: só referência)."}`)],
         ...(r ? { grafico: graficoDeParecidas(r.provavel, pt.parecidas.itens.map((it) => ({ nome: it.u.nome, vendas: it.u.vendas }))) } : {}),
         tabela: { colunas: ["Unidade", "Moradores (2 km)", "Renda média", "Parecida?"], larguras: [1.6, 1, 1, 0.8], linhas: pt.parecidas.itens.map((it) => [it.u.nome, mil(it.moradores), it.renda ? `R$ ${num(it.renda)}` : "—", it.parecida ? "sim" : "não"]) },
-        paragrafo: `Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km (Censo 2022). O ponto: ${mil(pt.parecidas.alvo.pop)} moradores${pt.parecidas.alvo.renda ? ` e renda média de R$ ${num(pt.parecidas.alvo.renda)}` : ""}.`,
+        paragrafo: `Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km. O ponto: ${mil(pt.parecidas.alvo.pop)} moradores${pt.parecidas.alvo.renda ? ` e renda média de R$ ${num(pt.parecidas.alvo.renda)}` : ""}.`,
       });
       // conclusão
       const m = merc ? resumoMercado({ perfil: merc.perfil, renda: merc.renda, pois: merc.pois, alunosNaArea: null }) : null;
@@ -373,21 +373,21 @@ export function montarPdfPonto(d: DadosPdfPonto): ConteudoPdf {
       // horário de pico das concorrentes (só o já guardado): a hora mais cheia da área, para o comitê pensar na operação e no estacionamento
       const qp = merc ? picoDoPdf(merc.pois, merc.picos) : null;
       const hp = qp?.n ? picoDaArea(qp.media) : null;
-      if (hp?.util) conc.push(`Pelo horário de pico do Google, as concorrentes lotam mais ${NOME_DIA[hp.util.dia]} às ${hp.util.hora}h${hp.sabado != null ? ` e, no sábado, às ${hp.sabado}h` : ""} (média de ${qp!.n} academias): é o horário em que a nova unidade disputa o aluno e em que o estacionamento é mais exigido.`);
+      if (hp?.util) conc.push(`Pelo horário de pico, as concorrentes lotam mais ${NOME_DIA[hp.util.dia]} às ${hp.util.hora}h${hp.sabado != null ? ` e, no sábado, às ${hp.sabado}h` : ""} (média de ${qp!.n} academias): é o horário em que a nova unidade disputa o aluno e em que o estacionamento é mais exigido.`);
       if (fatia != null) conc.push(`Para vender ${reais(r!.provavel)} por mês, o ponto precisaria de ${pct(fatia)} do potencial de consumo da área em recreações e esportes (${reais(merc!.potencial!.total)} por mês). ${ff ? (fatia > ff.maxima ? `Nenhuma unidade da rede tira tanto do seu mercado: a maior fica em ${pct(ff.maxima)}, a típica em ${pct(ff.mediana)}.` : fatia > ff.comum ? `É mais do que 3 em cada 4 unidades da rede conseguem (até ${pct(ff.comum)}); só as mais fortes chegam a isso.` : `Está dentro do que a rede já faz (3 em cada 4 unidades ficam até ${pct(ff.comum)}).`) : ""}`);
       if (cap.divideCom.length) conc.push(`Dentro da rede, o ponto dividiria ${pct(cap.divideCom.reduce((a, x) => a + x.parte, 0))} do público com ${cap.divideCom.map((x) => x.nome).join(" e ")}.`);
       if (pp?.situacao) conc.push(`A população da área (${mil(pp.moradores)} moradores) está ${SITUACAO_POPULACAO[pp.situacao]} para a meta: a rede recomendaria cerca de ${mil(pp.recomendada)}.`);
       if (d.ticket && d.alunos) conc.push(`Com ticket sugerido de ${preco(d.ticket.preco)}, o ponto precisa atender cerca de ${num(d.alunos)} alunos${d.vagas ? ` e de ${d.vagas.min} a ${d.vagas.max} vagas de estacionamento (${d.vagas.situacao === "sem-dado" ? "vagas ainda não informadas" : `informadas ${d.vagas.informadas}, ${SITUACAO_VAGAS[d.vagas.situacao]}`})` : ""}.`);
       const vfin = r ? limitarSemCenso(aplicarFreios(vereditoComFatia(vereditoFinal(r.veredito, d.vagas ?? null), fatia, ff), d.freios ?? []), d.semCenso) : null;
       for (const f of d.freios ?? []) conc.push(f.texto);
-      if (d.semCenso) conc.push("O Atlas não tem os dados do Censo desta região (a malha cobre só a região das unidades): população, renda, idade, potencial de consumo e divisão com a rede não foram medidos. O parecer vale só pela estimativa de vendas por m² da rede; a demanda precisa ser conferida antes da decisão.");
+      if (d.semCenso) conc.push("O Atlas não tem os dados de população desta região (a malha cobre só a região das unidades): população, renda, idade, potencial de consumo e divisão com a rede não foram medidos. O parecer vale só pela estimativa de vendas por m² da rede; a demanda precisa ser conferida antes da decisão.");
       if (r) conc.push(`Diante desse cenário, o estudo ${vfin === "aprovado" ? "aprova" : vfin === "atencao" ? "aprova com condicionantes" : "não aprova"} o ponto para o ${modelo}: vendas previstas de ${reais(r.provavel)} por mês, lucro de ${r.lucro > 0 ? reais(r.lucro) : "prejuízo"} e payback de ${meses(r.payback)}${vfin !== r.veredito ? ", mas o estacionamento não atende o mínimo, critério eliminatório da rede" : ""}.${d.sugestoes?.sugestoes.length ? ` Há posições até ${pct(d.sugestoes.sugestoes[0].ganho)} melhores em público a até ${d.sugestoes.sugestoes[0].distanciaKm.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} km, que valem uma busca de imóveis antes de fechar.` : ""} A visibilidade da fachada e o acesso devem ser conferidos na visita.`);
       conc.push(`Situação no comitê de expansão: ${DECISAO_ROTULO[p.decisao?.status ?? "analise"]}${p.decisao?.unidade ? ` (${p.decisao.unidade})` : ""}${p.decisao?.em ? `, em ${new Date(p.decisao.em).toLocaleDateString("pt-BR")}` : ""}.${p.decisao?.comentario ? ` Comentário: ${p.decisao.comentario}` : ""}`);
       secoes.push({
         titulo: "Conclusão e Recomendação Final", novaPagina: true, linhas: [],
-        faixa: vfin ? `Parecer do Atlas: ${PARECER_ROTULO[vfin]} · modelo ${modelo}${vfin !== r?.veredito ? (d.vagas?.situacao === "insuficiente" ? " (estacionamento)" : d.semCenso && r?.veredito === "aprovado" ? " (sem Censo da região)" : d.freios?.length ? " (população, renda ou alunos contra a rede)" : " (mercado da região)") : ""}` : undefined,
+        faixa: vfin ? `Parecer do Atlas: ${PARECER_ROTULO[vfin]} · modelo ${modelo}${vfin !== r?.veredito ? (d.vagas?.situacao === "insuficiente" ? " (estacionamento)" : d.semCenso && r?.veredito === "aprovado" ? " (sem dados da região)" : d.freios?.length ? " (população, renda ou alunos contra a rede)" : " (mercado da região)") : ""}` : undefined,
         texto: conc,
-        paragrafo: `Premissas: vendas por m² das unidades maduras da rede, população recomendada e ticket calibrados com as unidades da rede, estacionamento com 8% a 12% no pico e 20% a 30% de carro, classes de renda estimadas pela média e pela variação da renda de cada setor do Censo e gasto da POF corrigido pela inflação. Os números de mercado devem ser lidos como ordem de grandeza.`,
+        paragrafo: `Premissas: vendas por m² das unidades maduras da rede, população recomendada e ticket calibrados com as unidades da rede, estacionamento com 8% a 12% no pico e 20% a 30% de carro, classes de renda estimadas pela média e pela variação da renda de cada área e gasto médio das famílias corrigido pela inflação. Os números de mercado devem ser lidos como ordem de grandeza.`,
       });
     }
     paginas.push({

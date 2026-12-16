@@ -107,8 +107,8 @@ export function SecaoModalidades({ c, pois, podeBuscar }: { c: [number, number];
   return (
     <Secao icone={Dumbbell} titulo="Modalidades procuradas" className="lg:col-span-2">
       {res?.semCidade ? <p className="text-sm text-muted-foreground">Não deu para saber a cidade do ponto, então as modalidades não foram buscadas.</p>
-        : res?.naoReconhecida ? <p className="text-sm text-muted-foreground">O Google não reconheceu a cidade {res.cidade} para as buscas por modalidade.</p>
-        : res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Buscando quantas pessoas procuram cada modalidade no Google em {res.cidade} (leva até 1 minuto)…</p>
+        : res?.naoReconhecida ? <p className="text-sm text-muted-foreground">A cidade {res.cidade} não foi reconhecida para as buscas por modalidade.</p>
+        : res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Buscando quantas pessoas procuram cada modalidade em {res.cidade} (leva até 1 minuto)…</p>
         : res?.em ? <>
           <Nota>{leituraDeModalidades(res, linhas).map((t, i) => <p key={i} className={i ? "mt-1" : ""}>{t}</p>)}</Nota>
           <div className="mt-3 overflow-x-auto">

@@ -22,7 +22,7 @@ describe("ponto fora da malha do Censo", () => {
     const unidades = [{ nome: "A", c: [-16, -48], madura: true, modelo: "low" }] as never;
     const sem = fatoresDe(ponto, r, cap, unidades, censo, premissas, true);
     expect(sem).toHaveLength(1);
-    expect(sem[0].texto).toMatch(/Sem dados do Censo/);
+    expect(sem[0].texto).toMatch(/Sem dados desta região/);
     const com = fatoresDe(ponto, r, cap, unidades, censo, premissas, false);
     expect(com.some((f) => /moradores a até 2 km/.test(f.texto))).toBe(true);
   });
@@ -37,7 +37,7 @@ describe("ponto fora da malha do Censo", () => {
 
   it("o PDF explica a falta do Censo e não monta as páginas de gente, renda e consumo", () => {
     const secoes = secoesDeMercado({ tipo: "ponto", nome: "A", area: "na área de até 10 minutos de carro", vendas: 288_000, alunosNaArea: null, perfil: null, renda: null, potencial: null, densidade: null, pois: null, semCenso: true, fotos: { idade: null, domicilios: null, renda: null, consumo: null, pois: null } });
-    expect(secoes.map((s) => s.titulo)).toEqual(["Dados do Censo indisponíveis"]);
+    expect(secoes.map((s) => s.titulo)).toEqual(["Dados da região indisponíveis"]);
   });
 });
 

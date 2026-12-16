@@ -43,7 +43,7 @@ describe("lançamentos: leitura do anúncio e resumo da área", () => {
     expect(itens.map((i) => [i.nome, i.recente])).toEqual([["Residencial Alfa 2", true], ["Residencial Alfa 3", false]]);
     expect(semLocal).toBe(1);
     expect(resumoDosLancamentos({ cidade: "Cidade Exemplo", em: "2026-11-29T12:00:00Z", total: 4 }, itens))
-      .toMatch(/^2 lançamentos à venda na área de 10 minutos do ponto \(de 4 na cidade de Cidade Exemplo\), com preço inicial de R\$ 500 mil a R\$ 600 mil; 1 entrou no ZAP nos últimos 12 meses\./);
+      .toMatch(/^2 lançamentos à venda na área de 10 minutos do ponto \(de 4 na cidade de Cidade Exemplo\), com preço inicial de R\$ 500 mil a R\$ 600 mil; 1 entrou em anúncio nos últimos 12 meses\./);
     expect(resumoDosLancamentos({ cidade: "Cidade Exemplo", em: "2026-11-29T12:00:00Z", total: 4 }, [])).toMatch(/^Nenhum lançamento/);
     expect(precoCurto(1_250_000)).toBe("R$ 1,3 milhão");
     expect(precoCurto(2_400_000)).toBe("R$ 2,4 milhões");

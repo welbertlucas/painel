@@ -56,12 +56,12 @@ const data = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt
 /** Frase de resumo da seção (tela e PDF). */
 export function resumoDoAluguel(r: Pick<RespostaAluguel, "cidade" | "em" | "semCidade" | "incompleta">, itens: ImovelNoRanking[], semLocal: number, aluguelDoEstudoM2: number | null, rotuloImovel = "o imóvel estudado pede"): string {
   if (r.semCidade) return "Não deu para saber a cidade do ponto, então a busca de imóveis não foi feita.";
-  const fonte = `anunciado no ZAP Imóveis / Viva Real nesta área (busca de ${data(r.em)} em ${r.cidade})`;
+  const fonte = `anunciado nesta área (busca de ${data(r.em)} em ${r.cidade})`;
   const parcial = r.incompleta ? " A busca ficou incompleta (algum tipo de imóvel não foi consultado) e será refeita na próxima vez que o estudo for aberto por quem faz estudos." : "";
   if (!itens.length) return `Nenhum imóvel comercial de ${AREA_MINIMA_ALUGUEL} m² ou mais ${fonte}. Não quer dizer que não exista: em cidades menores, imóvel grande costuma ser alugado por imobiliária local ou placa na rua.${parcial}`;
   const certos = itens.filter((i) => i.tamanhoCerto).length;
   const f = faixaDeAluguel(itens);
-  return `${itens.length} ${itens.length === 1 ? "imóvel comercial" : "imóveis comerciais"} de ${AREA_MINIMA_ALUGUEL} m² ou mais ${itens.length === 1 ? "anunciado" : "anunciados"} para alugar no ZAP Imóveis / Viva Real dentro da área (busca de ${data(r.em)} em ${r.cidade})`
+  return `${itens.length} ${itens.length === 1 ? "imóvel comercial" : "imóveis comerciais"} de ${AREA_MINIMA_ALUGUEL} m² ou mais ${itens.length === 1 ? "anunciado" : "anunciados"} para alugar dentro da área (busca de ${data(r.em)} em ${r.cidade})`
     + `${certos ? `, ${certos} com tamanho perto do imóvel estudado` : ""}.`
     + (f ? ` Na área, o aluguel pedido vai de ${reaisM2(f.de)} a ${reaisM2(f.ate)} por m² (metade do meio dos anúncios)${aluguelDoEstudoM2 ? `; ${rotuloImovel} ${reaisM2(aluguelDoEstudoM2)}` : ""}.` : "")
     + (semLocal ? ` ${semLocal} ${semLocal === 1 ? "anúncio da cidade veio" : "anúncios da cidade vieram"} sem localização e ${semLocal === 1 ? "ficou" : "ficaram"} de fora.` : "") + parcial;

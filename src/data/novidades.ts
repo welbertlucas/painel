@@ -89,12 +89,12 @@ export const NOVIDADES: Novidade[] = [
   {
     id: "2026-11-26-servicos-concorrentes", data: "2026-11-26", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "estudos-de-ponto", artigo: "estudos-de-ponto-unidade",
     titulo: "Estudos de ponto: horários e serviços das academias concorrentes",
-    texto: "Embaixo da lista das academias concorrentes, o botão Ver horários e serviços mostra quem abre 24 horas e no domingo, o horário da área, a nota no Google e as modalidades que foi possível encontrar pelo nome e pelo site de cada academia, como cross, lutas, dança, pilates, piscina e Wellhub. Quando nada é encontrado, aparece \"não foi possível encontrar outras modalidades\". O PDF do estudo ganhou uma página com esses dados.",
+    texto: "Embaixo da lista das academias concorrentes, o botão Ver horários e serviços mostra quem abre 24 horas e no domingo, o horário da área, a nota das avaliações e as modalidades que foi possível encontrar pelo nome e pelo site de cada academia, como cross, lutas, dança, pilates, piscina e Wellhub. Quando nada é encontrado, aparece \"não foi possível encontrar outras modalidades\". O PDF do estudo ganhou uma página com esses dados.",
   },
   {
     id: "2026-11-26-estudos-sem-censo", data: "2026-11-26", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "estudos-de-ponto",
-    titulo: "Estudos de ponto: aviso de estudo sem Censo, tempo do pedido do Censo e Master vendo todos os estudos",
-    texto: "Em cidades onde o Atlas ainda não tem o Censo, a venda prevista sai só do tamanho do imóvel, e dois imóveis do mesmo tamanho davam o mesmo valor sem explicação. Agora o card do estudo mostra \"Sem Censo\", e na aba Estudo o aviso e o botão Buscar o Censo desta cidade ficam em destaque, logo acima do parecer. Depois do pedido, uma barra mostra o tempo desde o pedido e o horário previsto (uns 20 minutos), mesmo saindo e voltando ao estudo. O Master passa a ver os estudos de todos, mesmo quando também faz estudos; edita e apaga só os próprios. E quando o PDF não consegue ser gerado, aparece a mensagem com o motivo ao lado do botão, em vez de não acontecer nada.",
+    titulo: "Estudos de ponto: aviso de estudo sem dados da região, tempo do pedido dos dados e Master vendo todos os estudos",
+    texto: "Em cidades onde o Atlas ainda não tem os dados de população, a venda prevista sai só do tamanho do imóvel, e dois imóveis do mesmo tamanho davam o mesmo valor sem explicação. Agora o card do estudo mostra \"Sem dados da região\", e na aba Estudo o aviso e o botão Buscar os dados desta cidade ficam em destaque, logo acima do parecer. Depois do pedido, uma barra mostra o tempo desde o pedido e o horário previsto (uns 20 minutos), mesmo saindo e voltando ao estudo. O Master passa a ver os estudos de todos, mesmo quando também faz estudos; edita e apaga só os próprios. E quando o PDF não consegue ser gerado, aparece a mensagem com o motivo ao lado do botão, em vez de não acontecer nada.",
   },
   {
     id: "2026-11-26-obras-fases-tarefas", data: "2026-11-26", tipo: "novo", publico: "obras", autora: AUTORA, tela: "unidades-em-obra", artigo: "obras-fases-tarefas",
@@ -139,7 +139,7 @@ export const NOVIDADES: Novidade[] = [
   {
     id: "2026-11-25-estudos-unidade", data: "2026-11-25", tipo: "novo", publico: "todos", autora: AUTORA, tela: "estudos-de-ponto", artigo: "estudos-de-ponto-unidade",
     titulo: "Estudos de ponto: o estudo da sua unidade",
-    texto: "Saber de onde vêm os alunos e onde há gente que a unidade ainda não alcança ajuda a decidir onde panfletar, onde fazer parceria e onde anunciar. No menu Estudos de ponto, quem tem acesso a unidades abre o mapa e o estudo da própria unidade: de onde vêm os alunos (com as zonas de captação), a lacuna entre quem mora perto e quem é aluno, as camadas do Censo (população, idade, renda, consumo e comércio), as academias concorrentes e a sobreposição com as outras unidades. O botão Exportar PDF gera o estudo pronto para guardar ou mandar.",
+    texto: "Saber de onde vêm os alunos e onde há gente que a unidade ainda não alcança ajuda a decidir onde panfletar, onde fazer parceria e onde anunciar. No menu Estudos de ponto, quem tem acesso a unidades abre o mapa e o estudo da própria unidade: de onde vêm os alunos (com as zonas de captação), a lacuna entre quem mora perto e quem é aluno, as camadas de dados da região (população, idade, renda, consumo e comércio), as academias concorrentes e a sobreposição com as outras unidades. O botão Exportar PDF gera o estudo pronto para guardar ou mandar.",
   },
   {
     id: "2026-11-25-escala-livre", data: "2026-11-25", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "escalas", artigo: "escalas-livre",

@@ -33,10 +33,10 @@ export async function buscarDeslocamento(pedido, { chave = process.env.MAPBOX_TO
   const { perfil, minutos } = CONTORNOS[modo];
   const url = `https://api.mapbox.com/isochrone/v1/mapbox/${perfil}/${c[1]},${c[0]}?contours_minutes=${minutos.join(",")}&polygons=true&denoise=1&access_token=${encodeURIComponent(chave)}`;
   let j;
-  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O Mapbox não respondeu agora.", 502); }
+  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O serviço de mapas não respondeu agora.", 502); }
   const contornos = {};
   for (const f of j?.features ?? []) if (f?.geometry && minutos.includes(f.properties?.contour)) contornos[f.properties.contour] = f.geometry;
-  if (!Object.keys(contornos).length) throw new ErroDeslocamento("O Mapbox não devolveu a área de deslocamento.", 502);
+  if (!Object.keys(contornos).length) throw new ErroDeslocamento("O serviço de mapas não devolveu a área de deslocamento.", 502);
   const resultado = { em: new Date(agora).toISOString(), c, modo, contornos };
   await gravarJson(arquivo, resultado);
   return { ...resultado, doCache: false };
@@ -77,14 +77,14 @@ export async function buscarEndereco(pedido, { chave = process.env.MAPBOX_TOKEN,
         headers: { "Content-Type": "application/json", "X-Goog-Api-Key": chaveGoogle, "X-Goog-FieldMask": "places.displayName,places.formattedAddress,places.location" },
         body: JSON.stringify({ textQuery: q, languageCode: "pt-BR", regionCode: "BR", pageSize: 6, ...(perto ? { locationBias: { circle: { center: { latitude: perto[0], longitude: perto[1] }, radius: 50000 } } } : {}) }),
       })).json();
-    } catch { throw new ErroDeslocamento("O Google não respondeu agora.", 502); }
+    } catch { throw new ErroDeslocamento("A busca não respondeu agora.", 502); }
     if (!j?.error) return { lugares: (j?.places ?? []).filter((p) => p.location).map((p) => ({ nome: p.displayName?.text ?? "", endereco: p.formattedAddress ?? "", c: [p.location.latitude, p.location.longitude] })) };
-    if (!chave) throw new ErroDeslocamento("O Google não respondeu à busca agora.", 502);
+    if (!chave) throw new ErroDeslocamento("A busca não respondeu à busca agora.", 502);
   }
   if (!chave) throw new ErroDeslocamento("A busca de endereço ainda não foi configurada no servidor.", 503);
   const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(q)}&country=br&language=pt&limit=6&autocomplete=true${perto ? `&proximity=${perto[1]},${perto[0]}` : ""}&access_token=${encodeURIComponent(chave)}`;
   let j;
-  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O Mapbox não respondeu agora.", 502); }
+  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O serviço de mapas não respondeu agora.", 502); }
   return {
     lugares: (j?.features ?? []).filter((f) => Array.isArray(f?.geometry?.coordinates)).map((f) => ({
       nome: f.properties?.name ?? "",
@@ -135,7 +135,7 @@ export async function enderecoDaPosicao(pedido, { chave = process.env.MAPBOX_TOK
   if (!chave) throw new ErroDeslocamento("A busca de endereço ainda não foi configurada no servidor.", 503);
   const url = `https://api.mapbox.com/search/geocode/v6/reverse?longitude=${c[1]}&latitude=${c[0]}&language=pt&limit=1&types=address,street,neighborhood,locality,place&access_token=${encodeURIComponent(chave)}`;
   let j;
-  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O Mapbox não respondeu agora.", 502); }
+  try { j = await (await fetcher(url)).json(); } catch { throw new ErroDeslocamento("O serviço de mapas não respondeu agora.", 502); }
   const f = j?.features?.[0]?.properties;
   return { endereco: f ? (f.full_address ?? [f.name, f.place_formatted].filter(Boolean).join(", ")) : null };
 }

@@ -55,7 +55,7 @@ describe("sem Censo, o parecer nunca passa de com condicionantes", () => {
     const sem = parecerDoPonto({ ...base, veredito: "aprovado", semCenso: true });
     expect(sem.rotulo).toMatch(/condicionantes/i);
     expect(sem.porque).toMatch(/acima dos/);
-    expect(sem.porque).toMatch(/sem o Censo desta região/);
+    expect(sem.porque).toMatch(/sem os dados de população desta região/);
     const com = parecerDoPonto({ ...base, veredito: "aprovado" });
     expect(com.rotulo).toMatch(/^Aprova$/i);
     // veredito "com condicionantes" vindo de outra regra, com as vendas acima da meta: não pode dizer "abaixo dos"

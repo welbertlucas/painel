@@ -55,7 +55,7 @@ async function lugaresNoCirculo(chave, c, raioM, tipos, fetcher, nivel = 0) {
       out.push(...await lugaresNoCirculo(chave, [c[0] + dy * d / 110600, c[1] + dx * d / (111320 * Math.cos(c[0] * Math.PI / 180))], raioM * 0.55, tipos, fetcher, nivel + 1));
     return out;
   }
-  if (j.error) throw new ErroPois("O Google não respondeu à busca agora.", 502);
+  if (j.error) throw new ErroPois("A busca não respondeu à busca agora.", 502);
   return (j.placeInsights ?? []).map((p) => p.place);
 }
 
@@ -75,7 +75,7 @@ export async function contarAcademias(pedido, { chave = process.env.GOOGLE_PLACE
     body: JSON.stringify({ insights: ["INSIGHT_COUNT"], filter: { locationFilter: { circle: { latLng: { latitude: c[0], longitude: c[1] }, radius: Math.round(raioKm * 1000) } }, typeFilter: { includedPrimaryTypes: ["gym", "fitness_center"] }, operatingStatus: ["OPERATING_STATUS_OPERATIONAL"] } }),
   });
   const j = await r.json();
-  if (j.error) throw new ErroPois("O Google não respondeu à contagem agora.", 502);
+  if (j.error) throw new ErroPois("A busca não respondeu à contagem agora.", 502);
   const resultado = { em: new Date(agora).toISOString(), c, raioKm, academias: Number(j.count ?? 0) };
   await gravarJson(arquivo, resultado);
   return { ...resultado, doCache: false };

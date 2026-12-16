@@ -229,9 +229,9 @@ export function ListaEstudos({ dados, pontos, abrir, novo, comparar, editavel = 
                   </div>
                   {semCenso && !carregandoCenso && (
                     // sem o Censo da cidade a venda sai só do m² (dois imóveis do mesmo tamanho dão o mesmo valor): o card avisa (pedido do dono, 26/11/2026)
-                    <p className="flex items-center gap-1.5 text-[11px] font-medium text-warning" title="Abra o estudo e clique em Buscar o Censo desta cidade">
-                      <span className="rounded-full bg-warning/15 px-1.5 py-px text-[10.5px] font-semibold">Sem Censo</span>
-                      <span className="truncate">valor só pelo m² · abra para buscar o Censo</span>
+                    <p className="flex items-center gap-1.5 text-[11px] font-medium text-warning" title="Abra o estudo e clique em Buscar os dados desta cidade">
+                      <span className="rounded-full bg-warning/15 px-1.5 py-px text-[10.5px] font-semibold">Sem dados da região</span>
+                      <span className="truncate">valor só pelo m² · abra para buscar os dados</span>
                     </p>
                   )}
                   <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">

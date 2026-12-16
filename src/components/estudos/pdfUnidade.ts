@@ -57,7 +57,7 @@ const dec = (x: number, c = 2) => x.toLocaleString("pt-BR", { minimumFractionDig
 /** Separa os lugares do Google em grandes redes, academias independentes e studios/modalidades (lutas, dança, pilates...). */
 const MODALIDADE = /capoeira|associa|pilates|dan[çc]a|jiu|jitsu|luta|krav|muay|boxe|box\b|karat|jud[oô]|taekwon|crossfit|cross fit|escola|studio|est[úu]dio|personal|fisio|cl[íi]nic|nata[çc][ãa]o|yoga|ioga|funcional|calistenia|equipamentos|ol[íi]mpico|centro de treinamento|ct\b/i;
 /** Frase das legendas dos mapas do Censo: o contorno cinza marca onde o Censo não tem morador. */
-const SEM_MORADORES = " Contorno cinza: sem moradores no Censo 2022 (parque, setor institucional, terra rural ou loteamento novo).";
+const SEM_MORADORES = " Contorno cinza: sem moradores registrados (parque, setor institucional, terra rural ou loteamento novo).";
 export function classificarConcorrentes(pois: ResultadoPois | null) {
   if (!pois || pois.categoria !== "academias") return null;
   const lugares = pois.lugares.filter((l) => l.rede !== "World Gym");
@@ -135,8 +135,8 @@ export function secaoDePico(pois: ResultadoPois | null, picos: Record<string, Pi
   const semDados = lista.filter((p) => p && !("dias" in p)).length, semBusca = lista.filter((p) => !p).length;
   const pk = picoDaArea(media);
   const texto: string[] = [];
-  texto.push(`Pelo horário de pico do Google Maps, ${n} das ${alvo.length} academias mais próximas ${tipo === "unidade" ? "da unidade" : "do ponto"} têm dados${semDados ? `; ${semDados} não têm horário de pico no Google` : ""}${semBusca ? `; ${semBusca} ainda não foram consultadas` : ""}.${pk.util ? ` Na média delas, a hora mais cheia de dia útil é ${NOME_DIA[pk.util.dia]} às ${pk.util.hora}h${pk.sabado != null ? `; no sábado, às ${pk.sabado}h` : ""}.` : ""}`);
-  texto.push(`Os números do Google são relativos: 100 é a hora mais cheia de cada academia na semana. O quadro mostra quando a área lota, não quantas pessoas treinam, e não compara o tamanho de uma academia com o de outra.${n < 5 ? " Com poucas academias com dados, a leitura é só indicativa." : ""}`);
+  texto.push(`Pelo horário de pico, ${n} das ${alvo.length} academias mais próximas ${tipo === "unidade" ? "da unidade" : "do ponto"} têm dados${semDados ? `; ${semDados} não têm horário de pico` : ""}${semBusca ? `; ${semBusca} ainda não foram consultadas` : ""}.${pk.util ? ` Na média delas, a hora mais cheia de dia útil é ${NOME_DIA[pk.util.dia]} às ${pk.util.hora}h${pk.sabado != null ? `; no sábado, às ${pk.sabado}h` : ""}.` : ""}`);
+  texto.push(`Os números de pico são relativos: 100 é a hora mais cheia de cada academia na semana. O quadro mostra quando a área lota, não quantas pessoas treinam, e não compara o tamanho de uma academia com o de outra.${n < 5 ? " Com poucas academias com dados, a leitura é só indicativa." : ""}`);
   const comCurva = alvo.filter((x) => picos[x.l.id!] && "dias" in picos[x.l.id!]!);
   return {
     titulo: TITULO_PICO, novaPagina: true, linhas: [], texto,
@@ -145,8 +145,8 @@ export function secaoDePico(pois: ResultadoPois | null, picos: Record<string, Pi
       linhas: ORDEM_DIAS.map((d) => NOME_DIA[d]), colunas: HORAS_QUADRO.map((h) => (h % 3 === 0 ? `${h}h` : "")),
       valores: ORDEM_DIAS.map((d) => HORAS_QUADRO.map((h) => media[d][h])), nota: `Das 5h às 23h. Cor mais forte = mais movimento (média de ${n} ${n === 1 ? "academia" : "academias"}).`,
     },
-    tabela: { colunas: ["Nº", "Academia", "Quando lota (Google)"], larguras: [4, 30, 36], linhas: comCurva.map(({ l, i }) => [String(i + 1), nomeNaLista(l.nome, l.rede), linhaPico(picos[l.id!]) ?? "—"]), ajustar: true },
-    paragrafo: `"Lota" = horas com 90% ou mais do pico da própria academia; "manhã forte" = algum dia útil com 70% ou mais do pico entre 6h e 11h. O número é o mesmo da lista de academias. Fonte: Google Maps (horário de pico), consultado pelo Atlas.`,
+    tabela: { colunas: ["Nº", "Academia", "Quando lota"], larguras: [4, 30, 36], linhas: comCurva.map(({ l, i }) => [String(i + 1), nomeNaLista(l.nome, l.rede), linhaPico(picos[l.id!]) ?? "—"]), ajustar: true },
+    paragrafo: `"Lota" = horas com 90% ou mais do pico da própria academia; "manhã forte" = algum dia útil com 70% ou mais do pico entre 6h e 11h. O número é o mesmo da lista de academias.`,
   };
 }
 /** Páginas da concorrência: no PDF vêm depois da canibalização, como "Academias concorrentes" é a última camada do mapa (decisão do dono, 24/11/2026). */
@@ -157,9 +157,9 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
   const { conc, moradores, habPorAcademia, nivelConcorrencia, perfilRenda } = resumoMercado(m);
   const secoes: Secao[] = [];
   if (m.semCenso) secoes.push({
-    titulo: "Dados do Censo indisponíveis", novaPagina: true, linhas: [],
+    titulo: "Dados da região indisponíveis", novaPagina: true, linhas: [],
     texto: [
-      "O Atlas guarda o Censo 2022 do IBGE só para a região das unidades da rede (Distrito Federal e entorno, Goiânia e Salvador). Este ponto está fora dessa região, então não há dados de moradores, renda, idade e domicílios para a área de deslocamento.",
+      "O Atlas tem dados de população só para a região das unidades da rede (Distrito Federal e entorno, Goiânia e Salvador). Este ponto está fora dessa região, então não há dados de moradores, renda, idade e domicílios para a área de deslocamento.",
       "Por isso este estudo não traz as páginas de População por Faixa Etária, Domicílios e Densidade, Perfil Socioeconômico e Potencial de Consumo, nem a população recomendada e a divisão do público com a rede. Zero moradores nesses números seria falta de dado, não a realidade do lugar.",
       "A estimativa de faturamento, o retorno e o parecer pelo que a rede vende por m² continuam valendo. A demanda precisa ser conferida de outra forma antes da decisão.",
     ],
@@ -183,8 +183,8 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
     secoes.push({
       titulo: "População da Área", novaPagina: true, linhas: [],
       destaques: [{ valor: num(perfil.moradores), rotulo: `moradores ${area}` }, ...(perfil.domicilios ? [{ valor: num(perfil.domicilios), rotulo: "domicílios ocupados" }] : [])],
-      texto: [`A área ${area} reúne ${num(perfil.moradores)} moradores (Censo 2022 do IBGE). O mapa mostra onde eles estão: cada hexágono, de cerca de 200 m, fica mais azul quanto mais moradores tem.`],
-      foto: { dados: m.fotos.pessoas, legenda: "Azul mais forte = mais moradores no hexágono (Censo 2022)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
+      texto: [`A área ${area} reúne ${num(perfil.moradores)} moradores. O mapa mostra onde eles estão: cada hexágono, de cerca de 200 m, fica mais azul quanto mais moradores tem.`],
+      foto: { dados: m.fotos.pessoas, legenda: "Azul mais forte = mais moradores no hexágono."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
     });
   }
 
@@ -195,7 +195,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
       titulo: "Domicílios e Densidade Residencial", novaPagina: true, linhas: [],
       destaques: [{ valor: num(perfil.domicilios), rotulo: "domicílios ocupados" }, { valor: dec(pd), rotulo: "moradores por domicílio" }, { valor: mil(perfil.moradores), rotulo: "moradores" }],
       texto: [`A área conta com ${num(perfil.domicilios)} domicílios ocupados, com média de ${dec(pd)} moradores por domicílio (Brasil: ${dec(MEDIA_BRASIL_DOMICILIO)}). ${pd >= 2.95 ? "Famílias maiores dividem a renda entre mais pessoas: o consumo é compartilhado e a sensibilidade a preço é maior, o que reforça ticket acessível, planos familiares e alto volume de alunos." : pd <= 2.55 ? "Domicílios menores (pessoas sozinhas e casais) costumam ter mais renda disponível por pessoa e mais rotina individual, o que favorece frequência alta e planos de maior valor." : "O tamanho das famílias está perto da média nacional: o público combina famílias e adultos que moram sozinhos, sem pressão extra sobre o preço."}`],
-      foto: { dados: m.fotos.domicilios, legenda: m.densidade?.[0]?.rotulo === "1 morador" ? "Cada hexágono na cor do tamanho de domicílio mais comum (número de moradores, Censo 2022)."+SEM_MORADORES : "Cada hexágono na cor da faixa de moradores por domicílio (média do hexágono, Censo 2022)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
+      foto: { dados: m.fotos.domicilios, legenda: m.densidade?.[0]?.rotulo === "1 morador" ? "Cada hexágono na cor do tamanho de domicílio mais comum (número de moradores)."+SEM_MORADORES : "Cada hexágono na cor da faixa de moradores por domicílio (média do hexágono)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
       ...(m.densidade ? { grafico: { tipo: "rosca" as const, titulo: m.densidade[0]?.rotulo === "1 morador" ? "Domicílios por número de moradores" : "Domicílios por faixa de moradores por domicílio", fatias: m.densidade.map((c) => ({ rotulo: c.rotulo, valor: c.parte, cor: c.cor })), centro: mil(perfil.domicilios), rotuloCentro: "domicílios" } } : {}),
     });
   }
@@ -207,7 +207,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
     secoes.push({
       titulo: "População por Faixa Etária", novaPagina: true, linhas: [],
       texto: [`A população de 20 a 49 anos ${area} soma ${num(tot * p2049)} pessoas, ${pct(p2049)} do total. ${p2049 >= 0.49 ? "É uma aderência etária alta ao público de academia." : p2049 >= 0.42 ? "É uma aderência etária média, com base relevante de público economicamente ativo." : "A aderência etária é baixa: a área é mais jovem ou mais envelhecida que o público típico, o que pede oferta e comunicação ajustadas."} Na rede, 55% dos alunos ativos têm de 25 a 44 anos, faixa em que o churn e a inadimplência são menores que entre os mais jovens; na área, os moradores de 30 a 49 anos são ${pct(nucleo)}.`],
-      foto: { dados: m.fotos.idade, legenda: "Cada hexágono na cor da faixa de idade que predomina, comparando moradores por ano de idade (Censo 2022)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
+      foto: { dados: m.fotos.idade, legenda: "Cada hexágono na cor da faixa de idade que predomina, comparando moradores por ano de idade."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
       legenda: FAIXAS_IDADE.map((f, i) => ({ cor: CORES_IDADE[i], texto: `${f}: ${num(perfil.idade![i])} (${pct(perfil.idade![i] / tot, 0)})` })),
       destaques: [{ valor: pct(p2049), rotulo: "moradores de 20 a 49 anos" }, { valor: mil(tot * p2049), rotulo: "pessoas de 20 a 49 anos" }],
     });
@@ -219,7 +219,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
     secoes.push({
       titulo: "Perfil Socioeconômico", novaPagina: true, linhas: [],
       texto: [`A região tem perfil ${perfilRenda}: ${pct(renda.ab)} dos ${renda.porDomicilio ? "domicílios" : "moradores"} estão nas classes AA, A e B e ${pct(renda.cde)} nas classes C, D e E. As classes que mais aparecem são a ${a.id} (${pct(a.parte)}) e a ${b.id} (${pct(b.parte)}), ${renda.cde >= 0.75 ? "o que indica sensibilidade a preço e favorece modelos focados em escala e eficiência, como o Low Cost." : renda.ab >= 0.4 ? "o que abre espaço para planos de maior valor, serviços adicionais e o modelo Pro." : "o que pede uma oferta que atenda as duas faixas, com plano de entrada e opções de maior valor."}${renda.media ? ` A renda média do responsável pelo domicílio na área é de R$ ${num(Math.round(renda.media / 10) * 10)}.` : ""}`],
-      foto: { dados: m.fotos.renda, legenda: renda.porDomicilio ? "Cada hexágono na cor da classe com mais domicílios (renda do domicílio estimada a partir do Censo 2022)."+SEM_MORADORES : "Cada hexágono na cor da classe pela renda média do responsável pelo domicílio (Censo 2022, estimativa por hexágono)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
+      foto: { dados: m.fotos.renda, legenda: renda.porDomicilio ? "Cada hexágono na cor da classe com mais domicílios (renda do domicílio estimada)."+SEM_MORADORES : "Cada hexágono na cor da classe pela renda média do responsável pelo domicílio (estimativa por hexágono)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
       grafico: { tipo: "rosca", titulo: `Distribuição dos ${renda.porDomicilio ? "domicílios" : "moradores"} por classe de renda`, fatias: CLASSES_RENDA.map((c) => ({ rotulo: `${c.rotulo} (${c.faixa})`, valor: renda.classes.find((x) => x.id === c.id)?.parte ?? 0, cor: c.cor })), centro: mil(renda.moradores), rotuloCentro: renda.porDomicilio ? "domicílios" : "moradores" },
     });
   }
@@ -230,8 +230,8 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
     secoes.push({
       titulo: "Renda Total dos Domicílios", novaPagina: true, linhas: [],
       destaques: [{ valor: curto(rt.total), rotulo: "renda dos domicílios por mês" }, { valor: num(rt.domicilios), rotulo: "domicílios" }, { valor: `R$ ${num(rt.porDomicilio)}`, rotulo: "renda média por domicílio" }],
-      texto: [`Somando a renda estimada de cada domicílio, a área ${area} reúne cerca de ${curto(rt.total)} por mês, em ${num(rt.domicilios)} domicílios (média de R$ ${num(rt.porDomicilio)} por domicílio). Mostra onde está o dinheiro da região, e não só onde há gente: um hexágono com poucas casas de renda alta pode pesar mais que outro com muitas de renda baixa.`, "A renda de cada domicílio é uma estimativa a partir do Censo 2022 (classes de renda do responsável), por isso o total é uma ordem de grandeza e não um valor exato."],
-      foto: { dados: m.fotos.rendaTotal, legenda: "Mais escuro = maior renda total dos domicílios do hexágono (estimada a partir do Censo 2022)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
+      texto: [`Somando a renda estimada de cada domicílio, a área ${area} reúne cerca de ${curto(rt.total)} por mês, em ${num(rt.domicilios)} domicílios (média de R$ ${num(rt.porDomicilio)} por domicílio). Mostra onde está o dinheiro da região, e não só onde há gente: um hexágono com poucas casas de renda alta pode pesar mais que outro com muitas de renda baixa.`, "A renda de cada domicílio é uma estimativa a partir das classes de renda do responsável, por isso o total é uma ordem de grandeza e não um valor exato."],
+      foto: { dados: m.fotos.rendaTotal, legenda: "Mais escuro = maior renda total dos domicílios do hexágono (estimada)."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
     });
   }
 
@@ -246,7 +246,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
         ...(fatia != null ? [m.tipo === "unidade"
           ? `A World Gym ${m.nome} vende ${reais(m.vendas!)} por mês, o equivalente a ${pct(fatia, 0)} desse potencial. ${fatia >= 0.36 ? "É uma fatia alta: parte das vendas vem de alunos de fora da área e o espaço para crescer dentro dela é mais estreito (nos estudos da rede, pontos novos que precisariam de mais de ~36% do potencial foram reprovados)." : fatia >= 0.33 ? "É uma fatia na zona de atenção usada nos estudos da rede (33% a 35%)." : "É uma fatia confortável (nos estudos da rede, até ~32% do potencial é considerado capturável), o que indica espaço para crescer."}`
           : `Para chegar à meta de ${reais(m.vendas!)} por mês (o que paga o investimento no prazo da régua da rede), o ponto precisaria capturar ${pct(fatia, 0)} desse potencial. ${fatia >= 0.36 ? "É uma fatia alta demais: nos estudos da rede, pontos que precisavam de mais de ~36% do potencial foram reprovados." : fatia >= 0.33 ? "Está na zona de atenção dos estudos da rede (33% a 35%)." : "Está dentro do que os estudos da rede consideram capturável (até ~32%)."}`] : []),
-        `Estimativa: gasto médio mensal das famílias com recreações e esportes por faixa de renda (IBGE, POF 2017-2018), corrigido pela inflação (×${dec(CORRECAO_POF)}) e aplicado à renda estimada dos domicílios de cada hexágono do Censo 2022 (a renda do responsável, a mais informada pelo IBGE, convertida em renda do domicílio pela relação média do estado e espalhada entre as faixas pela variação da renda em cada setor).`,
+        `Estimativa: gasto médio mensal das famílias com recreações e esportes por faixa de renda, corrigido pela inflação (×${dec(CORRECAO_POF)}) e aplicado à renda estimada dos domicílios de cada hexágono (a renda do responsável convertida em renda do domicílio pela relação média do estado e espalhada entre as faixas pela variação da renda em cada área).`,
       ],
       foto: { dados: m.fotos.consumo, legenda: "Mais escuro = maior gasto estimado com recreações e esportes."+SEM_MORADORES }, altFoto: ALT_FOTO_MAPA,
     });
@@ -257,20 +257,20 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
     secoes.push({
       titulo: "Concentração Comercial", novaPagina: true, linhas: [],
       destaques: [{ valor: num(m.comercio), rotulo: `pontos de comércio e serviços ${area}` }],
-      texto: [`Foram mapeados ${num(m.comercio)} pontos de comércio e serviços ${area}: lojas, escritórios, restaurantes, farmácias, bancos, escolas e clínicas (OpenStreetMap). O mapa mostra onde o comércio se concentra, o que costuma indicar movimento de pessoas e facilidade de acesso.`, "É uma aproximação: não é contagem de pessoas passando (dado de celular), e a cobertura do OpenStreetMap varia de cidade para cidade."],
-      foto: { dados: m.fotos.comercio, legenda: "Mais escuro = mais pontos de comércio e serviços no hexágono (OpenStreetMap)." }, altFoto: ALT_FOTO_MAPA,
+      texto: [`Foram mapeados ${num(m.comercio)} pontos de comércio e serviços ${area}: lojas, escritórios, restaurantes, farmácias, bancos, escolas e clínicas. O mapa mostra onde o comércio se concentra, o que costuma indicar movimento de pessoas e facilidade de acesso.`, "É uma aproximação: não é contagem de pessoas passando (dado de celular), e a cobertura do mapeamento varia de cidade para cidade."],
+      foto: { dados: m.fotos.comercio, legenda: "Mais escuro = mais pontos de comércio e serviços no hexágono." }, altFoto: ALT_FOTO_MAPA,
     });
   }
 
   // ---------- Concorrência e mercado ----------
   if (m.pois && conc) {
     const texto: string[] = [];
-    texto.push(`Foram identificados ${conc.total} lugares cadastrados como academia no Google ${m.pois.areaRotulo ? `na área de ${m.pois.areaRotulo}` : `a até ${m.pois.raioKm.toLocaleString("pt-BR")} km`}. Separando por tipo: ${conc.redes.length} unidades de grandes redes${conc.nomesRedes.length ? ` (${conc.nomesRedes.map((r) => `${r.rede}${r.n > 1 ? ` ${r.n}` : ""}`).join(", ")})` : ""}, ${conc.independentes.length} academias independentes e ${conc.modalidades.length} studios e modalidades (lutas, pilates, dança, crossfit), que disputam só parte do mesmo aluno. A classificação é automática pelo nome e vale conferir.`);
+    texto.push(`Foram identificados ${conc.total} lugares cadastrados como academia ${m.pois.areaRotulo ? `na área de ${m.pois.areaRotulo}` : `a até ${m.pois.raioKm.toLocaleString("pt-BR")} km`}. Separando por tipo: ${conc.redes.length} unidades de grandes redes${conc.nomesRedes.length ? ` (${conc.nomesRedes.map((r) => `${r.rede}${r.n > 1 ? ` ${r.n}` : ""}`).join(", ")})` : ""}, ${conc.independentes.length} academias independentes e ${conc.modalidades.length} studios e modalidades (lutas, pilates, dança, crossfit), que disputam só parte do mesmo aluno. A classificação é automática pelo nome e vale conferir.`);
     if (habPorAcademia != null) texto.push(`Com ${mil(moradores)} moradores e ${conc.diretos} concorrentes diretos mais ${m.tipo === "unidade" ? "a própria unidade" : "a nova unidade"}, a área tem ${num(habPorAcademia)} habitantes por academia: concorrência ${nivelConcorrencia}${nivelConcorrencia === "saturada" ? " (nos estudos da rede, áreas abaixo de ~1.950 habitantes por academia foram reprovadas por saturação)" : ""}.`);
     secoes.push({
       titulo: "Análise de Concorrência", novaPagina: true, linhas: [], texto,
       destaques: [{ valor: num(conc.diretos), rotulo: "concorrentes diretos" }, ...(habPorAcademia != null ? [{ valor: num(habPorAcademia), rotulo: "habitantes por academia" }] : [])],
-      foto: { dados: m.fotos.pois, legenda: "Fonte: Google. Grandes redes em destaque escuro." }, altFoto: ALT_FOTO_MAPA,
+      foto: { dados: m.fotos.pois, legenda: "Grandes redes em destaque escuro." }, altFoto: ALT_FOTO_MAPA,
     });
     // Composição e lista numa página só (decisão do dono, 24/11/2026): a lista mostra no máximo MAX_LISTA_ACADEMIAS lugares, o que cabe embaixo da rosca;
     // passando disso ficam os mais próximos e uma frase conta quantos ficaram de fora. As World Gym não entram: o mesmo critério da rosca e do total.
@@ -292,12 +292,12 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
       const consultadas = todos.map((l, i) => ({ l, i })).filter((x) => x.l.info !== undefined);
       const um = (n: number) => n.toLocaleString("pt-BR");
       const txt: string[] = [];
-      txt.push(`Das ${um(r.consultadas)} academias consultadas (as mais próximas), ${um(r.comHorario)} têm horário no Google (divisão no gráfico abaixo).${r.abreMaisCedo ? ` Na área, a abertura mais cedo é às ${r.abreMaisCedo} e o fechamento mais tarde, às ${r.fechaMaisTarde}.` : ""}`);
-      if (r.notaMedia != null) txt.push(`A nota média no Google é ${r.notaMedia.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}, ponderada pelo número de avaliações, entre as ${um(r.comNota)} academias com pelo menos 5 avaliações. O número de avaliações também indica o movimento de cada academia.`);
+      txt.push(`Das ${um(r.consultadas)} academias consultadas (as mais próximas), ${um(r.comHorario)} têm horário informado (divisão no gráfico abaixo).${r.abreMaisCedo ? ` Na área, a abertura mais cedo é às ${r.abreMaisCedo} e o fechamento mais tarde, às ${r.fechaMaisTarde}.` : ""}`);
+      if (r.notaMedia != null) txt.push(`A nota média das avaliações é ${r.notaMedia.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}, ponderada pelo número de avaliações, entre as ${um(r.comNota)} academias com pelo menos 5 avaliações. O número de avaliações também indica o movimento de cada academia.`);
       txt.push(r.porServico.length
         ? `Em ${um(r.comServico)} das ${um(r.consultadas)} academias foi possível encontrar modalidades além de musculação (quantas oferecem cada uma, no gráfico). Nas outras ${um(r.consultadas - r.comServico)} não foi possível encontrar outras modalidades, o que não quer dizer que não ofereçam.`
         : `Não foi possível encontrar modalidades além de musculação nas academias consultadas, o que não quer dizer que não ofereçam.`);
-      if (m.pois.servicosSemCota) txt.push(`${um(m.pois.servicosSemCota)} ${m.pois.servicosSemCota === 1 ? "academia ficou" : "academias ficaram"} sem consulta porque o limite gratuito mensal do Google foi atingido.`);
+      if (m.pois.servicosSemCota) txt.push(`${um(m.pois.servicosSemCota)} ${m.pois.servicosSemCota === 1 ? "academia ficou" : "academias ficaram"} sem consulta porque o limite mensal de consultas foi atingido.`);
       // gráficos (pedido do dono, 26/11/2026): horário em rosca (grupos que não se repetem), modalidades e notas em barras
       const infos = consultadas.map((x) => x.l.info).filter((x): x is NonNullable<typeof x> => !!x);
       const soDomingo = r.domingo - infos.filter((x) => x.horario?.h24 && x.horario.domingo).length;
@@ -305,7 +305,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
         { rotulo: "Abrem 24 horas", valor: r.h24, cor: "#c41230" },
         { rotulo: "Abrem no domingo (sem ser 24 h)", valor: soDomingo, cor: "#f0a0ad" },
         { rotulo: "Fecham no domingo", valor: r.comHorario - r.h24 - soDomingo, cor: "#e7c3ca" },
-        { rotulo: "Sem horário no Google", valor: r.consultadas - r.comHorario, cor: "#d6d9e0" },
+        { rotulo: "Sem horário informado", valor: r.consultadas - r.comHorario, cor: "#d6d9e0" },
       ].filter((f) => f.valor > 0);
       const faixasNota = [
         { rotulo: "4,5 ou mais", n: infos.filter((x) => x.nota != null && x.avaliacoes >= 5 && x.nota >= 4.5).length },
@@ -316,7 +316,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
       const academias = (n: number) => `${um(n)} ${n === 1 ? "academia" : "academias"}`;
       const graficos: NonNullable<Secao["graficos"]> = [];
       if (r.porServico.length) graficos.push({ tipo: "barras", titulo: "Modalidades além de musculação: quantas academias oferecem", itens: r.porServico.slice(0, 8).map((x, k) => ({ rotulo: x.rotulo, valor: x.n, texto: academias(x.n), destaque: k === 0 })) });
-      if (r.comNota) graficos.push({ tipo: "barras", titulo: "Nota no Google", itens: faixasNota.map((x, k) => ({ rotulo: x.rotulo, valor: x.n, texto: academias(x.n), destaque: k === 0 })) });
+      if (r.comNota) graficos.push({ tipo: "barras", titulo: "Nota das avaliações", itens: faixasNota.map((x, k) => ({ rotulo: x.rotulo, valor: x.n, texto: academias(x.n), destaque: k === 0 })) });
       const linhas = consultadas.slice(0, MAX_TABELA_SERVICOS).map(({ l, i }) => [String(i + 1), nomeNaLista(l.nome, l.rede), l.info ? (l.info.nota == null ? "—" : `${l.info.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1 })} (${um(l.info.avaliacoes)})`) : "—", l.info?.horario ? (l.info.horario.h24 ? "24 horas" : `${l.info.horario.abre}–${l.info.horario.fecha}${l.info.horario.domingo ? " +dom" : ""}`) : "—", l.info ? (l.info.aulas ?? l.info.servicos.filter((x) => x.id !== "musculacao").map((x) => ROTULO_SERVICO[x.id]).join(", ")) || "Não encontradas" : "Sem resposta"]);
       secoes.push({
         titulo: TITULO_SERVICOS, novaPagina: true, linhas: [], texto: txt,
@@ -326,7 +326,7 @@ export function secoesDeMercado(m: DadosMercado): Secao[] {
       secoes.push({
         titulo: TITULO_TABELA_SERVICOS, novaPagina: true, linhas: [],
         tabela: { colunas: ["Nº", "Academia", "Nota", "Horário", "Outras modalidades"], larguras: [4, 26, 10, 13, 30], linhas, ajustar: true },
-        paragrafo: `A tabela mostra as {n} academias mais próximas, com o mesmo número da lista. "+dom" = abre no domingo. "Não encontradas" = não foi possível encontrar outras modalidades além de musculação. Fontes: horário e nota, Google; modalidades, o nome da academia, o site quando dá para ler (Instagram não dá; nas grandes redes, só a página da unidade quando ela traz a grade)${consultadas.some((x) => x.l.info?.aulas) ? " e, em algumas unidades, as aulas pesquisadas e informadas pela World Gym" : ""}.`,
+        paragrafo: `A tabela mostra as {n} academias mais próximas, com o mesmo número da lista. "+dom" = abre no domingo. "Não encontradas" = não foi possível encontrar outras modalidades além de musculação. As modalidades vêm do nome da academia, o site quando dá para ler (Instagram não dá; nas grandes redes, só a página da unidade quando ela traz a grade)${consultadas.some((x) => x.l.info?.aulas) ? " e, em algumas unidades, as aulas pesquisadas e informadas pela World Gym" : ""}.`,
       });
     }
   }
@@ -364,17 +364,17 @@ export function montarPdfUnidade(d: DadosPdfUnidade): ConteudoPdf {
   // ---------- Metodologia (página própria, antes da unidade) ----------
   const metodologia: Secao = {
     titulo: "", linhas: [],
-    texto: ["A análise foi realizada considerando os seguintes critérios e fontes de dados:"],
+    texto: ["A análise foi realizada considerando os seguintes critérios:"],
     lista: [
-      d.temArea ? `Área de influência de até ${d.minutos} minutos de deslocamento de carro, calculada pelas ruas (Mapbox)` : "Área onde moram 80% dos alunos",
-      "População total, faixa etária e domicílios (Censo 2022, IBGE, por setor censitário)",
-      "Renda média do responsável e classes de renda (Censo 2022)",
-      "Potencial de consumo em recreações e esportes (POF 2017-2018, IBGE)",
+      d.temArea ? `Área de influência de até ${d.minutos} minutos de deslocamento de carro, calculada pelas ruas` : "Área onde moram 80% dos alunos",
+      "População total, faixa etária e domicílios",
+      "Renda média do responsável e classes de renda",
+      "Potencial de consumo em recreações e esportes",
       `Base de clientes ativos por bairro e vendas da unidade (EVO, ${mes})`,
-      "Mapeamento das academias concorrentes (Google)",
+      "Mapeamento das academias concorrentes",
       "Premissas da rede: régua de vendas por m² das unidades maduras, população recomendada e fatia do potencial de consumo calibradas com as unidades",
     ],
-    paragrafo: "Os dados do Censo são agregados em hexágonos de cerca de 200 m e contados quando o centro do hexágono cai dentro da área. Contagens de alunos são totais por bairro, sem dado pessoal.",
+    paragrafo: "Os dados da região são agregados em hexágonos de cerca de 200 m e contados quando o centro do hexágono cai dentro da área. Contagens de alunos são totais por bairro, sem dado pessoal.",
   };
 
   // ---------- Base de clientes ativos ----------
@@ -437,7 +437,7 @@ export function montarPdfUnidade(d: DadosPdfUnidade): ConteudoPdf {
       [`${u.nome} (esta)`, u.vendas != null ? reais(u.vendas) : "—", mil(d.parecidas.alvo.pop), d.parecidas.alvo.renda ? `R$ ${num(d.parecidas.alvo.renda)}` : "—", ""],
       ...d.parecidas.itens.map((it) => [it.u.nome, it.u.vendas ? reais(it.u.vendas) : "—", mil(it.moradores), it.renda ? `R$ ${num(it.renda)}` : "—", it.parecida ? "sim" : "não"]),
     ] },
-    paragrafo: "Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km (Censo 2022). Com vizinhança parecida, a diferença de vendas tende a vir da operação (gestão, equipe, preço), e não do ponto.",
+    paragrafo: "Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km. Com vizinhança parecida, a diferença de vendas tende a vir da operação (gestão, equipe, preço), e não do ponto.",
   });
 
   // ---------- Nova unidade na região ----------
@@ -477,7 +477,7 @@ export function montarPdfUnidade(d: DadosPdfUnidade): ConteudoPdf {
   conclusao.push(`Recomendação: ${acoes.length ? acoes.join("; ") : "manter a estratégia atual e acompanhar os indicadores mês a mês"}.`);
   const faixaConclusao = !u.madura ? "Unidade em maturação: acompanhar até 12 meses" : d.comparado != null && d.comparado >= 0.1 ? "Unidade forte: proteger a base e crescer no entorno" : d.comparado != null && d.comparado <= -0.1 ? "Unidade abaixo do potencial: plano de captação" : "Unidade em linha com a rede: ganhos pontuais";
   secoes.push({ titulo: "Conclusão e Recomendação", novaPagina: true, linhas: [], faixa: faixaConclusao, texto: conclusao,
-    paragrafo: `Os números de mercado usam premissas (classes estimadas pela renda média do Censo e gasto da POF corrigido pela inflação) e devem ser lidos como ordem de grandeza.` });
+    paragrafo: `Os números de mercado usam premissas (classes estimadas pela renda média da região e gasto médio das famílias corrigido pela inflação) e devem ser lidos como ordem de grandeza.` });
 
   return {
     arquivo: nomeDoArquivo(`estudo-unidade-${u.nome}`), cabecalho: "Estudo da unidade", foto: null,

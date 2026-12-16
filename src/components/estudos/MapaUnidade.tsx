@@ -408,7 +408,7 @@ export function MapaUnidade({ dados, unidades, inicial, voltar, estudarPosicao, 
             : lente === "alunos" ? <>
               {calorAlunos && alunosHex ? <div className="mb-2">
                 <div className="flex items-center gap-2">menos<span className="h-1.5 flex-1 rounded" style={{ background: gradienteArco }} />mais alunos</div>
-                <p className="mt-1">Mapa suavizado a partir do CEP de {alunosHex.comPosicao.toLocaleString("pt-BR")} alunos ativos{alunosHex.total ? ` (${Math.round((alunosHex.comPosicao / alunosHex.total) * 100)}% da base)` : ""}. Só a contagem por região é guardada, nunca o endereço.{alunosHex.porPrefixo > 0 ? ` ${alunosHex.porPrefixo.toLocaleString("pt-BR")} deles foram posicionados pela região do CEP (CEP que o IBGE não tem), com erro típico de 150 m.` : ""}</p>
+                <p className="mt-1">Mapa suavizado a partir do CEP de {alunosHex.comPosicao.toLocaleString("pt-BR")} alunos ativos{alunosHex.total ? ` (${Math.round((alunosHex.comPosicao / alunosHex.total) * 100)}% da base)` : ""}. Só a contagem por região é guardada, nunca o endereço.{alunosHex.porPrefixo > 0 ? ` ${alunosHex.porPrefixo.toLocaleString("pt-BR")} deles foram posicionados pela região do CEP (CEP sem posição exata), com erro típico de 150 m.` : ""}</p>
               </div> : null}
               <ListaDeBairros bairros={u?.bairros ?? []} total={alunosBairro} ativos={u?.alunos ?? null} />
             </>
@@ -541,7 +541,7 @@ function EstudoDaUnidade({ u, porM2, mediana, area10, parte10, onde80, moradores
           <p className="mb-1.5 text-[12px] font-medium text-foreground">Moradores por idade</p>
           <Barras itens={FAIXAS_IDADE.map((f, i) => ({ rotulo: f.replace(/^.*\(|\)$/g, ""), valor: idade[i], texto: pct(idade[i] / totIdade), destaque: i >= 2 && i <= 4 }))} />
         </div>}
-        <p className="mt-2 text-[11px] text-muted-foreground">Censo 2022 (IBGE) por hexágono; renda do domicílio e potencial (POF 2017-2018, corrigido pelo IPCA) são estimativas.</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">Dados por hexágono; renda do domicílio e potencial de consumo são estimativas.</p>
       </Secao>
 
       <Secao icone={Network} titulo="Rede">

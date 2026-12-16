@@ -32,7 +32,7 @@ export function AcademiasNovas({ unit = null }: { unit?: string | null }) {
         <h3 id="titulo-academias-novas" className="text-sm font-semibold text-foreground">Academias novas perto {unit ? `de ${unit}` : "das unidades"}</h3>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Academias que apareceram no Google a até 2 km de cada unidade desde o mês anterior (conferido no dia 1º de cada mês).
+        Academias novas a até 2 km de cada unidade desde o mês anterior (conferido no dia 1º de cada mês).
         {res.ultimaRodada ? ` Última conferência: ${new Date(res.ultimaRodada).toLocaleDateString("pt-BR")}.` : " A primeira conferência monta a lista de referência; os avisos começam no mês seguinte."}
       </p>
       {grupos.length === 0 ? (

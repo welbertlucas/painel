@@ -514,7 +514,7 @@ export function fatoresDe(ponto: Ponto, r: Resultado, cap: Captacao, unidades: U
   const p = premissas.modelos[ponto.modelo];
   if (r.foraDaFaixa) f.push({ positivo: false, texto: `Imóvel acima de ${p.limiteM2.toLocaleString("pt-BR")} m²: a rede não tem experiência nesse tamanho, o excedente conta pela metade` });
   if (semCenso) {
-    f.push({ positivo: false, texto: "Sem dados do Censo nesta região: população, renda e divisão com a rede não foram medidas" });
+    f.push({ positivo: false, texto: "Sem dados desta região: população, renda e divisão com a rede não foram medidas" });
     return f;
   }
   const maduras = unidades.filter((u) => u.madura && u.c && u.modelo === ponto.modelo).map((u) => arredores(u.c as [number, number], censo).pop).sort((a, b) => a - b);
@@ -887,7 +887,7 @@ export function contaDoPonto(ponto: Pick<Ponto, "m2" | "modelo">, r: Resultado, 
   linhas.push(`Lucro esperado: ${reais(r.provavel)} × (1 − ${Math.round(p.variavel * 1000) / 10}%) − ${reais(r.custoFixo)} = ${r.lucro > 0 ? reais(r.lucro) : "prejuízo"} por mês.`);
   linhas.push(ajuste
     ? `Ajuste pelo lugar: o público alcançável do ponto (moradores pesados pela distância, já descontadas as World Gym em volta) é ${Math.round(ajuste.razao * 100)}% da mediana das ${ajuste.n} unidades maduras do modelo. Na rede, cada 10% a mais de público veio com cerca de ${(ajuste.elasticidade * 10).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% a mais de vendas por m²: o lugar explica pouco, então o ajuste é pequeno (limitado a ${Math.round((FATOR_AJUSTE_MIN - 1) * 100)}% a +${Math.round((FATOR_AJUSTE_MAX - 1) * 100)}%). População, renda, potencial de consumo e alunos continuam como freios do parecer.`
-    : "Sem ajuste pelo lugar (o modelo tem poucas unidades maduras ou não há Censo na região): a previsão é só R$ por m² × m². População, renda, potencial de consumo e alunos entram como freios do parecer.");
+    : "Sem ajuste pelo lugar (o modelo tem poucas unidades maduras ou não há dados de população da região): a previsão é só R$ por m² × m². População, renda, potencial de consumo e alunos entram como freios do parecer.");
   return linhas;
 }
 /**
@@ -974,7 +974,7 @@ export function parecerDoPonto(o: {
   const pb = o.payback != null && Number.isFinite(o.payback) ? ` (o investimento volta em ${Math.round(o.payback)} meses)` : "";
   const porque = o.vagas?.situacao === "insuficiente"
     ? `O estacionamento não comporta o movimento previsto (precisa de ${o.vagas.min} a ${o.vagas.max} vagas). Estacionamento é critério eliminatório.`
-    : o.veredito === "aprovado" ? `Deve vender cerca de ${r(o.provavel)} por mês com a unidade madura, acima dos ${r(o.meta)} que pagam o investimento em ${anos(o.mesesAprovado)}${pb}.${limitado ? " Mesmo assim o parecer não passa de \"com condicionantes\": sem o Censo desta região, a demanda não foi medida." : ""}`
+    : o.veredito === "aprovado" ? `Deve vender cerca de ${r(o.provavel)} por mês com a unidade madura, acima dos ${r(o.meta)} que pagam o investimento em ${anos(o.mesesAprovado)}${pb}.${limitado ? " Mesmo assim o parecer não passa de \"com condicionantes\": sem os dados de população desta região, a demanda não foi medida." : ""}`
     : o.veredito === "atencao" && o.provavel >= o.meta ? `Deve vender cerca de ${r(o.provavel)} por mês com a unidade madura, acima dos ${r(o.meta)} que pagam o investimento em ${anos(o.mesesAprovado)}${pb}. O parecer fica com condicionantes pelo que está listado abaixo.`
     : o.veredito === "atencao" ? `Deve vender cerca de ${r(o.provavel)} por mês, abaixo dos ${r(o.meta)} que pagam o investimento em ${anos(o.mesesAprovado)}, mas dentro do limite de ${anos(o.mesesAtencao)}${pb}. A margem é apertada.`
     : `Deve vender cerca de ${r(o.provavel)} por mês, abaixo do mínimo para o investimento voltar em ${anos(o.mesesAtencao)}${pb}.`;
@@ -991,7 +991,7 @@ export function parecerDoPonto(o: {
     ? `Para vender ${r(o.provavel)} por mês, o ponto precisaria de ${pf(o.fatia!.valor)} de tudo o que os moradores da área de 10 min gastam com esportes (${r(o.fatia!.potencial)} por mês). Nenhuma unidade da rede tira tanto do seu mercado: a maior fica em ${pf(o.fatia!.maxima)}.`
     : porque;
   const condicoes: string[] = [];
-  if (o.semCenso) condicoes.push("Medir a demanda antes de decidir: o Atlas não tem o Censo desta região (a malha cobre só a região das unidades), então moradores, renda, idade e divisão com a rede não entraram. O parecer vale só pela estimativa de vendas por m² da rede.");
+  if (o.semCenso) condicoes.push("Medir a demanda antes de decidir: o Atlas não tem os dados de população desta região (a malha cobre só a região das unidades), então moradores, renda, idade e divisão com a rede não entraram. O parecer vale só pela estimativa de vendas por m² da rede.");
   if (fatiaAlta) condicoes.push("Procurar um ponto com mais gente e mais renda em volta, ou um imóvel menor, até a fatia do mercado ficar dentro do que a rede já faz.");
   else if (o.fatia && o.fatia.valor > o.fatia.comum) condicoes.push(`O ponto precisa tirar ${pf(o.fatia.valor)} do mercado de esportes da região, mais que 3 em cada 4 unidades da rede (até ${pf(o.fatia.comum)}): só as mais fortes conseguem.`);
   if (o.veredito === "atencao" && o.provavel < o.meta && o.vagas?.situacao !== "insuficiente") condicoes.push("Baixar o investimento ou o aluguel (carência, imóvel menor, obra mais barata) até a conta fechar na régua.");

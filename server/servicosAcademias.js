@@ -157,7 +157,7 @@ export async function infoDaAcademia(id, { chave, fetcher = fetch, agora = Date.
   }
   const r = await fetcher(`https://places.googleapis.com/v1/${id}`, { headers: { "X-Goog-Api-Key": chave, "X-Goog-FieldMask": "displayName,regularOpeningHours,rating,userRatingCount,websiteUri", "Accept-Language": "pt-BR" } });
   const j = await r.json();
-  if (j.error || !j.displayName) throw new ErroServicos("O Google não respondeu agora.", 502);
+  if (j.error || !j.displayName) throw new ErroServicos("A busca não respondeu agora.", 502);
   const nome = j.displayName.text ?? "";
   const rede = redeDe(nome);
   let site = null, siteUrl = null, siteFalhou = false, doSite = [];
@@ -210,7 +210,7 @@ export async function servicosDasAcademias(pedido, { chave = process.env.GOOGLE_
   const ids = Array.isArray(pedido?.ids) ? [...new Set(pedido.ids.map(String))] : [];
   if (!ids.length || ids.length > MAX_POR_PEDIDO || !ids.every((x) => ID_OK.test(x))) throw new ErroServicos(`Mande de 1 a ${MAX_POR_PEDIDO} academias.`);
   if (permitidos) { const ok = await permitidos(); if (!ids.every((x) => ok.has(x))) throw new ErroServicos("Academia fora da busca desta área."); }
-  if (!chave) throw new ErroServicos("A busca no Google ainda não foi configurada no servidor.", 503);
+  if (!chave) throw new ErroServicos("A busca ainda não foi configurada no servidor.", 503);
   // quais precisam do Google (as guardadas não contam); reserva na cota do mês antes de consultar e corta o que passaria do limite
   const novas = (await Promise.all(ids.map(async (id) => (guardadoValido(await lerJson(caminho(id)), agora) ? null : id)))).filter(Boolean);
   const mes = mesDeBrasilia(agora), usadas = await consultasDoMes(agora);

@@ -28,7 +28,7 @@ export function paginaDeFotos(f: FotosDaRua | null, titulo: string, subtitulo?: 
   if (!f) return null;
   if (!f.fotos.length) {
     if (f.motivo !== "sem-imagem") return null; // API desligada ou trava do mês atingida: sai sem o slide, sem alarde
-    return { titulo, subtitulo, fotos: [], nota: "O Google não tem fotos de rua oficiais (Street View) perto deste lugar. Vale uma visita ou fotos do local." };
+    return { titulo, subtitulo, fotos: [], nota: "Não há fotos de rua perto deste lugar. Vale uma visita ou fotos do local." };
   }
   const quando = mesAno(f.data);
   return {

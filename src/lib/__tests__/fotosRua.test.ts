@@ -99,7 +99,7 @@ describe("fotos de rua (Street View) do último slide", () => {
     expect(pg?.nota).toContain("Imagens © Google Street View, de nov/2023");
     expect(pg?.nota).toContain("a 35 m do lugar");
     expect(paginaDeFotos({ fotos: [], data: null, distanciaM: null, motivo: "indisponivel" }, "Fotos")).toBeNull();
-    expect(paginaDeFotos({ fotos: [], data: null, distanciaM: null, motivo: "sem-imagem" }, "Fotos")?.nota).toMatch(/não tem fotos de rua/);
+    expect(paginaDeFotos({ fotos: [], data: null, distanciaM: null, motivo: "sem-imagem" }, "Fotos")?.nota).toMatch(/Não há fotos de rua/);
     const base = { arquivo: "x.pdf", cabecalho: "x", foto: null, paginas: [] };
     expect(comFotosDaRegiao(base, null)).toBe(base);
     expect(comFotosDaRegiao(base, pg).fotosDaRegiao).toHaveLength(1);

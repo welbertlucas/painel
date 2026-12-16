@@ -147,7 +147,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     const r = await reclamacoesDasAcademias({ ids, busca: "RunAvalia123" }, { fetcher, agora: AGORA, classificar: async () => null });
     expect(r.estado).toBe("pronta");
     expect(r.porId[ids[0]]).toBeNull();
-    expect(r.faltam).toBe(1); // a outra ficou como "sem avaliações no Google"
+    expect(r.faltam).toBe(1); // a outra ficou como "sem avaliações"
   });
 
   it("sem a chave do Jev não paga as avaliações (e a tela mostra 'não ligada', sem erro); limite do mês; ids inválidos", async () => {
@@ -178,7 +178,7 @@ describe("reclamações: busca na Apify, Jev, trava de saldo e guardado", () => 
     const base = { nota: 4, total: 10, lidas: 3, manutencao: {} };
     expect(queixasDaAcademia({ ...base, reclamacoes: 0, classificadas: 0, temas: {} })).toMatch(/nenhuma reclamação com texto/);
     expect(queixasDaAcademia({ ...base, reclamacoes: 2, classificadas: 2, temas: { lotacao: 0 } })).toBe("reclamações sobre outros assuntos");
-    expect(queixasDaAcademia({ ...base, reclamacoes: 0, classificadas: 0, temas: {}, semAvaliacoes: true })).toBe("sem avaliações no Google");
+    expect(queixasDaAcademia({ ...base, reclamacoes: 0, classificadas: 0, temas: {}, semAvaliacoes: true })).toBe("sem avaliações");
     const { gerarPdfDoEstudo } = await import("@/lib/estudoPdf");
     const blob = (await gerarPdfDoEstudo({ arquivo: "r.pdf", cabecalho: "Estudo de ponto", foto: null, paginas: [{ titulo: "Ponto", subtitulo: "x", numeros: [], secoes: [s] }] }, "blob")) as Blob;
     expect(blob.size).toBeGreaterThan(1000);

@@ -52,7 +52,7 @@ export function SecaoReclamacoes({ pois, podeBuscar }: { pois: ResultadoPois | n
   const maior = area.temas[0]?.n ?? 0;
   return (
     <Secao icone={MessageSquareWarning} titulo="O que os alunos reclamam das concorrentes" className="lg:col-span-2">
-      {res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Lendo as avaliações do Google das {alvo.length} concorrentes e separando as reclamações por tema (leva de 1 a 3 minutos)…</p>
+      {res?.estado === "rodando" ? <p className="text-sm text-muted-foreground">Lendo as avaliações das {alvo.length} concorrentes e separando as reclamações por tema (leva de 1 a 3 minutos)…</p>
         : area.academias ? <>
           <Nota><p>{leituraDasReclamacoes(area)}</p></Nota>
           {area.temas.length > 0 && <div className="mt-3 space-y-1.5">

@@ -238,7 +238,7 @@ export function OndeMoramAlunos({ unit, dados }: { unit: string; dados: MapaDado
         )}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">
-        {fmt(total)} alunos em {fmt(bairros.length)} bairros localizados{semBairro ? `; ${fmt(semBairro)} sem endereço ou bairro não localizado ficam de fora` : ""}. {calor ? "O mapa mostra a concentração pelo CEP; o ranking ao lado é pelo bairro do cadastro. " : "A bolha fica no centro do bairro (OpenStreetMap), não na casa do aluno. "}{modo === "inativos" && "Inativo é quem não tem contrato ativo hoje e saiu (contrato terminado ou cancelado) nos últimos 12 meses. "}{pinos.length > 1 ? "Os pinos vermelhos são as unidades." : pinos.length === 1 ? "O pino vermelho é a unidade." : ""}{aprox > 0 && <> Bolhas cinza tracejadas ({fmt(aprox)} alunos) são bairros não encontrados no mapa, postos no centro da cidade.</>}
+        {fmt(total)} alunos em {fmt(bairros.length)} bairros localizados{semBairro ? `; ${fmt(semBairro)} sem endereço ou bairro não localizado ficam de fora` : ""}. {calor ? "O mapa mostra a concentração pelo CEP; o ranking ao lado é pelo bairro do cadastro. " : "A bolha fica no centro do bairro, não na casa do aluno. "}{modo === "inativos" && "Inativo é quem não tem contrato ativo hoje e saiu (contrato terminado ou cancelado) nos últimos 12 meses. "}{pinos.length > 1 ? "Os pinos vermelhos são as unidades." : pinos.length === 1 ? "O pino vermelho é a unidade." : ""}{aprox > 0 && <> Bolhas cinza tracejadas ({fmt(aprox)} alunos) são bairros não encontrados no mapa, postos no centro da cidade.</>}
       </p>
     </ChartCard>
   );

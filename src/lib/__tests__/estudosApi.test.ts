@@ -37,7 +37,7 @@ describe("limite de 5 buscas ao mesmo tempo na Apify", () => {
 describe("Censo: aviso do mapa", () => {
   it("compacto e sem pedido em andamento: o aviso com o botão de buscar (o pedido automático sai depois de abrir a tela)", () => {
     const html = renderToString(createElement(PedirCenso, { c: [-12.2, -38.9], aoChegar: () => {}, automatico: true, compacto: true }));
-    expect(html).toContain("Sem dados do Censo nesta região");
-    expect(html).toContain("Buscar o Censo desta cidade");
+    expect(html).toContain("Sem dados desta região");
+    expect(html).toContain("Buscar os dados desta cidade");
   });
 });

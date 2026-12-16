@@ -97,7 +97,7 @@ export function fontePrecos(res: RespostaPrecos) {
   const lidas = res.redes.filter((r) => r.em);
   const datas = [...new Set(lidas.map((r) => r.em!).sort().map(data))];
   const falta = res.redes.filter((r) => !r.em).map((r) => r.rede);
-  return `Fonte: sites das próprias redes (${lidas.map((r) => r.site).join(", ")}), ${datas.length === 1 ? `lidos em ${datas[0]}` : `lidos entre ${datas[0]} e ${datas[datas.length - 1]}`}.`
+  return `Preços anunciados pelas próprias redes, ${datas.length === 1 ? `lidos em ${datas[0]}` : `lidos entre ${datas[0]} e ${datas[datas.length - 1]}`}.`
     + " Preço de tabela publicado na internet: não inclui convênios, planos corporativos nem a negociação no balcão."
     + (falta.length ? ` Sem leitura: ${falta.join(", ")}.` : "");
 }
