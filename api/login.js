@@ -2,12 +2,18 @@
 // POST /api/login {email, senha}    -> { token, expiraEm, usuario } ou 401
 // POST /api/login {senha}           -> só na transição (enquanto não existe nenhum usuário): senha única de antes
 import {
-  protegido, temSegredo, senhaCorreta, criarToken, criarTokenUsuario, sessaoDaRequisicao, cors,
+  protegido, temSegredo, senhaCorreta, criarToken, criarTokenUsuario, sessaoDaRequisicao, sessaoDe, cors,
 } from "./_auth.js";
 import { bloqueadoPor, anotarErro, zerarErros, enderecoDe } from "../server/freio.js";
 import { avisarAcesso, avisarBloqueio } from "../server/avisos.js";
-import { listarUsuarios, autenticar, publico, registrarAcesso, normalizarEmail, ErroAcesso } from "../server/acesso.js";
+import { listarUsuarios, autenticar, registrarAcesso, normalizarEmail, ErroAcesso } from "../server/acesso.js";
 import { pedirRedefinicao, redefinirComToken, ErroLink } from "../server/redefinicao.js";
+
+/**
+ * Quem está logado, como a tela recebe: as permissões que valem na prática (Master tem várias sem marca no cadastro).
+ * A entrada e a abertura do Atlas usam a mesma função, senão o menu muda só depois de recarregar.
+ */
+const paraATela = (sessao) => ({ nome: sessao.nome, email: sessao.email, papel: sessao.papel, unidades: sessao.unidades, legado: sessao.legado, gerenciaAcessos: Boolean(sessao.gerenciaAcessos), geraRelatorios: Boolean(sessao.geraRelatorios), verRoyalties: Boolean(sessao.verRoyalties), verJuridico: Boolean(sessao.verJuridico), verQualidade: Boolean(sessao.verQualidade), editaQualidade: Boolean(sessao.editaQualidade), preencheChecklist: Boolean(sessao.preencheChecklist), verEstudos: Boolean(sessao.verEstudos), verObras: Boolean(sessao.verObras), verEscalas: Boolean(sessao.verEscalas), verDocumentos: Boolean(sessao.verDocumentos), geraArtes: Boolean(sessao.geraArtes), trocarSenha: Boolean(sessao.trocarSenha), ...(sessao.papelReal ? { papelReal: sessao.papelReal } : {}), ...(sessao.somenteLeitura ? { simulaNome: sessao.simulaNome } : {}) });
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 // Tempo mínimo da resposta do "esqueci": com e-mail que tem acesso o envio demora, sem acesso não; igualar não entrega quem tem acesso.
@@ -60,7 +66,7 @@ export default async function handler(req, res) {
     if (req.method === "GET") {
       const sessao = protege ? await sessaoDaRequisicao(req, res) : null; // abrir o Atlas também renova o login
       const logado = !protege || Boolean(sessao);
-      const usuario = sessao ? { nome: sessao.nome, email: sessao.email, papel: sessao.papel, unidades: sessao.unidades, legado: sessao.legado, gerenciaAcessos: Boolean(sessao.gerenciaAcessos), geraRelatorios: Boolean(sessao.geraRelatorios), verRoyalties: Boolean(sessao.verRoyalties), verJuridico: Boolean(sessao.verJuridico), verQualidade: Boolean(sessao.verQualidade), editaQualidade: Boolean(sessao.editaQualidade), preencheChecklist: Boolean(sessao.preencheChecklist), verEstudos: Boolean(sessao.verEstudos), verObras: Boolean(sessao.verObras), verEscalas: Boolean(sessao.verEscalas), verDocumentos: Boolean(sessao.verDocumentos), geraArtes: Boolean(sessao.geraArtes), trocarSenha: Boolean(sessao.trocarSenha), ...(sessao.papelReal ? { papelReal: sessao.papelReal } : {}), ...(sessao.somenteLeitura ? { simulaNome: sessao.simulaNome } : {}) } : null;
+      const usuario = sessao ? paraATela(sessao) : null;
       return res.status(200).json({ protegido: protege, logado, comEmail, usuario });
     }
     if (req.method !== "POST") return res.status(405).json({ error: "método não permitido" });
@@ -103,7 +109,7 @@ export default async function handler(req, res) {
     await zerarErros(chaveEmail);
     await avisarAcesso(u, ctx); // aparelho novo: avisa por e-mail (nunca derruba o login)
     await registrarAcesso({ email: u.email, usuarioId: u.id, nome: u.nome, ok: true }).catch(() => {}); // o registro não derruba o login
-    return res.status(200).json({ ...criarTokenUsuario(u.id, Date.now(), { papel: u.papel }), usuario: publico(u) });
+    return res.status(200).json({ ...criarTokenUsuario(u.id, Date.now(), { papel: u.papel }), usuario: paraATela(sessaoDe(u)) });
   } catch (e) {
     return res.status(500).json({ error: "não consegui entrar agora" });
   }
