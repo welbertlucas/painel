@@ -60,7 +60,7 @@ describe("horários de pico: contas da tela", () => {
     expect(linhaPico({ dias: semana() })).toBe("lota seg a qua às 18h–19h");
     const manha = semana(); manha[2][8] = 75;
     expect(linhaPico({ dias: manha })).toBe("lota seg a qua às 18h–19h · manhã forte");
-    expect(linhaPico({ semDados: true })).toBe("sem horário de pico no Google");
+    expect(linhaPico({ semDados: true })).toBe("sem horário de pico");
     expect(textoDias([1, 3])).toBe("seg e qua");
   });
   it("o quadro da área é a média das academias com dados", () => {

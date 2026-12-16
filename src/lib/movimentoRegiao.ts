@@ -19,10 +19,10 @@ export function quadroDoMovimento(r: Pick<RespostaMovimento, "lugares" | "porId"
 /** Frase da região, com a comparação com o pico das concorrentes quando ele existe. */
 export function leituraDoMovimento(r: Pick<RespostaMovimento, "lugares" | "porId">, concorrentes: Semana | null) {
   const q = quadroDoMovimento(r);
-  if (!r.lugares.length) return "O Google não encontrou shopping, supermercado nem terminal na área do ponto.";
-  if (!q.n) return `Nenhum dos ${r.lugares.length} lugares de movimento perto do ponto tem horário de pico no Google${q.semBusca ? " (ou ainda não foram consultados)" : ""}.`;
+  if (!r.lugares.length) return "Não foi encontrado shopping, supermercado nem terminal na área do ponto.";
+  if (!q.n) return `Nenhum dos ${r.lugares.length} lugares de movimento perto do ponto tem horário de pico${q.semBusca ? " (ou ainda não foram consultados)" : ""}.`;
   const t: string[] = [];
-  t.push(`Pelo horário de pico do Google de ${q.n} ${q.n === 1 ? "lugar" : "lugares"} de movimento perto do ponto (shoppings, supermercados e terminais), a região tem mais gente ${q.pico.util ? `em dia útil às ${q.pico.util.hora}h (${NOME_DIA[q.pico.util.dia]})` : ""}${q.pico.sabado != null ? `${q.pico.util ? " e" : ""} no sábado às ${q.pico.sabado}h` : ""}.`);
+  t.push(`Pelo horário de pico de ${q.n} ${q.n === 1 ? "lugar" : "lugares"} de movimento perto do ponto (shoppings, supermercados e terminais), a região tem mais gente ${q.pico.util ? `em dia útil às ${q.pico.util.hora}h (${NOME_DIA[q.pico.util.dia]})` : ""}${q.pico.sabado != null ? `${q.pico.util ? " e" : ""} no sábado às ${q.pico.sabado}h` : ""}.`);
   if (concorrentes) {
     const pc = picoDaArea(concorrentes);
     if (pc.util && q.pico.util) {
@@ -33,7 +33,7 @@ export function leituraDoMovimento(r: Pick<RespostaMovimento, "lugares" | "porId
   }
   return t.join(" ");
 }
-export const NOTA_MOVIMENTO = "Horário de pico do Google Maps (100 = a hora mais cheia de cada lugar na semana): movimento relativo, não número de pessoas. Lugares: os 2 shoppings, 2 supermercados e 2 terminais ou estações mais relevantes no Google perto do ponto. Shopping e supermercado lotam em horário de compra, que não é o de treino: serve de complemento ao pico das concorrentes. Fonte: Google Maps.";
+export const NOTA_MOVIMENTO = "Horário de pico (100 = a hora mais cheia de cada lugar na semana): movimento relativo, não número de pessoas. Lugares: os 2 shoppings, 2 supermercados e 2 terminais ou estações mais relevantes perto do ponto. Shopping e supermercado lotam em horário de compra, que não é o de treino: serve de complemento ao pico das concorrentes.";
 
 /** Movimento de um lugar numa hora: média de seg a sex (dia útil) ou o sábado, de 0 a 100 do pico dele. null sem curva. */
 export function movimentoNaHora(p: PicoAcademia | null | undefined, dia: "util" | "sabado", hora: number): number | null {

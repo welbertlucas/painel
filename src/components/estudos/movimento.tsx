@@ -85,7 +85,7 @@ export function SecaoMovimento({ pois, res, erro, podeBuscar }: { pois: Resultad
           {res.lugares.map((l) => { const p = res.porId[l.id]; return (
             <li key={l.id} className="flex flex-wrap justify-between gap-x-3">
               <span className="text-foreground">{p?.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo]} <span className="text-muted-foreground">· {ROTULO_TIPO_MOVIMENTO[l.tipo].toLowerCase()}</span></span>
-              <span className="text-muted-foreground">{!p ? "ainda não consultado" : temCurva(p) ? linhaPico(p)?.replace(/^lota /, "mais cheio ") : "sem horário de pico no Google"}</span>
+              <span className="text-muted-foreground">{!p ? "ainda não consultado" : temCurva(p) ? linhaPico(p)?.replace(/^lota /, "mais cheio ") : "sem horário de pico"}</span>
             </li>); })}
         </ul>
       )}

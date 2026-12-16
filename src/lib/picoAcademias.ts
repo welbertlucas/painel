@@ -33,9 +33,9 @@ const textoHoras = (hs: number[]) => (hs.length === 1 || hs[0] === hs[hs.length 
 /** Linha curta de uma academia: quando lota (horas com 90%+ do pico dela) e se tem manhã forte. */
 export function linhaPico(p: PicoAcademia | null | undefined): string | null {
   if (!p) return null;
-  if (!temCurva(p)) return "sem horário de pico no Google";
+  if (!temCurva(p)) return "sem horário de pico";
   const max = Math.max(...p.dias.flat());
-  if (!(max > 0)) return "sem horário de pico no Google";
+  if (!(max > 0)) return "sem horário de pico";
   const lim = (CHEIO / 100) * max;
   const diasCheios = p.dias.map((h, d) => (h.some((v) => v >= lim) ? d : -1)).filter((d) => d >= 0);
   const horas = [...new Set(p.dias.flatMap((h) => h.map((v, hr) => (v >= lim ? hr : -1)).filter((hr) => hr >= 0)))].sort((a, b) => a - b);

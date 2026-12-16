@@ -67,7 +67,7 @@ export function SecaoLancamentos({ c, area, podeBuscar }: { c: [number, number];
             </tr></thead>
             <tbody>{mostrar.map((l) => (
               <tr key={l.id} className="border-b last:border-0">
-                <td className="py-1.5 pr-2">{l.nome}{l.recente && <span className="ml-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10.5px] font-medium text-primary">novo no ZAP</span>}</td>
+                <td className="py-1.5 pr-2">{l.nome}{l.recente && <span className="ml-1.5 rounded bg-primary/10 px-1.5 py-0.5 text-[10.5px] font-medium text-primary">novo</span>}</td>
                 <td className="py-1.5 pr-2 text-muted-foreground">{l.bairro ?? "—"}</td>
                 <td className="py-1.5 pr-2 text-right tabular-nums">{precoCurto(l.preco)}</td>
                 <td className="py-1.5 pr-2 text-right tabular-nums">{l.area ? `${l.area} m²` : "—"}</td>

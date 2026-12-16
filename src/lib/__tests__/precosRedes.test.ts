@@ -230,7 +230,7 @@ describe("Preço das concorrentes: leitura para a tela e o PDF", () => {
     const sec2 = secaoDePrecos({ resposta: res(aprox), itens: aprox }, 139.9, 10)!;
     expect(sec2.tabela!.linhas[0][2]).toBe("~1,2");
     expect(sec2.paragrafo).toMatch(/~ = distância aproximada/);
-    expect(sec.paragrafo).toMatch(/Fonte: sites das próprias redes \(a\.exemplo\), lidos em 02\/12\/2026/);
+    expect(sec.paragrafo).toMatch(/Preços anunciados pelas próprias redes, lidos em 02\/12\/2026/);
     expect(sec.paragrafo).toMatch(/Sem leitura: Rede B/);
     expect(secaoDePrecos({ resposta: { redes: [{ id: "a", rede: "A", site: "a", em: null, total: 0 }], unidades: [] }, itens: [] }, 139.9, 10)).toBeNull();
   });

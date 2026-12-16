@@ -323,7 +323,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       const v = movimentoNaHora(p, horaDaCamada.dia, horaDaCamada.hora);
       const raio = v == null ? 5 : 6 + (v / 100) * 16;
       m.L.circleMarker(p.c, { radius: raio, color: "#fff", weight: 2, fillColor: COR_TIPO_MOVIMENTO[l.tipo], fillOpacity: v == null ? 0.35 : 0.85 })
-        .bindTooltip(`<strong>${p.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo]}</strong><br/>${ROTULO_TIPO_MOVIMENTO[l.tipo]}<br/>${v == null ? "sem horário de pico no Google" : `${horaDaCamada.dia === "util" ? "Dia útil" : "Sábado"} às ${horaDaCamada.hora}h: ${v}% do pico dele`}${temCurva(p) ? `<br/>${(linhaPico(p) ?? "").replace(/^lota /, "mais cheio ")}` : ""}`, { direction: "top" })
+        .bindTooltip(`<strong>${p.nome ?? ROTULO_TIPO_MOVIMENTO[l.tipo]}</strong><br/>${ROTULO_TIPO_MOVIMENTO[l.tipo]}<br/>${v == null ? "sem horário de pico" : `${horaDaCamada.dia === "util" ? "Dia útil" : "Sábado"} às ${horaDaCamada.hora}h: ${v}% do pico dele`}${temCurva(p) ? `<br/>${(linhaPico(p) ?? "").replace(/^lota /, "mais cheio ")}` : ""}`, { direction: "top" })
         .addTo(g);
     }
   }, [verMov, movimento, horaDaCamada.dia, horaDaCamada.hora]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -647,9 +647,9 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
         <div ref={mapaEl} className="absolute inset-0" aria-label="Mapa do estudo de ponto" />
         {(avisoCenso || (semCenso && carregandoCenso)) && !(adicionando || verRua || achado) && (
           <div role="status" className="absolute left-1/2 top-3 z-[456] max-w-[calc(100%-34rem)] -translate-x-1/2 rounded-lg bg-foreground px-3 py-1.5 text-center text-xs text-background shadow max-lg:bottom-20 max-lg:top-auto max-lg:max-w-[calc(100%-1.5rem)]">
-            {carregandoCenso ? "Buscando o Censo desta região…"
+            {carregandoCenso ? "Buscando os dados desta região…"
               : editavel && atual ? <PedirCenso c={atual.c} aoChegar={recarregarCenso} automatico compacto />
-              : "Sem dados do Censo nesta região: as camadas de população, renda, idade e consumo ficam vazias."}
+              : "Sem dados desta região: as camadas de população, renda, idade e consumo ficam vazias."}
           </div>
         )}
         {(adicionando || verRua || achado) && (
@@ -692,7 +692,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
       {atual && pois && <div className="grid gap-4 lg:grid-cols-2"><SecaoReclamacoes pois={pois} podeBuscar={editavel} /></div>}
       {atual && <div className="grid gap-4 lg:grid-cols-2"><SecaoSugestoes res={sugestoes} tipo="ponto" nome={atual.nome} aoEstudar={editavel ? estudarSugestao : undefined} /></div>}
 
-      {atual && !r && carregandoCenso && semCenso && <p role="status" className="rounded-2xl border bg-white px-4 py-3 text-sm text-muted-foreground">Calculando a previsão de vendas com o Censo da cidade…</p>}
+      {atual && !r && carregandoCenso && semCenso && <p role="status" className="rounded-2xl border bg-white px-4 py-3 text-sm text-muted-foreground">Calculando a previsão de vendas com os dados da cidade…</p>}
       {/* estudo do ponto escolhido, no padrão do estudo de geomarketing */}
       {atual && r && (
         <fieldset disabled={!editavel && !consultaAluguel} className="flex flex-col gap-4">
@@ -735,8 +735,8 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
           {avisoCenso && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-warning/60 bg-warning/10 px-4 py-3">
               <div className="min-w-[240px] flex-1 text-[13px] leading-relaxed">
-                <p className="text-sm font-semibold">Este estudo está sem os dados do Censo da cidade</p>
-                <p className="text-foreground/80">Moradores, renda, idade, potencial de consumo e divisão com a rede não foram medidos: a venda prevista sai só do tamanho do imóvel e das vendas por m² da rede, e o parecer não passa de "com condicionantes".{editavel ? " Busque o Censo para completar o estudo." : ""}</p>
+                <p className="text-sm font-semibold">Este estudo está sem os dados de população da cidade</p>
+                <p className="text-foreground/80">Moradores, renda, idade, potencial de consumo e divisão com a rede não foram medidos: a venda prevista sai só do tamanho do imóvel e das vendas por m² da rede, e o parecer não passa de "com condicionantes".{editavel ? " Busque os dados para completar o estudo." : ""}</p>
               </div>
               {editavel && atual && <PedirCenso c={atual.c} aoChegar={recarregarCenso} automatico />}
             </div>
@@ -894,7 +894,7 @@ function MapaEstudos({ dados, pontos: todos, setPontos, atualId, setAtualId, ini
                     </div>
                   ))}
                 </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km (Censo 2022). O ponto tem {Math.round(compParec.alvo.pop / 1000).toLocaleString("pt-BR")} mil moradores{compParec.alvo.renda ? ` e renda média de R$ ${Math.round(compParec.alvo.renda).toLocaleString("pt-BR")}` : ""} a até 2 km.</p>
+                <p className="mt-2 text-[11px] text-muted-foreground">Unidades maduras do mesmo modelo, comparadas pelos moradores e pela renda média a até 2 km. O ponto tem {Math.round(compParec.alvo.pop / 1000).toLocaleString("pt-BR")} mil moradores{compParec.alvo.renda ? ` e renda média de R$ ${Math.round(compParec.alvo.renda).toLocaleString("pt-BR")}` : ""} a até 2 km.</p>
               </Secao>
             )}
             </Trava>

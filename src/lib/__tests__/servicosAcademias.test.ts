@@ -197,13 +197,13 @@ describe("tela e PDF", () => {
     const s = secoesDeMercado(base({ ...pois, servicosCarregados: true })).find((x) => x.titulo === TITULO_SERVICOS)!;
     expect(s.texto!.join(" ")).toContain("não foi possível encontrar outras modalidades");
     expect(s.grafico).toMatchObject({ tipo: "rosca" });
-    expect(s.graficos!.map((g) => g.titulo)).toEqual(["Modalidades além de musculação: quantas academias oferecem", "Nota no Google"]);
+    expect(s.graficos!.map((g) => g.titulo)).toEqual(["Modalidades além de musculação: quantas academias oferecem", "Nota das avaliações"]);
     const tb = secoesDeMercado(base({ ...pois, servicosCarregados: true })).find((x) => x.titulo === TITULO_TABELA_SERVICOS)!;
     expect(tb.tabela!.linhas[0]).toEqual(["1", "Academia Exemplo 1", "4,5 (20)", "06:00–22:00", "Pilates"]);
     expect(tb.tabela!.linhas[1][4]).toBe("Não encontradas");
     // limite do mês: avisa quantas ficaram sem consulta; se nenhuma foi consultada, a página não entra
     const comLimite = secoesDeMercado(base({ ...pois, servicosCarregados: true, servicosSemCota: 3 } as never)).find((x) => x.titulo === TITULO_SERVICOS)!;
-    expect(comLimite.texto!.join(" ")).toContain("limite gratuito mensal do Google");
+    expect(comLimite.texto!.join(" ")).toContain("limite mensal de consultas");
     const nada = { ...pois, servicosCarregados: true, lugares: pois.lugares.map((x) => ({ ...x, info: undefined })) };
     expect(secoesDeMercado(base(nada as never)).map((x) => x.titulo)).not.toContain(TITULO_SERVICOS);
   });

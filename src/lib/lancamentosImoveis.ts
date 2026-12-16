@@ -13,7 +13,7 @@ export interface LancamentoNaArea extends Lancamento { km: number; recente: bool
 
 /** Quantos lançamentos entram na página do PDF. */
 export const MAX_LANCAMENTOS_PDF = 15;
-/** "Recente": entrou no ZAP nos últimos 12 meses. */
+/** "Recente": entrou em anúncio nos últimos 12 meses. */
 export const MESES_RECENTE = 12;
 
 const kmEntre = (a: [number, number], b: [number, number]) => {
@@ -44,6 +44,6 @@ export function resumoDosLancamentos(r: Pick<RespostaLancamentos, "cidade" | "em
   const recentes = itens.filter((i) => i.recente).length;
   return `${itens.length} ${itens.length === 1 ? "lançamento" : "lançamentos"} à venda na área de 10 minutos do ponto (de ${r.total} na cidade de ${r.cidade}), `
     + `${precos.length === 1 ? `a partir de ${milReais(precos[0])}` : `com preço inicial de ${milReais(precos[0])} a ${milReais(precos[precos.length - 1])}`}`
-    + `${recentes ? `; ${recentes} ${recentes === 1 ? "entrou" : "entraram"} no ZAP nos últimos 12 meses` : ""}. Prédio novo é gente nova morando na região nos próximos anos (busca de ${data}).`;
+    + `${recentes ? `; ${recentes} ${recentes === 1 ? "entrou" : "entraram"} em anúncio nos últimos 12 meses` : ""}. Prédio novo é gente nova morando na região nos próximos anos (busca de ${data}).`;
 }
-export const NOTA_LANCAMENTOS = "Lançamentos (prédios novos e na planta) à venda no ZAP Imóveis / Viva Real, na cidade inteira; aqui só os da área de 10 minutos. O ZAP não informa quantos apartamentos cada prédio tem nem a data de entrega: a conta é em lançamentos. Preço inicial anunciado. Guardado por 30 dias.";
+export const NOTA_LANCAMENTOS = "Lançamentos (prédios novos e na planta) à venda na cidade inteira; aqui só os da área de 10 minutos. Os anúncios não informam quantos apartamentos cada prédio tem nem a data de entrega: a conta é em lançamentos. Preço inicial anunciado. Guardado por 30 dias.";

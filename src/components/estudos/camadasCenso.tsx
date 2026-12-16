@@ -111,7 +111,7 @@ export function desenharCenso(L: Leaflet, grupo: import("leaflet").LayerGroup, c
     for (const c of vis) { const v = val(c); hex(c, { fillColor: VERDE(Math.min(1, v / mx)), fillOpacity: 0.72 }, `Renda dos domicílios: R$ ${Math.round(v).toLocaleString("pt-BR")} por mês<br/>${Math.round(c[4] ?? 0).toLocaleString("pt-BR")} domicílios · R$ ${(c[8] ?? 0).toLocaleString("pt-BR")} por domicílio (estimativa)`); }
   } else if (camada === "comercio") {
     const mx = escala((c) => c[10] ?? 0);
-    for (const c of vis) { const n = c[10] ?? 0, t = Math.min(1, n / mx); hex(c, { fillColor: ROXO(t), fillOpacity: 0.25 + 0.55 * t }, `${n.toLocaleString("pt-BR")} ${n === 1 ? "ponto" : "pontos"} de comércio e serviços (OpenStreetMap)`); }
+    for (const c of vis) { const n = c[10] ?? 0, t = Math.min(1, n / mx); hex(c, { fillColor: ROXO(t), fillOpacity: 0.25 + 0.55 * t }, `${n.toLocaleString("pt-BR")} ${n === 1 ? "ponto" : "pontos"} de comércio e serviços`); }
   } else {
     const val = (c: (typeof vis)[number]) => gastoDoHexagono(c), mx = escala(val);
     for (const c of vis) { const v = val(c); hex(c, { fillColor: LARANJA(Math.min(1, v / mx)), fillOpacity: 0.72 }, `R$ ${Math.round(v).toLocaleString("pt-BR")} por mês em recreações e esportes (estimativa)`); }
@@ -170,7 +170,7 @@ export function LegendaAtratividade({ pesos, setPesos, resultado }: { pesos: Pes
         ))}
       </ul>
       <button type="button" className="mt-1 text-[11px] font-medium underline underline-offset-2" onClick={() => setPesos({ ...PESOS_ATRATIVIDADE_PADRAO })}>Voltar aos pesos padrão</button>
-      <p className="mt-1.5 text-[11px] text-muted-foreground">Cada hexágono recebe a posição dele entre os da área em cada variável (Censo 2022 suavizado em volta, comércio do OpenStreetMap, distância das World Gym e das academias concorrentes da busca), somadas com os pesos. É uma nota para comparar lugares na mesma região, não uma previsão de vendas: testada com as 16 Low Cost maduras (25/11/2026), a nota da posição de cada unidade não acompanhou as vendas (correlação de 0,05 a 0,26 em raios de 3 a 8 km), e os pesos não foram calibrados por isso.</p>
+      <p className="mt-1.5 text-[11px] text-muted-foreground">Cada hexágono recebe a posição dele entre os da área em cada variável (população e renda suavizadas em volta, comércio, distância das World Gym e das academias concorrentes da busca), somadas com os pesos. É uma nota para comparar lugares na mesma região, não uma previsão de vendas: testada com as 16 Low Cost maduras (25/11/2026), a nota da posição de cada unidade não acompanhou as vendas (correlação de 0,05 a 0,26 em raios de 3 a 8 km), e os pesos não foram calibrados por isso.</p>
     </div>
   );
 }
@@ -335,7 +335,7 @@ export function LegendaCenso({ camada, resumo }: { camada: CamadaCenso; resumo?:
   if (camada === "rendaTotal") {
     const rt = resumo?.rendaTotal;
     return rt ? <CaixaTotal rotulo="Renda dos domicílios por mês" valor={reaisCurto(rt.total)} onde={resumo?.onde ?? "na área"} barra={[VERDE(0), VERDE(1)]} nota={`${Math.round(rt.domicilios).toLocaleString("pt-BR")} domicílios, R$ ${Math.round(rt.porDomicilio).toLocaleString("pt-BR")} por domicílio.`} />
-      : <p>Sem a renda dos domicílios nesta malha do Censo.</p>;
+      : <p>Sem a renda dos domicílios nesta região.</p>;
   }
   if (camada === "comercio") {
     const n = resumo?.comercio;
@@ -343,7 +343,7 @@ export function LegendaCenso({ camada, resumo }: { camada: CamadaCenso; resumo?:
       <div className="space-y-2">
         {n != null && <CaixaTotal rotulo="Pontos de comércio e serviços" valor={n.toLocaleString("pt-BR")} onde={resumo?.onde ?? "na área"} barra={[ROXO(0), ROXO(1)]} />}
         <div className="flex justify-between text-[10.5px] text-muted-foreground"><span>Baixa</span><span>Média</span><span>Alta</span><span>Muito alta</span></div>
-        <p className="text-[11px]">Lojas, escritórios, restaurantes, farmácias, bancos, escolas e clínicas mapeados no OpenStreetMap, por hexágono. Mostra onde o comércio se concentra; não é contagem de pessoas passando (dado de celular).</p>
+        <p className="text-[11px]">Lojas, escritórios, restaurantes, farmácias, bancos, escolas e clínicas mapeados, por hexágono. Mostra onde o comércio se concentra; não é contagem de pessoas passando (dado de celular).</p>
       </div>
     );
   }
@@ -354,7 +354,7 @@ export function LegendaCenso({ camada, resumo }: { camada: CamadaCenso; resumo?:
         {t && soma > 0
           ? <ListaTotais total={soma} rotuloTotal="Moradores" onde={resumo?.onde ?? "na área"} itens={FAIXAS_IDADE.map((f, k) => ({ rotulo: f, n: t[k], cor: CORES_IDADE[k] }))} />
           : FAIXAS_IDADE.map((f, k) => <div key={f} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 flex-none rounded-sm" style={{ background: CORES_IDADE[k] }} />{f}</div>)}
-        <p className="text-[11px]">No mapa, cada hexágono tem a cor da faixa que predomina, comparando moradores por ano de idade (as faixas do Censo têm tamanhos diferentes).</p>
+        <p className="text-[11px]">No mapa, cada hexágono tem a cor da faixa que predomina, comparando moradores por ano de idade (as faixas têm tamanhos diferentes).</p>
       </div>
     );
   }
@@ -376,7 +376,7 @@ export function LegendaCenso({ camada, resumo }: { camada: CamadaCenso; resumo?:
 /** Legenda da lente Renda: uma cor por classe (renda média do responsável, Censo 2022). */
 export function LegendaRenda() {
   return (
-    <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-lg bg-white/95 px-3 py-1.5 text-xs text-muted-foreground shadow" title="Classe pela renda média do responsável pelo domicílio (Censo 2022)">
+    <div className="pointer-events-auto flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-lg bg-white/95 px-3 py-1.5 text-xs text-muted-foreground shadow" title="Classe pela renda média do responsável pelo domicílio">
       {CLASSES_RENDA.map((c) => <span key={c.id} className="flex items-center gap-1" title={c.faixa}><span className="h-2.5 w-2.5 rounded-sm" style={{ background: c.cor }} />{c.id}</span>)}
       <span className="border-l pl-2">renda média do responsável</span>
     </div>

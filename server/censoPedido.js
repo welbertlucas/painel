@@ -27,7 +27,7 @@ export async function ufDaPosicao(c, { chave = process.env.MAPBOX_TOKEN, fetcher
   if (!chave) throw new ErroCensoPedido("A busca do estado ainda não foi configurada no servidor.", 503);
   const url = `https://api.mapbox.com/search/geocode/v6/reverse?longitude=${c[1]}&latitude=${c[0]}&language=pt&limit=1&types=place,locality,district,region&access_token=${encodeURIComponent(chave)}`;
   let j;
-  try { j = await (await fetcher(url)).json(); } catch { throw new ErroCensoPedido("O Mapbox não respondeu agora.", 502); }
+  try { j = await (await fetcher(url)).json(); } catch { throw new ErroCensoPedido("O serviço de mapas não respondeu agora.", 502); }
   const p = j?.features?.[0]?.properties;
   const uf = String(p?.context?.region?.region_code ?? p?.region_code ?? p?.short_code ?? "").replace(/^BR-/, "").toUpperCase();
   if (!UFS.includes(uf)) throw new ErroCensoPedido("Não consegui descobrir o estado desta posição.", 502);

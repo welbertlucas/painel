@@ -48,7 +48,7 @@ export const temasDaAcademia = (r: ResumoReclamacoes, max = 3) =>
   Object.entries(r.temas ?? {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => `${(ROTULO_TEMA[id] ?? id).toLowerCase()} (${n})`).join(", ");
 /** O que a coluna "Principais queixas" mostra: os temas, ou por que não há (sem reclamação com texto / reclamações fora da lista de temas). */
 export const queixasDaAcademia = (r: ResumoReclamacoes) =>
-  r.semAvaliacoes ? "sem avaliações no Google" : !r.reclamacoes ? "nenhuma reclamação com texto nos últimos 24 meses" : temasDaAcademia(r) || "reclamações sobre outros assuntos";
+  r.semAvaliacoes ? "sem avaliações" : !r.reclamacoes ? "nenhuma reclamação com texto nos últimos 24 meses" : temasDaAcademia(r) || "reclamações sobre outros assuntos";
 
 const lista = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
 
@@ -59,4 +59,4 @@ export function leituraDasReclamacoes(area: ReturnType<typeof temasDaArea>) {
   const topo = area.temas.slice(0, 3).map((t) => `${t.rotulo.toLowerCase()} (${t.parte}%)`);
   return `Nas ${area.academias} concorrentes consultadas, ${area.classificadas} reclamações dos últimos 24 meses (notas de 1 a 3 com texto). As queixas mais comuns: ${lista(topo)}. Cada reclamação pode tocar em mais de um tema.`;
 }
-export const NOTA_RECLAMACOES = "Avaliações do Google das concorrentes do top 10 (academias de rede primeiro, depois as academias de musculação mais próximas), as 15 piores de cada uma, só dos últimos 24 meses. Cada reclamação (nota 1 a 3 com texto) é separada por tema pelo Jev; só as contagens ficam guardadas, nunca o texto nem quem escreveu. Fonte: Google Maps.";
+export const NOTA_RECLAMACOES = "Avaliações das concorrentes do top 10 (academias de rede primeiro, depois as academias de musculação mais próximas), as 15 piores de cada uma, só dos últimos 24 meses. Cada reclamação (nota 1 a 3 com texto) é separada por tema; só as contagens ficam guardadas, nunca o texto nem quem escreveu.";

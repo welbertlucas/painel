@@ -73,9 +73,9 @@ describe("movimento da região", () => {
     const r = { lugares: [{ id: "a", tipo: "shopping" as const }, { id: "b", tipo: "supermercado" as const }, { id: "c", tipo: "transporte" as const }], porId: { a: { dias: semana(18, 11), nome: "Shopping Exemplo" }, b: { dias: semana(18, 10) }, c: { semDados: true as const } } };
     expect(quadroDoMovimento(r)).toMatchObject({ n: 2, semDados: 1, semBusca: 0 });
     const texto = leituraDoMovimento(r, semana(20, 9));
-    expect(texto).toMatch(/Pelo horário de pico do Google de 2 lugares de movimento perto do ponto .* a região tem mais gente em dia útil às 18h \(seg\) e no sábado às 10h\./);
+    expect(texto).toMatch(/Pelo horário de pico de 2 lugares de movimento perto do ponto .* a região tem mais gente em dia útil às 18h \(seg\) e no sábado às 10h\./);
     expect(texto).toMatch(/As academias concorrentes lotam às 20h, 2 horas depois do pico da região\./);
-    expect(leituraDoMovimento({ lugares: [], porId: {} }, null)).toMatch(/não encontrou/);
+    expect(leituraDoMovimento({ lugares: [], porId: {} }, null)).toMatch(/Não foi encontrado/);
     expect(leituraDoMovimento({ lugares: [{ id: "c", tipo: "transporte" }], porId: { c: { semDados: true } } }, null)).toMatch(/Nenhum dos 1 lugares/);
   });
 

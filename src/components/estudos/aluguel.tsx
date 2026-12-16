@@ -91,7 +91,7 @@ export function SecaoAluguel({ c, m2, area, podeBuscar, aluguelDoEstudoM2, rotul
       )}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {itens.length > LIMITE_NA_TELA && <Button size="sm" variant="outline" className="h-7 px-2.5 text-[12px]" onClick={() => setTodos((t) => !t)}>{todos ? "Mostrar menos" : `Ver os ${itens.length}`}</Button>}
-        <p className="text-[11px] text-muted-foreground">Ordem: primeiro os de tamanho perto do imóvel estudado (até 30% a mais ou a menos), depois o menor aluguel por m². Preço pedido no anúncio, não o fechado. Fonte: ZAP Imóveis / Viva Real, guardado por 30 dias.</p>
+        <p className="text-[11px] text-muted-foreground">Ordem: primeiro os de tamanho perto do imóvel estudado (até 30% a mais ou a menos), depois o menor aluguel por m². Preço pedido no anúncio, não o fechado. A busca fica guardada por 30 dias.</p>
       </div>
     </Secao>
   );

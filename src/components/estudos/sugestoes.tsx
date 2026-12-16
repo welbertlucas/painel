@@ -107,12 +107,12 @@ export function desenharSugestoes(L: Leaflet, grupo: import("leaflet").LayerGrou
       .addTo(grupo);
     mk.on("popupopen", async () => {
       const e = await enderecoDaPosicao(s.c);
-      if (mk.isPopupOpen()) mk.setPopupContent(cartaoDoLugar(titulo, s.c, e, "Não achei o endereço desta posição.", "Endereço aproximado da posição (Mapbox): serve para orientar a busca de imóveis."));
+      if (mk.isPopupOpen()) mk.setPopupContent(cartaoDoLugar(titulo, s.c, e, "Não achei o endereço desta posição.", "Endereço aproximado da posição: serve para orientar a busca de imóveis."));
     });
   });
 }
 
-export const LIMITES_SUGESTAO = "A recomendação usa o que o Atlas mede: moradores do Censo, distância até o ponto, divisão do público com outras World Gym, quantas academias há por perto (Google) e o mesmo parecer de um estudo de ponto: posição que não seria aprovada não é recomendada. Ela não enxerga imóvel disponível, aluguel, visibilidade da fachada, acesso, estacionamento nem fluxo de pessoas: serve para orientar onde procurar imóveis, não substitui a visita.";
+export const LIMITES_SUGESTAO = "A recomendação usa o que o Atlas mede: moradores da região, distância até o ponto, divisão do público com outras World Gym, quantas academias há por perto e o mesmo parecer de um estudo de ponto: posição que não seria aprovada não é recomendada. Ela não enxerga imóvel disponível, aluguel, visibilidade da fachada, acesso, estacionamento nem fluxo de pessoas: serve para orientar onde procurar imóveis, não substitui a visita.";
 
 /** Texto da recomendação (para a tela e para o PDF). */
 export function textoSugestoes(res: ResultadoSugestoes, tipo: TipoSugestao, nome: string) {

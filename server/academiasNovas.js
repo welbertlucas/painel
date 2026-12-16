@@ -32,7 +32,7 @@ export async function idsNoCirculo(c, raioM, { chave, fetcher = fetch, nivel = 0
       out.push(...await idsNoCirculo([c[0] + dy * d / 110600, c[1] + dx * d / (111320 * Math.cos(c[0] * Math.PI / 180))], raioM * 0.55, { chave, fetcher, nivel: nivel + 1 }));
     return [...new Set(out)];
   }
-  if (j.error || !r.ok) throw new ErroAcademiasNovas("O Google não respondeu à lista de academias agora.", 502);
+  if (j.error || !r.ok) throw new ErroAcademiasNovas("A busca não respondeu à lista de academias agora.", 502);
   return [...new Set((j.placeInsights ?? []).map((p) => p.place).filter(Boolean))];
 }
 

@@ -85,7 +85,7 @@ export async function carregarServicos(res: ResultadoPois, aoProgresso?: (feitas
     try { const j = (await postEstudos({ acao: "servicos-academias", c: res.c, raioKm: res.raioKm, ids: lote })) as { porId: Record<string, InfoAcademia | null>; semCota?: number }; Object.assign(porId, j.porId); semCota += j.semCota ?? 0; }
     catch { falhas += 1; for (const id of lote) porId[id] = null; }
   }
-  if (falhas && falhas * 15 >= alvo.length) throw new Error("O Google não respondeu agora. Tente de novo em instantes.");
+  if (falhas && falhas * 15 >= alvo.length) throw new Error("A busca não respondeu agora. Tente de novo em instantes.");
   aoProgresso?.(alvo.length, alvo.length);
   return { ...res, servicosCarregados: true, servicosSemCota: semCota, lugares: lugares.map((l) => (l.id && l.id in porId ? { ...l, info: porId[l.id] } : l)) };
 }
@@ -229,7 +229,7 @@ export function ControlePois({ centro, aviso, aoResultado, modo, setModo, temRes
           ))}
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">Dados do Google. A mesma busca fica guardada por 90 dias. A lista completa aparece embaixo do mapa{res?.categoria === "academias" ? ", com o botão Ver horários e serviços" : ""}.</p>
+      <p className="text-[11px] text-muted-foreground">A mesma busca fica guardada por 90 dias. A lista completa aparece embaixo do mapa{res?.categoria === "academias" ? ", com o botão Ver horários e serviços" : ""}.</p>
     </div>
   );
   return (
@@ -255,7 +255,7 @@ export function ControlePois({ centro, aviso, aoResultado, modo, setModo, temRes
             <Button onClick={buscar} disabled={buscando} className="flex-1">{buscando ? "Buscando…" : "Buscar"}</Button>
             {temResultado && <Button variant="outline" onClick={() => { aoResultado(null); setAberto(false); }}>Limpar</Button>}
           </div>
-          <p className="text-[11px] text-muted-foreground">Dados do Google. A mesma busca fica guardada por 90 dias.</p>
+          <p className="text-[11px] text-muted-foreground">A mesma busca fica guardada por 90 dias.</p>
         </div>
       )}
       {(res || temResultado) && <div className="flex flex-col items-start gap-1.5">
@@ -328,7 +328,7 @@ function ServicosDaArea({ res, aoMudar, modo = "botao" }: { res: ResultadoPois; 
         <Clock className="h-5 w-5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">Horários, notas e modalidades das concorrentes</p>
-          <p className="text-xs text-muted-foreground">Quem abre 24 horas e no domingo, a nota no Google e as modalidades de cada uma das {Math.min(MAX_SERVICOS, res.lugares.filter((l) => l.rede !== "World Gym").length)} academias mais próximas, pelo Google e pelo site de cada uma.</p>
+          <p className="text-xs text-muted-foreground">Quem abre 24 horas e no domingo, a nota das avaliações e as modalidades de cada uma das {Math.min(MAX_SERVICOS, res.lugares.filter((l) => l.rede !== "World Gym").length)} academias mais próximas.</p>
         </div>
         <Button onClick={buscar} disabled={!!progresso || !aoMudar}>{progresso ? `Buscando… ${progresso[1] ? `${progresso[0]} de ${progresso[1]}` : ""}` : "Ver horários e serviços"}</Button>
       </div>
@@ -346,7 +346,7 @@ function ServicosDaArea({ res, aoMudar, modo = "botao" }: { res: ResultadoPois; 
       </div>
       {res.servicosSemCota ? <p className="mt-2 rounded-md bg-warning/10 px-2 py-1.5 text-[12px] text-foreground">Limite grátis do mês atingido: {res.servicosSemCota} {res.servicosSemCota === 1 ? "academia ficou" : "academias ficaram"} sem consulta. Dá para buscar de novo a partir do dia 1º; o que já foi buscado continua valendo.</p> : null}
       <p className="mt-2"><span className="text-muted-foreground">Modalidades encontradas: </span>{r.porServico.length ? r.porServico.map((s) => `${s.rotulo} ${s.n}`).join(" · ") : "nenhuma"}</p>
-      <p className="mt-1 text-[11px] text-muted-foreground">De {r.consultadas} academias consultadas, {r.comServico} têm alguma modalidade além de musculação encontrada; nas outras {r.consultadas - r.comServico} não foi possível encontrar outras modalidades (não quer dizer que não ofereçam). As modalidades vêm do nome da academia, do site quando dá para ler (Instagram não dá; nas grandes redes, só a página da unidade quando ela traz a grade) e, em algumas unidades, das aulas pesquisadas pela World Gym ("aulas: …"). Horário e nota: Google.{r.semResposta ? ` ${r.semResposta} não tiveram resposta do Google.` : ""}</p>
+      <p className="mt-1 text-[11px] text-muted-foreground">De {r.consultadas} academias consultadas, {r.comServico} têm alguma modalidade além de musculação encontrada; nas outras {r.consultadas - r.comServico} não foi possível encontrar outras modalidades (não quer dizer que não ofereçam). As modalidades vêm do nome da academia, do site quando dá para ler (Instagram não dá; nas grandes redes, só a página da unidade quando ela traz a grade) e, em algumas unidades, das aulas pesquisadas pela World Gym ("aulas: …").{r.semResposta ? ` ${r.semResposta} ficaram sem resposta.` : ""}</p>
     </div>
   );
 }
@@ -413,7 +413,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
         <Users className="h-5 w-5 shrink-0 text-primary" aria-hidden />
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-foreground">Quando as concorrentes lotam</p>
-          <p className="text-xs text-muted-foreground">Horário de pico do Google das {ids.length} academias mais próximas{n ? `: ${n} com dados` : ""}{faltam ? `, ${faltam} ainda sem busca` : ""}.</p>
+          <p className="text-xs text-muted-foreground">Horário de pico das {ids.length} academias mais próximas{n ? `: ${n} com dados` : ""}{faltam ? `, ${faltam} ainda sem busca` : ""}.</p>
         </div>
         {buscando ? <span className="text-xs text-muted-foreground">Buscando os horários de pico (1 a 3 min)…</span> : null}
       </div>
@@ -430,7 +430,7 @@ function PicoDaArea({ res, picos, setPicos, podeBuscar }: { res: ResultadoPois; 
           </table>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {pico.util ? `Hora mais cheia da área em dia útil: ${NOME_DIA[pico.util.dia]} às ${pico.util.hora}h` : ""}{pico.sabado != null ? `; no sábado, ${pico.sabado}h` : ""}.
-            {" "}Cor mais forte = mais perto do pico. Cada academia conta pelo próprio pico (100 = a hora mais cheia dela na semana): não é número de pessoas e não compara o tamanho de uma com outra.{semDados ? ` ${semDados} sem horário de pico no Google.` : ""} Fonte: Google Maps.
+            {" "}Cor mais forte = mais perto do pico. Cada academia conta pelo próprio pico (100 = a hora mais cheia dela na semana): não é número de pessoas e não compara o tamanho de uma com outra.{semDados ? ` ${semDados} sem horário de pico.` : ""}
           </p>
         </div>
       )}
@@ -463,7 +463,7 @@ export function SecaoPois({ res, aoMudar, podeBuscarPico = false, modoServicos =
             {l.id && picos[l.id] && <p className="-mt-1 mb-1 pl-6 text-[11px] text-muted-foreground">{linhaPico(picos[l.id])}</p>}</div>)}
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-muted-foreground">Fonte: Google. Os números seguem a ordem de distância e são os mesmos do mapa no modo "Números + lista".</p>
+      <p className="mt-2 text-[11px] text-muted-foreground">Os números seguem a ordem de distância e são os mesmos do mapa no modo "Números + lista".</p>
     </Secao>
   );
 }

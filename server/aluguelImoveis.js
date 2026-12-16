@@ -52,7 +52,7 @@ export async function cidadeDaPosicao(c, { chave = process.env.MAPBOX_TOKEN, fet
   if (!chave) throw new ErroAluguel("A busca de cidade ainda não foi configurada no servidor.", 503);
   const url = `https://api.mapbox.com/search/geocode/v6/reverse?longitude=${c[1]}&latitude=${c[0]}&language=pt&limit=1&types=place&access_token=${encodeURIComponent(chave)}`;
   let j;
-  try { j = await (await fetcher(url)).json(); } catch { throw new ErroAluguel("O Mapbox não respondeu agora.", 502); }
+  try { j = await (await fetcher(url)).json(); } catch { throw new ErroAluguel("O serviço de mapas não respondeu agora.", 502); }
   const p = j?.features?.[0]?.properties;
   const cidade = p?.context?.place?.name ?? p?.name ?? null;
   const uf = String(p?.context?.region?.region_code ?? "").toUpperCase();

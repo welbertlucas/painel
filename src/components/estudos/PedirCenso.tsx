@@ -1,4 +1,4 @@
-// Botão "Buscar o Censo desta cidade" (Estudos de ponto fora da malha do Censo). Pede ao servidor, que aciona a rotina do GitHub; depois, enquanto
+// Botão "Buscar os dados desta cidade" (Estudos de ponto fora da malha do Censo). Pede ao servidor, que aciona a rotina do GitHub; depois, enquanto
 // a página está aberta, olha a cada 45 segundos se o Censo já chegou. Fechando a página, o pedido continua: ao reabrir o estudo, ele já está lá.
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -81,13 +81,13 @@ export function PedirCenso({ c, aoChegar, automatico = false, compacto = false }
   if (compacto) {
     if (fase === "aguardando") {
       const a = andamentoDoPedido(desde.current, Math.max(agora, desde.current));
-      return <span role="status">Baixando o Censo desta cidade: {a.atrasado ? `${a.min} min, passando do normal` : `${a.min} de cerca de ${ESTIMATIVA_MIN} min (previsto para umas ${hora(a.previsto)})`}. O estudo se completa sozinho quando chegar.</span>;
+      return <span role="status">Baixando os dados desta cidade: {a.atrasado ? `${a.min} min, passando do normal` : `${a.min} de cerca de ${ESTIMATIVA_MIN} min (previsto para umas ${hora(a.previsto)})`}. O estudo se completa sozinho quando chegarem.</span>;
     }
-    if (fase === "enviando") return <span role="status">Pedindo o Censo desta cidade…</span>;
+    if (fase === "enviando") return <span role="status">Pedindo os dados desta cidade…</span>;
     return (
       <span className="flex flex-wrap items-center justify-center gap-2">
-        <span>{fase === "desistiu" ? "O Censo desta cidade ainda não chegou: pode ter dado problema na rotina." : "Sem dados do Censo nesta região: as camadas de população, renda, idade e consumo ficam vazias."}</span>
-        <Button size="sm" variant="secondary" className="h-7 px-2.5 text-[12px]" onClick={pedir}>{fase === "desistiu" ? "Pedir de novo" : "Buscar o Censo desta cidade"}</Button>
+        <span>{fase === "desistiu" ? "Os dados desta cidade ainda não chegaram: pode ter dado problema na rotina." : "Sem dados desta região: as camadas de população, renda, idade e consumo ficam vazias."}</span>
+        <Button size="sm" variant="secondary" className="h-7 px-2.5 text-[12px]" onClick={pedir}>{fase === "desistiu" ? "Pedir de novo" : "Buscar os dados desta cidade"}</Button>
         {erro && <span className="text-red-300">{erro}</span>}
       </span>
     );
@@ -96,22 +96,22 @@ export function PedirCenso({ c, aoChegar, automatico = false, compacto = false }
     const a = andamentoDoPedido(desde.current, Math.max(agora, desde.current));
     return (
       <div className="w-full max-w-md space-y-1.5 text-[13px]" role="status">
-        <p><b>Buscando o Censo desta cidade</b> · pedido às {hora(desde.current)}</p>
-        <div className="h-2 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-label="Tempo estimado do pedido do Censo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a.parte * 100)}>
+        <p><b>Buscando os dados desta cidade</b> · pedido às {hora(desde.current)}</p>
+        <div className="h-2 overflow-hidden rounded-full bg-foreground/10" role="progressbar" aria-label="Tempo estimado do pedido dos dados" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a.parte * 100)}>
           <div className={`h-full rounded-full transition-[width] duration-700 ${a.atrasado ? "bg-warning" : "bg-primary"}`} style={{ width: `${Math.max(3, a.parte * 100)}%` }} />
         </div>
         <p className="text-[12px] text-foreground/75">
           {a.atrasado
             ? `${a.min} min até agora: está passando do normal (cidade grande ou outro pedido na fila, um espera o outro).`
             : `${a.min} de cerca de ${ESTIMATIVA_MIN} min · previsto para umas ${hora(a.previsto)}.`}
-          {" "}É uma estimativa pelo tempo. Pode fechar a página: o estudo se completa sozinho quando o Censo chegar.
+          {" "}É uma estimativa pelo tempo. Pode fechar a página: o estudo se completa sozinho quando os dados chegarem.
         </p>
       </div>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button size="sm" onClick={pedir} disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando o pedido…" : "Buscar o Censo desta cidade"}</Button>
+      <Button size="sm" onClick={pedir} disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando o pedido…" : "Buscar os dados desta cidade"}</Button>
       {fase === "desistiu" && <span className="text-[12px] text-muted-foreground">Ainda não chegou: pode ter dado problema na rotina. Tente pedir de novo daqui a pouco.</span>}
       {erro && <span className="text-[12px] text-destructive">{erro}</span>}
     </div>

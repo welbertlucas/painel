@@ -85,7 +85,7 @@ describe("imóveis para alugar: endereços, anúncios e ranking", () => {
 
   it("o resumo diz quantos achou, a faixa (com 8 ou mais) e, sem nenhum, que não quer dizer que não exista", () => {
     const r = { cidade: "Cidade Exemplo", em: "2026-11-28T12:00:00.000Z" };
-    expect(resumoDoAluguel(r, [], 0, null)).toMatch(/^Nenhum imóvel comercial de 800 m² ou mais anunciado no ZAP Imóveis \/ Viva Real nesta área \(busca de 28\/11\/2026 em Cidade Exemplo\)\. Não quer dizer que não exista/);
+    expect(resumoDoAluguel(r, [], 0, null)).toMatch(/^Nenhum imóvel comercial de 800 m² ou mais anunciado nesta área \(busca de 28\/11\/2026 em Cidade Exemplo\)\. Não quer dizer que não exista/);
     const itens = Array.from({ length: 8 }, (_, k) => ({ id: String(k), tipo: "Galpão", area: 1000, aluguel: 10000 + k * 2000, condominio: null, bairro: null, rua: null, c: PONTO, url: null, porM2: 10 + k * 2, km: 1, tamanhoCerto: k < 2 }));
     const t = resumoDoAluguel(r, itens, 2, 25);
     expect(t).toMatch(/^8 imóveis comerciais de 800 m² ou mais anunciados para alugar/);

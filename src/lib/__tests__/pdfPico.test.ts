@@ -31,7 +31,7 @@ describe("PDF: horário de pico das concorrentes", () => {
     expect(s.grafico.valores).toHaveLength(7);
     expect(s.grafico.valores[0]).toHaveLength(19);
     const txt = (s.texto ?? []).join(" ");
-    expect(txt).toMatch(/2 das 3 academias mais próximas do ponto têm dados; 1 não têm horário de pico no Google/);
+    expect(txt).toMatch(/2 das 3 academias mais próximas do ponto têm dados; 1 não têm horário de pico/);
     expect(txt).toMatch(/ter às 18h/);
     expect(txt).toMatch(/não quantas pessoas treinam/);
     expect(s.tabela?.linhas).toEqual([["1", "Academia Teste 2", "lota seg a sex às 18h"], ["3", "Academia Teste 4", "lota ter às 18h"]]);

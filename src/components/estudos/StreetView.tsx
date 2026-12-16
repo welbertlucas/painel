@@ -23,8 +23,8 @@ export function StreetView({ ponto, fechar }: { ponto: [number, number]; fechar:
         <iframe title="Street View do ponto" src={urlStreetView(ponto)} className="absolute inset-0 h-full w-full border-0" referrerPolicy="no-referrer-when-downgrade" allow="fullscreen" allowFullScreen />
       ) : (
         <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center text-sm text-muted-foreground">
-          <p>O Street View dentro do Atlas aparece quando a chave do Google estiver configurada.</p>
-          <a href={urlStreetView(ponto)} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>Abrir no Google Maps</a>
+          <p>O Street View dentro do Atlas aparece quando o acesso a ele estiver configurado.</p>
+          <a href={urlStreetView(ponto)} target="_blank" rel="noopener noreferrer" className={buttonVariants()}>Abrir no mapa externo</a>
         </div>
       )}
       <Button size="sm" variant="secondary" onClick={fechar} className="absolute left-1/2 top-3 z-10 -translate-x-1/2 bg-white shadow-lg" aria-label="Fechar o Street View">Fechar</Button>

@@ -18,7 +18,7 @@ export const SEM_MODALIDADES = "não foi possível encontrar outras modalidades"
 /** Serviços além de musculação (quase toda academia tem). */
 export const outrasModalidades = (i: InfoAcademia) => i.servicos.filter((s) => s.id !== "musculacao");
 
-export const textoHorario = (h: Horario | null) => (!h ? "sem horário no Google" : h.h24 ? "24 horas" : `${h.abre} às ${h.fecha}${h.domingo ? ", abre no domingo" : ""}`);
+export const textoHorario = (h: Horario | null) => (!h ? "sem horário informado" : h.h24 ? "24 horas" : `${h.abre} às ${h.fecha}${h.domingo ? ", abre no domingo" : ""}`);
 export const textoNota = (i: InfoAcademia) => (i.nota == null ? "sem nota" : `${i.nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} (${i.avaliacoes.toLocaleString("pt-BR")} ${i.avaliacoes === 1 ? "avaliação" : "avaliações"})`);
 /** Linha curta para a lista e o mapa: nota, horário e serviços. */
 export const linhaInfo = (i: InfoAcademia) => {

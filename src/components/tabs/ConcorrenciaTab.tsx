@@ -54,7 +54,7 @@ function CartaoAnuncio({ a, mostrarPagina = true }: { a: AnuncioConcorrente; mos
       <div className="flex flex-wrap items-center gap-1.5"><EtiquetasOferta a={a} /><span className="rounded-full bg-secondary px-2 py-0.5 text-[10.5px] text-muted-foreground">{ROTULO_PRACA[a.praca]}</span>{a.novo && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-medium text-primary">Novo na semana</span>}</div>
       <div className="min-w-0">
         {mostrarPagina && (link
-          ? <a href={link} target="_blank" rel="noopener noreferrer" title="Abrir o anúncio na Biblioteca de Anúncios da Meta" className="block truncate text-sm font-semibold text-foreground underline-offset-2 hover:underline">{a.pagina}</a>
+          ? <a href={link} target="_blank" rel="noopener noreferrer" title="Abrir o anúncio original" className="block truncate text-sm font-semibold text-foreground underline-offset-2 hover:underline">{a.pagina}</a>
           : <p className="truncate text-sm font-semibold text-foreground">{a.pagina}</p>)}
         <p className="text-[11px] text-muted-foreground">{a.desde ? `No ar desde ${dataCurta(a.desde)}` : ""}{a.versoes > 1 ? ` · ${a.versoes} versões` : ""}</p>
       </div>
@@ -108,7 +108,7 @@ function CartaoRede({ c, maior, abrir, usuarioFoto }: { c: CartaoConcorrente; ma
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button type="button" onClick={abrir} className="text-[12px] font-medium text-foreground underline underline-offset-2">{c.n === 1 ? "Ver o anúncio" : `Ver os ${c.n} anúncios`}</button>
-        <LinkBiblioteca href={linkDaPagina(c.paginaId)}>Ver na Biblioteca</LinkBiblioteca>
+        <LinkBiblioteca href={linkDaPagina(c.paginaId)}>Ver os anúncios</LinkBiblioteca>
       </div>
     </li>
   );
@@ -188,7 +188,7 @@ function EditarPaginas({ paginas, salvar }: { paginas: PaginaMonitorada[]; salva
   return (
     <details className="card-surface p-4 text-[12.5px]">
       <summary className="cursor-pointer text-sm font-semibold text-foreground">Páginas monitoradas ({paginas.length})</summary>
-      <p className="mt-1 text-xs text-muted-foreground">O nome da página como aparece na Biblioteca de Anúncios da Meta. As mudanças valem na próxima leitura (toda terça de manhã).</p>
+      <p className="mt-1 text-xs text-muted-foreground">O nome da página como aparece nos anúncios. As mudanças valem na próxima leitura (toda terça de manhã).</p>
       <ul className="mt-2 divide-y">
         {lista.map((p) => (
           <li key={p.nome} className="flex items-center justify-between gap-2 py-1">
@@ -252,7 +252,7 @@ export function ConcorrenciaTab() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">Anúncios ativos das redes concorrentes no Facebook e no Instagram, lidos na Biblioteca de Anúncios da Meta toda terça de manhã. {leitura}.</p>
+        <p className="text-sm text-muted-foreground">Anúncios ativos das redes concorrentes no Facebook e no Instagram, lidos toda terça de manhã. {leitura}.</p>
         <div className="flex flex-wrap items-center gap-2">
           <div role="group" aria-label="Praça" className="inline-flex max-w-full overflow-x-auto rounded-full border border-border bg-white p-0.5">
             {[null, ...pracas].map((p) => (
@@ -311,7 +311,7 @@ export function ConcorrenciaTab() {
       <ConcorrenciaInstagram dados={res.instagram} praca={praca} />
 
       {res.podeEditar && res.paginas && <EditarPaginas paginas={res.paginas} salvar={salvar} />}
-      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre a Biblioteca de Anúncios da Meta, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. Fonte: Biblioteca de Anúncios da Meta. No Instagram, só o que o perfil mostra a qualquer visitante (seguidores, legendas e totais de curtidas e comentários dos posts recentes); nada de quem curtiu ou comentou.</p>
+      <p className="text-[11px] text-muted-foreground">Só o texto público dos anúncios ativos, até 15 por página; nada de quem curtiu ou comentou. Versões repetidas do mesmo anúncio aparecem uma vez. O link "ver o anúncio original" abre o anúncio, com a imagem ou o vídeo; ele aparece a partir da leitura de 1º/12/2026. No Instagram, só o que o perfil mostra a qualquer visitante (seguidores, legendas e totais de curtidas e comentários dos posts recentes); nada de quem curtiu ou comentou.</p>
     </div>
   );
 }
