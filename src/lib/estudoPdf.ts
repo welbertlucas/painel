@@ -3,6 +3,7 @@
 // em Saira Condensed Black com o alvo vermelho, texto em Open Sans, números grandes em vermelho, notas em caixa rosada, faixa com
 // o veredito e o rodapé "World Gym Brasil | Departamento de Expansão". As fontes (licença livre OFL, Google Fonts) e o jsPDF só
 // são baixados quando a pessoa clica em "Exportar PDF". O conteúdo é o mesmo da tela: nada que a pessoa não veja.
+import { getUsuario, type Usuario } from "@/lib/auth";
 import capaUrl from "@/assets/estudo-pdf/capa-fundo.jpg";
 import pinoUrl from "@/assets/estudo-pdf/pino.png";
 import sairaUrl from "@/assets/estudo-pdf/SairaCondensed-Black.ttf?url";
@@ -108,6 +109,12 @@ async function comoDados(url: string): Promise<string | null> {
   } catch { return null; }
 }
 const base64 = (dataUrl: string | null) => (dataUrl ? dataUrl.slice(dataUrl.indexOf(",") + 1) : null);
+
+/**
+ * Quem vai na marca d'água do PDF: o e-mail de quem exporta. Só o dono sai sem marca, inclusive quando está em "ver como"
+ * (decisão do dono, 16/12/2026). Sem e-mail (acesso antigo, por senha única) não há o que identificar.
+ */
+export const marcaDoPdf = (u: Pick<Usuario, "email" | "papel" | "papelReal"> | null) => (!u?.email || u.papel === "dono" || u.papelReal === "dono" ? null : u.email);
 
 export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | "blob" = "baixar"): Promise<Blob | void> {
   const c: ConteudoPdf = conteudo;
@@ -501,6 +508,23 @@ export async function gerarPdfDoEstudo(conteudo: ConteudoPdf, saida: "baixar" | 
   for (let i = primeira; i <= total; i++) {
     doc.setPage(i); rodape();
     fonte("corpo", 8.5); doc.setTextColor(150, 150, 150); doc.text(`${i - primeira + 1} de ${total - primeira + 1}`, R, 288, { align: "right" });
+  }
+  const email = marcaDoPdf(getUsuario());
+  if (email) {
+    const agora = new Date(), dia = agora.toLocaleDateString("pt-BR"), hora = agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    for (let i = 1; i <= doc.getNumberOfPages(); i++) {
+      doc.setPage(i);
+      fonte("corpo", 8); doc.setTextColor(120, 124, 132);
+      const linha = `Exportado por ${email} em ${dia} às ${hora}`, larg = doc.getTextWidth(linha);
+      // fundo branco: na capa a linha cai em cima da imagem
+      doc.setFillColor(255, 255, 255); doc.rect(105 - larg / 2 - 2, 290.3, larg + 4, 4.4, "F");
+      doc.text(linha, 105, 293.5, { align: "center" });
+      doc.saveGraphicsState();
+      doc.setGState(doc.GState({ opacity: 0.16 })); fonte("negrito", 11); doc.setTextColor(60, 60, 60);
+      const meio = `${email} · ${dia} ${hora}`, m = doc.getTextWidth(meio) / 2, a = (35 * Math.PI) / 180;
+      doc.text(meio, 105 - m * Math.cos(a), 148.5 + m * Math.sin(a), { angle: 35 });
+      doc.restoreGraphicsState();
+    }
   }
   if (saida === "blob") return doc.output("blob");
   doc.save(c.arquivo);
