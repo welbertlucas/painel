@@ -107,9 +107,13 @@ describe('Exceção das 8 folgas no mês', () => {
     normalizeUnitRules(c);
     const g = generateSchedule(c);
     const cells = structuredClone(g.cells!);
-    const emp = c.departments.recepcao.employees[0].id;
-    const semana = buildRange(2026, 12).weeks.find((w) => !w.partial)!;
-    const folga = semana.dates.find((d) => cells[emp][d].status === 'F')!;
+    // Alguém com 9 folgas ou mais no mês (para sobrarem 8), numa semana com 2 folgas e sem feriado. Quem e quando dependem do rodízio.
+    const folgas = (id: string, dias: string[]) => dias.filter((d) => cells[id][d].status === 'F');
+    const [emp, folga] = c.departments.recepcao.employees
+      .filter((e) => folgas(e.id, Object.keys(cells[e.id]).filter((d) => d.startsWith('2026-12'))).length >= 9) // só as do mês contam
+      .flatMap((e) => buildRange(2026, 12).weeks
+        .filter((w) => !w.partial && folgas(e.id, w.dates).length === 2 && w.dates.every((d) => cells[e.id][d].status !== 'FE'))
+        .map((w) => [e.id, folgas(e.id, w.dates)[0]]))[0];
     cells[emp][folga] = { ...cells[emp][folga], status: 'T', source: 'manual' };
     const total = Object.values(cells[emp]).filter((x) => x.status === 'F').length;
     return { c, cells, total };

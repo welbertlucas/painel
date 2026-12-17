@@ -4,7 +4,7 @@
 // alternativas (busca em feixe) para considerar as dependências entre semanas.
 
 import { analyzeSchedule, type Analysis } from './analyze';
-import { buildRange, formatDayMonth } from './calendar';
+import { buildRange, formatDayMonth, weekdayOf } from './calendar';
 import { buildDeptContext, resolveDept, type CellInput, type DeptContext, type ResolvedCell } from './resolve';
 import { dayAlerts, multiWeekAlerts, restAlerts, weekAlerts, weekTotals, plannedWeekMinutes } from './validate';
 import { DEPT_IDS, deptEnabled, outside5x2, type DeptId, deptName, isHourlyDept, maxTeamSize, minTeamSize, type Alert, type Cell, type CellGrid, type Conflict, type ScheduleConfig, type Shift } from './types';
@@ -18,6 +18,17 @@ const STATUS = ['F', 'T', 'FE', 'FR'] as const;
 
 const HARD = 1000;
 const MAX_EXTRA_PER_WEEK = 1;
+const DEFAULT_BEAM = 8;
+/**
+ * Peso do rodízio de fim de semana. Precisa vencer os avisos de troca de turno (senão o mesmo turno fica sempre de folga),
+ * sem passar na frente das regras obrigatórias (HARD).
+ */
+const WEEKEND_BALANCE_WEIGHT = 40;
+/** Desempate pelo mês anterior (por dia a mais de fim de semana, até o teto): menor que o equilíbrio dentro do mês. */
+const HISTORY_WEIGHT = 2;
+/** Peso de antes do rodízio: só separa divisões equivalentes. */
+const TIEBREAK_WEIGHT = 3;
+const HISTORY_CAP = 4;
 /** Até este tamanho de equipe a semana é buscada por completo; acima, por ajuste colaborador a colaborador. */
 const FULL_SEARCH_MAX_TEAM = 4;
 /** Quantas distribuições de fim de semana são refinadas por estado da busca (equipes maiores). */
@@ -38,6 +49,8 @@ export interface GenerateOptions {
   /** Células da escala do mês anterior (mesma unidade), para os dias de borda da 1ª semana. */
   previous?: CellGrid | null;
   beamWidth?: number;
+  /** Peso do rodízio de fim de semana; só o próprio gerador usa, para recuar quando o peso forte cria conflito. */
+  weekendWeight?: number;
   /** Gera só estes departamentos; os demais mantêm as células de `keep` (ex.: com ajustes manuais). */
   only?: DeptId[];
   keep?: CellGrid | null;
@@ -170,7 +183,7 @@ function generateDept(ctx: DeptContext, opts: GenerateOptions): { grid: CellGrid
   const D = ctx.dates.length;
   const { labor } = ctx.config;
   const rand = rng((opts.seed ?? 0) + (ctx.deptId === 'apoio' ? 7919 : 0));
-  const beamWidth = opts.beamWidth ?? 8;
+  const beamWidth = opts.beamWidth ?? DEFAULT_BEAM;
   const grid: CellGrid = {};
   if (n === 0) return { grid, importedPrevious: false };
 
@@ -200,6 +213,23 @@ function generateDept(ctx: DeptContext, opts: GenerateOptions): { grid: CellGrid
         importedPrevious = true;
       });
     });
+  }
+
+  // Rodízio entre meses: entre divisões equivalentes dentro do mês, quem trabalhou menos fins de semana no anterior vai primeiro.
+  // Quem não estava na escala anterior (admissão) entra pela média; "repetir o mês anterior" não usa.
+  let excessoAnterior: number[] = new Array(n).fill(0);
+  if (opts.previous && !opts.reference && opts.weekendWeight !== TIEBREAK_WEIGHT) {
+    const antes = ctx.employees.map((emp) => {
+      if (outside5x2(emp)) return null;
+      const dias = Object.entries(opts.previous![emp.id] ?? {}).filter(([date]) => date < ctx.dates[0]);
+      return dias.length ? dias.filter(([date, c]) => c.status === 'T' && [0, 6].includes(weekdayOf(date))).length : null;
+    });
+    const sabidos = antes.filter((x): x is number => x !== null);
+    if (sabidos.length) {
+      const media = Math.round(sabidos.reduce((a, b) => a + b, 0) / sabidos.length);
+      const base = Math.min(...sabidos);
+      excessoAnterior = antes.map((x) => Math.min(HISTORY_CAP, (x ?? media) - base));
+    }
   }
 
   let beam: BeamState[] = [initial];
@@ -263,6 +293,7 @@ function generateDept(ctx: DeptContext, opts: GenerateOptions): { grid: CellGrid
             sqBefore += weekendDays[e] ** 2;
             weekendDays[e] += wk;
             sqAfter += weekendDays[e] ** 2;
+            soft += HISTORY_WEIGHT * excessoAnterior[e] * wk;
             weekendRun[e] = wk ? weekendRun[e] + 1 : 0;
             const weekendOnly = outside5x2(ctx.employees[e]);
             if (wk && weekendRun[e] > 1 && !weekendOnly) soft += 4;
@@ -277,7 +308,8 @@ function generateDept(ctx: DeptContext, opts: GenerateOptions): { grid: CellGrid
             if (prefs.length) for (const k of p.offDays) if (!prefs.includes(ctx.weekdays[w * 7 + k])) soft += 2;
             if (p.offDays.length === 2 && p.offDays[1] - p.offDays[0] !== 1) soft += 1;
           }
-          soft += (sqAfter - sqBefore) * 3;
+          // "Repetir o mês anterior" manda mais que o rodízio: ali o peso continua o de desempate.
+          soft += (sqAfter - sqBefore) * (opts.weekendWeight ?? WEEKEND_BALANCE_WEIGHT);
           if (opts.reference && opts.reference.weeks.length) {
             const refWeeks = opts.reference.weeks;
             const refWeek = refWeeks[w === 0 ? refWeeks.length - 1 : (w - 1) % refWeeks.length];
@@ -526,8 +558,31 @@ export function gerarLivre(config: ScheduleConfig): GenerateResult {
   return { cells, feasible: conflicts.length === 0, conflicts, analysis, importedPrevious: false };
 }
 
+/**
+ * Gera a escala com o rodízio de fim de semana. O rodízio nunca pode custar uma regra obrigatória: primeiro gera do jeito
+ * antigo (fim de semana só como desempate) e depois uma passada com o rodízio, que vale em cada departamento
+ * onde não trouxer mais conflitos que a antiga.
+ */
 export function generateSchedule(config: ScheduleConfig, opts: GenerateOptions = {}): GenerateResult {
   if (config.livre) return gerarLivre(config);
+  const antiga = gerar(config, { ...opts, weekendWeight: TIEBREAK_WEIGHT });
+  // "Repetir o mês anterior" manda mais que o rodízio.
+  if (opts.reference) return antiga;
+  // Com a largura informada, `gerar` faz uma passada só, sem as buscas amplas (que dobrariam a espera).
+  const nova = gerar(config, { ...opts, beamWidth: opts.beamWidth ?? DEFAULT_BEAM });
+  const criticos = (r: GenerateResult, id: DeptId) => r.analysis.alerts.filter((a) => a.severity === 'critico' && a.dept === id).length;
+  const cells = { ...antiga.cells };
+  const range = buildRange(config.year, config.month);
+  for (const id of DEPT_IDS) {
+    if (criticos(nova, id) > criticos(antiga, id)) continue;
+    for (const emp of buildDeptContext(config, id, range).employees) if (nova.cells[emp.id]) cells[emp.id] = nova.cells[emp.id];
+  }
+  const analysis = analyzeSchedule(config, cells, { previousImported: antiga.importedPrevious });
+  const conflicts = conflictsFromAnalysis(analysis, config);
+  return { cells, analysis, conflicts, feasible: conflicts.length === 0, importedPrevious: antiga.importedPrevious };
+}
+
+function gerar(config: ScheduleConfig, opts: GenerateOptions): GenerateResult {
   const range = buildRange(config.year, config.month);
   const cells: CellGrid = {};
   let importedPrevious = false;
@@ -551,7 +606,7 @@ export function generateSchedule(config: ScheduleConfig, opts: GenerateOptions =
     // A regra "feriado conta como folga" não fecha com as demais regras da unidade: antes de ampliar a busca,
     // usa a regra antiga (feriado além das 2 folgas), conferida com as regras de hoje, se ela fechar sem conflitos.
     if (config.labor.holidayCountsAsRest !== false && config.holidays.length) {
-      const antiga = generateSchedule({ ...config, labor: { ...config.labor, holidayCountsAsRest: false } }, opts);
+      const antiga = gerar({ ...config, labor: { ...config.labor, holidayCountsAsRest: false } }, opts);
       if (antiga.feasible) {
         const analysis = analyzeSchedule(config, antiga.cells, { previousImported: antiga.importedPrevious });
         const conflicts = conflictsFromAnalysis(analysis, config);
@@ -561,7 +616,7 @@ export function generateSchedule(config: ScheduleConfig, opts: GenerateOptions =
     let melhor = result;
     for (const largura of WIDE_BEAMS) {
       if (melhor.feasible) break;
-      const outra = generateSchedule(config, { ...opts, beamWidth: largura });
+      const outra = gerar(config, { ...opts, beamWidth: largura });
       if (outra.analysis.counts.critico < melhor.analysis.counts.critico) melhor = outra;
     }
     return melhor;
