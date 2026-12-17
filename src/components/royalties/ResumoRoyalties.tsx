@@ -45,7 +45,7 @@ export function ResumoRoyalties({ c, f, onUnidade }: { c: ContextoRoyalties; f: 
     <div className="space-y-3">
       {(parciais.length > 0 || (nm > 0 && !f.unidades.length && f.tipo !== "royalties")) && (
         <div className="space-y-2">
-          {parciais.length > 0 && <Notice>{parciais.map((k) => c.rotulo[k]).join(", ")} ainda é parcial: o extrato do mês veio incompleto.</Notice>}
+          {parciais.length > 0 && <Notice>{parciais.map((k) => c.rotulo[k]).join(", ")} ainda é parcial: {c.m.motivoParcial || "o extrato do mês veio incompleto"}.</Notice>}
           {nm > 0 && !f.unidades.length && f.tipo !== "royalties" && <Notice>Inclui {brl(nm)} sem unidade identificada, que não entra em nenhuma unidade.</Notice>}
         </div>
       )}
