@@ -33,6 +33,8 @@ export interface ModeloRoyalties {
   /** Unidade -> data do último pagamento (AAAA-MM-DD). */
   ultimoPagamento?: Record<string, string>;
   mesesComplemento?: string[];
+  /** Por que o mês está parcial (texto do config do painel de royalties). */
+  motivoParcial?: string | null;
   matrizOcultas?: string[];
   situacaoAjustes?: { unidade: string; mes: string; planilha: string; exibido: string }[];
   notasExtra?: string[];
