@@ -27,6 +27,7 @@ interface Props {
   unidades?: string[] | null;
 }
 
+const reais = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
 const pctText = (v: number) => `${v.toFixed(1).replace(".", ",")}%`;
 
 export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMetas, serie = dashboardDataRede, unidades = null }: Props) {
@@ -80,6 +81,8 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
     { title: "Inadimplência", kind: "rate", rateKey: "inadimplenciaPerc", pick: (v) => v.total.inadimplenciaPerc, fmt: pctText },
     { title: "Renovação", kind: "rate", rateKey: "renovacoes", pick: (v) => v.total.renovacoes, fmt: pctText },
     conversaoSpec,
+    // Quanto do preço cheio dos contratos vendidos foi dado em desconto (sem regra de bom ou ruim: cor neutra)
+    { title: "Desconto dado", kind: "level", pick: (v) => v.total.descontoPerc ?? 0, fmt: pctText, direction: null, noDataIfZero: true, extra: (v) => { const r = v.total.descontoResumo; return r && r[2] > 0 ? [{ text: `${reais(r[2])} em ${r[1].toLocaleString("pt-BR")} contratos`, tone: "neutral" as const }] : []; } },
   ] satisfies KpiSpec[]).map((s) => comLinhaDeOntem(s, ontem[s.title]));
 
   return (
