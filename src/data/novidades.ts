@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-19-desconto-dado", data: "2026-12-19", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/vendas", artigo: "tela-gerencial",
+    titulo: "Vendas: desconto dado",
+    texto: "Dava para ver só o desconto dos vouchers, e não o quanto a unidade abre mão do preço cheio. A aba Vendas agora traz o desconto dado em todos os contratos vendidos no mês: o valor em reais, a porcentagem do preço cheio, em quais planos foi dado e quais colaboradores mais dão desconto (quem fez ao menos 10 contratos no mês). Cada unidade vê os nomes só da própria equipe. No Ranking da rede, a coluna Desconto mostra quais unidades mais descontam.",
+  },
+  {
     id: "2026-12-07-escalas-video", data: "2026-12-07", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "ajuda",
     titulo: "Vídeo: como gerar a escala do mês",
     texto: "A Central de ajuda ganhou um vídeo de 3 minutos com o passo a passo do Gerador de escalas: onde fica, criar a escala, os quatro passos, conferir os conflitos e confirmar a versão final. Está no artigo Como montar a escala do mês, na seção Gerador de escalas.",

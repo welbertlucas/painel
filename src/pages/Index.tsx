@@ -21,6 +21,7 @@ import { OrigemOportunidades } from "@/components/OrigemOportunidades";
 import { TempoParaConverter } from "@/components/TempoParaConverter";
 import { ConsultoresConversao } from "@/components/ConsultoresConversao";
 import { VendedoresVendas } from "@/components/VendedoresVendas";
+import { DescontoDado } from "@/components/DescontoDado";
 import { OportunidadesPorUnidade } from "@/components/OportunidadesPorUnidade";
 import { ContratosVendidos, ProdutosVendidos, TaxasCobradas, VouchersUsados } from "@/components/ContratosVendidos";
 import { BandeirasCartao, FormasPagamento, GatewaysCartao } from "@/components/FormasPagamento";
@@ -436,6 +437,7 @@ const Index = () => {
               <div className="mb-6"><VendasPorDia total={kpiCtx.cur.total} month={fullMonthData.month} partial={partialSelected} unit={selectedUnit} atualizadoEm={evoAtualizadoEm} metas={metasData} /></div>
               <div className="mb-6"><ContratosVendidos total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} porFamilia={!selectedUnit} /></div>
               <div className="mb-6"><VouchersUsados total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} /></div>
+              <div className="mb-6"><DescontoDado total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} /></div>
               <div className="mb-6"><VendedoresVendas total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} /></div>
             </>)}
             {aba === "oportunidades" && (<>

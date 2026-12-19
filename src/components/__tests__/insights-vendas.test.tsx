@@ -256,7 +256,7 @@ describe("produtos e serviços mais vendidos", () => {
 import { TaxasCobradas } from "@/components/ContratosVendidos";
 import { somarFamiliasVendidas, reagruparFamilias, reagruparProdutos, incluirWg90 } from "@/data/dashboardData";
 // @ts-expect-error módulo JS do servidor
-import { ehTaxa, familiaPlano, resumirVendas } from "../../../server/vendas.js";
+import { ehTaxa, familiaPlano, resumirVendas, descontoPct } from "../../../server/vendas.js";
 
 describe("planos por família e taxas fora dos produtos", () => {
   it("agrupa os nomes de plano de cada unidade pelo tipo do plano", () => {
@@ -545,5 +545,26 @@ describe("regra do preço: plano com primeira parcela abaixo de R$ 129,90 é pro
     const m = precosPorNome(new Map([[1, { nome: " wg   local  (R$ 99,00) ", primeira: 99 }], [2, { nome: "Sem preço", primeira: null }]]));
     expect(m.get("WG LOCAL (R$ 99,00)")).toBe(99);
     expect(m.has("SEM PREÇO")).toBe(false);
+  });
+});
+
+describe("desconto dado nas vendas de contrato", () => {
+  const venda = (vendedor: string, plano: string, cobrado: number, desconto: number, o: Record<string, unknown> = {}) =>
+    ({ idBranch: 5, saleSource: 1, nameEmployeeSale: vendedor, saleItens: [{ item: plano, saleValue: cobrado, discount: desconto, quantity: 1, idMembership: 1 }], ...o });
+  it("soma total, por plano e por vendedor; recorrência automática e vendedor com poucas vendas ficam de fora do ranking", () => {
+    const vendas = [
+      ...Array.from({ length: 10 }, () => venda("Ana", "WG LOCAL | R$ 129,90", 103.92, 25.98)),
+      ...Array.from({ length: 10 }, () => venda("Beto", "WG LOCAL | R$ 129,90", 129.9, 0)),
+      venda("Caio", "WG PRO | R$ 269,90", 200, 69.9),
+      venda("Ana", "WG LOCAL | R$ 129,90", 50, 80, { saleSource: 11 }), // recorrência automática: não conta
+    ];
+    const u = resumirVendas(vendas)["Asa Norte"];
+    expect(u.descontoResumo).toEqual([21, 11, 329.7, 2538.2 - 0]); // 10 x 103,92 + 10 x 129,90 + 200
+    expect(u.descontoPlanos).toEqual([["WG LOCAL | R$ 129,90", 20, 10, 259.8, 2338.2], ["WG PRO | R$ 269,90", 1, 1, 69.9, 200]]);
+    expect(u.descontoVendedores).toEqual([["Ana", 10, 10, 259.8, 1039.2]]); // Beto não deu desconto, Caio fez 1 venda
+  });
+  it("a porcentagem é sobre o preço cheio", () => {
+    expect(descontoPct(25.98, 103.92)).toBeCloseTo(20, 5);
+    expect(descontoPct(0, 0)).toBe(0);
   });
 });

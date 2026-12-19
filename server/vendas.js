@@ -160,6 +160,11 @@ export const SEM_VENDEDOR = "Sem vendedor";
 /** Quem vendeu (`nameEmployeeSale`). Vendas sem vendedor no EVO (online, recorrência) viram "Sem vendedor". */
 export const nomeVendedor = (venda) => String(venda.nameEmployeeSale ?? "").replace(/\s+/g, " ").trim() || SEM_VENDEDOR;
 
+/** Quantos contratos o vendedor precisa ter feito no mês para entrar no ranking de desconto (com poucos, a porcentagem engana). */
+export const MIN_CONTRATOS_VENDEDOR = 10;
+/** Desconto em % do preço cheio (cobrado + desconto). */
+export const descontoPct = (desconto, cobrado) => (desconto + cobrado > 0 ? (100 * desconto) / (desconto + cobrado) : 0);
+
 /**
  * Resume as vendas do mês por unidade. `dias` = tamanho do mês, para `vendasDia` (novos contratos em cada dia do mês,
  * pelo dia da venda; o horário do EVO não é confiável, muitas vendas vêm às 00:00, então fica só o dia).
@@ -170,6 +175,7 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
     const nome = UNIT_NAMES[s.idBranch];
     if (!nome || s.removed) continue;
     const u = (por[nome] ??= { novosContratos: 0, vendasContratos: 0, vendasManuais: 0, vendasRecorrentes: 0, vendasOnlineContratos: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0, _planos: new Map(), _vendedores: new Map(), _familias: new Map(), _avulsos: new Map(), _taxas: new Map(), _vouchers: new Map(), tipoVenda: { novo: [0, 0], remat: [0, 0], renov: [0, 0], auto: [0, 0] }, duracaoVenda: [0, 0, 0, 0, 0], vendasDia: Array(dias).fill(0), semanas: Array.from({ length: dias > 28 ? 5 : 4 }, () => ({ novosContratos: 0, vendasContratos: 0, contratos: 0, valorContratos: 0, totalVendas: 0, vendasOnline: 0, diarias: 0, camisetas: 0, coqueteleiras: 0, personal: 0, kids: 0, plus: 0, proMais: 0 })) });
+    u._desc ??= [0, 0, 0, 0]; u._descVend ??= new Map(); u._descPlano ??= new Map(); // desconto dado nas vendas de contrato
     const dia = Number(String(s.saleDate ?? "").slice(8, 10));
     const sem = dia >= 1 && dia <= dias ? u.semanas[semanaDoDia(dia) - 1] : null; // semana do mês (relatórios semanais)
     for (const i of s.saleItens || []) {
@@ -210,6 +216,17 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
       }
       // Vouchers: contratos vendidos com voucher (fora a recorrência automática), pelo código em maiúsculas
       // ("cupom10" e "CUPOM10" são o mesmo): quantas vendas, quanto foi cobrado, a mensalidade contratada e o desconto dado.
+      // Desconto dado na venda (`discount` do item), em todo contrato vendido fora a recorrência automática: total, por plano e por vendedor.
+      // [contratos vendidos, com desconto, desconto em R$, cobrado em R$]. O preço cheio é o cobrado mais o desconto.
+      if (i.idMembership && !ehRecorrencia(s)) {
+        const cobrado = i.saleValue || 0, desc = Math.max(i.discount || 0, 0);
+        const soma = (a) => { a[0] += 1; if (desc > 0) { a[1] += 1; a[2] += desc; } a[3] += cobrado; return a; };
+        soma(u._desc);
+        const vnd = nomeVendedor(s);
+        if (vnd !== SEM_VENDEDOR) u._descVend.set(vnd, soma(u._descVend.get(vnd) ?? [0, 0, 0, 0]));
+        const pl = nomePlano(i) || SEM_PLANO;
+        u._descPlano.set(pl, soma(u._descPlano.get(pl) ?? [0, 0, 0, 0]));
+      }
       if (i.idMembership && i.voucher && !ehRecorrencia(s)) {
         const k = String(i.voucher).trim().toUpperCase();
         const a = u._vouchers.get(k) ?? [0, 0, 0, 0];
@@ -266,6 +283,13 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
     u.vouchersUsados = vou.sort((a, b) => b[1] - a[1] || b[3] - a[3] || a[0].localeCompare(b[0])).slice(0, 15);
     u.vouchersResumo = [vou.reduce((n, [, q]) => n + q, 0), round2(vou.reduce((n, [, , c]) => n + c, 0)), round2(vou.reduce((n, [, , , m]) => n + m, 0)), round2(vou.reduce((n, [, , , , d]) => n + d, 0)), vou.length];
     delete u._vouchers;
+    // Desconto dado: total da unidade, os 10 planos com mais desconto em R$ e os 10 vendedores que mais descontam (em % do preço cheio).
+    const linha = ([n, [q, d, v, c]]) => [n, q, d, round2(v), round2(c)];
+    u.descontoResumo = u._desc.map((x, k) => (k >= 2 ? round2(x) : x));
+    u.descontoPlanos = [...u._descPlano].map(linha).filter((l) => l[2] > 0).sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0], "pt-BR")).slice(0, 10);
+    u.descontoVendedores = [...u._descVend].map(linha).filter((l) => l[1] >= MIN_CONTRATOS_VENDEDOR && l[3] > 0)
+      .sort((a, b) => descontoPct(b[3], b[4]) - descontoPct(a[3], a[4]) || a[0].localeCompare(b[0], "pt-BR")).slice(0, 10);
+    delete u._desc; delete u._descVend; delete u._descPlano;
   }
   return por;
 }

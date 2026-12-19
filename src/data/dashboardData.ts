@@ -298,6 +298,14 @@ export interface UnitData {
   vouchersUsados?: [string, number, number, number, number][];
   /** Total do mês com voucher: [vendas, cobrado na venda, mensalidade contratada, desconto, vouchers diferentes]. */
   vouchersResumo?: number[];
+  /** Desconto dado nas vendas de contrato do mês (sem a recorrência automática): [contratos vendidos, com desconto, desconto em R$, cobrado em R$]. O preço cheio é cobrado + desconto. */
+  descontoResumo?: number[];
+  /** Os 10 planos com mais desconto em R$: [plano, contratos vendidos, com desconto, desconto em R$, cobrado em R$]. */
+  descontoPlanos?: [string, number, number, number, number][];
+  /** Os 10 vendedores que mais descontam (% do preço cheio), com ao menos 10 contratos no mês: [nome, contratos vendidos, com desconto, desconto em R$, cobrado em R$]; na rede, com a unidade ao lado. */
+  descontoVendedores?: [string, number, number, number, number, string?][];
+  /** Desconto dado em % do preço cheio no mês (coluna do ranking da rede). */
+  descontoPerc?: number;
   /** Entradas na catraca no mês por dia da semana × hora (7 × 24, domingo primeiro), entradas por dia do mês, total e pessoas diferentes. */
   calor?: number[];
   entradasDia?: number[];
@@ -613,7 +621,7 @@ export async function syncDashboardDataFromSheets(): Promise<{
 export interface EvoMonth {
   month: string;
   generatedAt?: string;
-  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
+  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "descontoResumo" | "descontoPlanos" | "descontoVendedores" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
 }
 
 function emptyUnit(name: string): UnitData {
@@ -693,6 +701,26 @@ export function somarVouchers(us: Pick<UnitData, "vouchersUsados">[], limite = 1
 /** Soma o total com voucher das unidades; "vouchers diferentes" vira a soma por unidade (o mesmo código em duas unidades conta duas vezes). */
 export const somarVouchersResumo = (us: Pick<UnitData, "vouchersResumo">[]) =>
   [0, 1, 2, 3, 4].map((i) => Math.round(us.reduce((n, u) => n + (u.vouchersResumo?.[i] ?? 0), 0) * 100) / 100);
+
+/** Desconto dado em % do preço cheio (cobrado + desconto), a partir do `descontoResumo`. */
+export const descontoPerc = (r: number[] = []) => ((r[2] ?? 0) + (r[3] ?? 0) > 0 ? (100 * (r[2] ?? 0)) / ((r[2] ?? 0) + (r[3] ?? 0)) : 0);
+/** Soma o desconto das unidades: [contratos vendidos, com desconto, desconto, cobrado]. */
+export const somarDescontoResumo = (us: Pick<UnitData, "descontoResumo">[]) =>
+  [0, 1, 2, 3].map((i) => Math.round(us.reduce((n, u) => n + (u.descontoResumo?.[i] ?? 0), 0) * 100) / 100);
+/** Junta os planos com desconto de várias unidades pelo nome do plano e devolve os 10 com mais desconto em R$. */
+export function somarDescontoPlanos(us: Pick<UnitData, "descontoPlanos">[], limite = 10): [string, number, number, number, number][] {
+  const por = new Map<string, number[]>();
+  for (const u of us) for (const [n, q, c, d, v] of u.descontoPlanos ?? []) { const a = por.get(n) ?? [0, 0, 0, 0]; a[0] += q; a[1] += c; a[2] += d; a[3] += v; por.set(n, a); }
+  const r2 = (x: number) => Math.round(x * 100) / 100;
+  return [...por].map(([n, [q, c, d, v]]) => [n, q, c, r2(d), r2(v)] as [string, number, number, number, number])
+    .sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0], "pt-BR")).slice(0, limite);
+}
+/** Junta os vendedores que mais descontam de várias unidades (com a unidade ao lado do nome), pela % do preço cheio. */
+export function somarDescontoVendedores(us: Pick<UnitData, "name" | "descontoVendedores">[], limite = 10): [string, number, number, number, number, string?][] {
+  const pct = (d: number, c: number) => (d + c > 0 ? d / (d + c) : 0);
+  return us.flatMap((u) => (u.descontoVendedores ?? []).map(([n, q, c, d, v]) => [n, q, c, d, v, u.name] as [string, number, number, number, number, string]))
+    .sort((a, b) => pct(b[3], b[4]) - pct(a[3], a[4]) || a[0].localeCompare(b[0], "pt-BR")).slice(0, limite);
+}
 
 /** Junta os planos mais vendidos de várias unidades pelo nome do plano. */
 export const somarContratosVendidos = (us: Pick<UnitData, "contratosVendidos">[]) => juntarRanking(us.map((u) => u.contratosVendidos));
@@ -1076,6 +1104,12 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       if (e.contratosVendidos !== undefined) { unit.contratosVendidos = e.contratosVendidos; unit.familiasVendidas = e.familiasVendidas && incluirWg90(reagruparFamilias(e.familiasVendidas), e.tipoVenda); unit.tipoVenda = e.tipoVenda; unit.duracaoVenda = e.duracaoVenda; }
       if (e.produtosVendidos !== undefined) { unit.produtosVendidos = reagruparProdutos(e.produtosVendidos); unit.taxasCobradas = e.taxasCobradas; unit.taxasResumo = e.taxasResumo; }
       if (e.vouchersUsados !== undefined) { unit.vouchersUsados = e.vouchersUsados; unit.vouchersResumo = e.vouchersResumo; }
+      if (e.descontoResumo !== undefined) {
+        unit.descontoResumo = e.descontoResumo;
+        unit.descontoPlanos = e.descontoPlanos;
+        if (e.descontoVendedores !== undefined) unit.descontoVendedores = e.descontoVendedores; // unidade de outra pessoa: sem os nomes
+        unit.descontoPerc = descontoPerc(e.descontoResumo);
+      }
       if (e.formasPagamento !== undefined) unit.formasPagamento = e.formasPagamento;
       if (e.pagamentosPorTipo !== undefined) unit.pagamentosPorTipo = e.pagamentosPorTipo;
       if (e.notas !== undefined) unit.notas = e.notas;
@@ -1201,6 +1235,9 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
         : {}),
       ...(md.units.some((u) => u.produtosVendidos !== undefined) ? { produtosVendidos: somarProdutosVendidos(md.units), ...(md.units.some((u) => u.taxasCobradas) ? { taxasCobradas: somarTaxasCobradas(md.units), taxasResumo: [0, 1, 2].map((i) => Math.round(md.units.reduce((n, u) => n + (u.taxasResumo?.[i] ?? 0), 0) * 100) / 100) } : {}) } : {}),
       ...(md.units.some((u) => u.calor !== undefined) ? somarEntradas(md.units) : {}),
+      ...(md.units.some((u) => u.descontoResumo !== undefined)
+        ? { descontoResumo: somarDescontoResumo(md.units), descontoPlanos: somarDescontoPlanos(md.units), descontoVendedores: somarDescontoVendedores(md.units), descontoPerc: descontoPerc(somarDescontoResumo(md.units)) }
+        : {}),
       ...(md.units.some((u) => u.vouchersUsados !== undefined) ? { vouchersUsados: somarVouchers(md.units), vouchersResumo: somarVouchersResumo(md.units) } : {}),
       ...(md.units.some((u) => u.formasPagamento !== undefined) ? { formasPagamento: somarFormas(md.units) } : {}),
       ...(md.units.some((u) => u.notas !== undefined) ? { notas: somarNotas(md.units) } : {}),
