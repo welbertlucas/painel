@@ -41,6 +41,7 @@ const columns: Column[] = [
   { key: "inadimplenciaPerc", label: "Inadimpl.", group: "main", renderValue: toned("inadimplenciaPerc", fmtPct) },
   { key: "icv", label: "Convers.", group: "main", renderValue: toned("icv", fmtPct) },
   { key: "vendasOnline", label: "V. Online", group: "main", renderValue: money },
+  { key: "descontoPerc", label: "Desconto", group: "main", renderValue: (v) => ({ text: v ? fmtPct(v) : "—", className: "tabular-nums" }) },
   { key: "diarias", label: "Diárias", group: "extra", renderValue: money },
   { key: "personal", label: "Personal", group: "extra", renderValue: money },
   { key: "camisetas", label: "Camisetas", group: "extra", renderValue: money },

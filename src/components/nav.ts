@@ -121,7 +121,7 @@ export const enderecoAtual = (endereco: string) => ENDERECOS_ANTIGOS[endereco] ?
 const PALAVRAS: Record<string, string> = {
   executiva: "visao executiva resumo geral rede painel principal inicio desde ontem o que mudou ontem melhorou piorou",
   gerencial: "comercial financeiro gerencial",
-  "gerencial/vendas": "comercial vendas por dia projecao fechamento calendario contratos vendidos mais vendidos planos vendedores ranking quem vendeu novos contratos cancelamentos vendas online conversao saldo de clientes total de vendas",
+  "gerencial/vendas": "desconto dado descontos quem da desconto comercial vendas por dia projecao fechamento calendario contratos vendidos mais vendidos planos vendedores ranking quem vendeu novos contratos cancelamentos vendas online conversao saldo de clientes total de vendas",
   "gerencial/complementares": "diarias personal brinquedoteca kids wg plus pro+ camisetas coqueteleiras produtos",
   plano: "plano de acao o que fazer bussola gestor tarefas copiar whatsapp equipe socios prioridades",
   metas: "meta bronze prata ouro atingimento",

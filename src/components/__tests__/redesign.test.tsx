@@ -61,6 +61,19 @@ describe("Visão Executiva", () => {
     expect(html).toContain("vs. ago. de 2026"); // mês fechado: compara com o mês anterior, citando o mês
   });
 
+  it("o Overview mostra o desconto dado (% do preço cheio) e, sem dado, avisa em vez de inventar número", () => {
+    const comDesc = (perc: number) => ({ descontoResumo: [100, 20, 1000, 4000], descontoPerc: perc });
+    const months = ["2026-08", "2026-09"].map((m, i) => month(m, [unit("A", comDesc(20)), unit("B")]));
+    months[1].total = { ...months[1].total, ...comDesc(20) };
+    carregar(...months);
+    const html = renderToString(<ExecutivaTab month={months[1]} prev={months[0]} metas={[]} />).replace(/<!-- -->/g, "").replace(/\u00a0/g, " ");
+    expect(html).toContain("Desconto dado");
+    expect(html).toContain("20,0%");
+    expect(html).toContain("R$ 1.000,00 em 20 contratos");
+    const sem = renderToString(<ExecutivaTab month={months[0]} prev={undefined} metas={[]} />).replace(/<!-- -->/g, "");
+    expect(sem).toContain("Sem dado neste mês");
+  });
+
 });
 
 describe("mês em andamento", () => {

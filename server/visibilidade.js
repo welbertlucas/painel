@@ -35,7 +35,7 @@ export function rotulo(nome) {
 }
 
 // Campos que identificam a unidade sem usar o nome: número no EVO, nome original, coordenadas e bairros dos alunos; e nomes de funcionários (consultores e vendedores).
-const IDENTIFICAM = new Set(["idBranch", "evoName", "latitude", "longitude", "local", "bairros", "semBairro", "bairrosInativos", "semBairroInativos", "consultores", "vendedores"]);
+const IDENTIFICAM = new Set(["idBranch", "evoName", "latitude", "longitude", "local", "bairros", "semBairro", "bairrosInativos", "semBairroInativos", "consultores", "vendedores", "descontoVendedores"]);
 
 /** Unidade de outra pessoa: só números, com o nome trocado. Qualquer texto solto sai (podia ser o nome verdadeiro). */
 export function esconderUnidade(u) {

@@ -1,7 +1,7 @@
 // Overview por período: junta vários meses num só "mês" para os velocímetros. O que é soma soma (faturamento, recebimento, vendas
 // online); o que é taxa vira média ponderada pela base de cada mês (alunos ativos no início, pagantes, contratos a vencer e
 // oportunidades), então escolher um mês só dá o mesmo número do velocímetro mensal. Só lê o que o painel já carregou: nenhuma chamada.
-import type { UnitData } from "@/data/dashboardData";
+import { descontoPerc, somarDescontoResumo, type UnitData } from "@/data/dashboardData";
 import type { MonthView } from "@/data/kpiView";
 
 const arred = (v: number) => Math.round(v * 10) / 10;
@@ -58,6 +58,8 @@ export function agregarPeriodo(meses: MonthView[]): MonthView {
     inadimplenciaPerc: mediaPonderada(meses, (x) => x.inadimplenciaPerc, (x) => x.pagantes),
     renovacoes: mediaPonderada(meses, (x) => x.renovacoes, (x) => x.aVencer),
     icv: mediaPonderada(meses, (x) => x.icv, (x) => x.visitantes ?? x.oportunidades),
+    // Desconto: soma os quatro números de cada mês e refaz a % sobre o total do período
+    ...(meses.some((m) => m.total.descontoResumo) ? (() => { const r = somarDescontoResumo(meses.map((m) => m.total)); return { descontoResumo: r, descontoPerc: descontoPerc(r) }; })() : {}),
   };
   return { month: ultimo.month, total, units: ultimo.units };
 }
