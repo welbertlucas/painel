@@ -83,7 +83,7 @@ export function DescontoDado({ total, monthLabel, unitLabel }: { total: UnitData
         )}
       </div>
       <p className="mt-4 text-xs text-muted-foreground">
-        Desconto registrado em cada contrato vendido no mês (inclui o dos vouchers). O preço cheio é o valor cobrado mais o desconto. Contam também as renovações feitas na recepção ou no site e as cortesias, por isso o número de contratos pode ser maior que o dos vendedores que mais vendem (só matrícula e rematrícula). A renovação automática do cartão fica de fora.
+        Desconto registrado em cada contrato vendido no mês (inclui o dos vouchers). O preço cheio é o valor cobrado mais o desconto. Entram também contratos que o cartão Contratos Vendidos não conta (renovação antecipada da recorrência, personal, diária e cortesia de valor zero), por isso o total aqui pode ser maior. O dos vendedores conta só matrícula e rematrícula. A renovação automática do cartão fica de fora.
         {pessoas.length > 0 && " O ranking de colaboradores mostra quem fez ao menos 10 contratos no mês; vendas sem vendedor (online) não entram."}
       </p>
     </ChartCard>

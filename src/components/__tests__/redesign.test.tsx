@@ -70,6 +70,8 @@ describe("Visão Executiva", () => {
     expect(html).toContain("Desconto dado");
     expect(html).toContain("20,0%");
     expect(html).toContain("R$ 1.000,00 em 20 contratos");
+    expect(html).toContain("0,0 p.p. vs. ago. de 2026"); // porcentagem se compara em pontos
+    expect(html).toContain("Fonte: EVO");
     const sem = renderToString(<ExecutivaTab month={months[0]} prev={undefined} metas={[]} />).replace(/<!-- -->/g, "");
     expect(sem).toContain("Sem dado neste mês");
   });
