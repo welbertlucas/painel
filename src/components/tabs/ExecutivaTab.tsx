@@ -82,7 +82,7 @@ export function ExecutivaTab({ month, prev, comparaMesEscolhido, metas, onOpenMe
     { title: "Renovação", kind: "rate", rateKey: "renovacoes", pick: (v) => v.total.renovacoes, fmt: pctText },
     conversaoSpec,
     // Quanto do preço cheio dos contratos vendidos foi dado em desconto (sem regra de bom ou ruim: cor neutra)
-    { title: "Desconto dado", kind: "level", pick: (v) => v.total.descontoPerc ?? 0, fmt: pctText, direction: null, noDataIfZero: true, extra: (v) => { const r = v.total.descontoResumo; return r && r[2] > 0 ? [{ text: `${reais(r[2])} em ${r[1].toLocaleString("pt-BR")} contratos`, tone: "neutral" as const }] : []; } },
+    { title: "Desconto dado", kind: "level", pick: (v) => v.total.descontoPerc ?? 0, fmt: pctText, direction: null, noDataIfZero: true, emPontos: true, extra: (v) => { const r = v.total.descontoResumo; return r && r[2] > 0 ? [{ text: `${reais(r[2])} em ${r[1].toLocaleString("pt-BR")} contratos`, tone: "neutral" as const }] : []; } },
   ] satisfies KpiSpec[]).map((s) => comLinhaDeOntem(s, ontem[s.title]));
 
   return (

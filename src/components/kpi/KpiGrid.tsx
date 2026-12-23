@@ -33,6 +33,8 @@ export interface KpiSpec {
   noDataIfZero?: boolean;
   /** Mês em andamento: não escreve o "N% de X de <mês anterior>" embaixo do número (o medidor continua comparando com o mês anterior). */
   semTextoDoMesAnterior?: boolean;
+  /** O número já é uma porcentagem: a comparação é em pontos percentuais (p.p.), não em variação relativa. */
+  emPontos?: boolean;
 }
 
 const EVO_TITLES = new Set(["Faturamento", "Pagamentos dos clientes"]);
@@ -41,6 +43,7 @@ function sourceOf(title: string, v: MonthView): string {
   if (EVO_TITLES.has(title)) return "EVO";
   if (title === "Inadimplência" && v.total.inadimplenciaEvo) return "EVO";
   if (["Contratos Vendidos", "Novos Contratos", "Saldo de contratos", "Vendas Online", "Diárias", "Camisetas", "Coqueteleiras", "Brinquedoteca", "WG Plus", "Pro+", "Receita Complementar"].includes(title) && v.total.vendasEvo) return "EVO";
+  if (title === "Desconto dado" && v.total.descontoResumo) return "EVO";
   if (title === "Renovação" && v.total.renovacoesEvo) return "EVO";
   if (title === "Taxa de Personal" && v.total.personalEvo) return "EVO";
   if ((title === "Conversão de cadastros" || title === "Conversão") && v.total.icvEvo) return "EVO";
@@ -106,7 +109,7 @@ export function KpiTile({ ctx, spec }: { ctx: KpiContext; spec: KpiSpec }) {
   // Número negativo (saldo, variação) não cabe num arco: fica só o número.
   if (cur < 0) g = { ...g, marker: null };
 
-  const mode = ind ? "pp" : "pct";
+  const mode = ind || spec.emPontos ? "pp" : "pct";
   // Projeção de fechamento: o ritmo até o momento em que o EVO foi consultado, repetido até o fim do mês.
   const proj = spec.projecao && partial ? projetarFechamento(cur, fracaoDoMes(curV.month, evoAtualizadoEm ? new Date(evoAtualizadoEm) : new Date())) : null;
   const projDetalhe: MetricDetail | undefined = proj ? { text: `Projeção do mês: ${spec.fmt(proj)}`, tone: "neutral" } : undefined;
