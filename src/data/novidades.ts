@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-23-kairos-ia", data: "2026-12-23", tipo: "novo", publico: "todos", autora: AUTORA, tela: "ajuda",
+    titulo: "Kairós responde sobre os números",
+    texto: "O Kairós só explicava como usar o Atlas. Agora também responde perguntas como o faturamento do mês ou o ranking de inadimplência, com os mesmos totais das telas e dentro do que cada pessoa pode ver. Ele usa IA (Claude, da Anthropic): a pergunta e os totais consultados vão para lá, então não escreva nomes nem dados de alunos. São até 30 perguntas por pessoa por dia. Confira na tela o que for decidir.",
+  },
+  {
     id: "2026-12-23-ltv-por-plano", data: "2026-12-23", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "retencao/cancelamentos", artigo: "tela-retencao",
     titulo: "Cancelamentos: LTV por plano",
     texto: "O cartão de cancelamento por plano ganhou a coluna LTV: a mensalidade de tabela do plano vezes os meses de casa de quem cancelou nos últimos 12 meses. Serve para comparar quais planos deixam mais valor. Não é o que cada aluno pagou, e é uma conta diferente do LTV da aba Tamanho da base. Os valores aparecem depois da próxima carga da noite.",
