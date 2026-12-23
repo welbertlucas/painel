@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error módulo JS do servidor
-import { arquivoDeUso, comoNaTela, consultar, LIMITE_POR_PESSOA, numerosConferem, perguntar } from "../../../server/kairosIA.js";
+import { arquivoDeUso, AVISO_PARCIAL, comoNaTela, consultar, LIMITE_POR_PESSOA, numerosConferem, perguntar } from "../../../server/kairosIA.js";
 // @ts-expect-error módulo JS do servidor
 import { definirArmazem } from "../../../server/armazem.js";
 
@@ -66,6 +66,15 @@ describe("Kairós com IA", () => {
     expect(r.texto).toContain("R$ 300.000,50");
     expect(JSON.stringify(cliente.pedidos)).not.toContain("Fulano");
     expect(cliente.pedidos[0].model).toBe("claude-haiku-5-5");
+  });
+
+  it("avisa quando compara mês em andamento com o mês inteiro, e só nesse caso", async () => {
+    const f = { hoje: "2026-12-10", carregarMeses: async () => [{ month: "2026-11", units: [unidade("Gama", 200000)] }, { month: "2026-12", units: [unidade("Gama", 150000)] }] };
+    const perguntarCom = (mes: string, resposta: string) => perguntar({ pergunta: "como foi?", sessao: dono, hoje: "2026-12-10", fontes: f, cliente: clienteCom("visao_geral_rede", { mes }, resposta) });
+    const comparou = await perguntarCom("2026-12", "Dezembro (parcial): R$ 150.000,00, -25% contra novembro.");
+    expect(comparou.texto).toContain(AVISO_PARCIAL);
+    expect((await perguntarCom("2026-12", "Dezembro (parcial): R$ 150.000,00.")).texto).not.toContain(AVISO_PARCIAL);
+    expect((await perguntarCom("2026-11", "Novembro: R$ 200.000,00.")).texto).not.toContain(AVISO_PARCIAL);
   });
 
   it("número inventado vira falha; pergunta de uso vai para a ajuda", async () => {
