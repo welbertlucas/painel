@@ -21,6 +21,17 @@ describe("Desconto dado", () => {
     expect(t).toContain("Ana Souza");
     expect(t).toContain("30,0%"); // 900 de 3.000
   });
+  it("mostra por quanto saíram os contratos com desconto; leitura antiga não inventa o valor", () => {
+    const t = html(render(unidade({ descontoResumo: [94, 8, 160, 14000, 1359.2], descontoPlanos: [["WG 30", 37, 6, 120, 6900, 1019.4]] })));
+    expect(t).toContain("Esses contratos saíram por");
+    expect(t).toContain("R$ 1.359,20");
+    expect(t).toContain("R$ 1.019,40");
+    expect(t).toContain("R$ 1.139,40"); // preço cheio
+    expect(t).toContain("R$ 169,90 cada");
+    const antigo = html(render(unidade({ descontoResumo: [94, 8, 160, 14000], descontoPlanos: [["WG 30", 37, 6, 120, 6900]] })));
+    expect(antigo).not.toContain("saíram por");
+    expect(somarDescontoResumo([unidade({ descontoResumo: [1, 1, 1, 1] }), unidade({ descontoResumo: [1, 1, 1, 1, 1] })])).toHaveLength(4);
+  });
   it("sem nomes (unidade de outra pessoa) mostra só o desconto e os planos", () => {
     const t = html(render(unidade({ descontoResumo: [10, 2, 100, 900], descontoPlanos: [["WG PRO", 10, 2, 100, 900]] })));
     expect(t).toContain("Em quais planos");
@@ -34,7 +45,7 @@ describe("Desconto dado", () => {
     const b = unidade({ name: "B", descontoResumo: [10, 5, 300, 700], descontoPlanos: [["P", 10, 5, 300, 700]], descontoVendedores: [["Bia", 10, 5, 300, 700]] });
     expect(somarDescontoResumo([a, b])).toEqual([20, 10, 400, 1600]);
     expect(descontoPerc(somarDescontoResumo([a, b]))).toBeCloseTo(20, 5);
-    expect(somarDescontoPlanos([a, b])).toEqual([["P", 20, 10, 400, 1600]]);
-    expect(somarDescontoVendedores([a, b]).map((v) => [v[0], v[5]])).toEqual([["Bia", "B"], ["Ana", "A"]]);
+    expect(somarDescontoPlanos([a, b])).toEqual([["P", 20, 10, 400, 1600, null]]);
+    expect(somarDescontoVendedores([a, b]).map((v) => [v[0], v[6]])).toEqual([["Bia", "B"], ["Ana", "A"]]);
   });
 });
