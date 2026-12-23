@@ -507,7 +507,7 @@ const ARQUIVO_PREMISSAS = "estudos/premissas.json";
 const ARQUIVO_FICHAS = "unidades/fichas.json";
 /** Hoje no horário de Brasília (igual a server/evo.js hojeBR). */
 const hojeBR = (agora = Date.now()) => new Date(agora - 3 * 3600 * 1000).toISOString().slice(0, 10);
-async function fontesReais() {
+export async function fontesReais() {
   const { loadAll, listMonths, loadMonth } = await import("./store.js");
   const { lerJsonGuardado } = await import("./armazem.js");
   return {

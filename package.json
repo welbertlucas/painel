@@ -11,6 +11,7 @@
     "build:vigentes": "esbuild src/data/vigentesServidor.ts --bundle --platform=node --format=esm --alias:@=./src --outfile=server/gerado/vigentes.mjs --log-level=warning"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@fontsource/montserrat": "^5.3.0",
     "@vercel/blob": "^2.9.0",
     "class-variance-authority": "^0.7.1",
