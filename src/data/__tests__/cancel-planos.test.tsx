@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { renderToString } from "react-dom/server";
 // @ts-expect-error módulo JS do servidor
 import { cancelamentosPorPlano, movimentoDoMes, resumoAluno } from "../../../server/ativos.js";
+// @ts-expect-error módulo JS do servidor
+import { mensalidadeDoPlano } from "../../../server/vendas.js";
 import { quadroDePlanos, MAX_LINHAS_PLANOS } from "@/data/cancelPlanos";
 import { CancelPlanosCard } from "@/components/clientes/CancelPlanosCard";
 import { MotivosCancelamento } from "@/components/clientes/MotivosCancelamento";
@@ -47,19 +49,19 @@ describe("cancelamento por plano (histórico de contratos)", () => {
   it("conta no plano vigente no início do mês e no plano cancelado, com o tempo de casa desde o 1º contrato", () => {
     const plano = (n: string) => r.planos.find((p: unknown[]) => p[0] === n);
     // aluno 1 (12 meses) + aluno 3 em dez–fev (3 meses; o contrato novo de 20/02 só vale no início de março) = 15
-    expect(plano("WG LOCAL MENSAL")).toEqual(["WG LOCAL MENSAL", "WG Local", 15, 0, 0]);
+    expect(plano("WG LOCAL MENSAL")).toEqual(["WG LOCAL MENSAL", "WG Local", 15, 0, 0, 0, 0]);
     // aluno 2 de fev a mai (4) + aluno 3 de mar a ago (6) = 10; 2 cancelamentos: 130 dias (10/01 a 20/05) + 522 dias (01/03/2025 a 05/08/2026)
-    expect(plano("WG REDE ANUAL")).toEqual(["WG REDE ANUAL", "WG Rede", 10, 2, 130 + 522]);
+    expect(plano("WG REDE ANUAL")).toEqual(["WG REDE ANUAL", "WG Rede", 10, 2, 130 + 522, 0, 0]);
     // diária: cancelou sem estar ativo no início de nenhum mês
-    expect(plano("DIÁRIA")).toEqual(["DIÁRIA", "Promoções", 0, 1, 0]);
+    expect(plano("DIÁRIA")).toEqual(["DIÁRIA", "Promoções", 0, 1, 0, 0, 0]);
   });
 
   it("guarda os planos maiores e junta o resto em Demais planos, com os tipos completos", () => {
     const muitos = Array.from({ length: 45 }, (_, i) => aluno(100 + i, [{ ini: "2025-01-01", fim: "2027-01-01", plano: `PLANO ${String(i).padStart(2, "0")}` }]));
     const g = cancelamentosPorPlano(muitos, hoje, () => "WG Local");
     expect(g.planos).toHaveLength(41);
-    expect(g.planos[40]).toEqual(["Demais planos", null, 60, 0, 0]);
-    expect(g.tipos).toEqual([["WG Local", 540, 0, 0]]);
+    expect(g.planos[40]).toEqual(["Demais planos", null, 60, 0, 0, 0, 0]);
+    expect(g.tipos).toEqual([["WG Local", 540, 0, 0, 0, 0]]);
   });
 });
 
@@ -115,3 +117,31 @@ describe("quadro do cancelamento por plano na tela", () => {
     expect(h).toContain("Cancelamento por plano");
   });
 });
+
+describe("LTV por plano", () => {
+  const alunos = [aluno(2, [{ ini: "2026-01-10", fim: "2027-01-10", cancel: "2026-05-20", plano: "WG REDE ANUAL" }])];
+  it("é a mensalidade de tabela × meses de casa de quem saiu; sem mensalidade, não entra", () => {
+    const meses = 130 / 30.4375;
+    const r = cancelamentosPorPlano(alunos, "2026-12-04", tipoDe, 12, () => 150);
+    const l = r.planos[0];
+    expect(l[6]).toBe(1);
+    expect(l[5]).toBeCloseTo(150 * meses, 2);
+    expect(quadroDePlanos([r], false)!.linhas[0].ltv).toBeCloseTo(150 * meses, 2);
+    expect(quadroDePlanos([r], true)!.geral.ltv).toBeCloseTo(150 * meses, 2);
+    expect(limpo(renderToString(<CancelPlanosCard quadro={quadroDePlanos([r], false)} unitLabel="A" porTipo={false} />))).toContain("LTV de quem saiu");
+    expect(quadroDePlanos([cancelamentosPorPlano(alunos, "2026-12-04", tipoDe)], false)!.linhas[0].ltv).toBeNull();
+  });
+  it("carga antiga (sem os números do LTV) não mostra média parcial", () => {
+    const antiga = { de: "2025-12", ate: "2026-11", meses: 12, planos: [["P", "WG Local", 10, 1, 100]], tipos: [["WG Local", 10, 1, 100]] } as CancelPlanos;
+    const nova = cancelamentosPorPlano(alunos, "2026-12-04", tipoDe, 12, () => 150);
+    expect(quadroDePlanos([antiga, nova], true)!.geral.ltv).toBeNull();
+  });
+  it("mensalidade de tabela: recorrência, contrato comum por mês, cortesia e cadastro suspeito", () => {
+    expect(mensalidadeDoPlano({ membershipType: "Monthly recurrence", value: 139.9, duration: 0, durationType: "Months" })).toBe(139.9);
+    expect(mensalidadeDoPlano({ membershipType: "Common contract", value: 1438.8, duration: 12, durationType: "Months" })).toBe(119.9);
+    expect(mensalidadeDoPlano({ membershipType: "Common contract", value: 189.9, duration: 30, durationType: "Days" })).toBe(189.9);
+    expect(mensalidadeDoPlano({ membershipType: "Common contract", value: 119.9, duration: 12, durationType: "Months" })).toBeNull();
+    expect(mensalidadeDoPlano({ membershipType: "Common contract", value: 0, duration: 3, durationType: "Months" })).toBeNull();
+  });
+});
+
