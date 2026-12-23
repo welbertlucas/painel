@@ -159,16 +159,17 @@ const contratoNoDia = (contratos, dia) => contratos
  *  - tempo de casa: dias desde o primeiro contrato de sempre até esse cancelamento.
  * Somando os planos, cada mês bate com ativosIni e cancelados do movimento do mês. A taxa do plano (cancelados ÷ soma dos ativos no início)
  * é a média mensal do período, comparável ao churn. `tipoDe(nome, idPlano)` dá o tipo do contrato (WG Local, Promoções...).
- * Grava [nome, tipo, soma dos ativos no início, cancelados, soma dos dias de casa] por plano e o mesmo por tipo (completo, para a rede).
+ * LTV: para cada cancelado cujo plano tem mensalidade de tabela (`mensalidadeDe(idPlano)`), mensalidade × meses de casa.
+ * Grava [nome, tipo, soma dos ativos no início, cancelados, soma dos dias de casa, soma do LTV, cancelados com LTV] por plano e o mesmo por tipo (completo, para a rede).
  */
-export function cancelamentosPorPlano(alunos, hoje, tipoDe, nMeses = MESES_POR_PLANO) {
+export function cancelamentosPorPlano(alunos, hoje, tipoDe, nMeses = MESES_POR_PLANO, mensalidadeDe = () => null) {
   const ate = somarMeses(hoje.slice(0, 7), -1);
   const de = somarMeses(ate, -(nMeses - 1));
-  const porPlano = new Map(); // nome -> [tipo, base, cancelados, dias]
+  const porPlano = new Map(); // nome -> [tipo, base, cancelados, dias, somaLtv, comLtv]
   const linha = (c) => {
     const nome = c[6] ?? "Sem nome";
     let l = porPlano.get(nome);
-    if (!l) porPlano.set(nome, (l = [tipoDe(nome, c[7] ?? null), 0, 0, 0]));
+    if (!l) porPlano.set(nome, (l = [tipoDe(nome, c[7] ?? null), 0, 0, 0, 0, 0]));
     return l;
   };
   for (let k = 0; k < nMeses; k++) {
@@ -184,19 +185,25 @@ export function cancelamentosPorPlano(alunos, hoje, tipoDe, nMeses = MESES_POR_P
         const l = linha(cancelado);
         l[2]++;
         const primeiro = primeiroInicio(a);
-        if (primeiro) l[3] += Math.max(0, diasEntre(primeiro, cancelado[2]));
+        if (primeiro) {
+          const dias = Math.max(0, diasEntre(primeiro, cancelado[2]));
+          l[3] += dias;
+          const mensal = mensalidadeDe(cancelado[7] ?? null);
+          if (mensal != null) { l[4] += (mensal * dias) / DIAS_POR_MES; l[5]++; }
+        }
       }
     }
   }
-  const todos = [...porPlano].map(([nome, [tipo, base, canc, dias]]) => [nome, tipo, base, canc, dias])
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const todos = [...porPlano].map(([nome, [tipo, base, canc, dias, ltv, com]]) => [nome, tipo, base, canc, dias, r2(ltv), com])
     .sort((a, b) => b[2] - a[2] || b[3] - a[3] || a[0].localeCompare(b[0], "pt-BR"));
   const planos = todos.slice(0, MAX_PLANOS_CANCEL);
   const resto = todos.slice(MAX_PLANOS_CANCEL);
-  if (resto.length) planos.push(["Demais planos", null, ...[2, 3, 4].map((i) => resto.reduce((s, p) => s + p[i], 0))]);
+  if (resto.length) planos.push(["Demais planos", null, ...[2, 3, 4, 5, 6].map((i) => r2(resto.reduce((s, p) => s + p[i], 0)))]);
   const porTipo = new Map();
-  for (const [, tipo, base, canc, dias] of todos) {
-    const t = porTipo.get(tipo) ?? [0, 0, 0];
-    porTipo.set(tipo, [t[0] + base, t[1] + canc, t[2] + dias]);
+  for (const [, tipo, ...valores] of todos) {
+    const t = porTipo.get(tipo) ?? [0, 0, 0, 0, 0];
+    porTipo.set(tipo, t.map((x, i) => r2(x + valores[i])));
   }
   const tipos = [...porTipo].map(([tipo, v]) => [tipo, ...v]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
   return { de, ate, meses: nMeses, planos, tipos };

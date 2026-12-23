@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-23-ltv-por-plano", data: "2026-12-23", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "retencao/cancelamentos", artigo: "tela-retencao",
+    titulo: "Cancelamentos: LTV por plano",
+    texto: "O cartão de cancelamento por plano ganhou a coluna LTV: a mensalidade de tabela do plano vezes os meses de casa de quem cancelou nos últimos 12 meses. Serve para comparar quais planos deixam mais valor. Não é o que cada aluno pagou, e é uma conta diferente do LTV da aba Tamanho da base. Os valores aparecem depois da próxima carga da noite.",
+  },
+  {
     id: "2026-12-19-desconto-dado", data: "2026-12-19", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/vendas", artigo: "tela-gerencial",
     titulo: "Vendas: desconto dado",
     texto: "Dava para ver só o desconto dos vouchers, e não o quanto a unidade abre mão do preço cheio. A aba Vendas agora traz o desconto dado em todos os contratos vendidos no mês: o valor em reais, a porcentagem do preço cheio, em quais planos foi dado e quais colaboradores mais dão desconto (quem fez ao menos 10 contratos no mês). Cada unidade vê os nomes só da própria equipe. No Ranking da rede, a coluna Desconto mostra quais unidades mais descontam.",

@@ -135,7 +135,7 @@ async function lerUnidade([id, nome]) {
   // Cancelamento e tempo de casa por plano nos 12 meses fechados: foto da noite, só no mês corrente (a tela usa a mais recente).
   try {
     const cat = await catalogo;
-    u.cancelPlanos = cancelamentosPorPlano(alunos, hoje, (plano, idPlano) => tipoContrato(plano, cat.get(idPlano)?.primeira ?? null));
+    u.cancelPlanos = cancelamentosPorPlano(alunos, hoje, (plano, idPlano) => tipoContrato(plano, cat.get(idPlano)?.primeira ?? null), undefined, (idPlano) => cat.get(idPlano)?.mensalidade ?? null);
     console.log(nome, `cancelamento por plano: ${u.cancelPlanos.de} a ${u.cancelPlanos.ate}, ${u.cancelPlanos.planos.length} planos`);
   } catch (e) {
     console.log(nome, `cancelamento por plano com erro: ${e.message}`); // não derruba o resto

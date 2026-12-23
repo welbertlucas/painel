@@ -50,8 +50,9 @@ export interface CancelPlanos {
   de: string;
   ate: string;
   meses: number;
-  planos: [string, string | null, number, number, number][];
-  tipos: [string, number, number, number][];
+  /** Os dois últimos (soma do LTV e cancelados com mensalidade conhecida) só existem em cargas novas. */
+  planos: [string, string | null, number, number, number, number?, number?][];
+  tipos: [string, number, number, number, number?, number?][];
 }
 
 /** Cancelamentos e renovações até hoje no mês em andamento, contra o mesmo dia dos 3 meses anteriores (server/ritmoAlunos.js). */

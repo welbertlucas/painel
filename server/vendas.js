@@ -117,6 +117,20 @@ export function primeiraParcela(p) {
 }
 
 /**
+ * Mensalidade de tabela de um plano (sem o desconto do 1º mês): na recorrência mensal é o próprio valor; no contrato comum, o valor ÷ meses.
+ * Nulo quando não dá para saber: cortesia (R$ 0), sem duração, ou contrato longo com cara de mensalidade digitada no lugar do total.
+ */
+export function mensalidadeDoPlano(p) {
+  const valor = Number(p?.value);
+  if (!(valor > 0)) return null;
+  if (p.membershipType === "Monthly recurrence") return valor;
+  const meses = p.durationType === "Days" ? p.duration / 30 : p.durationType === "Months" ? p.duration : p.durationType === "Years" ? p.duration * 12 : NaN;
+  if (!(meses > 0)) return null;
+  const m = Math.round((valor / meses) * 100) / 100;
+  return meses > 1 && m < 40 ? null : m;
+}
+
+/**
  * Tipo de um contrato (vencido ou cancelado), para comparar a rede: diárias e free pass/experimental à parte; promoções de 1º mês, parcerias,
  * militares, gift card, os planos sem tipo reconhecido ("outros") e os de primeira parcela abaixo de R$ 129,90 como "Promoções"; o resto pelos tipos dos planos vendidos.
  */
@@ -298,7 +312,7 @@ export function resumirVendas(vendas, planos = new Map(), dias = 31) {
 export async function catalogoDePlanos() {
   const planos = new Map();
   for (const id of Object.keys(UNIT_NAMES)) {
-    for (const p of await fetchAll(`/membership?idBranch=${id}`)) planos.set(p.idMembership, { duration: p.duration, durationType: p.durationType, nome: p.nameMembership, primeira: primeiraParcela(p) });
+    for (const p of await fetchAll(`/membership?idBranch=${id}`)) planos.set(p.idMembership, { duration: p.duration, durationType: p.durationType, nome: p.nameMembership, primeira: primeiraParcela(p), mensalidade: mensalidadeDoPlano(p) });
   }
   return planos;
 }
