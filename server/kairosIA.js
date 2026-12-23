@@ -116,6 +116,16 @@ export async function contarPergunta(sessao, dia) {
   return true;
 }
 
+// ---- mês em andamento ---------------------------------------------------------------------------------------------------------
+
+export const AVISO_PARCIAL = "Atenção: a comparação é com o mês anterior inteiro, e este mês ainda está em andamento.";
+
+/** A resposta citou alguma variação de um mês que ainda não acabou? Então a comparação parece uma queda maior do que é. */
+function citaVariacaoParcial(resposta, variacoes) {
+  const citados = new Set(numerosDe(resposta));
+  return variacoes.some((v) => numerosDe(v).some((n) => citados.has(n)));
+}
+
 // ---- conversa ----------------------------------------------------------------------------------------------------------------
 
 const instrucoes = (sessao, hoje) => `Você é o Kairós, assistente do Atlas, o painel da rede de academias World Gym. Responda em português do Brasil, simples e curto (até 5 frases ou uma lista curta), em texto puro, sem markdown.
@@ -152,6 +162,7 @@ export async function perguntar({ pergunta, historico, sessao, hoje, fontes, cli
   const mensagens = [...anteriores(historico), { role: "user", content: texto }];
   const resultados = [];
   const meses = new Map();
+  const variacoesParciais = [];
   const inicio = Date.now();
   for (let rodada = 0; rodada < MAXIMO_DE_RODADAS; rodada++) {
     const resta = PRAZO_MS - (Date.now() - inicio);
@@ -172,7 +183,9 @@ export async function perguntar({ pergunta, historico, sessao, hoje, fontes, cli
           const dado = await consultar(bloco.name, bloco.input, sessao, fontes);
           if (dado.mes) meses.set(dado.mes, Boolean(dado.emAndamento));
           for (const l of dado.serie ?? []) meses.set(l.mes, l.mes === hoje.slice(0, 7));
-          const saida = JSON.stringify(comoNaTela(dado));
+          const naTela = comoNaTela(dado);
+          if (dado.emAndamento && naTela.variacao) variacoesParciais.push(...Object.values(naTela.variacao).flatMap((v) => Object.values(v).filter(Boolean)));
+          const saida = JSON.stringify(naTela);
           resultados.push(saida);
           respostas.push({ type: "tool_result", tool_use_id: bloco.id, content: saida });
         } catch (e) {
@@ -188,7 +201,8 @@ export async function perguntar({ pergunta, historico, sessao, hoje, fontes, cli
     if (!resposta || resposta.startsWith(MARCA_AJUDA)) return { ajuda: true };
     // sem consulta nenhuma, só passa resposta sem número (recusa ou pergunta de volta)
     if (!numerosConferem(resposta, resultados)) return { falhou: true };
-    return { texto: resposta, consultou: resultados.length > 0, meses: [...meses].sort().map(([mes, emAndamento]) => ({ mes, emAndamento })) };
+    const comAviso = citaVariacaoParcial(resposta, variacoesParciais) ? `${resposta}\n\n${AVISO_PARCIAL}` : resposta;
+    return { texto: comAviso, consultou: resultados.length > 0, meses: [...meses].sort().map(([mes, emAndamento]) => ({ mes, emAndamento })) };
   }
   return { falhou: true };
 }
