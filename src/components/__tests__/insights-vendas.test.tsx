@@ -559,9 +559,9 @@ describe("desconto dado nas vendas de contrato", () => {
       venda("Ana", "WG LOCAL | R$ 129,90", 50, 80, { saleSource: 11 }), // recorrência automática: não conta
     ];
     const u = resumirVendas(vendas)["Asa Norte"];
-    expect(u.descontoResumo).toEqual([21, 11, 329.7, 2538.2 - 0]); // 10 x 103,92 + 10 x 129,90 + 200
-    expect(u.descontoPlanos).toEqual([["WG LOCAL | R$ 129,90", 20, 10, 259.8, 2338.2], ["WG PRO | R$ 269,90", 1, 1, 69.9, 200]]);
-    expect(u.descontoVendedores).toEqual([["Ana", 10, 10, 259.8, 1039.2]]); // Beto não deu desconto, Caio fez 1 venda
+    expect(u.descontoResumo).toEqual([21, 11, 329.7, 2538.2, 1239.2]); // o último: só os 11 com desconto (10 x 103,92 + 200)
+    expect(u.descontoPlanos).toEqual([["WG LOCAL | R$ 129,90", 20, 10, 259.8, 2338.2, 1039.2], ["WG PRO | R$ 269,90", 1, 1, 69.9, 200, 200]]);
+    expect(u.descontoVendedores).toEqual([["Ana", 10, 10, 259.8, 1039.2, 1039.2]]); // Beto não deu desconto, Caio fez 1 venda
   });
   it("a porcentagem é sobre o preço cheio", () => {
     expect(descontoPct(25.98, 103.92)).toBeCloseTo(20, 5);

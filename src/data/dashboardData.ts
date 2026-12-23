@@ -98,6 +98,10 @@ export interface SemanaDoMes {
   npsRespostas?: number; npsPromotores?: number; npsDetratores?: number; npsPontos?: Record<string, [number, number, number]>;
 }
 
+/** [plano ou vendedor, contratos vendidos, com desconto, desconto em R$, cobrado em R$, cobrado nos contratos com desconto]. O último falta em leituras antigas. */
+export type LinhaDesconto = [string, number, number, number, number, (number | null)?];
+/** Como a LinhaDesconto, com a unidade ao lado quando é a soma de várias. */
+export type LinhaDescontoPessoa = [string, number, number, number, number, (number | null)?, string?];
 export interface UnitData {
   name: string;
   faturamento: number;
@@ -298,12 +302,12 @@ export interface UnitData {
   vouchersUsados?: [string, number, number, number, number][];
   /** Total do mês com voucher: [vendas, cobrado na venda, mensalidade contratada, desconto, vouchers diferentes]. */
   vouchersResumo?: number[];
-  /** Desconto dado nas vendas de contrato do mês (sem a recorrência automática): [contratos vendidos, com desconto, desconto em R$, cobrado em R$]. O preço cheio é cobrado + desconto. */
+  /** Desconto dado nas vendas de contrato do mês (sem a recorrência automática): [contratos vendidos, com desconto, desconto em R$, cobrado em R$, cobrado nos contratos com desconto]. O preço cheio é cobrado + desconto. O último só existe em leituras novas. */
   descontoResumo?: number[];
   /** Os 10 planos com mais desconto em R$: [plano, contratos vendidos, com desconto, desconto em R$, cobrado em R$]. */
-  descontoPlanos?: [string, number, number, number, number][];
+  descontoPlanos?: LinhaDesconto[];
   /** Os 10 vendedores que mais descontam (% do preço cheio), com ao menos 10 contratos no mês: [nome, contratos vendidos, com desconto, desconto em R$, cobrado em R$]; na rede, com a unidade ao lado. */
-  descontoVendedores?: [string, number, number, number, number, string?][];
+  descontoVendedores?: LinhaDescontoPessoa[];
   /** Desconto dado em % do preço cheio no mês (coluna do ranking da rede). */
   descontoPerc?: number;
   /** Entradas na catraca no mês por dia da semana × hora (7 × 24, domingo primeiro), entradas por dia do mês, total e pessoas diferentes. */
@@ -704,21 +708,27 @@ export const somarVouchersResumo = (us: Pick<UnitData, "vouchersResumo">[]) =>
 
 /** Desconto dado em % do preço cheio (cobrado + desconto), a partir do `descontoResumo`. */
 export const descontoPerc = (r: number[] = []) => ((r[2] ?? 0) + (r[3] ?? 0) > 0 ? (100 * (r[2] ?? 0)) / ((r[2] ?? 0) + (r[3] ?? 0)) : 0);
-/** Soma o desconto das unidades: [contratos vendidos, com desconto, desconto, cobrado]. */
-export const somarDescontoResumo = (us: Pick<UnitData, "descontoResumo">[]) =>
-  [0, 1, 2, 3].map((i) => Math.round(us.reduce((n, u) => n + (u.descontoResumo?.[i] ?? 0), 0) * 100) / 100);
+/** Soma o desconto das unidades: [contratos vendidos, com desconto, desconto, cobrado, cobrado nos contratos com desconto]. */
+export function somarDescontoResumo(us: Pick<UnitData, "descontoResumo">[]) {
+  // O 5º número só entra se todas as unidades com desconto já o trazem (senão a soma sairia menor do que é)
+  const n = us.every((u) => !u.descontoResumo || u.descontoResumo.length > 4) ? 5 : 4;
+  return Array.from({ length: n }, (_, i) => Math.round(us.reduce((s, u) => s + (u.descontoResumo?.[i] ?? 0), 0) * 100) / 100);
+}
+const r2 = (x: number) => Math.round(x * 100) / 100;
 /** Junta os planos com desconto de várias unidades pelo nome do plano e devolve os 10 com mais desconto em R$. */
-export function somarDescontoPlanos(us: Pick<UnitData, "descontoPlanos">[], limite = 10): [string, number, number, number, number][] {
-  const por = new Map<string, number[]>();
-  for (const u of us) for (const [n, q, c, d, v] of u.descontoPlanos ?? []) { const a = por.get(n) ?? [0, 0, 0, 0]; a[0] += q; a[1] += c; a[2] += d; a[3] += v; por.set(n, a); }
-  const r2 = (x: number) => Math.round(x * 100) / 100;
-  return [...por].map(([n, [q, c, d, v]]) => [n, q, c, r2(d), r2(v)] as [string, number, number, number, number])
+export function somarDescontoPlanos(us: Pick<UnitData, "descontoPlanos">[], limite = 10): LinhaDesconto[] {
+  const por = new Map<string, [number, number, number, number, number | null]>();
+  for (const u of us) for (const [n, q, c, d, v, f] of u.descontoPlanos ?? []) {
+    const a = por.get(n) ?? [0, 0, 0, 0, 0];
+    por.set(n, [a[0] + q, a[1] + c, a[2] + d, a[3] + v, a[4] === null || f == null ? null : a[4] + f]);
+  }
+  return [...por].map(([n, [q, c, d, v, f]]) => [n, q, c, r2(d), r2(v), f === null ? null : r2(f)] as LinhaDesconto)
     .sort((a, b) => b[3] - a[3] || a[0].localeCompare(b[0], "pt-BR")).slice(0, limite);
 }
 /** Junta os vendedores que mais descontam de várias unidades (com a unidade ao lado do nome), pela % do preço cheio. */
-export function somarDescontoVendedores(us: Pick<UnitData, "name" | "descontoVendedores">[], limite = 10): [string, number, number, number, number, string?][] {
+export function somarDescontoVendedores(us: Pick<UnitData, "name" | "descontoVendedores">[], limite = 10): LinhaDescontoPessoa[] {
   const pct = (d: number, c: number) => (d + c > 0 ? d / (d + c) : 0);
-  return us.flatMap((u) => (u.descontoVendedores ?? []).map(([n, q, c, d, v]) => [n, q, c, d, v, u.name] as [string, number, number, number, number, string]))
+  return us.flatMap((u) => (u.descontoVendedores ?? []).map(([n, q, c, d, v, f]) => [n, q, c, d, v, f ?? null, u.name] as LinhaDescontoPessoa))
     .sort((a, b) => pct(b[3], b[4]) - pct(a[3], a[4]) || a[0].localeCompare(b[0], "pt-BR")).slice(0, limite);
 }
 
