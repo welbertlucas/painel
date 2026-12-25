@@ -26,6 +26,7 @@ import { baseProjetadaDoMes } from "../server/baseProjetada.js";
 import { inadimplentesPorAcesso } from "../server/inadAcesso.js";
 import { loadGeo, loadMonth, saveGeo, saveMonth } from "../server/store.js";
 import { criarTrava, executarComLimite, ordenarPorAntiguidade } from "../server/filaAlunos.js";
+import { detalhe } from "../server/registro.js";
 
 const meses = process.argv.slice(2);
 if (!meses.length) throw new Error("Informe os meses AAAA-MM.");
@@ -100,7 +101,7 @@ async function lerUnidade([id, nome]) {
     const pag = pagadores[ym]?.[nome];
     if (u && pag) u.inadPerfil = inadimplenciaPorPerfil(membros.map(resumoAluno), pag, ym);
   }
-  console.log(nome, JSON.stringify(por));
+  detalhe(nome, JSON.stringify(por));
   try {
     anotarDiasAtivos(diasAtivosDoMes, membros.map(resumoAluno), Number(id), meses, hoje);
   } catch (e) {
@@ -153,7 +154,7 @@ async function lerUnidade([id, nome]) {
     const c = await contratosUnidade(Number(id), membros);
     Object.assign(u, c);
     const { contratosPlanos, ...resumo } = c;
-    console.log(nome, JSON.stringify(resumo), `${contratosPlanos.length} planos`);
+    detalhe(nome, JSON.stringify(resumo), `${contratosPlanos.length} planos`);
   } catch (e) {
     console.log(nome, `contratos com erro: ${e.message}`); // não derruba os ativos nem os bairros
   }
@@ -171,7 +172,7 @@ async function lerUnidade([id, nome]) {
       // quem saiu nos últimos 12 meses (mesma regra dos bairros dos inativos): também só a contagem por hexágono
       const ri = contarAlunosPorHexagono(membros.filter((m) => saiuNosUltimos12Meses(resumoAluno(m).c, hoje)), tabelasCep, indiceHex);
       await trava(() => gravarJson(arquivoAlunosHex(id), { em: lidaEm, ...r, inativos: { total: ri.total, comPosicao: ri.comPosicao, celulas: ri.celulas } }));
-      console.log(nome, `mapa por CEP: ${r.comPosicao}/${r.total} alunos em ${r.celulas.length} hexágonos (${r.porPrefixo} pela região do CEP, ${r.foraDaTabela} fora da tabela, ${r.baixaPrecisao} de CEP rural, ${r.semCep} sem CEP); inativos 12 meses: ${ri.comPosicao}/${ri.total}`);
+      detalhe(nome, `mapa por CEP: ${r.comPosicao}/${r.total} alunos em ${r.celulas.length} hexágonos (${r.porPrefixo} pela região do CEP, ${r.foraDaTabela} fora da tabela, ${r.baixaPrecisao} de CEP rural, ${r.semCep} sem CEP); inativos 12 meses: ${ri.comPosicao}/${ri.total}`);
     }
   } catch (e) {
     console.log(nome, `mapa por CEP com erro: ${e.message}`); // não derruba o resto

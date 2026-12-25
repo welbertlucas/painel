@@ -5,4 +5,4 @@ import { montarMapa, caminhoDoMapa } from "../server/origem.js";
 
 const t0 = Date.now();
 const mapa = await montarMapa();
-console.log(`Mapa de origem: ${Object.keys(mapa).length.toLocaleString("pt-BR")} alunos | ${((Date.now() - t0) / 60000).toFixed(0)} min (${caminhoDoMapa()})`);
+console.log(`Mapa de origem: gravado | ${((Date.now() - t0) / 60000).toFixed(0)} min (${caminhoDoMapa()})`);

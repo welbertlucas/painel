@@ -5,6 +5,7 @@ import { loadMonth, saveMonth } from "../server/store.js";
 import { salvarPagadores } from "../server/inadPerfil.js";
 import { mesclarSemanas } from "../server/semanas.js";
 import { preservarCampos } from "../server/preservar.js";
+import { detalhe } from "../server/registro.js";
 
 // Campos que não vêm desta rotina (foto de contratos de evo-contratos.mjs): preserva ao regravar o mês.
 const CONTRATOS = ["alunosAtivos", "contratosAtivos", "contratosEspeciais", "contratosPersonal", "contratosLocal", "contratosParcial", "contratosRede", "contratosWg30", "contratosOutros", "alunosPlanos", "alunosGrupos", "ativosFim", "ativosIni", "cancelados", "aVencer", "naoRenovados", "naoRenovadosTipos", "naoRenovadosPlanos", "npsPromotores", "npsDetratores", "npsRespostas", "novosContratos", "vendasOnline", "diarias", "camisetas", "coqueteleiras", "personal", "oportunidades", "conversoes", "fluxoNovos", "fluxoRetornos", "fluxoCancelados", "fluxoVencidos", "permanenciaMeses", "motivosCancel", "canceladosTipos", "canceladosPlanos", "origens", "cobrancas", "recusaMotivos", "treinoAtivo", "treinoVencido", "treinoFuturo"];
@@ -36,7 +37,8 @@ async function processar(ym) {
   await saveMonth(data);
   const fat = data.units.reduce((s, u) => s + u.faturamento, 0);
   const rec = data.units.reduce((s, u) => s + u.recebimento, 0);
-  console.log(`${ym}: ${data.units.length} unidades | faturamento ${fat.toFixed(0)} | recebimento ${rec.toFixed(0)} | ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  console.log(`${ym}: ${data.units.length} unidades | ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  detalhe(`  faturamento ${fat.toFixed(0)} | recebimento ${rec.toFixed(0)}`);
 }
 
 // Cada mês é gravado assim que fica pronto: a falha de um não perde os outros.
