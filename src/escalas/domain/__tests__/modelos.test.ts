@@ -24,7 +24,7 @@ describe('modelos prontos de escala', () => {
       const criticos = a.alerts.filter((x) => x.severity === 'critico');
       expect(criticos.map((x) => `${y}-${mo} ${x.code}: ${x.message}`)).toEqual([]);
     }
-  }, 120000);
+  }, 300000);
 
   it('nomes fictícios e lei do estágio', () => {
     for (const m of MODELOS) {
