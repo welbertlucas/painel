@@ -7,6 +7,7 @@ import { cancelamentosPorPerfil, contarSuspensos, diaDeCorte, resumoAluno, saldo
 import { titulosDeSaldo } from "../server/saldo.js";
 import { fetchAll, hojeBR } from "../server/evo.js";
 import { loadMonth, saveMonth } from "../server/store.js";
+import { detalhe } from "../server/registro.js";
 
 const meses = process.argv.slice(2);
 if (!meses.length) throw new Error("Informe os meses AAAA-MM.");
@@ -27,7 +28,8 @@ for (const [id, nome] of Object.entries(UNIDADES)) {
     u.cancelPerfil = cancelamentosPorPerfil(alunos, ym, hoje);
     u.saldoDevedor = saldoDoMes(alunos, titulos, ym, hoje);
   }
-  console.log(nome, JSON.stringify(por));
+  detalhe(nome, JSON.stringify(por));
+  console.log(`${nome}: ok`);
 }
 for (const ym of meses) if (blobs[ym]) await saveMonth(blobs[ym]);
 console.log(`Gravado: ${meses.filter((ym) => blobs[ym]).join(", ")}`);

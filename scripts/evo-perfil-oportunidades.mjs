@@ -4,6 +4,7 @@ import { fetchAll, hojeBR } from "../server/evo.js";
 import { diaDeCorte, UNIDADES } from "../server/ativos.js";
 import { perfilDasOportunidades } from "../server/perfil.js";
 import { loadMonth, saveMonth } from "../server/store.js";
+import { detalhe } from "../server/registro.js";
 
 const hoje = hojeBR();
 const falhas = [];
@@ -23,7 +24,7 @@ for (const ym of process.argv.slice(2)) {
       u.perfilOport = perfilDasOportunidades([...por.values()], de, ate, hoje);
       // Confere com o relatório do EVO já gravado (oportunidades e conversões da unidade): deve bater ou ficar muito perto.
       const cad = u.perfilOport.g.reduce((t, [c]) => t + c, 0), conv = u.perfilOport.g.reduce((t, [, v]) => t + v, 0);
-      if (u.oportunidades !== undefined && (cad !== u.oportunidades || conv !== u.conversoes)) console.log(`  ${nome}: perfil ${cad}/${conv} × relatório ${u.oportunidades}/${u.conversoes}`);
+      if (u.oportunidades !== undefined && (cad !== u.oportunidades || conv !== u.conversoes)) detalhe(`  ${nome}: perfil ${cad}/${conv} × relatório ${u.oportunidades}/${u.conversoes}`);
       n++;
     }
     await saveMonth(blob);

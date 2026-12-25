@@ -1,6 +1,6 @@
 name: Backup dos usuários
 
-# Copia a lista de usuários do Atlas, criptografada, para os arquivos desta execução (guardados por 90 dias).
+# Copia a lista de usuários do Atlas, criptografada, para o Blob privado da Vercel (backup/usuarios/, guardada por 90 dias).
 # Roda todo dia às 03:20 de Brasília (06:20 UTC), disparado pelo despertador da Vercel (vercel.json -> /api/despertador);
 # o agendamento abaixo fica de reserva. O arquivo só abre com a senha BACKUP_SENHA (segredo do GitHub, cópia no Keychain/gerenciador do dono).
 # Para restaurar: scripts/restaurar-usuarios.mjs.
@@ -30,10 +30,4 @@ jobs:
         env:
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
           BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
-        run: node scripts/backup-usuarios.mjs backup
-      - uses: actions/upload-artifact@v4
-        with:
-          name: backup-usuarios
-          path: backup/*.enc
-          retention-days: 90
-          if-no-files-found: error
+        run: node scripts/backup-usuarios.mjs

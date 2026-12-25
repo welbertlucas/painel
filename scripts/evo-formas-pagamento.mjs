@@ -7,6 +7,7 @@ import { catalogoEmMemoria, SEM_PLANO, tipoPorVenda, vendasBrutasDoMes } from ".
 import { notasDoMes } from "../server/notas.js";
 import { hojeBR } from "../server/evo.js";
 import { loadMonth, saveMonth } from "../server/store.js";
+import { detalhe } from "../server/registro.js";
 
 const falhas = [];
 const hoje = hojeBR();
@@ -36,7 +37,7 @@ for (const ym of process.argv.slice(2)) {
       }
       // Confere com o recebimento já gravado: a soma das formas deve dar o recebimento do mês.
       const soma = Object.values(u.formasPagamento).reduce((s, v) => s + v, 0);
-      if (u.recebimento && Math.abs(soma - u.recebimento) > 1) console.log(`  ${nome}: formas ${soma.toFixed(2)} × recebimento ${u.recebimento}`);
+      if (u.recebimento && Math.abs(soma - u.recebimento) > 1) detalhe(`  ${nome}: formas ${soma.toFixed(2)} × recebimento ${u.recebimento}`);
       n++;
     }
     await saveMonth(month);

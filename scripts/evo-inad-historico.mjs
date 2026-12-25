@@ -8,6 +8,7 @@ import { fetchAll, hojeBR, unitMonth } from "../server/evo.js";
 import { resumoAluno, UNIDADES } from "../server/ativos.js";
 import { inadimplenciaPorPerfil } from "../server/inadPerfil.js";
 import { loadMonth, saveMonth } from "../server/store.js";
+import { detalhe } from "../server/registro.js";
 
 const meses = process.argv.slice(2);
 if (!meses.length) throw new Error("Informe os meses AAAA-MM.");
@@ -37,7 +38,8 @@ for (let k = 0; k < unidades.length; k++) {
       linha.push(`${ym} erro (${e.message})`); // o mês fica como estava
     }
   }
-  console.log(`${nome} (${Math.round((Date.now() - inicio) / 1000)}s): ${linha.join(" | ")}`);
+  console.log(`${nome} (${Math.round((Date.now() - inicio) / 1000)}s): ok`);
+  detalhe(`  ${linha.join(" | ")}`);
   if ((k + 1) % 6 === 0) { await gravar(); console.log(`Gravado parcial (${k + 1} de ${unidades.length} unidades)`); }
 }
 await gravar();

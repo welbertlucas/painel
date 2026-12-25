@@ -11,6 +11,7 @@ import { listarUsuarios, recebeResumo } from "../server/acesso.js";
 import { hojeBR } from "../server/evo.js";
 import { lerMetasPlanilha } from "../server/metas.js";
 import { montarResumo, renderizarEmail, assunto, enviarEmail, envioConfigurado, smtpConfigurado, lerEnviados, salvarEnviados, chaveDoEnvio, diaAnterior, mesmoDiaMesAnterior, lerFoto, salvarFoto, fotoDe, dadosDeHoje } from "../server/resumo.js";
+import { quem, semEmail } from "../server/registro.js";
 
 const args = process.argv.slice(2);
 const previa = args.includes("--previa");
@@ -80,11 +81,12 @@ try {
 
 let ok = 0, falhas = 0, sem = 0, ja = 0;
 try {
-  for (const u of usuarios) {
+  for (const [i, u] of usuarios.entries()) {
+    const nome = quem(u, i, usuarios.length);
     const email = String(u.email).toLowerCase();
-    if (enviados.has(email)) { ja++; console.log(`já enviado hoje: ${u.email}`); continue; }
+    if (enviados.has(email)) { ja++; console.log(`já enviado hoje: ${nome}`); continue; }
     const r = montarResumo(meses, u, hoje, ref, metas, ontem, alertasDoMeta, metaMesesDoResumo, vigentes);
-    if (!r) { sem++; console.log(`sem dados: ${u.email}`); continue; }
+    if (!r) { sem++; console.log(`sem dados: ${nome}`); continue; }
     const html = renderizarEmail(r, u, { url: process.env.ATLAS_URL || undefined, urlWehelp: process.env.WEHELP_URL || undefined, contato: process.env.RESUMO_CONTATO || undefined, banner: previa ? "banner-resumo.png" : `${IMAGENS}/banner-resumo.png`, assinatura: previa ? undefined : { logo: `${IMAGENS}/assinatura-logo.png`, selo: `${IMAGENS}/assinatura-selo.png` } });
     try {
       if (previa) writeFileSync(`${dir}/${u.email.replace(/[^a-z0-9@.]/g, "_")}.html`, `<!-- assunto: ${assunto(r).replace(/--/g, "- -")} -->\n${html}`);
@@ -95,18 +97,18 @@ try {
         const chave = teste ? `teste/${ateDia}/${email}/${Date.now()}` : chaveDoEnvio(ateDia, email) + (reenviar ? `/${Date.now()}` : "");
         const { repetido } = await enviarEmail({ para: destino, assunto: titulo, html, chaveUnica: chave });
         if (!teste) enviados.add(email);
-        if (teste) console.log(`teste: resumo de ${u.email} enviado para ${para}`);
-        if (repetido) { ja++; console.log(`já enviado hoje (confirmado pelo Resend): ${u.email}`); continue; }
+        if (teste) console.log(semEmail(`teste: resumo de ${nome} enviado para ${para}`));
+        if (repetido) { ja++; console.log(`já enviado hoje (confirmado pelo Resend): ${nome}`); continue; }
         await new Promise((fim) => setTimeout(fim, PAUSA_MS));
       }
       ok++;
     } catch (e) {
       falhas++;
-      console.log(`FALHOU ${u.email}: ${e.message}`);
+      console.log(`FALHOU ${nome}: ${semEmail(e.message)}`);
     }
   }
 } finally {
-  if (!previa && !teste && enviados.size) await salvarEnviados(ateDia, enviados).catch((e) => console.log(`registro de enviados não gravado: ${e.message}`));
+  if (!previa && !teste && enviados.size) await salvarEnviados(ateDia, enviados).catch((e) => console.log(`registro de enviados não gravado: ${semEmail(e.message)}`));
 }
 console.log(`${previa ? "prévias" : "enviados"}: ${ok} | já enviados antes: ${ja} | sem dados: ${sem} | falhas: ${falhas}`);
 if (falhas) process.exitCode = 1;

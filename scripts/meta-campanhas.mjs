@@ -5,6 +5,7 @@
 // Uso: META_TOKEN_DFGO=... node --env-file=.env.local scripts/meta-campanhas.mjs
 import { anunciosDaRede, calorDaRede, campanhasDaRede, listaDeMeses, mesesDaRede, mesesDaRotina } from "../server/meta.js";
 import { saveCampanhas, saveMetaMeses } from "../server/store.js";
+import { detalhe } from "../server/registro.js";
 
 const tokens = { DFGO: process.env.META_TOKEN_DFGO, BR01: process.env.META_TOKEN_BR01 };
 // Sem nenhuma chave cadastrada a rotina fica desligada e termina sem erro (em vez de falhar e mandar e-mail todo dia);
@@ -33,8 +34,8 @@ try {
   for (const e of calor.erros) console.log(`ERRO horários ${e.conta}: ${e.erro}`);
   const total = Object.values(calor.unidades).reduce((s, c) => s + c.reduce((a, b) => a + b, 0), 0);
   const geral = Object.values(calor.totais).reduce((s, n) => s + n, 0);
-  console.log(`horários dos contatos: ${total} de ${geral} contatos com horário (${geral ? Math.round((total / geral) * 100) : 0}%), de ${calor.de} a ${calor.ate}, em ${Object.keys(calor.unidades).length} unidades`);
-  for (const [u, c] of Object.entries(calor.unidades)) { const t = calor.totais[u] ?? 0; const h = c.reduce((s, n) => s + n, 0); console.log(`  ${u}: ${h} de ${t}`); }
+  detalhe(`horários dos contatos: ${total} de ${geral} contatos com horário (${geral ? Math.round((total / geral) * 100) : 0}%), de ${calor.de} a ${calor.ate}, em ${Object.keys(calor.unidades).length} unidades`);
+  for (const [u, c] of Object.entries(calor.unidades)) { const t = calor.totais[u] ?? 0; const h = c.reduce((s, n) => s + n, 0); detalhe(`  ${u}: ${h} de ${t}`); }
   delete calor.erros;
 } catch (e) { console.log(`horários indisponíveis: ${e.message}`); }
 await saveCampanhas({ geradoEm: new Date().toISOString(), campanhas, erros, ...(anuncios ? { anuncios } : {}), ...(calor ? { calor } : {}) });
@@ -44,9 +45,10 @@ const meses = process.env.META_MESES ? listaDeMeses(process.env.META_MESES) : me
 const porMes = await mesesDaRede(tokens, meses);
 for (const [ym, m] of Object.entries(porMes)) {
   const inv = Object.values(m.unidades).reduce((s, u) => s + u.investimento, 0);
-  console.log(`${ym}: R$ ${inv.toFixed(2)} investidos em ${Object.keys(m.unidades).length} unidades; ${m.erros.length} contas com erro`);
+  console.log(`${ym}: ${Object.keys(m.unidades).length} unidades; ${m.erros.length} contas com erro`);
+  detalhe(`  R$ ${inv.toFixed(2)} investidos`);
   const comCompra = Object.entries(m.unidades).filter(([, u]) => u.compras > 0);
-  console.log(`  compras pelo pixel: ${comCompra.length ? comCompra.map(([n, u]) => `${n} ${u.compras} (R$ ${u.valorCompras.toFixed(2)})`).join("; ") : "nenhuma conta registrou compra"}`);
+  detalhe(`  compras pelo pixel: ${comCompra.length ? comCompra.map(([n, u]) => `${n} ${u.compras} (R$ ${u.valorCompras.toFixed(2)})`).join("; ") : "nenhuma conta registrou compra"}`);
 }
 if (Object.values(porMes).some((m) => Object.keys(m.unidades).length)) {
   await saveMetaMeses(Object.fromEntries(Object.entries(porMes).filter(([, m]) => Object.keys(m.unidades).length)));
