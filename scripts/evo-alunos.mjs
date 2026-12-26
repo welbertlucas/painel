@@ -85,7 +85,8 @@ async function lerUnidade([id, nome]) {
   const fase = (rotulo) => { fases.push(`${rotulo} ${Math.round((Date.now() - inicioFase) / 1000)}s`); inicioFase = Date.now(); };
   const fim = () => console.log(`${nome} · ${Math.round((Date.now() - inicioUnidade) / 1000)}s · ${fases.join(", ")} · EVO ${consumoEntre(consumoAntes)} (com as unidades em paralelo)`);
   const membros = await fetchAll(`/members?idBranch=${id}`);
-  fase(`membros (${membros.length})`);
+  fase("membros");
+  detalhe(`  ${nome}: ${membros.length} membros`);
   anotarOrigem(mapaOrigem, membros, id);
   // Saldo devedor: se a leitura falhar, os ativos seguem sem ele (a próxima noite tenta de novo).
   const titulos = await titulosDeSaldo(Number(id)).catch((e) => { console.log(nome, `saldo devedor com erro: ${e.message}`); return null; });
@@ -161,7 +162,8 @@ async function lerUnidade([id, nome]) {
   try {
     const { novos, falhou } = await aplicarBairros(u, await fotoDosAlunos(Number(id), hoje, membros), geo, locais.get(Number(id)));
     if (novos) await trava(() => saveGeo(geo)); // uma gravação por unidade: o Blob cobra por operação
-    console.log(nome, falhou ? `bairros PULADOS — ${falhou} (a próxima carga tenta de novo)` : `${u.bairros.length} bairros, ${u.semBairro} sem localização`);
+    console.log(nome, falhou ? `bairros PULADOS — ${falhou} (a próxima carga tenta de novo)` : "bairros: ok");
+    if (!falhou) detalhe(`  ${u.bairros.length} bairros, ${u.semBairro} sem localização`);
   } catch (e) {
     console.log(nome, `bairros com erro: ${e.message}`); // não derruba os ativos
   }
