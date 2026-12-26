@@ -66,7 +66,7 @@ import { DonutList } from "@/components/DonutList";
 import { RefreshCw, LogOut, Menu } from "lucide-react";
 import { brlCurto } from "@/components/kpi/tabSpecs";
 import { cn } from "@/lib/utils";
-import { ehDono, getToken, getUsuario, podeAtualizar, podeGerarRelatorios, podeGerirAcessos, podeVerComo, podeCompararTaxasCartao, podePreencherChecklist, podeVerObras, podeVerJuridico, podeVerQualidade, podeVerEscalas, podeVerDocumentos, podeVerRoyalties, sair, unidadesProprias } from "@/lib/auth";
+import { ehDono, temSessao, getUsuario, podeAtualizar, podeGerarRelatorios, podeGerirAcessos, podeVerComo, podeCompararTaxasCartao, podePreencherChecklist, podeVerObras, podeVerJuridico, podeVerQualidade, podeVerEscalas, podeVerDocumentos, podeVerRoyalties, sair, unidadesProprias } from "@/lib/auth";
 import { toast } from "@/hooks/use-toast";
 
 // Telas que não abrem de cara: o código delas só é baixado quando a pessoa entra nelas (o site abre mais rápido).
@@ -352,7 +352,7 @@ const Index = () => {
                 <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} aria-hidden />
               </button>
             )}
-            {getToken() && (
+            {temSessao() && (
               <Button variant="ghost" size="sm" onClick={sair} aria-label="Sair" className="shrink-0 text-xs font-medium">
                 <LogOut className="w-4 h-4" aria-hidden />
                 <span className="hidden sm:inline">Sair</span>

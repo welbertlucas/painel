@@ -1,8 +1,9 @@
 // GET  /api/login                   -> { protegido, logado, comEmail, usuario? }
-// POST /api/login {email, senha}    -> { token, expiraEm, usuario } ou 401
+// POST /api/login {email, senha, cookie:true} -> { expiraEm, usuario } + cookie da sessão, ou 401 (sem `cookie`, de uma aba antiga: o token no corpo, como antes)
+// POST /api/login {acao:"sair"}     -> apaga o cookie da sessão
 // POST /api/login {senha}           -> só na transição (enquanto não existe nenhum usuário): senha única de antes
 import {
-  protegido, temSegredo, senhaCorreta, criarToken, criarTokenUsuario, sessaoDaRequisicao, sessaoDe, cors,
+  protegido, temSegredo, senhaCorreta, criarToken, criarTokenUsuario, cookieDaSessao, apagarCookie, sessaoDaRequisicao, sessaoDe, cors,
 } from "./_auth.js";
 import { bloqueadoPor, anotarErro, zerarErros, enderecoDe } from "../server/freio.js";
 import { avisarAcesso, avisarBloqueio } from "../server/avisos.js";
@@ -14,6 +15,13 @@ import { pedirRedefinicao, redefinirComToken, ErroLink } from "../server/redefin
  * A entrada e a abertura do Atlas usam a mesma função, senão o menu muda só depois de recarregar.
  */
 const paraATela = (sessao) => ({ nome: sessao.nome, email: sessao.email, papel: sessao.papel, unidades: sessao.unidades, legado: sessao.legado, gerenciaAcessos: Boolean(sessao.gerenciaAcessos), geraRelatorios: Boolean(sessao.geraRelatorios), verRoyalties: Boolean(sessao.verRoyalties), verJuridico: Boolean(sessao.verJuridico), verQualidade: Boolean(sessao.verQualidade), editaQualidade: Boolean(sessao.editaQualidade), preencheChecklist: Boolean(sessao.preencheChecklist), verEstudos: Boolean(sessao.verEstudos), verObras: Boolean(sessao.verObras), verEscalas: Boolean(sessao.verEscalas), verDocumentos: Boolean(sessao.verDocumentos), geraArtes: Boolean(sessao.geraArtes), trocarSenha: Boolean(sessao.trocarSenha), ...(sessao.papelReal ? { papelReal: sessao.papelReal } : {}), ...(sessao.somenteLeitura ? { simulaNome: sessao.simulaNome } : {}) });
+
+/** O token vai só no cookie; a tela recebe apenas quando ele vence. Aba antiga (sem `cookie: true`): recebe o token como antes. */
+const entrou = (req, res, { token, expiraEm }, resto = {}) => {
+  if (doCorpo(req).cookie !== true) return res.status(200).json({ token, expiraEm, ...resto });
+  res.setHeader("Set-Cookie", cookieDaSessao(token, expiraEm));
+  return res.status(200).json({ expiraEm, ...resto });
+};
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 // Tempo mínimo da resposta do "esqueci": com e-mail que tem acesso o envio demora, sem acesso não; igualar não entrega quem tem acesso.
@@ -59,6 +67,11 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(204).end();
 
   try {
+    // Sair não depende da lista de usuários: tem de funcionar mesmo com o armazém fora do ar.
+    if (req.method === "POST" && doCorpo(req).acao === "sair") {
+      res.setHeader("Set-Cookie", apagarCookie());
+      return res.status(200).json({ ok: true });
+    }
     const lista = await listarUsuarios();
     const comEmail = lista.length > 0;
     const protege = comEmail || protegido() || temSegredo();
@@ -91,7 +104,7 @@ export default async function handler(req, res) {
         await anotarErro(chaveIp, "ip");
         return res.status(401).json({ error: "senha incorreta" });
       }
-      return res.status(200).json(criarToken());
+      return entrou(req, res, criarToken());
     }
 
     if (!temSegredo()) return res.status(503).json({ error: "servidor sem a chave de acesso configurada" });
@@ -109,7 +122,7 @@ export default async function handler(req, res) {
     await zerarErros(chaveEmail);
     await avisarAcesso(u, ctx); // aparelho novo: avisa por e-mail (nunca derruba o login)
     await registrarAcesso({ email: u.email, usuarioId: u.id, nome: u.nome, ok: true }).catch(() => {}); // o registro não derruba o login
-    return res.status(200).json({ ...criarTokenUsuario(u.id, Date.now(), { papel: u.papel }), usuario: paraATela(sessaoDe(u)) });
+    return entrou(req, res, criarTokenUsuario(u.id, Date.now(), { papel: u.papel }), { usuario: paraATela(sessaoDe(u)) });
   } catch (e) {
     return res.status(500).json({ error: "não consegui entrar agora" });
   }

@@ -3,7 +3,7 @@ import "leaflet/dist/leaflet.css";
 import { Pilula } from "@/components/ui/pilula";
 import { Button } from "@/components/ui/button";
 import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
-import { API_BASE, authFetch, getToken, getVerComo } from "@/lib/auth";
+import { API_BASE, authFetch, getUsuario, getVerComo } from "@/lib/auth";
 import { ListaEstudos } from "@/components/estudos/ListaEstudos";
 import { useCensoCompleto, usaFatorPadrao } from "@/components/estudos/censoMunicipio";
 import { PedirCenso } from "@/components/estudos/PedirCenso";
@@ -948,7 +948,7 @@ let censoDaSessao: Censo | null = null;
  * e presos à sessão e ao "Ver como": outra pessoa ou outra simulação não vê os dados de antes.
  */
 let ultimosDados: { chave: string; dados: DadosEstudos } | null = null;
-const chaveDosDados = () => `${getToken()}|${JSON.stringify(getVerComo())}`;
+const chaveDosDados = () => `${getUsuario()?.email ?? ""}|${JSON.stringify(getVerComo())}`;
 
 export function EstudosPontoTab() {
   const [dadosApi, setDados] = useState<DadosEstudos | null>(null);

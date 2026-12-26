@@ -13,7 +13,7 @@ const POLITICA = [
   // o mapa de satélite pergunta ao Esri em que zoom há foto (tilemap) antes de mostrar o quadrado cinza
   // vídeos da central de ajuda: link assinado do Blob privado, baixado em pedaços pelo player (07/12/2026)
   "media-src 'self' blob: https://*.private.blob.vercel-storage.com",
-  "connect-src 'self' https://worldgym-dashboard-sigma.vercel.app https://server.arcgisonline.com",
+  "connect-src 'self' https://server.arcgisonline.com",
   // só o Street View embutido (Maps Embed API) pode ser mostrado em quadro; sem isto, o default-src bloqueava o quadro do Google (24/11/2026)
   // e a prévia de arquivos de Documentos (o PDF baixado vira um endereço blob: local, mostrado num quadro) (02/12/2026)
   "frame-src https://www.google.com blob:",
@@ -23,8 +23,8 @@ const POLITICA = [
 ].join("; ");
 
 export default defineConfig({
-  // GitHub Pages serve em /painel/; na Vercel (VERCEL=1 no build) o site fica na raiz.
-  base: process.env.VERCEL ? "/" : "/painel/",
+  // No computador (npm run dev), a API é a publicada, passando por aqui: para o navegador fica tudo no mesmo endereço e o cookie do login funciona.
+  server: { proxy: { "/api": { target: "https://atlas.worldgymacademia.com.br", changeOrigin: true, headers: { origin: "https://atlas.worldgymacademia.com.br" } } } },
   plugins: [
     react(),
     // Só no build: no desenvolvimento o Vite injeta script inline (recarga a quente) e a política o bloquearia.
