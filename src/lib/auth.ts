@@ -1,11 +1,10 @@
-// Senha do dashboard: o token vem de /api/login e segue em toda chamada de dados.
-/** No domínio do Atlas o servidor responde no mesmo endereço (/api); fora dele (GitHub Pages, testes locais) usa o endereço da Vercel. */
-const NO_DOMINIO_DO_ATLAS = typeof location !== "undefined" && location.hostname === "atlas.worldgymacademia.com.br";
+// Login do dashboard: a sessão fica num cookie que esta página não consegue ler (HttpOnly). O navegador o manda sozinho em cada pedido à API.
 /** VITE_API_BASE: só para revisar o painel local contra outra API (ex.: uma API de leitura na própria máquina). */
-const API_LOCAL = (import.meta.env?.VITE_API_BASE as string | undefined) || "";
-export const API_BASE = API_LOCAL || (NO_DOMINIO_DO_ATLAS ? "/api" : "https://worldgym-dashboard-sigma.vercel.app/api");
+export const API_BASE = (import.meta.env?.VITE_API_BASE as string | undefined) || "/api";
 const API = API_BASE;
-const KEY = "wg-dashboard-token";
+const KEY_VENCE = "atlas-vence"; // só a hora em que a sessão vence
+const KEY_SAIU = "atlas-saiu"; // a pessoa clicou em Sair: o cookie não é mais usado, mesmo que o servidor não tenha conseguido apagá-lo
+const KEY_ANTIGA = "wg-dashboard-token"; // onde o token ficava antes; é usado uma última vez, vira cookie e sai daqui
 
 export const AUTH_REQUIRED_EVENT = "wg-auth-required";
 
@@ -72,57 +71,68 @@ export const simulando = () => usuario?.papelReal === "dono";
 /** Quem pode usar o "ver como": o dono de verdade (simulando ou não), com login por e-mail. */
 export const podeVerComo = () => !usuario?.legado && (usuario?.papel === "dono" || simulando());
 
-export function getToken(): string {
-  try { return localStorage.getItem(KEY) ?? ""; } catch { return ""; }
+const memoria: Record<string, string> = {}; // navegação privada sem armazenamento: vale só nesta aba
+function ler(k: string): string {
+  try { return localStorage.getItem(k) ?? ""; } catch { return memoria[k] ?? ""; }
 }
-function setToken(t: string) {
-  try { t ? localStorage.setItem(KEY, t) : localStorage.removeItem(KEY); } catch { /* navegação privada: vale só nesta aba */ }
+function guardar(k: string, v: string) {
+  try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch { memoria[k] = v; }
 }
-export const logout = () => { setToken(""); usuario = null; try { sessionStorage.removeItem(VER_COMO_KEY); } catch { /* nada */ } };
+const saiu = () => ler(KEY_SAIU) !== "";
+/** Há uma sessão aberta neste navegador (o cookie em si a página não vê). */
+export const temSessao = () => !saiu() && (ler(KEY_VENCE) !== "" || ler(KEY_ANTIGA) !== "");
+/** Quando a sessão vence (ms), ou null se não se sabe. */
+export const vencimentoDaSessao = (): number | null => Number(ler(KEY_VENCE)) || null;
 
-/** Botão "Sair": apaga o token deste navegador e volta para a tela de senha. */
+export const logout = () => { guardar(KEY_VENCE, ""); guardar(KEY_ANTIGA, ""); usuario = null; try { sessionStorage.removeItem(VER_COMO_KEY); } catch { /* nada */ } };
+
+let saindo: Promise<unknown> = Promise.resolve();
+const apagarNoServidor = () => (saindo = Promise.resolve().then(() => fetch(`${API}/login`, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "sair" }) })).catch(() => { /* sem rede: o KEY_SAIU segura, e a próxima abertura tenta de novo */ }));
+
+/** Botão "Sair": encerra a sessão deste navegador e volta para a tela de senha. */
 export function sair() {
   logout();
+  guardar(KEY_SAIU, "1");
+  void apagarNoServidor();
   window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT));
 }
 
-// Login por inatividade: o token vence 12 horas depois do último uso (4 horas para quem vê só algumas unidades) e, de qualquer jeito, 7 dias depois da entrada. O servidor manda um token novo neste cabeçalho
-// (no máximo a cada 5 minutos) e o navegador troca o seu.
-const CABECALHO_TOKEN = "X-Atlas-Token";
-/** Troca o token pelo renovado, se veio um (e se a pessoa não saiu enquanto o pedido estava no ar). */
-function guardarRenovado(res: Response) {
-  const novo = res.headers?.get?.(CABECALHO_TOKEN);
-  if (novo && getToken()) setToken(novo);
+// Login por inatividade: a sessão vence 12 horas depois do último uso (4 horas para quem vê só algumas unidades) e, de qualquer jeito, 7 dias
+// depois da entrada. O servidor renova o cookie (no máximo a cada 5 minutos) e diz neste cabeçalho quando ele vence.
+const CABECALHO_VENCE = "X-Atlas-Vence";
+/** Anota o novo vencimento (se a pessoa não saiu enquanto o pedido estava no ar). Uma resposta atrasada nunca encurta. */
+function guardarVencimento(res: Response) {
+  const vence = Number(res.headers?.get?.(CABECALHO_VENCE)) || 0;
+  if (!vence || !temSessao()) return;
+  if (vence > (vencimentoDaSessao() ?? 0)) guardar(KEY_VENCE, String(vence));
+  guardar(KEY_ANTIGA, ""); // o servidor já respondeu com o cookie
 }
 
-/** Quando o token vence (ms), ou null se não há token legível. */
-export function vencimentoDoToken(t = getToken()): number | null {
-  if (!t) return null;
-  const p = t.split(".");
-  try {
-    const exp = p[0] === "v2" ? JSON.parse(atob(p[1].replace(/-/g, "+").replace(/_/g, "/"))).e : p[0];
-    return Number(exp) || null;
-  } catch {
-    return null;
-  }
+/** O que vai em cada pedido além do cookie. */
+function cabecalhosDaSessao(): Record<string, string> {
+  if (!temSessao()) return {};
+  const antigo = ler(KEY_ANTIGA);
+  return { ...(antigo ? { Authorization: `Bearer ${antigo}`, "X-Atlas-Cookie": "1" } : {}), ...cabecalhoVerComo() };
 }
+/** Quem saiu não manda o cookie, mesmo que ele ainda exista. */
+const semCookie = (): RequestInit => (saiu() ? { credentials: "omit" } : {});
 
 const RENOVAR_POR_USO_MS = 10 * 60 * 1000;
 /**
  * Enquanto o Atlas está aberto: mexer na tela (clique, tecla, rolagem) renova o login no servidor, no máximo a cada
- * 10 minutos; e, se o token vencer (sem uso por 12 horas, ou 4 para unidades; ou 7 dias desde a entrada), volta sozinho para a tela de login, mesmo sem nenhum clique.
+ * 10 minutos; e, se a sessão vencer (sem uso por 12 horas, ou 4 para unidades; ou 7 dias desde a entrada), volta sozinho para a tela de login, mesmo sem nenhum clique.
  * Devolve a função que desliga a vigia.
  */
 export function vigiarSessao(agora: () => number = Date.now): () => void {
   let ultima = agora();
   const venceu = () => {
-    const v = vencimentoDoToken();
+    const v = vencimentoDaSessao();
     if (v === null || v > agora()) return false;
     sair();
     return true;
   };
   const uso = () => {
-    if (!getToken() || venceu() || agora() - ultima < RENOVAR_POR_USO_MS) return;
+    if (!temSessao() || venceu() || agora() - ultima < RENOVAR_POR_USO_MS) return;
     ultima = agora();
     authFetch(`${API}/login`).catch(() => { /* sem rede: tenta no próximo uso */ });
   };
@@ -144,21 +154,20 @@ export const ESPERA_401_MS = 800;
 /** O 401 é de "login necessário" (e não, por exemplo, de senha atual errada). */
 const recusouPorLogin = async (r: Response) => { try { return ((await r.clone().json()) as { error?: string }).error === "login necessário"; } catch { return false; } };
 
-/** fetch com o token; se o servidor recusar (senha trocada ou token vencido), pede o login de novo. */
+/** fetch com a sessão; se o servidor recusar (senha trocada ou sessão vencida), pede o login de novo. */
 export async function authFetch(url: string, init?: RequestInit): Promise<Response> {
-  const token = getToken();
-  const headers = { ...(init?.headers as Record<string, string> | undefined), ...(token ? { Authorization: `Bearer ${token}`, ...cabecalhoVerComo() } : {}) };
-  const enviar = () => fetch(url, init || token ? { ...init, headers } : undefined);
+  const logado = temSessao();
+  const enviar = () => fetch(url, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), ...cabecalhosDaSessao() }, ...semCookie() });
   let res = await enviar();
   // Um 401 pode ser passageiro (o servidor falhou um instante ao conferir o acesso). Antes de derrubar o login, e o das outras abas, tenta de novo uma vez.
-  if (res.status === 401 && token && (await recusouPorLogin(res))) {
+  if (res.status === 401 && logado && (await recusouPorLogin(res))) {
     await new Promise((r) => setTimeout(r, ESPERA_401_MS));
-    if (getToken() === token) {
+    if (temSessao()) {
       const de_novo = await enviar();
       if (de_novo.status !== 401) res = de_novo;
     }
   }
-  guardarRenovado(res);
+  guardarVencimento(res);
   if (res.status === 401) {
     logout();
     window.dispatchEvent(new Event(AUTH_REQUIRED_EVENT));
@@ -186,13 +195,14 @@ export async function trocarMinhaSenha(atual: string, nova: string): Promise<{ o
 /** true = pode entrar (sem senha configurada ou já logado). */
 export async function precisaDeLogin(): Promise<boolean> {
   try {
-    const token = getToken();
-    const res = await fetch(`${API}/login`, token ? { headers: { Authorization: `Bearer ${token}`, ...cabecalhoVerComo() } } : undefined);
+    if (saiu()) await apagarNoServidor(); // o "Sair" pode ter falhado sem rede
+    const res = await fetch(`${API}/login`, { headers: { ...cabecalhosDaSessao() }, ...semCookie() });
     if (!res.ok) return false; // API fora do ar: deixa abrir; os dados é que não vão carregar
-    guardarRenovado(res);
     const j = (await res.json()) as { protegido: boolean; logado: boolean; comEmail?: boolean; usuario?: Usuario | null };
     comEmail = Boolean(j.comEmail);
     usuario = j.logado ? j.usuario ?? null : null;
+    if (j.protegido && !j.logado) { guardar(KEY_VENCE, ""); guardar(KEY_ANTIGA, ""); }
+    else if (res.headers?.get?.(CABECALHO_VENCE) && !saiu()) { guardar(KEY_VENCE, res.headers.get(CABECALHO_VENCE)!); guardar(KEY_ANTIGA, ""); }
     return j.protegido && !j.logado;
   } catch {
     return false;
@@ -249,15 +259,18 @@ export function tokenDeRedefinicaoNaUrl(): string | null {
 
 export async function entrar(senha: string, email?: string): Promise<{ ok: true } | { ok: false; erro: string }> {
   try {
-    const res = await fetch(`${API}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(comEmail ? { email, senha, aparelho: idDoAparelho() } : { senha }) });
+    await saindo; // um "Sair" ainda no ar não pode apagar o cookie novo
+    const res = await fetch(`${API}/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(comEmail ? { email, senha, aparelho: idDoAparelho(), cookie: true } : { senha, cookie: true }) });
     if (res.status === 401) return { ok: false, erro: comEmail ? "E-mail ou senha incorretos." : "Senha incorreta." };
     if (res.status === 429) {
       const { minutos } = (await res.json().catch(() => ({}))) as { minutos?: number };
       return { ok: false, erro: `Muitas tentativas de entrada. Tente de novo em ${minutos ?? 15} ${minutos === 1 ? "minuto" : "minutos"}.` };
     }
     if (!res.ok) return { ok: false, erro: "Não consegui entrar agora. Tente de novo em instantes." };
-    const j = (await res.json()) as { token: string; usuario?: Usuario };
-    setToken(j.token);
+    const j = (await res.json()) as { expiraEm: number; usuario?: Usuario };
+    guardar(KEY_SAIU, "");
+    guardar(KEY_ANTIGA, "");
+    guardar(KEY_VENCE, String(j.expiraEm));
     usuario = j.usuario ?? null;
     return { ok: true };
   } catch {

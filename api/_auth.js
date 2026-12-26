@@ -2,7 +2,7 @@
 //
 // Como funciona: quem entra em /api/login (e-mail + senha) recebe um token assinado (HMAC) que só diz QUEM é a pessoa
 // e vence após um tempo SEM USO (12 horas para dono e Master, 4 horas para quem vê só algumas unidades): cada pedido aceito
-// devolve um token novo no cabeçalho X-Atlas-Token (no máximo a cada 5 minutos), e o navegador troca o seu. Além disso há um
+// devolve um token novo (no máximo a cada 5 minutos) e o navegador troca o seu, num cookie que a página não lê. Além disso há um
 // teto de 7 dias desde a entrada: mesmo usando todo dia, depois disso a pessoa entra de novo. O nível e as unidades vêm da lista de usuários a cada pedido, então desativar um acesso ou
 // trocar o nível vale na hora (até 1 minuto por instância, por causa do cache).
 //
@@ -24,6 +24,30 @@ export const inatividadeDe = (papel) => (papel === "unidades" ? INATIVIDADE_UNID
 /** Só troca o token se o atual tiver mais que isto (evita gerar um token a cada pedido). */
 const RENOVAR_APOS_MS = 5 * 60 * 1000;
 export const CABECALHO_TOKEN = "X-Atlas-Token";
+/** A página nova pede, com este cabeçalho, que o token antigo vire cookie. */
+export const CABECALHO_COOKIE = "X-Atlas-Cookie";
+/** Quando a sessão vence (ms). Só a hora, nunca o token: é o que a tela precisa para voltar sozinha ao login. */
+export const CABECALHO_VENCE = "X-Atlas-Vence";
+
+// O token fica num cookie que o código da página não consegue ler (HttpOnly), então um script malicioso não tem como copiá-lo.
+// "__Host-": o navegador só aceita com Secure, Path=/ e sem Domain, e nenhum outro endereço do domínio consegue trocá-lo.
+export const COOKIE = "__Host-atlas-sessao";
+const ATRIBUTOS = "Path=/; HttpOnly; Secure; SameSite=Strict";
+export const cookieDaSessao = (token, expiraEm, agora = Date.now()) => `${COOKIE}=${token}; ${ATRIBUTOS}; Max-Age=${Math.max(0, Math.floor((expiraEm - agora) / 1000))}`;
+export const apagarCookie = () => `${COOKIE}=; ${ATRIBUTOS}; Max-Age=0`;
+const tokenDoCookie = (req) => String(req.headers?.cookie ?? "").split(";").map((p) => p.trim()).find((p) => p.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1) ?? "";
+
+/**
+ * O navegador manda o cookie sozinho, então o cookie só vale em pedido feito pela própria página do Atlas (senão outro site, mesmo um
+ * vizinho *.worldgymacademia.com.br, faria pedidos em nome da pessoa). Navegador antigo sem Sec-Fetch-Site: confere a origem.
+ */
+export function pedidoDoAtlas(req) {
+  const site = req.headers?.["sec-fetch-site"];
+  if (site) return site === "same-origin";
+  const origem = req.headers?.origin;
+  if (!origem) return ["GET", "HEAD"].includes(req.method);
+  try { return new URL(origem).host === req.headers.host; } catch { return false; }
+}
 
 export const protegido = () => Boolean(process.env.DASHBOARD_PASSWORD);
 const segredo = () => process.env.SESSAO_SEGREDO || process.env.DASHBOARD_PASSWORD || "";
@@ -78,7 +102,7 @@ export function lerToken(token, agora = Date.now()) {
   }
   const [corpo, assinatura] = partes;
   if (!corpo || !assinatura || !protegido() || !iguais(assinatura, assinar(chaveLegado(), corpo))) return null;
-  return Number(corpo) > agora ? { tipo: "legado" } : null;
+  return Number(corpo) > agora ? { tipo: "legado", exp: Number(corpo) } : null;
 }
 
 export const tokenValido = (token, agora = Date.now()) => lerToken(token, agora) !== null;
@@ -123,12 +147,34 @@ export function sessaoComoPessoa(sessao, pedido, lista) {
 }
 
 /** Quem está fazendo o pedido, ou null. Confere o usuário na lista a cada vez (desativado = fora).
- *  Com `res`, renova o login (mais o tempo sem uso do nível, a partir de agora, até o teto) mandando o token novo no cabeçalho X-Atlas-Token. */
+ *  Com `res`, renova o login (mais o tempo sem uso do nível, a partir de agora, até o teto) mandando o cookie novo. */
 export async function sessaoDaRequisicao(req, res = null, agora = Date.now()) {
-  const t = lerToken(tokenDaRequisicao(req), agora);
+  // Transição (login em cookie): quem já estava logado ainda manda o token no cabeçalho. Se o pedido vem da página nova (X-Atlas-Cookie),
+  // ele vira cookie na resposta; numa aba antiga segue como era, porque o "Sair" dela não saberia apagar o cookie.
+  // Como a sessão dura no máximo 7 dias, o cabeçalho pode ser retirado uma semana depois da publicação.
+  let token = tokenDaRequisicao(req);
+  let t = lerToken(token, agora);
+  const peloCabecalho = Boolean(t);
+  if (!t && pedidoDoAtlas(req)) {
+    token = tokenDoCookie(req);
+    t = lerToken(token, agora);
+  }
   if (!t) return null;
+  const responder = (novo, exp, trocou) => {
+    if (!res) return;
+    if (peloCabecalho && !req.headers?.[CABECALHO_COOKIE.toLowerCase()]) {
+      if (trocou) res.setHeader(CABECALHO_TOKEN, novo);
+      return;
+    }
+    if (trocou || peloCabecalho) res.setHeader("Set-Cookie", cookieDaSessao(novo, exp, agora));
+    res.setHeader(CABECALHO_VENCE, String(exp));
+  };
   const lista = await listarUsuarios();
-  if (t.tipo === "legado") return lista.length === 0 ? SESSAO_LEGADO : null;
+  if (t.tipo === "legado") {
+    if (lista.length > 0) return null;
+    responder(token, t.exp, false);
+    return SESSAO_LEGADO;
+  }
   const u = lista.find((x) => x.id === t.uid && x.ativo !== false);
   if (!u) return null;
   // Senha redefinida pelo "esqueci minha senha": as sessões que começaram antes disso caem (quem entrou com a senha esquecida não segue logado).
@@ -139,7 +185,10 @@ export async function sessaoDaRequisicao(req, res = null, agora = Date.now()) {
   const desde = t.desde ?? agora;
   const noTeto = t.exp >= desde + TETO_SESSAO_MS;
   const resta = t.exp - agora;
-  if (res && !noTeto && (resta <= inat - RENOVAR_APOS_MS || resta > inat || !t.desde)) res.setHeader(CABECALHO_TOKEN, criarTokenUsuario(u.id, agora, { papel: u.papel, desde }).token);
+  if (!noTeto && (resta <= inat - RENOVAR_APOS_MS || resta > inat || !t.desde)) {
+    const novo = criarTokenUsuario(u.id, agora, { papel: u.papel, desde });
+    responder(novo.token, novo.expiraEm, true);
+  } else responder(token, t.exp, false);
   const base = sessaoDe(u);
   return sessaoComoPessoa(base, pedidoVerComo(req), lista) ?? aplicarVerComo(base, pedidoVerComo(req));
 }
@@ -200,12 +249,7 @@ export async function exigirLogin(req, res, { papeis } = {}) {
   }
 }
 
-const ORIGENS = new Set(["https://welbertlucas.github.io", "https://atlas.worldgymacademia.com.br", "http://localhost:5173"]);
+/** O Atlas e a API ficam no mesmo endereço: nenhum outro site é liberado a ler as respostas. */
 export function cors(req, res) {
-  const origin = req.headers.origin;
-  if (origin && ORIGENS.has(origin)) res.setHeader("Access-Control-Allow-Origin", origin);
-  res.setHeader("Vary", `Origin, Authorization, ${CABECALHO_VER_COMO}`);
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", `Authorization, Content-Type, ${CABECALHO_VER_COMO}, X-Atlas-Documento, X-Atlas-Manual`);
-  res.setHeader("Access-Control-Expose-Headers", CABECALHO_TOKEN);
+  res.setHeader("Vary", `Origin, Authorization, Cookie, ${CABECALHO_VER_COMO}`);
 }

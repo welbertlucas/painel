@@ -7,7 +7,7 @@ export const EFEITO_DA_FALHA = {
   "Backup dos usuários": "A cópia de segurança dos acessos de hoje não foi feita.",
   "Atualizar campanhas do Meta": "O tráfego pago no Atlas fica com os números da última leitura.",
   "Atualizar Instagram das unidades": "Os números do Instagram ficam com a última leitura (ela roda de novo em 4 horas).",
-  "Deploy para GitHub Pages": "A última mudança do Atlas não foi publicada; o site continua na versão anterior.",
+  "Deploy para GitHub Pages": "Os testes da última mudança falharam depois de publicada, ou o redirecionamento do endereço antigo não foi atualizado. O Atlas em si é publicado pela Vercel.",
 };
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
