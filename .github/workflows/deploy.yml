@@ -30,7 +30,7 @@ jobs:
 
       - run: npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           # O Atlas é publicado pela Vercel. Aqui fica só a página que manda o endereço antigo para o domínio certo.
           path: endereco-antigo
