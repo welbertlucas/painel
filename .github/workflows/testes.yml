@@ -1,0 +1,33 @@
+name: Testes da proposta
+
+# Roda os testes e monta o site em cada proposta (PR) para a main, antes de publicar. Não usa segredo nenhum e não publica nada.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um envio novo na mesma proposta cancela o teste anterior.
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - run: npm test
+
+      - run: npm run build
