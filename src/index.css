@@ -142,3 +142,9 @@
 .leaflet-container {
   isolation: isolate;
 }
+
+/* Janela de tela cheia (documento, manual, foto): dentro de um bloco com espaçamento automático (space-y-*), ela herdava a margem
+   e deixava uma faixa clara no topo. */
+[role="dialog"].fixed.inset-0 {
+  margin: 0 !important;
+}

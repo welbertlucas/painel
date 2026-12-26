@@ -43,6 +43,12 @@ export function excelRows(schedule: Schedule, analysis: Analysis) {
   return linhas;
 }
 
+/** Impressão: A4 deitado, a largura toda numa folha; se passar de uma folha na altura, o cabeçalho se repete. */
+const IMPRESSAO = {
+  paperSize: 9, orientation: 'landscape' as const, fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4', horizontalCentered: true,
+  margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+};
+
 export async function buildScheduleXlsx(schedule: Schedule, analysis: Analysis): Promise<Blob> {
   const mod = await import('exceljs');
   const ExcelJS = (mod as unknown as { default?: typeof mod }).default ?? mod;
@@ -56,7 +62,7 @@ export async function buildScheduleXlsx(schedule: Schedule, analysis: Analysis):
   const bordas = { top: borda, left: borda, bottom: borda, right: borda };
 
   // ===== Aba Escala =====
-  const ws = wb.addWorksheet('Escala', { views: [{ state: 'frozen', xSplit: 3, ySplit: 4 }] });
+  const ws = wb.addWorksheet('Escala', { pageSetup: IMPRESSAO, views: [{ state: 'frozen', xSplit: 3, ySplit: 4 }] });
   ws.getCell('A1').value = titulo;
   ws.getCell('A1').font = { bold: true, size: 14 };
   ws.getCell('A2').value = `${schedule.status === 'confirmada' ? 'Versão final confirmada' : 'Rascunho'}${schedule.managerName ? ` · Elaborada por ${schedule.managerName}` : ''} · Gerada em ${new Date().toLocaleString('pt-BR')}`;
@@ -89,10 +95,11 @@ export async function buildScheduleXlsx(schedule: Schedule, analysis: Analysis):
     });
     row.getCell(cab.length).numFmt = '0.00';
   });
-  ws.getColumn(1).width = 26;
-  ws.getColumn(2).width = 22;
-  ws.getColumn(3).width = 18;
-  for (let c = 4; c <= 3 + dias.length; c++) ws.getColumn(c).width = 9;
+  // Colunas dos dias estreitas: o mês inteiro cabe numa folha deitada sem a letra ficar pequena demais.
+  ws.getColumn(1).width = 22;
+  ws.getColumn(2).width = 15;
+  ws.getColumn(3).width = 19;
+  for (let c = 4; c <= 3 + dias.length; c++) ws.getColumn(c).width = 6.7;
   ws.getColumn(cab.length - 1).width = 11;
   ws.getColumn(cab.length).width = 11;
   const legenda = 6 + linhas.length;
@@ -100,7 +107,7 @@ export async function buildScheduleXlsx(schedule: Schedule, analysis: Analysis):
   ws.getCell(`A${legenda}`).font = { size: 9, color: { argb: 'FF5F6570' } };
 
   // ===== Aba Horas =====
-  const hs = wb.addWorksheet('Horas', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
+  const hs = wb.addWorksheet('Horas', { pageSetup: IMPRESSAO, views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }] });
   hs.getCell('A1').value = `Horas: ${titulo}`;
   hs.getCell('A1').font = { bold: true, size: 14 };
   hs.getCell('A2').value = 'Horas efetivas (sem intervalos). Semanas de segunda a domingo; semanas que começam ou terminam em outro mês trazem os dias desse mês.';

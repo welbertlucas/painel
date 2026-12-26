@@ -27,6 +27,7 @@ describe('exportar para Excel', () => {
     expect(String(esc.getCell('A1').value)).toContain('Novembro de 2026');
     expect(esc.getCell('A5').value).toBe('Rec 1');
     const horas = wb.getWorksheet('Horas')!;
+    for (const aba of [esc, horas]) expect(aba.pageSetup).toMatchObject({ paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 });
     expect(horas.getCell('A5').value).toBe('Rec 1');
     expect(excelFileName(s)).toBe('escala-5x2_asa-norte_coordenacao-administrativa_2026-11.xlsx');
   });
