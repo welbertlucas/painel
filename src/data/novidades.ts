@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-28-recuperacao-inadimplencia", data: "2026-12-28", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "gerencial/cobranca", artigo: "tela-gerencial",
+    titulo: "Gerencial: quanto da inadimplência volta, mês a mês",
+    texto: "Quando uma dívida antiga era paga, ela aparecia no mês do pagamento e misturava os meses. Agora cada dívida conta no mês em que venceu, o card Cobranças com falha mostra também quanto do valor foi recuperado e a evolução dos últimos 6 meses. Por isso os números do card mudaram.",
+  },
+  {
     id: "2026-12-28-equipe-por-planilha", data: "2026-12-28", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "escalas", artigo: "escalas-equipe-regras",
     titulo: "Gerador de escalas: equipe por planilha",
     texto: "Cadastrar a equipe uma pessoa por vez toma tempo. Agora dá para baixar um modelo de Excel no card Equipe por planilha (ou em Equipe e regras da unidade), preencher e subir. O Atlas mostra o que vai entrar e mudar antes de gravar, e a escala é gerada com as mesmas regras de sempre.",

@@ -48,14 +48,35 @@ export function resumirDevedores(rows) {
   return r;
 }
 
-export async function devedoresDaUnidade(idBranch, ym, hoje) {
-  const ate = diaDeCorte(ym, hoje);
+async function lerDevedores(idBranch, de, ate) {
   const rows = [];
   for (let skip = 0; skip < 100000; skip += PAGINA) {
-    const j = await evoGet(`/receivables/debtors?idBranch=${idBranch}&dueDateStart=${ym}-01&dueDateEnd=${ate}&take=${PAGINA}&skip=${skip}`);
+    const j = await evoGet(`/receivables/debtors?idBranch=${idBranch}&dueDateStart=${de}&dueDateEnd=${ate}&take=${PAGINA}&skip=${skip}`);
     const lote = j.results ?? [];
     rows.push(...lote);
     if (lote.length < PAGINA) break;
   }
-  return resumirDevedores(rows);
+  return rows;
+}
+
+export async function devedoresDaUnidade(idBranch, ym, hoje) {
+  return resumirDevedores(await lerDevedores(idBranch, `${ym}-01`, diaDeCorte(ym, hoje)));
+}
+
+/**
+ * As mesmas contagens, mas cada dívida no mês em que venceu de verdade (`originalDueDate`). Quando um título atrasado é pago,
+ * o EVO troca o vencimento pela data do pagamento; sem isto, dívida antiga paga agora entra como se fosse deste mês.
+ */
+export function coortesDevedores(rows, meses) {
+  const porMes = new Map(meses.map((ym) => [ym, []]));
+  for (const d of rows) porMes.get(String(d.originalDueDate ?? d.dueDate ?? "").slice(0, 7))?.push(d);
+  return Object.fromEntries(meses.map((ym) => {
+    const { motivos: _, ...resumo } = resumirDevedores(porMes.get(ym));
+    return [ym, resumo];
+  }));
+}
+
+/** Uma leitura só, do primeiro dia do mês mais antigo até hoje: o pago com atraso está lá, com o vencimento na data do pagamento. */
+export async function coortesDaUnidade(idBranch, meses, hoje) {
+  return coortesDevedores(await lerDevedores(idBranch, `${[...meses].sort()[0]}-01`, hoje), meses);
 }

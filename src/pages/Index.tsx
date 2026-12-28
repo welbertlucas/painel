@@ -33,7 +33,7 @@ import { InadAcessoCard } from "@/components/clientes/InadAcessoCard";
 import { quadroInadAcesso } from "@/data/inadAcesso";
 import { AvisoVerComo, VerComo } from "@/components/VerComo";
 import { ColegasOnline } from "@/components/ColegasOnline";
-import { CobrancasRecusa } from "@/components/CobrancasRecusa";
+import { CobrancasRecusa, historicoRecuperacao } from "@/components/CobrancasRecusa";
 import { PlanoAcaoTab } from "@/components/tabs/PlanoAcaoTab";
 import { UnitNavProvider } from "@/components/UnitLink";
 import { ABAS_SO_DONO, enderecoAtual, SUBMENUS, TODOS_OS_MENUS } from "@/components/nav";
@@ -494,7 +494,8 @@ const Index = () => {
             {aba === "cobranca" && (
               <div className="grid grid-cols-1 gap-6 mb-10">
                 <InadimplenciaChart selectedUnit={selectedUnit} />
-                <CobrancasRecusa total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />
+                <CobrancasRecusa total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem}
+                  historico={historicoRecuperacao(dashboardData.map((m) => ({ month: m.month, c: selectedUnit ? getUnitData(m.month, selectedUnit)?.cobrancasCoorte : m.total.cobrancasCoorte })), fullMonthData.month, hojeBR())} />
                 <SaldoDevedorCard total={kpiCtx.cur.total} month={fullMonthData.month} monthLabel={mes} partial={partialSelected} unit={selectedUnit} />
                 <InadPerfilCard total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />
                 <InadAcessoCard quadro={quadroInadAcesso(fullMonthData, selectedUnit)} monthLabel={mes} unitLabel={quem} partial={partialSelected} />
