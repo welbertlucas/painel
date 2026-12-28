@@ -9,11 +9,12 @@ import { DEPT_IDS, deptEnabled, TEAMS, teamName, type Schedule, type Team } from
 import type { ScheduleRepository, ScheduleSummary } from '../storage/repository';
 import { Field, Modal, Toggle } from './components/form';
 import { ModelosPage } from './ModelosPage';
+import type { PedidoPlanilha } from './PlanilhaPessoas';
 import { gravacoesPendentes } from './useRosterSync';
 import { UNIDADES } from '../config/unidades';
 import { porQuem } from './usuarioAtual';
 
-export function Home({ repo, unitId, onOpen, managerName, onRoster }: { repo: ScheduleRepository; unitId?: string; onOpen: (s: Schedule) => void; /** Quem está logado: vira o "Elaborada por" das escalas novas. */ managerName?: string; /** Abre o cadastro da equipe da unidade (modo online). */ onRoster?: (team: Team) => void }) {
+export function Home({ repo, unitId, onOpen, managerName, onRoster, onPlanilha }: { repo: ScheduleRepository; unitId?: string; onOpen: (s: Schedule) => void; /** Quem está logado: vira o "Elaborada por" das escalas novas. */ managerName?: string; /** Abre o cadastro da equipe da unidade (modo online). */ onRoster?: (team: Team) => void; /** Card "Equipe por planilha". */ onPlanilha?: (pedido: PedidoPlanilha) => void }) {
   const [list, setList] = useState<ScheduleSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const today = new Date();
@@ -152,7 +153,7 @@ export function Home({ repo, unitId, onOpen, managerName, onRoster }: { repo: Sc
       </div>
       <section className="home-modelos" aria-label="Modelos de escala">
         <h2>Modelos de escala</h2>
-        <ModelosPage embutido repo={repo} unitId={unitId ?? null} onUsar={usarModelo} onUsarLivre={usarLivre} />
+        <ModelosPage embutido repo={repo} unitId={unitId ?? null} onUsar={usarModelo} onUsarLivre={usarLivre} onPlanilha={onPlanilha} />
       </section>
 
       {pdfItems && (

@@ -1,6 +1,6 @@
 // Modelos prontos de escala: cards por coordenação, com exemplo do mês gerado e "Usar este modelo".
-import { useMemo, useState } from 'react';
-import { Eye, PencilRuler, Sparkles } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Eye, FileSpreadsheet, PencilRuler, Sparkles } from 'lucide-react';
 import { monthLabel } from '../domain/calendar';
 import { aplicarModelo, MODELOS, type Modelo } from '../domain/modelos';
 import { applySettings, normalizeUnitRules } from '../domain/roster';
@@ -11,6 +11,7 @@ import type { ScheduleRepository } from '../storage/repository';
 import { CalendarView, Legend } from './CalendarView';
 import { Ajuda, Modal, Segmented } from './components/form';
 import { generateInBackground } from './generation';
+import type { PedidoPlanilha } from './PlanilhaPessoas';
 
 const proximoMes = () => {
   const h = new Date();
@@ -30,9 +31,10 @@ async function configDoExemplo(repo: ScheduleRepository, unitId: string | null, 
   return c;
 }
 
-export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { repo: ScheduleRepository; unitId: string | null; onUsar: (modelo: Modelo) => void; /** Começa uma escala livre (sem modelo, sem regras, só o limite semanal). */ onUsarLivre?: () => void; /** Dentro de Escalas: sem o título da página. */ embutido?: boolean }) {
+export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, onPlanilha, embutido }: { repo: ScheduleRepository; unitId: string | null; onUsar: (modelo: Modelo) => void; /** Começa uma escala livre (sem modelo, sem regras, só o limite semanal). */ onUsarLivre?: () => void; /** Card da equipe por planilha: leva ao cadastro para baixar o modelo ou conferir o arquivo. */ onPlanilha?: (pedido: PedidoPlanilha) => void; /** Dentro de Escalas: sem o título da página. */ embutido?: boolean }) {
   const [filtro, setFiltro] = useState<'todas' | Team>('todas');
   const [exemplo, setExemplo] = useState<{ modelo: Modelo; schedule: Schedule | null; erro?: string } | null>(null);
+  const arquivo = useRef<HTMLInputElement>(null);
   const lista = MODELOS.filter((m) => filtro === 'todas' || m.team === filtro);
 
   const verExemplo = async (modelo: Modelo) => {
@@ -72,6 +74,24 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, embutido }: { r
             <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana (40 h a partir de dez/2027)</p>
             <div className="modelo-mini-acoes">
               <button type="button" className="btn small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
+            </div>
+          </article>
+        )}
+        {onPlanilha && (
+          <article className="card-surface modelo-mini" aria-label="Equipe por planilha"
+            title="Baixe o modelo de Excel com a equipe da unidade, preencha e suba. O Atlas mostra o que muda antes de gravar; depois é só criar a escala.">
+            <div className="modelo-mini-topo">
+              <FileSpreadsheet size={15} aria-hidden className="modelo-icone" />
+              <span className="modelo-selo">Excel</span>
+            </div>
+            <h3>Equipe por planilha</h3>
+            <p className="modelo-mini-sub">Todas as coordenações</p>
+            <p className="modelo-mini-nums">Preencha a equipe no Excel e suba</p>
+            <div className="modelo-mini-acoes">
+              <button type="button" className="btn ghost small" onClick={() => onPlanilha({ baixar: true })}>Baixar</button>
+              <button type="button" className="btn small" onClick={() => arquivo.current?.click()}>Subir</button>
+              <input ref={arquivo} type="file" accept=".xlsx" hidden aria-label="Planilha da equipe"
+                onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPlanilha({ arquivo: f }); }} />
             </div>
           </article>
         )}
