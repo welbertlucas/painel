@@ -16,6 +16,7 @@ import { BotaoUnidade, DateFilter } from "@/components/DateFilter";
 import { ComparisonCard } from "@/components/ComparisonCard";
 import { TrocarSenha } from "@/components/TrocarSenha";
 import { useNovidadesNaoVistas } from "@/lib/novidadesVistas";
+import { PerfilExAlunos } from "@/components/PerfilExAlunos";
 import { PerfilOportunidades } from "@/components/PerfilOportunidades";
 import { OrigemOportunidades } from "@/components/OrigemOportunidades";
 import { TempoParaConverter } from "@/components/TempoParaConverter";
@@ -443,6 +444,7 @@ const Index = () => {
             {aba === "oportunidades" && (<>
               <div className="mb-6"><OrigemOportunidades total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} /></div>
               <div className="mb-6"><PerfilOportunidades total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} /></div>
+              <div className="mb-6"><PerfilExAlunos total={kpiCtx.cur.total} monthLabel={mes} unitLabel={quem} /></div>
               <div className="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
                 <TempoParaConverter total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />
                 <ConsultoresConversao total={kpiCtx.cur.total} monthLabel={mes} partial={partialSelected} unitLabel={quem} />

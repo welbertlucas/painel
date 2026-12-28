@@ -23,6 +23,7 @@ import { contratosUnidade } from "../server/contratos.js";
 import { relatorioNaoRenovados } from "../server/renovacao.js";
 import { ritmoAlunosDoMes } from "../server/ritmoAlunos.js";
 import { baseProjetadaDoMes } from "../server/baseProjetada.js";
+import { perfilDosExAlunos } from "../server/perfil.js";
 import { inadimplentesPorAcesso } from "../server/inadAcesso.js";
 import { loadGeo, loadMonth, saveGeo, saveMonth } from "../server/store.js";
 import { criarTrava, executarComLimite, ordenarPorAntiguidade } from "../server/filaAlunos.js";
@@ -132,6 +133,13 @@ async function lerUnidade([id, nome]) {
     } catch (e) {
       console.log(nome, `inadimplência por acesso com erro: ${e.message}`); // não derruba o resto
     }
+  }
+  // Gênero e idade de quem saiu nos últimos 12 meses (mesma regra dos bairros dos inativos), ao lado dos ativos: só contagens.
+  try {
+    const de = (regra) => membros.filter((m) => regra(resumoAluno(m).c, hoje));
+    u.perfilExAlunos = perfilDosExAlunos(de(saiuNosUltimos12Meses), de(ativoNoDia), hoje);
+  } catch (e) {
+    console.log(nome, `perfil dos ex-alunos com erro: ${e.message}`); // não derruba o resto
   }
   fase("ritmo");
   // Cancelamento e tempo de casa por plano nos 12 meses fechados: foto da noite, só no mês corrente (a tela usa a mais recente).

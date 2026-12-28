@@ -37,6 +37,15 @@ export function perfilDosAlunos(membrosAtivos, hoje) {
 }
 
 /**
+ * Gênero e idade de quem saiu, ao lado dos ativos da mesma leitura, para comparar os dois grupos. Só contagens.
+ * `exAlunos` e `ativos` são os cadastros já separados por quem chama.
+ */
+export function perfilDosExAlunos(exAlunos, ativos, hoje) {
+  const semCivil = ({ g, i }) => ({ g, i });
+  return { ex: semCivil(perfilDosAlunos(exAlunos, hoje)), ativos: semCivil(perfilDosAlunos(ativos, hoje)) };
+}
+
+/**
  * Perfil das oportunidades cadastradas no período [de, ate]: cada contagem é [cadastradas, convertidas no período].
  * `prospects` vêm de /api/v1/prospects (registerDate, conversionDate, gender, birthDate).
  */

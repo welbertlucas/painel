@@ -99,6 +99,8 @@ export interface SemanaDoMes {
   npsRespostas?: number; npsPromotores?: number; npsDetratores?: number; npsPontos?: Record<string, [number, number, number]>;
 }
 
+export interface PerfilExAlunos { ex: { g: number[]; i: number[] }; ativos: { g: number[]; i: number[] } }
+
 /** [plano ou vendedor, contratos vendidos, com desconto, desconto em R$, cobrado em R$, cobrado nos contratos com desconto]. O último falta em leituras antigas. */
 export type LinhaDesconto = [string, number, number, number, number, (number | null)?];
 /** Como a LinhaDesconto, com a unidade ao lado quando é a soma de várias. */
@@ -254,6 +256,8 @@ export interface UnitData {
   perfil?: Perfil;
   /** Perfil das oportunidades cadastradas no mês: [cadastradas, convertidas no mês] por gênero e por faixa de idade. */
   perfilOport?: PerfilOport;
+  /** Gênero e idade de quem saiu nos últimos 12 meses, ao lado dos ativos da mesma leitura (foto da noite). */
+  perfilExAlunos?: PerfilExAlunos;
   /** Brinquedoteca (diária kids, brinquedoteca, mensalidades kids), das vendas do EVO. */
   kids?: number;
   /** WG Plus (contratos e itens com PLUS no nome), das vendas do EVO. */
@@ -628,7 +632,7 @@ export async function syncDashboardDataFromSheets(): Promise<{
 export interface EvoMonth {
   month: string;
   generatedAt?: string;
-  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "cobrancasCoorte" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "descontoResumo" | "descontoPlanos" | "descontoVendedores" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
+  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "cobrancasCoorte" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "perfilExAlunos" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "descontoResumo" | "descontoPlanos" | "descontoVendedores" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
 }
 
 function emptyUnit(name: string): UnitData {
@@ -674,6 +678,19 @@ export function somarPerfil(us: Pick<UnitData, "perfil">[]): Perfil {
     u.perfil.g.forEach((v, k) => { out.g[k] += v; });
     u.perfil.i.forEach((v, k) => { out.i[k] += v; });
     for (const [k, v] of Object.entries(u.perfil.c ?? {})) out.c[k] = (out.c[k] ?? 0) + v;
+  }
+  return out;
+}
+
+export function somarPerfilExAlunos(us: Pick<UnitData, "perfilExAlunos">[]): PerfilExAlunos {
+  const zero = () => ({ g: [0, 0, 0], i: Array(8).fill(0) as number[] });
+  const out: PerfilExAlunos = { ex: zero(), ativos: zero() };
+  for (const u of us) {
+    if (!u.perfilExAlunos) continue;
+    for (const grupo of ["ex", "ativos"] as const) {
+      u.perfilExAlunos[grupo].g.forEach((v, k) => { out[grupo].g[k] += v; });
+      u.perfilExAlunos[grupo].i.forEach((v, k) => { out[grupo].i[k] += v; });
+    }
   }
   return out;
 }
@@ -1115,6 +1132,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       if (e.ontem !== undefined) unit.ontem = e.ontem;
       if (e.perfil !== undefined) unit.perfil = e.perfil;
       if (e.perfilOport !== undefined) unit.perfilOport = e.perfilOport;
+      if (e.perfilExAlunos !== undefined) unit.perfilExAlunos = e.perfilExAlunos;
       if (e.contratosVendidos !== undefined) { unit.contratosVendidos = e.contratosVendidos; unit.familiasVendidas = e.familiasVendidas && incluirWg90(reagruparFamilias(e.familiasVendidas), e.tipoVenda); unit.tipoVenda = e.tipoVenda; unit.duracaoVenda = e.duracaoVenda; }
       if (e.produtosVendidos !== undefined) { unit.produtosVendidos = reagruparProdutos(e.produtosVendidos); unit.taxasCobradas = e.taxasCobradas; unit.taxasResumo = e.taxasResumo; }
       if (e.vouchersUsados !== undefined) { unit.vouchersUsados = e.vouchersUsados; unit.vouchersResumo = e.vouchersResumo; }
@@ -1245,6 +1263,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       ...(md.units.some((u) => u.novosSemAcesso !== undefined) ? { novosSemAcesso: md.units.reduce((n, u) => n + (u.novosSemAcesso ?? 0), 0) } : {}),
       ...(md.units.some((u) => u.perfil !== undefined) ? { perfil: somarPerfil(md.units) } : {}),
       ...(md.units.some((u) => u.perfilOport !== undefined) ? { perfilOport: somarPerfilOport(md.units) } : {}),
+      ...(md.units.some((u) => u.perfilExAlunos !== undefined) ? { perfilExAlunos: somarPerfilExAlunos(md.units) } : {}),
       ...(md.units.some((u) => u.contratosVendidos !== undefined)
         ? { contratosVendidos: somarContratosVendidos(md.units), ...(md.units.some((u) => u.familiasVendidas) ? { familiasVendidas: somarFamiliasVendidas(md.units) } : {}), tipoVenda: somarTipoVenda(md.units), duracaoVenda: [0, 1, 2, 3, 4].map((i) => md.units.reduce((n, u) => n + (u.duracaoVenda?.[i] ?? 0), 0)) }
         : {}),
