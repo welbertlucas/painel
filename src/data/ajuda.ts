@@ -277,7 +277,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
 
   // Jurídico (só quem vê o menu)
   a("juridico", "juridico-o-que-e", "O que é a aba Jurídico", "Os processos judiciais e extrajudiciais da rede, vindos da planilha do jurídico.", [
-    "Mostra os processos que o escritório jurídico acompanha: quantos são, quanto está em causa, em que empresa e órgão (tribunal, Procon, Ministério Público) estão e quais estão sem andamento. Os dados vêm da planilha que o jurídico manda todo mês e o Atlas lê todo dia.",
+    "Mostra os processos que o escritório jurídico acompanha: quantos são, quanto está em causa, em que empresa e órgão (tribunal, Procon, Ministério Público) estão e quais estão sem andamento. Os dados vêm da planilha que o jurídico manda todo mês. A atualização é feita quando chega uma versão nova.",
     "O nome da parte contrária (em geral um aluno ou ex-colaborador) e os textos livres do processo (objeto e último andamento) não entram no Atlas: ele guarda só o número, a empresa, o órgão, o tipo, o polo, o valor, o status e a data da última movimentação.",
     "Quem vê: o dono e todo Master (só consulta). Quem tem acesso só a algumas unidades vê se o dono liberar na tela Usuários. A tela é conferida no servidor a cada abertura.",
   ], { tela: "juridico", atualizadoEm: "2026-11-20" }),

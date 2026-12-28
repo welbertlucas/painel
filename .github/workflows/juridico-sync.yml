@@ -1,10 +1,8 @@
 name: Atualizar jurídico
 
 # Lê a planilha do jurídico (Google Planilhas, só leitura), descarta nome da parte contrária e textos livres e grava os processos no Blob privado
-# do Atlas, mais os totais do mês (juridico/historico). Todo dia às 07:10 de Brasília; à mão quando o jurídico mandar uma versão nova.
+# do Atlas, mais os totais do mês (juridico/historico). Sem horário marcado: a atualização é feita à mão quando o jurídico mandar uma versão nova.
 on:
-  schedule:
-    - cron: "10 10 * * *"
   workflow_dispatch:
 
 permissions:
