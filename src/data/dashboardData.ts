@@ -217,6 +217,8 @@ export interface UnitData {
   tempoConversao?: TempoConversao;
   /** Cobranças que falharam no vencimento (mês do vencimento): recuperadas e em aberto, com valores (EVO). */
   cobrancas?: Cobrancas;
+  /** As mesmas contagens com cada dívida no mês do vencimento original (dívida antiga paga agora não entra neste mês). */
+  cobrancasCoorte?: Cobrancas;
   mesmoDia?: MesmoDia;
   ritmoAlunos?: RitmoAlunos;
   ritmoConversao?: RitmoConversao;
@@ -626,7 +628,7 @@ export async function syncDashboardDataFromSheets(): Promise<{
 export interface EvoMonth {
   month: string;
   generatedAt?: string;
-  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "descontoResumo" | "descontoPlanos" | "descontoVendedores" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
+  units: ({ name: string; faturamento: number; recebimento: number } & Partial<Pick<UnitData, "vendasContratosEspeciais" | "pagantes" | "previsaoFaturamento" | "ativosFim" | "suspensosFim" | "cancelPerfil" | "cancelPlanos" | "safras" | "baseProjetada" | "inadAcesso" | "ontem" | "inadPerfil" | "saldoDevedor" | "vendasContratos" | "vendasManuais" | "vendasRecorrentes" | "vendasOnlineContratos" | "contratosPlanos" | "ativosIni" | "cancelados" | "aVencer" | "naoRenovados" | "naoRenovadosTipos" | "naoRenovadosPlanos" | "fluxoNovos" | "fluxoRetornos" | "fluxoCancelados" | "fluxoVencidos" | "permanenciaMeses" | "motivosCancel" | "canceladosTipos" | "canceladosPlanos" | "origens" | "consultores" | "tempoConversao" | "cobrancas" | "cobrancasCoorte" | "recusaMotivos" | "mesmoDia" | "ritmoAlunos" | "ritmoConversao" | "treinoAtivo" | "treinoVencido" | "treinoFuturo" | "bairros" | "semBairro" | "bairrosInativos" | "semBairroInativos" | "local" | "acessos" | "faixasFreq" | "freqVisitas" | "freqSemanas" | "freqFora" | "freqAte" | "novosSemAcesso" | "perfil" | "perfilOport" | "oportunidades" | "conversoes" | "visitantes" | "convertidos" | "conversoesAntigas" | "npsPromotores" | "npsDetratores" | "npsRespostas" | "npsPontos" | "novosContratos" | "vendasOnline" | "diarias" | "camisetas" | "coqueteleiras" | "personal" | "kids" | "plus" | "proMais" | "vendasEvo" | "ticketMedio" | "adimplentes" | "inadimplentes" | "inadimplenciaPerc" | "alunosAtivos" | "contratosAtivos" | "contratosEspeciais" | "contratosPersonal" | "contratosLocal" | "contratosParcial" | "contratosRede" | "contratosWg30" | "contratosOutros" | "alunosPlanos" | "alunosGrupos" | "contratosVendidos" | "familiasVendidas" | "tipoVenda" | "duracaoVenda" | "produtosVendidos" | "taxasCobradas" | "taxasResumo" | "vouchersUsados" | "vouchersResumo" | "descontoResumo" | "descontoPlanos" | "descontoVendedores" | "calor" | "entradasDia" | "entradas" | "frequentadores" | "liberacoes" | "liberacoesMotivos" | "liberacoesGrupos" | "outrasUnidades" | "vendasDia" | "semanas" | "formasPagamento" | "pagamentosPorTipo" | "notas" | "bandeirasCartao" | "gatewaysCartao" | "gatewaysDet" | "cartaoAReceber" | "vendedores" | "vendedoresTotal">>)[];
 }
 
 function emptyUnit(name: string): UnitData {
@@ -1099,6 +1101,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       else if (e.vendedoresTotal !== undefined) unit.vendedoresTotal = e.vendedoresTotal; // unidade de outra pessoa: sem os nomes, só os totais
       if (e.tempoConversao !== undefined) unit.tempoConversao = e.tempoConversao;
       if (e.cobrancas !== undefined) { unit.cobrancas = e.cobrancas; unit.recusaMotivos = e.recusaMotivos ?? {}; }
+      if (e.cobrancasCoorte !== undefined) unit.cobrancasCoorte = e.cobrancasCoorte;
       if (e.mesmoDia) unit.mesmoDia = e.mesmoDia;
       if (e.ritmoAlunos) unit.ritmoAlunos = e.ritmoAlunos;
       if (e.ritmoConversao) unit.ritmoConversao = e.ritmoConversao;
@@ -1235,6 +1238,7 @@ export function mergeEvo(data: MonthData[], evoMonths: EvoMonth[]): MonthData[] 
       ...(md.units.some((u) => u.vendedoresTotal !== undefined) ? { vendedores: somarVendedores(md.units), vendedoresTotal: somarVendedoresTotal(md.units) } : {}),
       ...(md.units.some((u) => u.tempoConversao !== undefined) ? { tempoConversao: somarTempoConversao(md.units) } : {}),
       ...(md.units.some((u) => u.cobrancas !== undefined) ? { cobrancas: somarCobrancas(md.units), recusaMotivos: somarRecusa(md.units) } : {}),
+      ...(md.units.some((u) => u.cobrancasCoorte !== undefined) ? { cobrancasCoorte: somarCobrancas(md.units.map((u) => ({ cobrancas: u.cobrancasCoorte }))) } : {}),
       ...(md.units.some((u) => u.acessos !== undefined)
         ? { acessos: [0, 1, 2, 3, 4, 5].map((i) => md.units.reduce((n, u) => n + (u.acessos?.[i] ?? 0), 0)) }
         : {}),

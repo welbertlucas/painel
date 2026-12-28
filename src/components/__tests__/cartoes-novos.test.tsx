@@ -38,7 +38,7 @@ describe("cobranças com falha", () => {
     expect(l.map(([k]) => k)).toEqual(["C", "B"]);
   });
   it("mostra recuperação e valor em aberto", () => {
-    const t = unit("A", { cobrancas: { falhas: 200, recuperadas: 150, abertas: 50, valorAberto: 12345, valorRecuperado: 20000 }, recusaMotivos: { "Não autorizada pelo emissor": { n: 80, abertas: 30, valorAberto: 5000 } } });
+    const t = unit("A", { cobrancasCoorte: { falhas: 200, recuperadas: 150, abertas: 50, valorAberto: 12345, valorRecuperado: 20000 }, cobrancas: { falhas: 200, recuperadas: 150, abertas: 50, valorAberto: 12345, valorRecuperado: 20000 }, recusaMotivos: { "Não autorizada pelo emissor": { n: 80, abertas: 30, valorAberto: 5000 } } });
     const html = limpo(renderToString(<CobrancasRecusa total={t} monthLabel="outubro de 2026" partial={false} unitLabel="Rede" />)).replace(/\u00a0/g, " ");
     expect(html).toContain("75,0%");
     expect(html).toContain("Não autorizada pelo emissor");
