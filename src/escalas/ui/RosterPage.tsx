@@ -13,6 +13,7 @@ import { gravacoesPendentes } from './useRosterSync';
 import { DEPT_IDS } from '../domain/types';
 import type { UnitTab } from './steps/MonthSteps';
 import { porQuem } from './usuarioAtual';
+import { PlanilhaPessoas } from './PlanilhaPessoas';
 
 const TABS: { value: UnitTab; label: string }[] = [
   { value: 'funcionamento', label: 'Funcionamento' },
@@ -172,7 +173,13 @@ export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canE
           <LocalHolidaysCard config={config} update={update} />
         </div>
       )}
-      {config && tab === 'pessoas' && <PeopleList config={config} update={update} depts={[...DEPT_IDS]} />}
+      {config && tab === 'pessoas' && (
+        <div className="stack">
+          <PlanilhaPessoas config={config} unitId={unitId} update={update} onSeguir={() => void sair()}
+            rotuloSeguir={mostrarVoltar ? 'Voltar para a escala' : 'Ir para Escalas e criar a escala'} />
+          <PeopleList config={config} update={update} depts={[...DEPT_IDS]} />
+        </div>
+      )}
       {config && tab === 'regras' && <StepDepartamentos config={config} update={update} risks={risks} weeklyOver={[]} cadastro />}
       {config && tab === 'jornada' && <StepJornada config={config} update={update} cadastro readOnly={!canEditLabor} />}
     </section>
