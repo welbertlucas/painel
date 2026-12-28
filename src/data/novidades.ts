@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-28-equipe-por-planilha", data: "2026-12-28", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "escalas", artigo: "escalas-equipe-regras",
+    titulo: "Gerador de escalas: equipe por planilha",
+    texto: "Cadastrar a equipe uma pessoa por vez toma tempo. Agora dá para baixar um modelo de Excel em Equipe e regras da unidade, preencher e subir. O Atlas mostra o que vai entrar e mudar antes de gravar, e a escala é gerada com as mesmas regras de sempre.",
+  },
+  {
     id: "2026-12-23-kairos-ia", data: "2026-12-23", tipo: "novo", publico: "todos", autora: AUTORA, tela: "ajuda",
     titulo: "Kairós responde sobre os números",
     texto: "O Kairós só explicava como usar o Atlas. Agora também responde perguntas como o faturamento do mês ou o ranking de inadimplência, com os mesmos totais das telas e dentro do que cada pessoa pode ver. Ele usa IA (Claude, da Anthropic): a pergunta e os totais consultados vão para lá, então não escreva nomes nem dados de alunos. São até 30 perguntas por pessoa por dia. Confira na tela o que for decidir.",

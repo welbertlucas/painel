@@ -271,6 +271,7 @@ const ARTIGOS_ESCRITOS: ArtigoAjuda[] = [
   ], { tela: "escalas", atualizadoEm: "2026-11-25" }),
   a("escalas", "escalas-equipe-regras", "Equipe e regras da unidade e Painel da rede", "O cadastro da equipe, as regras da unidade e o prazo da rede.", [
     "Equipe e regras da unidade: o cadastro que todas as escalas da unidade usam. Pessoas (nome, departamento e horário de cada uma), Regras dos departamentos (quantas pessoas, fins de semana e coberturas) e Funcionamento (horários da unidade e feriados locais). O que você muda aqui vale para a escala em aberto e para as próximas. As regras de jornada (limites de horas e descanso) só o dono e o Master mudam.",
+    "Equipe por planilha: na parte Pessoas, clique em Baixar modelo (Excel). Ele já vem com quem está cadastrado. Preencha uma linha por pessoa e clique em Subir planilha preenchida. O Atlas mostra quem entra, quem muda e o que falta, e só grava quando você confirma. Quem não está na planilha continua no cadastro, a menos que você marque para tirar. Horário da academia e regras de jornada não vão na planilha. Depois é só criar a escala.",
     "Painel da rede (dono e Master): mostra, para o mês escolhido, quais unidades já têm a escala criada, gerada ou confirmada e quais estão com conflito ou atrasadas. O prazo da rede é o dia do mês anterior até o qual a escala precisa estar confirmada; só o dono e o Master mudam esse dia, e o sino avisa as unidades quando o prazo passa.",
   ], { tela: "escalas", atualizadoEm: "2026-11-25" }),
 
