@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-28-perfil-ex-alunos", data: "2026-12-28", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/oportunidades", artigo: "tela-gerencial",
+    titulo: "Gerencial: quem são os ex-alunos",
+    texto: "Para trazer alguém de volta, ajuda saber quem saiu. A aba Oportunidades ganhou o card Perfil dos ex-alunos, com gênero e idade de quem saiu nos últimos 12 meses, comparados com os alunos ativos. Os números aparecem a partir da próxima carga da madrugada.",
+  },
+  {
     id: "2026-12-28-recuperacao-inadimplencia", data: "2026-12-28", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "gerencial/cobranca", artigo: "tela-gerencial",
     titulo: "Gerencial: quanto da inadimplência volta, mês a mês",
     texto: "Quando uma dívida antiga era paga, ela aparecia no mês do pagamento e misturava os meses. Agora cada dívida conta no mês em que venceu, o card Cobranças com falha mostra também quanto do valor foi recuperado e a evolução dos últimos 6 meses. Por isso os números do card mudaram.",
