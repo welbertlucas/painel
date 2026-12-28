@@ -15,6 +15,7 @@ import { UNIDADES, type Unidade } from './config/unidades';
 import { Home } from './ui/Home';
 import { ScheduleEditor } from './ui/ScheduleEditor';
 import { RosterPage } from './ui/RosterPage';
+import type { PedidoPlanilha } from './ui/PlanilhaPessoas';
 import { PainelPage } from './ui/PainelPage';
 import { RelatorioPage } from './ui/RelatorioPage';
 import { Notificacoes } from './ui/Notificacoes';
@@ -37,7 +38,7 @@ export default function GeradorDeEscalas() {
   const [unitId, setUnitId] = useState<string | null>(unidadeLembrada);
   const [page, setPage] = useState<'escalas' | 'painel' | 'relatorio'>('escalas');
   /** Cadastro da unidade aberto: equipe, aba, item a destacar e a escala para onde voltar. */
-  const [rosterCtx, setRosterCtx] = useState<{ team: Team; tab: UnitTab; focusId?: string; returnId?: string } | null>(null);
+  const [rosterCtx, setRosterCtx] = useState<{ team: Team; tab: UnitTab; focusId?: string; returnId?: string; planilha?: PedidoPlanilha } | null>(null);
   const [openSeq, setOpenSeq] = useState(0);
   const [homeKey, setHomeKey] = useState(0);
   const repo = useMemo(() => new ApiScheduleRepository(), []);
@@ -126,7 +127,7 @@ export default function GeradorDeEscalas() {
               )}
               {ready && !schedule && rosterCtx && activeUnit && (
                 <RosterPage key={`${activeUnit}-${rosterCtx.tab}-${rosterCtx.focusId ?? ''}`} repo={repo} unitId={activeUnit} initialTeam={rosterCtx.team} initialTab={rosterCtx.tab}
-                  focusId={rosterCtx.focusId} canEditLabor={info.mudaRegras}
+                  focusId={rosterCtx.focusId} planilha={rosterCtx.planilha} canEditLabor={info.mudaRegras}
                   backLabel={rosterCtx.returnId ? 'Voltar para a escala' : 'Escalas salvas'} mostrarVoltar={!!rosterCtx.returnId}
                   onBack={async () => {
                     const id = rosterCtx.returnId;
@@ -137,7 +138,8 @@ export default function GeradorDeEscalas() {
               )}
               {ready && !schedule && !(rosterCtx && activeUnit) && (
                 <Home key={`${activeUnit ?? 'geral'}-${homeKey}`} repo={repo} unitId={activeUnit ?? undefined} onOpen={openSchedule} managerName={perfilNome}
-                  onRoster={activeUnit ? (team) => setRosterCtx({ team, tab: 'pessoas' }) : undefined} />
+                  onRoster={activeUnit ? (team) => setRosterCtx({ team, tab: 'pessoas' }) : undefined}
+                  onPlanilha={activeUnit ? (planilha) => setRosterCtx({ team: 'administrativa', tab: 'pessoas', planilha }) : undefined} />
               )}
               {ready && schedule && (
                 <ScheduleEditor key={`${schedule.id}-${openSeq}`} repo={repo} initial={schedule} onClose={() => { setSchedule(null); setHomeKey((k) => k + 1); }} onOpen={openSchedule} userName={perfilNome}

@@ -1,9 +1,12 @@
 // Preencher a equipe por planilha: baixar o modelo, subir e conferir antes de gravar no cadastro.
-import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { UNIDADES } from '../config/unidades';
 import { importarLinhas, linhasDoCadastro, type Linha } from '../domain/planilhaPessoas';
 import type { ScheduleConfig } from '../domain/types';
 import { plural } from '../../lib/plural';
+
+/** O que o card "Equipe por planilha" pediu: baixar o modelo ou ler o arquivo escolhido. */
+export type PedidoPlanilha = { baixar: true } | { arquivo: File };
 
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -17,7 +20,10 @@ function Lista({ titulo, itens, classe }: { titulo: string; itens: string[]; cla
   );
 }
 
-export function PlanilhaPessoas({ config, unitId, update, onSeguir, rotuloSeguir }: {
+export function PlanilhaPessoas({ config, unitId, update, onSeguir, rotuloSeguir, pedido, onAtendido }: {
+  /** Ação já escolhida no card das escalas: é feita uma vez, ao abrir. */
+  pedido?: PedidoPlanilha | null;
+  onAtendido?: () => void;
   config: ScheduleConfig;
   unitId: string;
   update: (fn: (c: ScheduleConfig) => void) => void;
@@ -52,10 +58,7 @@ export function PlanilhaPessoas({ config, unitId, update, onSeguir, rotuloSeguir
     }
   };
 
-  const subir = async (ev: ChangeEvent<HTMLInputElement>) => {
-    const arquivo = ev.target.files?.[0];
-    ev.target.value = '';
-    if (!arquivo) return;
+  const ler = async (arquivo: File) => {
     setErro(null);
     setFeito(null);
     setLinhas(null);
@@ -72,6 +75,22 @@ export function PlanilhaPessoas({ config, unitId, update, onSeguir, rotuloSeguir
     }
   };
 
+  const subir = (ev: ChangeEvent<HTMLInputElement>) => {
+    const arquivo = ev.target.files?.[0];
+    ev.target.value = '';
+    if (arquivo) void ler(arquivo);
+  };
+
+  const atendido = useRef(false);
+  useEffect(() => {
+    if (!pedido || atendido.current) return;
+    atendido.current = true;
+    if ('arquivo' in pedido) void ler(pedido.arquivo);
+    else void baixar();
+    onAtendido?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pedido]);
+
   const confirmar = () => {
     const novo = previa?.config;
     if (!novo) return;
@@ -86,7 +105,7 @@ export function PlanilhaPessoas({ config, unitId, update, onSeguir, rotuloSeguir
       <div className="person-actions">
         <button type="button" className="btn ghost small" disabled={ocupado} onClick={() => void baixar()}>Baixar modelo (Excel)</button>
         <button type="button" className="btn ghost small" disabled={ocupado} onClick={() => input.current?.click()}>Subir planilha preenchida</button>
-        <input ref={input} type="file" accept=".xlsx" hidden aria-label="Planilha da equipe" onChange={(e) => void subir(e)} />
+        <input ref={input} type="file" accept=".xlsx" hidden aria-label="Planilha da equipe" onChange={subir} />
       </div>
       {erro && <div className="banner danger left" role="alert">{erro}</div>}
       {feito && (

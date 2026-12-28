@@ -13,7 +13,7 @@ import { gravacoesPendentes } from './useRosterSync';
 import { DEPT_IDS } from '../domain/types';
 import type { UnitTab } from './steps/MonthSteps';
 import { porQuem } from './usuarioAtual';
-import { PlanilhaPessoas } from './PlanilhaPessoas';
+import { PlanilhaPessoas, type PedidoPlanilha } from './PlanilhaPessoas';
 
 const TABS: { value: UnitTab; label: string }[] = [
   { value: 'funcionamento', label: 'Funcionamento' },
@@ -25,7 +25,7 @@ const TABS: { value: UnitTab; label: string }[] = [
 const horario = (c: ScheduleConfig) => stableStringify(settingsFromConfig(c, false));
 const jornada = (c: ScheduleConfig) => stableStringify(settingsFromConfig(c, true).labor);
 
-export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canEditLabor, onBack, backLabel = 'Escalas salvas', mostrarVoltar = true }: {
+export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, planilha, canEditLabor, onBack, backLabel = 'Escalas salvas', mostrarVoltar = true }: {
   repo: ScheduleRepository;
   unitId: string;
   /** Equipe de onde veio (a lista é da unidade inteira; mantido por compatibilidade). */
@@ -33,6 +33,8 @@ export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canE
   initialTab?: UnitTab;
   /** Elemento para destacar ao abrir (ex.: o colaborador com pendência). */
   focusId?: string;
+  /** Ação vinda do card "Equipe por planilha". */
+  planilha?: PedidoPlanilha;
   canEditLabor: boolean;
   onBack: () => void;
   backLabel?: string;
@@ -40,6 +42,8 @@ export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canE
   mostrarVoltar?: boolean;
 }) {
   const [tab, setTab] = useState<UnitTab>(initialTab);
+  // Fica aqui para não repetir ao trocar de aba e voltar.
+  const [pedido, setPedido] = useState<PedidoPlanilha | null>(planilha ?? null);
   const [config, setConfig] = useState<ScheduleConfig | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [save, setSave] = useState<'salvo' | 'salvando' | 'erro'>('salvo');
@@ -175,7 +179,7 @@ export function RosterPage({ repo, unitId, initialTab = 'pessoas', focusId, canE
       )}
       {config && tab === 'pessoas' && (
         <div className="stack">
-          <PlanilhaPessoas config={config} unitId={unitId} update={update} onSeguir={() => void sair()}
+          <PlanilhaPessoas config={config} unitId={unitId} update={update} pedido={pedido} onAtendido={() => setPedido(null)} onSeguir={() => void sair()}
             rotuloSeguir={mostrarVoltar ? 'Voltar para a escala' : 'Ir para Escalas e criar a escala'} />
           <PeopleList config={config} update={update} depts={[...DEPT_IDS]} />
         </div>

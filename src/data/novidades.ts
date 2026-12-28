@@ -29,7 +29,7 @@ export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-28-equipe-por-planilha", data: "2026-12-28", tipo: "novo", publico: "escalas", autora: AUTORA, tela: "escalas", artigo: "escalas-equipe-regras",
     titulo: "Gerador de escalas: equipe por planilha",
-    texto: "Cadastrar a equipe uma pessoa por vez toma tempo. Agora dá para baixar um modelo de Excel em Equipe e regras da unidade, preencher e subir. O Atlas mostra o que vai entrar e mudar antes de gravar, e a escala é gerada com as mesmas regras de sempre.",
+    texto: "Cadastrar a equipe uma pessoa por vez toma tempo. Agora dá para baixar um modelo de Excel no card Equipe por planilha (ou em Equipe e regras da unidade), preencher e subir. O Atlas mostra o que vai entrar e mudar antes de gravar, e a escala é gerada com as mesmas regras de sempre.",
   },
   {
     id: "2026-12-23-kairos-ia", data: "2026-12-23", tipo: "novo", publico: "todos", autora: AUTORA, tela: "ajuda",
