@@ -62,21 +62,6 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, onPlanilha, emb
           options={[{ value: 'todas', label: 'Todos' }, ...TEAMS.map((t) => ({ value: t.id, label: t.name }))]} />
       </div>
       <div className="modelos-cards">
-        {onUsarLivre && (
-          <article className="card-surface modelo-mini" aria-label="Escala livre"
-            title="Monte a escala do jeito que quiser, dia a dia. Sem regra de folga, cobertura ou turnos prontos; a única trava é o limite de horas por semana: 42 até nov/2027 e 40 depois (30 para estagiários).">
-            <div className="modelo-mini-topo">
-              <PencilRuler size={15} aria-hidden className="modelo-icone" />
-              <span className="modelo-selo">Livre</span>
-            </div>
-            <h3>Escala livre</h3>
-            <p className="modelo-mini-sub">Todas as coordenações</p>
-            <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana (40 h a partir de dez/2027)</p>
-            <div className="modelo-mini-acoes">
-              <button type="button" className="btn small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
-            </div>
-          </article>
-        )}
         {onPlanilha && (
           <article className="card-surface modelo-mini" aria-label="Equipe por planilha"
             title="Baixe o modelo de Excel com a equipe da unidade, preencha e suba. O Atlas mostra o que muda antes de gravar; depois é só criar a escala.">
@@ -92,6 +77,21 @@ export function ModelosPage({ repo, unitId, onUsar, onUsarLivre, onPlanilha, emb
               <button type="button" className="btn small" onClick={() => arquivo.current?.click()}>Subir</button>
               <input ref={arquivo} type="file" accept=".xlsx" hidden aria-label="Planilha da equipe"
                 onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPlanilha({ arquivo: f }); }} />
+            </div>
+          </article>
+        )}
+        {onUsarLivre && (
+          <article className="card-surface modelo-mini" aria-label="Escala livre"
+            title="Monte a escala do jeito que quiser, dia a dia. Sem regra de folga, cobertura ou turnos prontos; a única trava é o limite de horas por semana: 42 até nov/2027 e 40 depois (30 para estagiários).">
+            <div className="modelo-mini-topo">
+              <PencilRuler size={15} aria-hidden className="modelo-icone" />
+              <span className="modelo-selo">Livre</span>
+            </div>
+            <h3>Escala livre</h3>
+            <p className="modelo-mini-sub">Todas as coordenações</p>
+            <p className="modelo-mini-nums">Limite de <b>42 h</b> por semana (40 h a partir de dez/2027)</p>
+            <div className="modelo-mini-acoes">
+              <button type="button" className="btn small" disabled={!unitId} title={unitId ? '' : 'Escolha a unidade no alto da tela'} onClick={onUsarLivre}>Montar</button>
             </div>
           </article>
         )}
