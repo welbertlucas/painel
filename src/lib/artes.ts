@@ -111,10 +111,10 @@ export function ajustarTexto(medirCom: (tamanho: number) => Medir, texto: string
   return { tamanho: min, linhas };
 }
 
-export const FONTES = { titulo: "Unbounded", corpo: "Outfit", destaque: "Syne", condensada: "Anton" } as const;
+export const FONTES = { titulo: "Unbounded", corpo: "Outfit", destaque: "Syne", condensada: "Anton", cardapio: "Poppins" } as const;
 export async function carregarFontes() {
   if (typeof document === "undefined" || !document.fonts) return;
-  await Promise.all([`900 100px ${FONTES.titulo}`, `300 40px ${FONTES.corpo}`, `600 40px ${FONTES.corpo}`, `800 40px ${FONTES.destaque}`, `400 100px ${FONTES.condensada}`, `700 40px ${FONTES.corpo}`].map((f) => document.fonts.load(f).catch(() => [])));
+  await Promise.all([`900 100px ${FONTES.titulo}`, `300 40px ${FONTES.corpo}`, `600 40px ${FONTES.corpo}`, `800 40px ${FONTES.destaque}`, `400 100px ${FONTES.condensada}`, `700 40px ${FONTES.corpo}`, `500 22px ${FONTES.cardapio}`, `800 40px ${FONTES.cardapio}`].map((f) => document.fonts.load(f).catch(() => [])));
 }
 
 export const VERMELHO = "#C4141A";
@@ -154,7 +154,7 @@ export function dobras(ctx: Ctx, x: number, y: number, w: number, h: number, sem
   }
 }
 
-export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null; /** O mascote Joe (gorila), para o crachá da vaga. */ joe?: CanvasImageSource | null; joeTam?: { w: number; h: number }; /** Megafone 3D (recorte do modelo de vaga). */ megafone?: CanvasImageSource | null; megafoneTam?: { w: number; h: number }; /** Fundo da grade de aulas (foto escura de academia com vermelho). */ fundoGrade?: CanvasImageSource | null }
+export interface Imagens { logo: CanvasImageSource | null; logoTam?: { w: number; h: number }; globo?: CanvasImageSource | null; /** O mascote Joe (gorila), para o crachá da vaga. */ joe?: CanvasImageSource | null; joeTam?: { w: number; h: number }; /** Megafone 3D (recorte do modelo de vaga). */ megafone?: CanvasImageSource | null; megafoneTam?: { w: number; h: number }; /** Fundo da grade de aulas (foto escura de academia com vermelho). */ fundoGrade?: CanvasImageSource | null; /** Fundo do cardápio de planos, já com o título. */ fundoCardapio?: CanvasImageSource | null }
 
 /** Desenha o aviso "Unidade fechada" no canvas (1080x1920). `logo` é a logo horizontal branca da unidade (ou null: usa só o nome). */
 /** Fundo dos avisos: preto com granulado, o globo bem escuro em vermelho. */
@@ -250,3 +250,19 @@ export function textoNoPe(ctx: CanvasRenderingContext2D, texto: string, x: numbe
 }
 
 export const nomeDoArquivo = (a: Pick<AvisoFechada, "unidade">) => `aviso-unidade-fechada-${a.unidade.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-story.png`;
+
+/** Página do PDF em milímetros: folha A4 (em pé ou deitada) quando a arte tem essa proporção; senão (Story), 108 mm de largura na proporção da arte. */
+export function paginaDoPdf(w: number, h: number): { w: number; h: number } {
+  const lado = Math.max(w, h) / Math.min(w, h);
+  if (Math.abs(lado - 297 / 210) < 0.01) return w > h ? { w: 297, h: 210 } : { w: 210, h: 297 };
+  return { w: 108, h: (108 * h) / w };
+}
+export const nomeEmPdf = (png: string) => png.replace(/\.png$/i, ".pdf");
+/** A arte inteira numa página só, sem margem. O jsPDF só é baixado quando alguém pede o PDF. */
+export async function arteEmPdf(tela: HTMLCanvasElement): Promise<Blob> {
+  const { jsPDF } = await import("jspdf");
+  const p = paginaDoPdf(tela.width, tela.height);
+  const doc = new jsPDF({ unit: "mm", format: [p.w, p.h], orientation: p.w > p.h ? "landscape" : "portrait", compress: true });
+  doc.addImage(tela.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, p.w, p.h);
+  return doc.output("blob");
+}

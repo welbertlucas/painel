@@ -1,5 +1,6 @@
+import { nomeEmPdf, paginaDoPdf } from "../artes";
 import { describe, expect, it } from "vitest";
-import { DIAS_SEMANA, GRADE_VAZIA, MODELOS, diasDaGrade, lerGrade } from "../artesModelos";
+import { DIAS_SEMANA, GRADE_VAZIA, MODELOS, PRECO_REDE, diasDaGrade, lerGrade, lerPreco } from "../artesModelos";
 import { AVISO_VAZIO, ajustarTexto, faltaPreencher, motivoDoAviso, nomeDoArquivo, quebrarLinhas, quebrarTrechos, textosDoAviso } from "../artes";
 
 // Medida de mentira: cada letra ocupa metade do tamanho da fonte.
@@ -120,5 +121,37 @@ describe("artes: grade de aulas e vaga", () => {
     expect(l).toHaveLength(14);
     expect(l[0].profs[0]).toBe("Carlos Silva");
     expect(lerGrade(JSON.stringify(Array.from({ length: 10 }, () => ({ hora: "7h" }))))).toHaveLength(10);
+  });
+});
+
+describe("artes: cardápio de planos", () => {
+  const m = MODELOS.find((x) => x.id === "cardapio")!;
+  const base = { ...m.inicial, unidade: "São Sebastião" };
+  it("lê o preço com ou sem R$, vírgula ou ponto; o resto não vale", () => {
+    expect([lerPreco("R$ 129,90"), lerPreco("129.90"), lerPreco("30")]).toEqual([129.9, 129.9, 30]);
+    expect([lerPreco(""), lerPreco("abc"), lerPreco("1,9")]).toEqual([null, null, null]);
+  });
+  it("só o WG REDE não é campo", () => {
+    expect(PRECO_REDE).toBe("189,90");
+    expect(m.campos.map((c) => c.id)).toEqual(["unidade", "easy", "local", "diaria", "horaSemana", "horaSabado", "horaDomingo"]);
+  });
+  it("aceita as pontas das faixas e barra o que passa delas", () => {
+    expect(m.falta(m.inicial)).toMatch(/unidade/);
+    for (const local of ["129,90", "159,90"]) expect(m.falta({ ...base, local })).toBeNull();
+    for (const local of ["129", "169,90", ""]) expect(m.falta({ ...base, local })).toMatch(/WG LOCAL/);
+    for (const diaria of ["30", "50,00"]) expect(m.falta({ ...base, diaria })).toBeNull();
+    for (const diaria of ["29,90", "60"]) expect(m.falta({ ...base, diaria })).toMatch(/diária/);
+    for (const unidade of ["Águas Claras Pro", "Goiânia Pro-GO", "Salvador Pro-BA"]) expect(m.falta({ ...base, unidade })).toMatch(/PRO/);
+    expect(m.falta({ ...base, easy: "" })).toMatch(/WG EASY/);
+    expect(m.falta({ ...base, horaDomingo: "" })).toMatch(/horários/);
+    expect(m.arquivo(base, "a4")).toBe("cardapio-de-planos-sao-sebastiao-a4.png");
+  });
+});
+
+describe("artes: PDF", () => {
+  it("toda arte A4 sai em folha A4 e o Story mantém a proporção", () => {
+    for (const m of MODELOS) for (const f of m.formatos ?? []) if (f.id === "a4") expect(paginaDoPdf(f.w, f.h)).toEqual(f.w > f.h ? { w: 297, h: 210 } : { w: 210, h: 297 });
+    expect(paginaDoPdf(1080, 1920)).toEqual({ w: 108, h: 192 });
+    expect(nomeEmPdf("aviso-gama-a4.png")).toBe("aviso-gama-a4.pdf");
   });
 });
