@@ -31,7 +31,7 @@ export function indicadores(x) {
   const tv = totalDeVendas(x);
   const usaVendas = tv !== null && (tv > 0 || !num(x.faturamento));
   const o = {
-    faturamento: usaVendas ? tv : num(x.faturamento), fatV: usaVendas ? 1 : 0, recebimento: num(x.recebimento), vendasOnline: num(x.vendasOnline), complementar: complementar(x),
+    faturamento: usaVendas ? tv : num(x.faturamento), fatV: usaVendas ? 1 : 0, recebimento: num(x.recebimento), recCx: x.baseRecebimento || x.recCx ? 1 : 0, vendasOnline: num(x.vendasOnline), complementar: complementar(x),
     adimplentes: num(x.adimplentes), inadimplentes: num(x.inadimplentes), pagantes: num(x.pagantes) || num(x.adimplentes) + num(x.inadimplentes),
     cancelados: num(x.cancelados), aVencer: num(x.aVencer), naoRenovados: num(x.naoRenovados),
     renovados: Math.max(0, num(x.aVencer) - num(x.naoRenovados)), recuperadas: num(x.cobrancas?.recuperadas ?? x.recuperadas),
@@ -301,8 +301,12 @@ export function montarResumo(meses, usuario, hoje = hojeBR(), ref = null, metas 
   // Foto do mesmo dia do mês passado feita com outra conta de faturamento (títulos x Total de Vendas): não compara o faturamento (null = sem comparação); as outras comparações seguem.
   let contasDiferentes = false;
   for (const r of refs) if ((r.fatV ? 1 : 0) !== (atuais.find((a) => a.nome === r.nome)?.fatV ? 1 : 0)) { r.faturamento = null; contasDiferentes = true; }
+  // O mesmo para o recebimento: foto pela data do pagamento não se compara com a conta por data de recebimento.
+  let recebimentoDiferente = false;
+  for (const r of refs) if ((r.recCx ? 1 : 0) !== (atuais.find((a) => a.nome === r.nome)?.recCx ? 1 : 0)) { r.recebimento = null; recebimentoDiferente = true; }
   const total = totalizar(atuais);
   const totalRef = refs.length ? totalizar(refs) : null;
+  if (totalRef && recebimentoDiferente) totalRef.recebimento = null;
   if (totalRef && (contasDiferentes || (totalRef.fatV ? 1 : 0) !== (total.fatV ? 1 : 0))) totalRef.faturamento = null;
   const multi = atuais.length > 1;
   const ve = vigentesDoUsuario(vigentes, nomes, usuario.papel);

@@ -27,6 +27,11 @@ export const AUTORA = "Ana Júlia";
 
 export const NOVIDADES: Novidade[] = [
   {
+    id: "2026-12-29-recebimento-data-evo", data: "2026-12-29", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "gerencial/recebimentos", artigo: "tela-gerencial",
+    titulo: "Gerencial: Pagamentos dos clientes igual ao EVO",
+    texto: "O valor não batia com o Contas a receber do EVO. Agora os Pagamentos dos clientes contam o dinheiro que cai no mês (a Data de recebimento do EVO), sem o que foi pago com crédito do aluno. No cartão de crédito, o que entra num mês foi quase todo pago no mês anterior. Os meses passados foram recalculados do mesmo jeito.",
+  },
+  {
     id: "2026-12-28-perfil-ex-alunos", data: "2026-12-28", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/oportunidades", artigo: "tela-gerencial",
     titulo: "Gerencial: quem são os ex-alunos",
     texto: "Para trazer alguém de volta, ajuda saber quem saiu. A aba Oportunidades ganhou o card Perfil dos ex-alunos, com gênero e idade de quem saiu nos últimos 12 meses, comparados com os alunos ativos. Os números aparecem a partir da próxima carga da madrugada.",

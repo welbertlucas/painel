@@ -10,6 +10,7 @@ export const CAMPOS_DA_FOTO = [
   "oportunidades", "conversoes", "npsDetratores", "npsRespostas", "liberacoes", "novosSemAcesso",
   // para o "desde ontem" do Overview (04/12/2026): alunos ativos e as partes do Total de Vendas (o faturamento do painel)
   "ativosFim", "vendasManuais", "vendasRecorrentes", "vendasOnlineContratos",
+  "baseRecebimento", // qual conta de recebimento a foto usou (server/evo.js)
 ];
 
 /**
@@ -51,7 +52,11 @@ export function anexarOntem(corrente, fotoOntem, hoje) {
   let n = 0;
   for (const u of corrente.units ?? []) {
     const f = valeHoje && valeOntem ? fotoOntem.units?.[u.name] : null;
-    if (f) { u.ontem = { dia: ontem, ...f }; n++; } else delete u.ontem;
+    if (f) {
+      u.ontem = { dia: ontem, ...f }; n++;
+      // Foto feita com a outra conta de recebimento: a diferença seria a troca de regra, não o que entrou no dia.
+      if ((f.baseRecebimento ?? 0) !== (u.baseRecebimento ?? 0)) delete u.ontem.recebimento;
+    } else delete u.ontem;
   }
   return n;
 }

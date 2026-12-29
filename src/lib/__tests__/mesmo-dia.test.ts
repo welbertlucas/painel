@@ -11,7 +11,7 @@ describe("mesmo dia dos meses anteriores", () => {
     { idReceivable: 2, idMemberPayer: 2, dueDate: "2026-10-20T00:00:00", chargeDate: "2026-10-20T10:00:00", ammount: 100, ammountPaid: 100 },
     { idReceivable: 3, idMemberPayer: 3, dueDate: "2026-10-25T00:00:00", chargeDate: null, ammount: 200 },
   ];
-  const paid = due.filter((r) => r.chargeDate);
+  const paid = due.filter((r) => r.chargeDate).map((r) => ({ ...r, receivingDate: r.dueDate, status: { name: "received" } }));
   const devedores = [
     { receivableId: 2, memberId: 2, debtStatus: "Recovered", originalDueDate: "2026-10-05T00:00:00", dueDate: "2026-10-20T00:00:00", chargeDate: "2026-10-20T10:00:00", debtAmount: 100 },
     { receivableId: 3, memberId: 3, debtStatus: "open", originalDueDate: "2026-10-25T00:00:00", dueDate: "2026-10-25T00:00:00", chargeDate: null, debtAmount: 200 },

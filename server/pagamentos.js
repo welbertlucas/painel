@@ -1,6 +1,6 @@
-// Quanto foi recebido no mês por forma de pagamento (EVO /receivables pela data do pagamento), por unidade.
-// Mesma base do recebimento do painel: títulos não cancelados, com aluno ou prospect pagando, valor pago (ammountPaid).
-import { evoGet, live } from "./evo.js";
+// Quanto foi recebido no mês por forma de pagamento (EVO /receivables pela data de recebimento), por unidade.
+// Mesma base do recebimento do painel (entrouNoCaixa em evo.js), valor pago (ammountPaid). As notas fiscais seguem a data do pagamento.
+import { caminhoDoCaixa, entrouNoCaixa, evoGet, hojeBR, live } from "./evo.js";
 
 const PAGE = 1000; // a rota aceita páginas de 1.000 (bem menos chamadas que as de 100)
 
@@ -21,7 +21,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 export function somarFormas(titulos) {
   const out = {};
   for (const r of titulos) {
-    if (!live(r) || !(r.ammountPaid > 0)) continue;
+    if (r.cancellationDate || !(r.ammountPaid > 0)) continue;
     const bruto = r.paymentType?.name ?? "Não informada";
     const nome = NOMES_FORMA[bruto] ?? bruto;
     out[nome] = (out[nome] ?? 0) + r.ammountPaid;
@@ -38,7 +38,7 @@ export function somarFormas(titulos) {
 export function somarFormasPorTipo(titulos, tipoDaVenda, semPlano = "Sem plano identificado") {
   const out = {};
   for (const r of titulos) {
-    if (!live(r) || !(r.ammountPaid > 0)) continue;
+    if (r.cancellationDate || !(r.ammountPaid > 0)) continue;
     const tipo = tipoDaVenda.get(r.idSale) ?? semPlano;
     const bruto = r.paymentType?.name ?? "Não informada";
     const forma = NOMES_FORMA[bruto] ?? bruto;
@@ -58,7 +58,7 @@ export const somarGateways = (titulos) => somarCartaoPor(titulos, "cardAcquirer"
 function somarCartaoPor(titulos, campo) {
   const out = {};
   for (const r of titulos) {
-    if (!live(r) || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
+    if (r.cancellationDate || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
     const nome = r[campo]?.trim() || "Não informada";
     out[nome] = (out[nome] ?? 0) + r.ammountPaid;
   }
@@ -75,7 +75,7 @@ function somarCartaoPor(titulos, campo) {
 export function somarGatewaysDet(titulos) {
   const out = {};
   for (const r of titulos) {
-    if (!live(r) || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
+    if (r.cancellationDate || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
     const nome = r.cardAcquirer?.trim() || "Não informada";
     const o = (out[nome] ??= [0, 0, 0, 0]);
     const bruto = Number(r.ammount) > 0 ? Number(r.ammount) : r.ammountPaid;
@@ -87,13 +87,26 @@ export function somarGatewaysDet(titulos) {
 }
 
 /** Formas de pagamento, bandeiras e gateways do cartão do mês, com uma só leitura dos recebimentos (devolvidos em `titulos`). */
-export async function pagamentosDoMes(idBranch, ym) {
-  const todos = await titulosDoMes(idBranch, ym);
-  return { formas: somarFormas(todos), bandeiras: somarBandeiras(todos), gateways: somarGateways(todos), gatewaysDet: somarGatewaysDet(todos), titulos: todos };
+export async function pagamentosDoMes(idBranch, ym, hoje = hojeBR()) {
+  const todos = await titulosDoCaixa(idBranch, ym, hoje);
+  // `cobrados`: os pagos pelos alunos no mês, que é o que as notas fiscais cobrem.
+  return { formas: somarFormas(todos), bandeiras: somarBandeiras(todos), gateways: somarGateways(todos), gatewaysDet: somarGatewaysDet(todos), titulos: todos, cobrados: await titulosDoMes(idBranch, ym) };
 }
 
 export async function formasDoMes(idBranch, ym) {
-  return somarFormas(await titulosDoMes(idBranch, ym));
+  return somarFormas(await titulosDoCaixa(idBranch, ym, hojeBR()));
+}
+
+async function titulosDoCaixa(idBranch, ym, hoje) {
+  if (hoje < `${ym}-01`) return [];
+  const todos = [];
+  for (let skip = 0; ; skip += PAGE) {
+    const rows = await evoGet(`${caminhoDoCaixa(idBranch, ym, hoje)}&take=${PAGE}&skip=${skip}`);
+    todos.push(...rows);
+    if (rows.length < PAGE) break;
+  }
+  // O crédito do aluno e o que ainda não foi recebido ficam de fora, como no total.
+  return todos.filter((r) => entrouNoCaixa(r, hoje));
 }
 
 async function titulosDoMes(idBranch, ym) {

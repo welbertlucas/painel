@@ -3,7 +3,7 @@
 // Dá para reconstruir porque o EVO guarda a data do pagamento de cada título e a data em que o cartão recusado foi
 // recuperado. Um mês fechado não muda mais: calcula uma vez e fica em mesmodia/AAAA-MM.json (só totais, nada de alunos).
 // A consolidação diária junta a média dos 3 meses anteriores no mês em andamento (campo `mesmoDia` de cada unidade).
-import { evoGet, fetchAll, live } from "./evo.js";
+import { evoGet, caminhoDoCaixa, entrouNoCaixa, fetchAll, live } from "./evo.js";
 import { lerJson, gravarJson } from "./armazem.js";
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -28,7 +28,7 @@ export function serieDoMes(ym, { due, paid, devedores }) {
   // Título do mês que foi pago com atraso já no mês seguinte: o vencimento foi para lá; entra pelo relatório de devedores.
   const vistos = new Set(due.map((r) => r.idReceivable));
   for (const x of doMes) if (!vistos.has(x.receivableId)) titulos.push({ v: dia(x.originalDueDate), valor: x.debtAmount || 0, quem: x.memberId });
-  const pagos = paid.filter(live);
+  const pagos = paid;
   const previsao = round2(titulos.reduce((s, t) => s + t.valor, 0));
   const serie = {};
   for (let n = 1; n <= diasNoMes(ym); n++) {
@@ -41,7 +41,7 @@ export function serieDoMes(ym, { due, paid, devedores }) {
     const abertos = doMes.filter((x) => emAberto(x, hoje));
     serie[dd(n)] = {
       faturamento: round2(titulos.filter((t) => t.v <= hoje).reduce((s, t) => s + t.valor, 0)),
-      recebimento: round2(pagos.filter((r) => dia(r.chargeDate) < hoje).reduce((s, r) => s + (r.ammountPaid || 0), 0)),
+      recebimento: round2(pagos.filter((r) => entrouNoCaixa(r, diaAnteriorDe(hoje))).reduce((s, r) => s + (r.ammountPaid || 0), 0)),
       previsaoFaturamento: previsao,
       pagantes: pagantes.size, inadimplentes: devendo.size,
       inadimplenciaPerc: pagantes.size ? round2((devendo.size / pagantes.size) * 100) : 0,
@@ -58,7 +58,7 @@ export async function serieDaUnidade(idBranch, ym, ate) {
   const a = `${ym}-01`, b = `${ym}-${dd(diasNoMes(ym))}`;
   const [due, paid] = await Promise.all([
     fetchAll(`/receivables?idBranch=${idBranch}&dueDateStart=${a}&dueDateEnd=${b}`, 1000),
-    fetchAll(`/receivables?idBranch=${idBranch}&chargeDateStart=${a}&chargeDateEnd=${b}`, 1000),
+    fetchAll(caminhoDoCaixa(idBranch, ym, ate), 1000),
   ]);
   // No relatório de devedores, o recuperado ganha como vencimento a data em que foi pago: procura do dia 1 até hoje.
   const devedores = [];

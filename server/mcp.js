@@ -39,7 +39,7 @@ export const VERSOES_PROTOCOLO = ["2025-11-25", "2025-06-18", "2025-03-26", "202
 
 /** Campos lidos como estão no arquivo do mês (todos numéricos). */
 const CAMPOS_DIRETOS = {
-  recebimento: "Recebido no mês (R$), títulos pagos no mês, sem cancelados.",
+  recebimento: "Recebido no mês (R$), pela data em que o dinheiro cai (Data de recebimento do EVO), sem cancelados e sem pagamento com crédito do aluno.",
   previsaoFaturamento: "Títulos que vencem no mês inteiro (R$). No mês em andamento inclui o que ainda vai vencer.",
   vendasManuais: "Vendas de contrato lançadas na recepção (R$).",
   vendasRecorrentes: "Vendas de contrato da recorrência automática (R$).",

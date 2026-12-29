@@ -36,13 +36,13 @@ export function mesclarSemanas(antigas, novas) {
 }
 
 /**
- * Faturamento (títulos que venceram na semana, `titulosVencidos` = os já vencidos no mês) e recebimento (títulos pagos na semana)
+ * Faturamento (títulos que venceram na semana, `titulosVencidos` = os já vencidos no mês) e recebimento (dinheiro que cai na semana, pela data de recebimento)
  * de uma unidade. Mesmas definições do mês (evo.js unitMonth): a soma das semanas fecha com o total do mês.
  */
 export function semanasFinanceiro(titulosVencidos, titulosPagos, ym) {
   const sem = semanasVazias(ym, { faturamento: 0, recebimento: 0 });
   for (const r of titulosVencidos) { const s = semanaDaData(r.dueDate, ym); if (s) sem[s - 1].faturamento += r.ammount || 0; }
-  for (const r of titulosPagos) { const s = semanaDaData(r.chargeDate, ym); if (s) sem[s - 1].recebimento += r.ammountPaid || 0; }
+  for (const r of titulosPagos) { const s = semanaDaData(r.receivingDate, ym); if (s) sem[s - 1].recebimento += r.ammountPaid || 0; }
   return sem.map((x) => ({ faturamento: round2(x.faturamento), recebimento: round2(x.recebimento) }));
 }
 

@@ -9,6 +9,7 @@ import { hojeBR } from "../server/evo.js";
 import { loadMonth, saveMonth } from "../server/store.js";
 import { detalhe } from "../server/registro.js";
 
+const mesAntes = (ym) => new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 2, 1)).toISOString().slice(0, 7);
 const falhas = [];
 const hoje = hojeBR();
 for (const ym of process.argv.slice(2)) {
@@ -17,13 +18,14 @@ for (const ym of process.argv.slice(2)) {
     const month = await loadMonth(ym);
     if (!month) throw new Error("mês ainda não foi calculado; rode evo-backfill antes");
     // Tipo do plano de cada venda do mês, para separar o que foi pago por plano (WG 30, Local, Rede...). Se a leitura falhar, o resto segue gravado.
+    // O que cai no mês vem, no cartão de crédito, das vendas do mês anterior: os tipos juntam os dois meses.
     let tipos = null;
-    try { tipos = tipoPorVenda(await vendasBrutasDoMes(ym), await catalogoEmMemoria()); } catch (e) { console.log(`  vendas do mês com erro: ${e.message}`); }
+    try { tipos = tipoPorVenda([...await vendasBrutasDoMes(mesAntes(ym)), ...await vendasBrutasDoMes(ym)], await catalogoEmMemoria()); } catch (e) { console.log(`  vendas do mês com erro: ${e.message}`); }
     let n = 0;
     for (const [id, nome] of Object.entries(UNIT_NAMES)) {
       const u = month.units.find((x) => x.name === nome);
       if (!u) continue;
-      const { formas, bandeiras, gateways, gatewaysDet, titulos } = await pagamentosDoMes(id, ym);
+      const { formas, bandeiras, gateways, gatewaysDet, titulos, cobrados } = await pagamentosDoMes(id, ym);
       u.formasPagamento = formas;
       u.bandeirasCartao = bandeiras;
       u.gatewaysCartao = gateways;
@@ -31,7 +33,7 @@ for (const ym of process.argv.slice(2)) {
       if (tipos) u.pagamentosPorTipo = somarFormasPorTipo(titulos, tipos, SEM_PLANO);
       // Notas fiscais: se a leitura falhar, as formas de pagamento seguem gravadas (a próxima noite tenta de novo).
       try {
-        u.notas = await notasDoMes(id, ym, titulos, hoje);
+        u.notas = await notasDoMes(id, ym, cobrados, hoje);
       } catch (e) {
         console.log(`  ${nome}: notas fiscais com erro: ${e.message}`);
       }
