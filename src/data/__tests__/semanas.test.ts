@@ -28,7 +28,7 @@ describe("semanas fixas do mês", () => {
       { dueDate: "2026-11-02T00:00:00", ammount: 100 }, { dueDate: "2026-11-07T00:00:00", ammount: 50.5 },
       { dueDate: "2026-11-08T00:00:00", ammount: 70 }, { dueDate: "2026-11-30T00:00:00", ammount: 30 },
     ];
-    const pagos = [{ chargeDate: "2026-11-03T09:00:00", ammountPaid: 100 }, { chargeDate: "2026-11-29T09:00:00", ammountPaid: 25.25 }];
+    const pagos = [{ receivingDate: "2026-11-03T00:00:00", ammountPaid: 100 }, { receivingDate: "2026-11-29T00:00:00", ammountPaid: 25.25 }];
     const s = semanasFinanceiro(venc, pagos, "2026-11");
     expect(s).toHaveLength(5);
     expect(s.map((x: { faturamento: number }) => x.faturamento)).toEqual([150.5, 70, 0, 0, 30]);

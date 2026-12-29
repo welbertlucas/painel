@@ -3,8 +3,9 @@
 //
 // Regras (decididas com o dono em 03/11/2026):
 //  - faturamento = soma de `ammount` dos títulos que VENCEM no mês, sem os cancelados;
-//  - recebimento = soma de `ammountPaid` dos títulos efetivamente cobrados no mês (data
-//    `chargeDate`, a do pagamento — `receivingDate` é sempre igual ao vencimento), sem cancelados.
+//  - recebimento (mudado com o dono em 29/12/2026, para bater com o EVO) = soma de `ammountPaid` dos títulos cujo dinheiro
+//    cai no mês (`receivingDate`, a "Data de recebimento" do Contas a receber), recebidos, sem cancelados e sem pagamento
+//    com crédito do aluno (não entra dinheiro novo). No cartão de crédito, quase tudo do mês foi pago no mês anterior.
 
 import { COORDENADAS_UNIDADES, UNIT_NAMES } from "./units.js";
 import { semanasFinanceiro } from "./semanas.js";
@@ -173,14 +174,25 @@ const dia = (iso) => String(iso ?? "").slice(0, 10);
 /** Origem do título criado pelo EVO ao converter uma cobrança recusada em saldo devedor. */
 export const SALDO_DEVEDOR = "Outstanding balance charge";
 
+/** O título conta como recebimento? Mesma regra do Contas a receber do EVO por Data de recebimento, até `hoje`. Conta lançada sem aluno também entra, como no EVO (conferido em 29/12/2026 no Gama). */
+export const entrouNoCaixa = (r, hoje) => !r.cancellationDate && r.status?.name === "received"
+  && r.paymentType?.name !== "Sales credit" && !!r.receivingDate && dia(r.receivingDate) <= hoje;
+
+/** Caminho dos títulos cujo dinheiro cai no mês (no mês em andamento, até hoje). */
+export function caminhoDoCaixa(idBranch, ym, hoje) {
+  const [a, b] = monthRange(ym);
+  return `/receivables?idBranch=${idBranch}&receivingDateStart=${a}&receivingDateEnd=${hoje < b ? hoje : b}`;
+}
+
 export async function unitMonth(idBranch, ym, hoje = hojeBR()) {
   const [a, b] = monthRange(ym);
-  const [dueAll, paidAll] = await Promise.all([
+  const [dueAll, caixaAll] = await Promise.all([
     fetchAll(`/receivables?idBranch=${idBranch}&dueDateStart=${a}&dueDateEnd=${b}`, PAGINA_TITULOS),
-    fetchAll(`/receivables?idBranch=${idBranch}&chargeDateStart=${a}&chargeDateEnd=${b}`, PAGINA_TITULOS),
+    // Mês que ainda não começou não tem caixa.
+    hoje < a ? [] : fetchAll(caminhoDoCaixa(idBranch, ym, hoje), PAGINA_TITULOS),
   ]);
   const due = dueAll.filter(live);
-  const paid = paidAll.filter(live);
+  const paid = caixaAll.filter((r) => entrouNoCaixa(r, hoje));
   const emAndamento = hoje.slice(0, 7) === ym;
   const soma = (rs) => round2(rs.reduce((s, r) => s + (r.ammount || 0), 0));
 
@@ -206,6 +218,8 @@ export async function unitMonth(idBranch, ym, hoje = hojeBR()) {
     faturamento: soma(jaVenceuFat),
     previsaoFaturamento: soma(due.filter(fatura)),
     recebimento,
+    // Marca a conta usada: números feitos com a conta antiga (data do pagamento) não se comparam com estes.
+    baseRecebimento: 1,
     titulosVencidos: jaVenceuFat.length,
     titulosPagos: paid.length,
     pagantes: pagantes.size,
