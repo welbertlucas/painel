@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Pilula } from "@/components/ui/pilula";
 import { toast } from "@/hooks/use-toast";
 import { Select } from "@/components/ui/select";
-import { ALTURA, LARGURA, carregarFontes } from "@/lib/artes";
+import { ALTURA, LARGURA, arteEmPdf, carregarFontes, nomeEmPdf } from "@/lib/artes";
 import { DIAS_SEMANA, LINHAS_GRADE, MAX_LINHAS_GRADE, MODELOS, diasDaGrade, lerGrade, linhaGradeVazia, type LinhaGrade, type Valores } from "@/lib/artesModelos";
 import { baixarManual, carregarManuais, logosPorUnidade, nomesDaLogoDe, type UnidadeLogos } from "@/lib/manuais";
 import { registrarExportacao } from "@/lib/atividade";
@@ -61,6 +61,7 @@ export function ArtesAvisosTab() {
   const [logo, setLogo] = useState<{ img: ImageBitmap; w: number; h: number } | null>(null);
   const [globo, setGlobo] = useState<HTMLImageElement | null>(null);
   const [fundoGrade, setFundoGrade] = useState<HTMLImageElement | null>(null);
+  const [fundoCardapio, setFundoCardapio] = useState<HTMLImageElement | null>(null);
   const [joe, setJoe] = useState<HTMLImageElement | null>(null);
   const [mega, setMega] = useState<HTMLImageElement | null>(null);
   const tela = useRef<HTMLCanvasElement>(null);
@@ -72,6 +73,7 @@ export function ArtesAvisosTab() {
   }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setGlobo(i); i.src = `${import.meta.env.BASE_URL}globo-wg.png`; }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setFundoGrade(i); i.src = `${import.meta.env.BASE_URL}fundo-grade.jpg`; }, []);
+  useEffect(() => { const i = new Image(); i.onload = () => setFundoCardapio(i); i.src = `${import.meta.env.BASE_URL}fundo-cardapio.jpg`; }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setJoe(i); i.src = `${import.meta.env.BASE_URL}joe-wg.png`; }, []);
   useEffect(() => { const i = new Image(); i.onload = () => setMega(i); i.src = `${import.meta.env.BASE_URL}megafone-3d.png`; }, []);
 
@@ -119,24 +121,30 @@ export function ArtesAvisosTab() {
     const ctx = c?.getContext("2d");
     if (!c || !ctx) return;
     let vivo = true;
-    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo, joe, joeTam: joe ? { w: joe.naturalWidth, h: joe.naturalHeight } : undefined, megafone: mega, megafoneTam: mega ? { w: mega.naturalWidth, h: mega.naturalHeight } : undefined, fundoGrade }); });
+    void carregarFontes().then(() => { if (vivo) modelo.desenhar(ctx, v, { logo: logo?.img ?? null, logoTam: logo ? { w: logo.w, h: logo.h } : undefined, globo, joe, joeTam: joe ? { w: joe.naturalWidth, h: joe.naturalHeight } : undefined, megafone: mega, megafoneTam: mega ? { w: mega.naturalWidth, h: mega.naturalHeight } : undefined, fundoGrade, fundoCardapio }); });
     return () => { vivo = false; };
-  }, [modelo, v, logo, globo, joe, mega, fundoGrade, largura, altura]);
+  }, [modelo, v, logo, globo, joe, mega, fundoGrade, fundoCardapio, largura, altura]);
 
   const falta = modelo.falta(v);
   // A unidade vale para todos os modelos: escolher uma vez já deixa a logo certa em cada um.
   const mudar = (id: string, valor: string | boolean) => setValores((t) => id === "unidade"
     ? Object.fromEntries(MODELOS.map((m) => [m.id, m.campos.some((c) => c.tipo === "unidade") ? { ...t[m.id], unidade: valor, ...("outroLocal" in t[m.id] ? { outroLocal: "" } : {}) } : t[m.id]]))
     : { ...t, [modelo.id]: { ...t[modelo.id], [id]: valor } });
-  const baixar = () => {
-    tela.current?.toBlob((b) => {
-      if (!b) return;
+  const baixar = async (tipo: "png" | "pdf") => {
+    const c = tela.current;
+    if (!c) return;
+    const png = modelo.arquivo(v, formato?.id);
+    try {
+      const b = tipo === "pdf" ? await arteEmPdf(c) : await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png"));
+      if (!b) throw new Error("arte vazia");
       const url = URL.createObjectURL(b);
-      const a = document.createElement("a"); a.href = url; a.download = modelo.arquivo(v, formato?.id); a.click();
+      const a = document.createElement("a"); a.href = url; a.download = tipo === "pdf" ? nomeEmPdf(png) : png; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 30_000);
       registrarExportacao("artes", { unidade });
       toast({ title: "Arte baixada", description: a.download });
-    }, "image/png");
+    } catch {
+      toast({ title: "Não foi possível baixar a arte", description: "Tente de novo em instantes." });
+    }
   };
 
   return (
@@ -221,7 +229,8 @@ export function ArtesAvisosTab() {
             </div>
             {unidade && !logo && unidades && <p className="text-xs text-muted-foreground">Buscando a logo da unidade; se não vier, a arte sai só com o nome</p>}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Button disabled={!!falta} onClick={baixar}><Download className="h-4 w-4" aria-hidden />Baixar PNG</Button>
+              <Button disabled={!!falta} onClick={() => void baixar("pdf")}><Download className="h-4 w-4" aria-hidden />Baixar PDF</Button>
+              <Button variant="outline" disabled={!!falta} onClick={() => void baixar("png")}><Download className="h-4 w-4" aria-hidden />Baixar PNG</Button>
               {falta && <span role="status" className="text-xs text-muted-foreground">{falta}</span>}
             </div>
           </div>

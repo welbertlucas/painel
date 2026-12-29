@@ -472,6 +472,106 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.restore();
 }
 
+// ---------- modelo: cardápio de planos ----------
+const VERMELHO_CARDAPIO = "#D0161B";
+/** WG REDE tem preço padrão na rede: não é campo, só muda aqui. */
+export const PRECO_REDE = "189,90";
+/** Faixas aprovadas para os itens que variam por unidade. */
+export const FAIXA_LOCAL = { min: 129.9, max: 159.9 } as const;
+export const FAIXA_DIARIA = { min: 30, max: 50 } as const;
+const FORMATOS_CARDAPIO = [{ id: "a4", rotulo: "A4 (2480 × 3508)", w: 2480, h: 3508 }] as const;
+
+/** "R$ 129,90", "129.90" ou "30" -> 129.9 / 30; o que não for preço vira null. */
+export function lerPreco(t: string): number | null {
+  const m = /^(?:R\$)?\s*(\d{1,4})(?:[.,](\d{2}))?$/i.exec(t.trim());
+  return m ? Number(`${m[1]}.${m[2] ?? "00"}`) : null;
+}
+const reais = (n: number) => n.toFixed(2).replace(".", ",");
+function faltaNoCardapio(v: Valores): string | null {
+  if (!v.unidade) return "Escolha a unidade";
+  if (/\bpro\b/i.test(String(v.unidade))) return "As unidades PRO usam outra tabela de preços"; // decisão do dono, 29/12/2026
+  const easy = lerPreco(txt(v, "easy", 10)), local = lerPreco(txt(v, "local", 10)), diaria = lerPreco(txt(v, "diaria", 10));
+  if (!easy) return "Escreva o preço do WG EASY (ex.: 199,90)";
+  if (local === null || local < FAIXA_LOCAL.min || local > FAIXA_LOCAL.max) return `O WG LOCAL vai de R$ ${reais(FAIXA_LOCAL.min)} a R$ ${reais(FAIXA_LOCAL.max)}`;
+  if (diaria === null || diaria < FAIXA_DIARIA.min || diaria > FAIXA_DIARIA.max) return `A diária vai de R$ ${reais(FAIXA_DIARIA.min)} a R$ ${reais(FAIXA_DIARIA.max)}`;
+  if (!txt(v, "horaSemana", 20) || !txt(v, "horaSabado", 20) || !txt(v, "horaDomingo", 20)) return "Preencha os horários de funcionamento";
+  return null;
+}
+
+function desenharCardapio(ctx: Ctx, v: Valores, img: Imagens) {
+  const W = 1240, H = 1754, M = 78, larg = W - 2 * M, k = ctx.canvas.width / W;
+  const F = FONTES.cardapio;
+  ctx.save(); ctx.scale(k, k); ctx.textBaseline = "alphabetic"; letras(ctx, 0);
+  ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, W, H);
+  if (img.fundoCardapio) ctx.drawImage(img.fundoCardapio, 0, 0, W, H);
+  const planos = [
+    { nome: "WG EASY", preco: txt(v, "easy", 10), destaque: true, itens: ["Treine somente na unidade de origem", "Recorrente cartão de crédito", "Sem taxa de matrícula e anuidade", "Sem fidelidade"] },
+    { nome: "WG REDE", preco: PRECO_REDE, destaque: false, itens: ["Treine em outras unidades (exceto World Gym PRO e Natação)", "Recorrente cartão de crédito", "Sem taxa de matrícula e anuidade", "Fidelidade de 12 meses"] },
+    { nome: "WG LOCAL", preco: txt(v, "local", 10), destaque: false, itens: ["Treine somente na unidade de origem", "Pagamento diretamente na unidade", "Sem taxa de matrícula e anuidade", "Fidelidade de 12 meses"] },
+  ];
+  let y = 545;
+  const alt = 244;
+  for (const p of planos) {
+    ctx.save();
+    if (p.destaque) { ctx.shadowColor = "rgba(208,22,27,0.35)"; ctx.shadowBlur = 44 * k; ctx.shadowOffsetY = 20 * k; }
+    ctx.fillStyle = p.destaque ? VERMELHO_CARDAPIO : "#fff"; ctx.beginPath(); ctx.roundRect(M, y, larg, alt, 30); ctx.fill(); ctx.restore();
+    if (p.destaque) {
+      fonte(ctx, 800, 17, F); letras(ctx, 1.5); const w = ctx.measureText("SEM FIDELIDADE").width + 40;
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.roundRect(M + larg - 40 - w, y - 18, w, 37, 18.5); ctx.fill();
+      ctx.fillStyle = "#0a0a0a"; ctx.textAlign = "center"; ctx.fillText("SEM FIDELIDADE", M + larg - 40 - w / 2, y + 7); letras(ctx, 0);
+    }
+    // etiqueta com o nome do plano
+    ctx.fillStyle = p.destaque ? "#fff" : "#0a0a0a"; ctx.beginPath(); ctx.roundRect(M + 40, y + 28, 360, 58, 12); ctx.fill();
+    fonte(ctx, 800, 38, F); ctx.fillStyle = p.destaque ? "#0a0a0a" : "#fff"; ctx.textAlign = "center"; ctx.fillText(p.nome, M + 220, y + 71);
+    // preço: "R$" e centavos pequenos, reais grandes
+    const n = lerPreco(p.preco);
+    const [inteiro, centavos] = n === null ? ["--", "--"] : reais(n).split(",");
+    ctx.textAlign = "left"; ctx.fillStyle = p.destaque ? "#fff" : VERMELHO_CARDAPIO;
+    const base = y + 199; let x = M + 40;
+    fonte(ctx, 800, 40, F); ctx.fillText("R$", x, base); x += ctx.measureText("R$").width + 8;
+    let tam = 124; const larguraDoInteiro = () => { fonte(ctx, 800, tam, F); letras(ctx, -3); return ctx.measureText(inteiro).width; };
+    while (tam > 60 && larguraDoInteiro() > 260) tam -= 4;
+    const li = larguraDoInteiro(); ctx.fillText(inteiro, x, base); x += li; letras(ctx, 0);
+    fonte(ctx, 800, 40, F); ctx.fillText(`,${centavos}`, x, base);
+    // vantagens
+    const medir = (t: string) => { fonte(ctx, 500, 22, F); return ctx.measureText(t).width; };
+    const itens = p.itens.map((t) => quebrarLinhas(medir, t, 508));
+    const total = itens.reduce((s, l) => s + l.length * 29, 0) + 12 * (itens.length - 1);
+    let yi = y + (alt - total) / 2; const xi = M + 496;
+    for (const linhas of itens) {
+      ctx.fillStyle = p.destaque ? "#fff" : VERMELHO_CARDAPIO; ctx.beginPath(); ctx.arc(xi + 12, yi + 14, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = p.destaque ? VERMELHO_CARDAPIO : "#fff"; ctx.lineWidth = 2.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(xi + 6, yi + 14); ctx.lineTo(xi + 18, yi + 14); ctx.moveTo(xi + 13, yi + 9); ctx.lineTo(xi + 18, yi + 14); ctx.lineTo(xi + 13, yi + 19); ctx.stroke();
+      fonte(ctx, 500, 22, F); ctx.fillStyle = p.destaque ? "#fff" : "#0a0a0a"; ctx.textAlign = "left";
+      linhas.forEach((l, i) => ctx.fillText(l, xi + 40, yi + 22 + i * 29));
+      yi += linhas.length * 29 + 12;
+    }
+    y += alt + 24;
+  }
+  // diária
+  const nd = lerPreco(txt(v, "diaria", 10));
+  const rotulo = `DIÁRIA - R$${nd === null ? "--" : reais(nd)}`;
+  fonte(ctx, 800, 34, F); const wd = ctx.measureText(rotulo).width + 144;
+  ctx.fillStyle = VERMELHO_CARDAPIO; ctx.beginPath(); ctx.roundRect(W / 2 - wd / 2, y + 2, wd, 62, 10); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(rotulo, W / 2, y + 45);
+  y += 96;
+  // funcionamento
+  const horas = `Seg a sex: ${txt(v, "horaSemana", 20)}  •  Sáb: ${txt(v, "horaSabado", 20)}  •  Dom e feriados: ${txt(v, "horaDomingo", 20)}`;
+  let th = 19; while (th > 13) { fonte(ctx, 500, th, F); if (ctx.measureText(horas).width <= larg - 70) break; th -= 1; }
+  fonte(ctx, 500, th, F); const wh = ctx.measureText(horas).width, x0 = W / 2 - (wh + 62) / 2;
+  ctx.textAlign = "left"; ctx.fillStyle = "#e6e6e6"; ctx.fillText(horas, x0 + 62, y + 44);
+  fonte(ctx, 800, 20, F); letras(ctx, 1); ctx.fillStyle = "#fff"; ctx.fillText("FUNCIONAMENTO", x0 + 62, y + 17); letras(ctx, 0);
+  ctx.strokeStyle = VERMELHO_CARDAPIO; ctx.lineWidth = 3.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(x0 + 22, y + 25, 18.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x0 + 22, y + 14); ctx.lineTo(x0 + 22, y + 25); ctx.lineTo(x0 + 29, y + 30); ctx.stroke();
+  // logo da unidade no pé
+  const baseLogo = H - 56;
+  if (img.logo && img.logoTam) {
+    const esc = Math.min(480 / img.logoTam.w, 150 / img.logoTam.h), w = img.logoTam.w * esc, h = img.logoTam.h * esc;
+    ctx.drawImage(img.logo, (W - w) / 2, baseLogo - h, w, h);
+  } else textoNoPe(ctx, nomeNoPe(String(v.unidade ?? "")), W / 2, baseLogo - 30, W - 240);
+  ctx.restore();
+}
+
 // ---------- registro ----------
 const campoUnidade: CampoDef = { id: "unidade", rotulo: "Unidade", tipo: "unidade" };
 const nomeArq = (prefixo: string) => (v: Valores) => nomeDoArquivo({ unidade: String(v.unidade ?? "") }).replace("aviso-unidade-fechada", prefixo);
@@ -559,5 +659,20 @@ export const MODELOS: ModeloDef[] = [
     arquivo: (v) => nomeArq("grade-de-aulas")(v).replace("-story.png", "-a4.png"),
     formatos: FORMATOS_GRADE,
   },
+  {
+    id: "cardapio", titulo: "Cardápio de planos", descricao: `Cardápio com os preços da unidade, em A4. O WG REDE (R$ ${PRECO_REDE}) é padrão na rede. Não vale para as unidades PRO, que usam outra tabela.`,
+    campos: [
+      campoUnidade,
+      { id: "easy", rotulo: "WG EASY (R$)", tipo: "texto", max: 10, dica: "Ex.: 199,90" },
+      { id: "local", rotulo: `WG LOCAL (de R$ ${reais(FAIXA_LOCAL.min)} a R$ ${reais(FAIXA_LOCAL.max)})`, tipo: "texto", max: 10, dica: "Ex.: 159,90" },
+      { id: "diaria", rotulo: `Diária (de R$ ${reais(FAIXA_DIARIA.min)} a R$ ${reais(FAIXA_DIARIA.max)})`, tipo: "texto", max: 10, dica: "Ex.: 30,00" },
+      { id: "horaSemana", rotulo: "Horário de segunda a sexta", tipo: "texto", max: 20, dica: "Ex.: 05h às 23h" },
+      { id: "horaSabado", rotulo: "Horário de sábado", tipo: "texto", max: 20, dica: "Ex.: 08h às 17h" },
+      { id: "horaDomingo", rotulo: "Horário de domingo e feriados", tipo: "texto", max: 20, dica: "Ex.: 08h às 13h" },
+    ],
+    inicial: { unidade: "", easy: "199,90", local: "159,90", diaria: "30,00", horaSemana: "05h às 23h", horaSabado: "08h às 17h", horaDomingo: "08h às 13h" },
+    falta: faltaNoCardapio, desenhar: desenharCardapio,
+    arquivo: (v) => nomeArq("cardapio-de-planos")(v).replace("-story.png", "-a4.png"),
+    formatos: FORMATOS_CARDAPIO,
+  },
 ];
-
