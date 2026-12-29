@@ -24,10 +24,10 @@ describe("forma de pagamento por tipo de plano (servidor)", () => {
     expect(r["Produtos e taxas"]).toEqual({ "Cartão de débito": [1, 40] });
     expect(r["Sem plano identificado"]).toEqual({ "Pix e depósito": [1, 10] });
   });
-  it("ignora cobrança não paga ou cancelada; conta lançada sem aluno entra, como no EVO", () => {
+  it("ignora cobrança não paga, cancelada ou sem pagador", () => {
     const tipos = tipoPorVenda(vendas, new Map());
     const r = somarFormasPorTipo([cobranca(1, "Pix", 0), { ...cobranca(1, "Pix", 5), cancellationDate: "2026-12-01" }, { ...cobranca(1, "Pix", 5), idMemberPayer: null }], tipos);
-    expect(Object.values(r)).toEqual([{ "Pix e depósito": [1, 5] }]);
+    expect(r).toEqual({});
   });
   it("não guarda nenhum dado de aluno", () => {
     const r = somarFormasPorTipo([cobranca(1, "Pix", 10)], tipoPorVenda(vendas, new Map()));

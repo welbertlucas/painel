@@ -35,3 +35,12 @@ describe("parseCSV", () => {
     expect(parseCSV(csv)[0].units[0].icv).toBe(0);
   });
 });
+
+describe("linha repetida na planilha", () => {
+  it("vale a primeira: a unidade e o TOTAL não entram duas vezes no mês", () => {
+    const csv = "Mês,Unidade,Faturamento\n2026-11,Unidade A,1000\n2026-11,TOTAL,1000\n2026-11,Unidade A,600\n2026-11,TOTAL,600";
+    const [mes] = parseCSV(csv);
+    expect(mes.units.map((u) => [u.name, u.faturamento])).toEqual([["Unidade A", 1000]]);
+    expect(mes.total.faturamento).toBe(1000);
+  });
+});

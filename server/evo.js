@@ -174,8 +174,8 @@ const dia = (iso) => String(iso ?? "").slice(0, 10);
 /** Origem do título criado pelo EVO ao converter uma cobrança recusada em saldo devedor. */
 export const SALDO_DEVEDOR = "Outstanding balance charge";
 
-/** O título conta como recebimento? Mesma regra do Contas a receber do EVO por Data de recebimento, até `hoje`. Conta lançada sem aluno também entra, como no EVO (conferido em 29/12/2026 no Gama). */
-export const entrouNoCaixa = (r, hoje) => !r.cancellationDate && r.status?.name === "received"
+/** O título conta como recebimento? Mesma regra do Contas a receber do EVO por Data de recebimento, até `hoje`. Lançamento sem aluno fica de fora, embora o EVO mostre: pode ser movimento entre contas da própria empresa, que não é pagamento de cliente. */
+export const entrouNoCaixa = (r, hoje) => live(r) && r.status?.name === "received"
   && r.paymentType?.name !== "Sales credit" && !!r.receivingDate && dia(r.receivingDate) <= hoje;
 
 /** Caminho dos títulos cujo dinheiro cai no mês (no mês em andamento, até hoje). */

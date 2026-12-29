@@ -29,7 +29,7 @@ export const NOVIDADES: Novidade[] = [
   {
     id: "2026-12-29-recebimento-data-evo", data: "2026-12-29", tipo: "melhoria", publico: "todos", autora: AUTORA, tela: "gerencial/recebimentos", artigo: "tela-gerencial",
     titulo: "Gerencial: Pagamentos dos clientes igual ao EVO",
-    texto: "O valor não batia com o Contas a receber do EVO. Agora os Pagamentos dos clientes contam o dinheiro que cai no mês (a Data de recebimento do EVO), sem o que foi pago com crédito do aluno. No cartão de crédito, o que entra num mês foi quase todo pago no mês anterior. Os meses passados foram recalculados do mesmo jeito.",
+    texto: "O valor não batia com o Contas a receber do EVO. Agora os Pagamentos dos clientes contam o dinheiro que cai no mês (a Data de recebimento do EVO), sem o que foi pago com crédito do aluno. Lançamentos sem aluno, como transferências entre contas da empresa, ficam de fora. No cartão de crédito, o que entra num mês foi quase todo pago no mês anterior. Os meses passados foram recalculados do mesmo jeito.",
   },
   {
     id: "2026-12-28-perfil-ex-alunos", data: "2026-12-28", tipo: "novo", publico: "todos", autora: AUTORA, tela: "gerencial/oportunidades", artigo: "tela-gerencial",

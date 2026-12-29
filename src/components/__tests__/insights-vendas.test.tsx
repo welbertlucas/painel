@@ -176,12 +176,12 @@ import { BandeirasCartao, FormasPagamento, GatewaysCartao, detalheDoGateway, for
 import { somarFormas, nomeBandeira, nomeGateway, normalizarDet, normalizarNomes, somarDet } from "@/data/dashboardData";
 
 describe("formas de pagamento", () => {
-  it("soma o valor pago por forma, em português, sem cancelados; conta lançada sem aluno entra, como no EVO", () => {
+  it("soma o valor pago por forma, em português, sem cancelados nem títulos sem pagador", () => {
     const t = (nome: string | undefined, v: number, o: Record<string, unknown> = {}) => ({ paymentType: nome ? { id: 1, name: nome } : null, ammountPaid: v, idMemberPayer: 1, ...o });
     expect(somarFormasServidor([
       t("Credit card", 100), t("Credit card", 50.5), t("Deposit", 30), t("Debit card", 0),
       t("Credit card", 999, { cancellationDate: "2026-10-02" }), t("Deposit", 999, { idMemberPayer: null }), t(undefined, 5), t("Voucher X", 7),
-    ])).toEqual({ "Cartão de crédito": 150.5, "Pix e depósito": 1029, "Não informada": 5, "Voucher X": 7 });
+    ])).toEqual({ "Cartão de crédito": 150.5, "Pix e depósito": 30, "Não informada": 5, "Voucher X": 7 });
   });
   it("soma o pago em cartão por bandeira, sem Pix nem cancelados", () => {
     const t = (forma: string, flag: string | null, v: number, o: Record<string, unknown> = {}) => ({ paymentType: { id: 1, name: forma }, cardFlag: flag, ammountPaid: v, idMemberPayer: 1, ...o });

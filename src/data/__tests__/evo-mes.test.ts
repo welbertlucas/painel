@@ -59,7 +59,7 @@ describe("unitMonth: recebimento é o dinheiro que cai no mês, como no EVO", ()
   const caixa = [
     pago({ chargeDate: "2026-10-05T10:00:00", receivingDate: "2026-11-04T00:00:00" }), // vendido no mês anterior, cai neste
     pago({ paymentType: { name: "Pix" }, ammountPaid: 100, chargeDate: "2026-11-02T10:00:00", receivingDate: "2026-11-02T00:00:00" }),
-    pago({ paymentType: { name: "Deposit" }, ammountPaid: 40, idMemberPayer: null, receivingDate: "2026-11-02T00:00:00" }), // lançado sem aluno: o EVO conta
+    pago({ paymentType: { name: "Deposit" }, ammountPaid: 40, idMemberPayer: null, receivingDate: "2026-11-02T00:00:00" }), // lançado sem aluno (transferência entre contas): não é pagamento de cliente
     pago({ paymentType: { name: "Sales credit" }, receivingDate: "2026-11-03T00:00:00" }), // crédito do aluno: não é dinheiro novo
     pago({ receivingDate: "2026-11-20T00:00:00" }), // ainda vai cair
     pago({ cancellationDate: "2026-11-02", receivingDate: "2026-11-02T00:00:00" }),
@@ -69,10 +69,10 @@ describe("unitMonth: recebimento é o dinheiro que cai no mês, como no EVO", ()
   it("soma até hoje, sem crédito, cancelado nem em aberto", async () => {
     evoComTitulos([], caixa);
     const r = await unitMonth(5, "2026-11", "2026-11-05");
-    expect(r.recebimento).toBe(237);
-    expect(r.titulosPagos).toBe(3);
+    expect(r.recebimento).toBe(197);
+    expect(r.titulosPagos).toBe(2);
     expect(r.baseRecebimento).toBe(1);
-    expect(r.semanas[0].recebimento).toBe(237);
+    expect(r.semanas[0].recebimento).toBe(197);
     const urls = vi.mocked(fetch).mock.calls.map((c) => String(c[0]));
     expect(urls.some((u) => u.includes("receivingDateStart=2026-11-01&receivingDateEnd=2026-11-05"))).toBe(true);
   });
