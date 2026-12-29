@@ -487,9 +487,11 @@ export function parseCSV(csv: string, soUnidades?: string[]): MonthData[] {
     }
     const entry = monthMap.get(month)!;
 
+    // Linha repetida (mesma unidade, ou outro TOTAL, no mesmo mês): vale a primeira. Um bloco colado com o mês errado
+    // fazia cada unidade aparecer duas vezes no ranking e somar duas vezes no total.
     if (unit.toUpperCase() === "TOTAL") {
-      entry.total = row;
-    } else {
+      entry.total ??= row;
+    } else if (!entry.units.some((u) => u.name === unit)) {
       entry.units.push(row);
     }
   }

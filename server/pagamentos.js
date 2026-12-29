@@ -21,7 +21,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 export function somarFormas(titulos) {
   const out = {};
   for (const r of titulos) {
-    if (r.cancellationDate || !(r.ammountPaid > 0)) continue;
+    if (!live(r) || !(r.ammountPaid > 0)) continue;
     const bruto = r.paymentType?.name ?? "Não informada";
     const nome = NOMES_FORMA[bruto] ?? bruto;
     out[nome] = (out[nome] ?? 0) + r.ammountPaid;
@@ -38,7 +38,7 @@ export function somarFormas(titulos) {
 export function somarFormasPorTipo(titulos, tipoDaVenda, semPlano = "Sem plano identificado") {
   const out = {};
   for (const r of titulos) {
-    if (r.cancellationDate || !(r.ammountPaid > 0)) continue;
+    if (!live(r) || !(r.ammountPaid > 0)) continue;
     const tipo = tipoDaVenda.get(r.idSale) ?? semPlano;
     const bruto = r.paymentType?.name ?? "Não informada";
     const forma = NOMES_FORMA[bruto] ?? bruto;
@@ -58,7 +58,7 @@ export const somarGateways = (titulos) => somarCartaoPor(titulos, "cardAcquirer"
 function somarCartaoPor(titulos, campo) {
   const out = {};
   for (const r of titulos) {
-    if (r.cancellationDate || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
+    if (!live(r) || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
     const nome = r[campo]?.trim() || "Não informada";
     out[nome] = (out[nome] ?? 0) + r.ammountPaid;
   }
@@ -75,7 +75,7 @@ function somarCartaoPor(titulos, campo) {
 export function somarGatewaysDet(titulos) {
   const out = {};
   for (const r of titulos) {
-    if (r.cancellationDate || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
+    if (!live(r) || !(r.ammountPaid > 0) || !/card/i.test(r.paymentType?.name ?? "")) continue;
     const nome = r.cardAcquirer?.trim() || "Não informada";
     const o = (out[nome] ??= [0, 0, 0, 0]);
     const bruto = Number(r.ammount) > 0 ? Number(r.ammount) : r.ammountPaid;
