@@ -5,7 +5,7 @@
 //  - origens = cadastradas e convertidas por origem do cadastro (coluna Marketing).
 // Conferido contra a tela do EVO em Valparaíso/out-2026: 295 cadastrados e 257 convertidos.
 // O relatório vem em Excel (todas as unidades de uma vez); as datas vêm em DD/MM/AAAA.
-import { evoBuffer, fetchAll } from "./evo.js";
+import { evoBuffer, fetchAll, hojeBR } from "./evo.js";
 import { diaDeCorte } from "./ativos.js";
 import { lerXlsx } from "./xlsx.js";
 import { UNIT_NAMES } from "./units.js";
@@ -148,7 +148,13 @@ export function visitantesDoCartao(rows, naoConv, ym, ate) {
 
 /** Linhas do relatório do EVO (todas as unidades) com cadastro entre o dia 1 do mês e `ate`. */
 export async function linhasDoMes(ym, ate) {
-  return lerXlsx(await evoBuffer(`/api/v2/management/prospects?dtStart=${ym}-01&dtEnd=${ate}`));
+  const arquivo = await evoBuffer(`/api/v2/management/prospects?dtStart=${ym}-01&dtEnd=${ate}`);
+  // Sem nenhum cadastro (dia 1º de madrugada) o EVO responde vazio, sem planilha. Em mês fechado isso é erro e não pode zerar o que já está gravado.
+  if (!arquivo.length) {
+    if (ym >= hojeBR().slice(0, 7)) return [];
+    throw new Error("o EVO devolveu o relatório de cadastros vazio");
+  }
+  return lerXlsx(arquivo);
 }
 
 /** Oportunidades e conversões de cada semana do mês, por unidade (cadastradas na semana e convertidas na própria semana). Semana ainda não começada fica de fora. */
