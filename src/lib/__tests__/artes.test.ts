@@ -133,7 +133,7 @@ describe("artes: cardápio de planos", () => {
   });
   it("só o WG REDE não é campo", () => {
     expect(PRECO_REDE).toBe("189,90");
-    expect(m.campos.map((c) => c.id)).toEqual(["unidade", "easy", "local", "diaria", "horaSemana", "horaSabado", "horaDomingo"]);
+    expect(m.campos.map((c) => c.id)).toEqual(["unidade", "easy", "local", "diaria"]);
   });
   it("aceita as pontas das faixas e barra o que passa delas", () => {
     expect(m.falta(m.inicial)).toMatch(/unidade/);
@@ -143,7 +143,6 @@ describe("artes: cardápio de planos", () => {
     for (const diaria of ["29,90", "60"]) expect(m.falta({ ...base, diaria })).toMatch(/diária/);
     for (const unidade of ["Águas Claras Pro", "Goiânia Pro-GO", "Salvador Pro-BA"]) expect(m.falta({ ...base, unidade })).toMatch(/PRO/);
     expect(m.falta({ ...base, easy: "" })).toMatch(/WG EASY/);
-    expect(m.falta({ ...base, horaDomingo: "" })).toMatch(/horários/);
     expect(m.arquivo(base, "a4")).toBe("cardapio-de-planos-sao-sebastiao-a4.png");
   });
 });

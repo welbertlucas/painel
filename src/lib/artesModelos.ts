@@ -476,6 +476,8 @@ function desenharAviso(ctx: Ctx, v: Valores, img: Imagens) {
 const VERMELHO_CARDAPIO = "#D0161B";
 /** WG REDE tem preço padrão na rede: não é campo, só muda aqui. */
 export const PRECO_REDE = "189,90";
+/** Horário de funcionamento: fixo, não é campo (decisão do dono, 02/01/2027). */
+export const HORARIOS_CARDAPIO = "Seg a sex: 05h às 23h  •  Sáb: 08h às 17h  •  Dom e feriados: 08h às 13h";
 /** Faixas aprovadas para os itens que variam por unidade. */
 export const FAIXA_LOCAL = { min: 129.9, max: 159.9 } as const;
 export const FAIXA_DIARIA = { min: 30, max: 50 } as const;
@@ -494,7 +496,6 @@ function faltaNoCardapio(v: Valores): string | null {
   if (!easy) return "Escreva o preço do WG EASY (ex.: 199,90)";
   if (local === null || local < FAIXA_LOCAL.min || local > FAIXA_LOCAL.max) return `O WG LOCAL vai de R$ ${reais(FAIXA_LOCAL.min)} a R$ ${reais(FAIXA_LOCAL.max)}`;
   if (diaria === null || diaria < FAIXA_DIARIA.min || diaria > FAIXA_DIARIA.max) return `A diária vai de R$ ${reais(FAIXA_DIARIA.min)} a R$ ${reais(FAIXA_DIARIA.max)}`;
-  if (!txt(v, "horaSemana", 20) || !txt(v, "horaSabado", 20) || !txt(v, "horaDomingo", 20)) return "Preencha os horários de funcionamento";
   return null;
 }
 
@@ -556,7 +557,7 @@ function desenharCardapio(ctx: Ctx, v: Valores, img: Imagens) {
   ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(rotulo, W / 2, y + 45);
   y += 96;
   // funcionamento
-  const horas = `Seg a sex: ${txt(v, "horaSemana", 20)}  •  Sáb: ${txt(v, "horaSabado", 20)}  •  Dom e feriados: ${txt(v, "horaDomingo", 20)}`;
+  const horas = HORARIOS_CARDAPIO;
   let th = 19; while (th > 13) { fonte(ctx, 500, th, F); if (ctx.measureText(horas).width <= larg - 70) break; th -= 1; }
   fonte(ctx, 500, th, F); const wh = ctx.measureText(horas).width, x0 = W / 2 - (wh + 62) / 2;
   ctx.textAlign = "left"; ctx.fillStyle = "#e6e6e6"; ctx.fillText(horas, x0 + 62, y + 44);
@@ -666,11 +667,8 @@ export const MODELOS: ModeloDef[] = [
       { id: "easy", rotulo: "WG EASY (R$)", tipo: "texto", max: 10, dica: "Ex.: 199,90" },
       { id: "local", rotulo: `WG LOCAL (de R$ ${reais(FAIXA_LOCAL.min)} a R$ ${reais(FAIXA_LOCAL.max)})`, tipo: "texto", max: 10, dica: "Ex.: 159,90" },
       { id: "diaria", rotulo: `Diária (de R$ ${reais(FAIXA_DIARIA.min)} a R$ ${reais(FAIXA_DIARIA.max)})`, tipo: "texto", max: 10, dica: "Ex.: 30,00" },
-      { id: "horaSemana", rotulo: "Horário de segunda a sexta", tipo: "texto", max: 20, dica: "Ex.: 05h às 23h" },
-      { id: "horaSabado", rotulo: "Horário de sábado", tipo: "texto", max: 20, dica: "Ex.: 08h às 17h" },
-      { id: "horaDomingo", rotulo: "Horário de domingo e feriados", tipo: "texto", max: 20, dica: "Ex.: 08h às 13h" },
     ],
-    inicial: { unidade: "", easy: "199,90", local: "159,90", diaria: "30,00", horaSemana: "05h às 23h", horaSabado: "08h às 17h", horaDomingo: "08h às 13h" },
+    inicial: { unidade: "", easy: "199,90", local: "159,90", diaria: "30,00" },
     falta: faltaNoCardapio, desenhar: desenharCardapio,
     arquivo: (v) => nomeArq("cardapio-de-planos")(v).replace("-story.png", "-a4.png"),
     formatos: FORMATOS_CARDAPIO,

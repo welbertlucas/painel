@@ -137,6 +137,35 @@ export function comunicadoArtes({ nome, data, url, fontes = {} } = {}) {
   };
 }
 
+/** Comunicado do modelo Cardápio de planos, em Artes e avisos (02/01/2027). */
+export function comunicadoCardapio({ nome, data, url, fontes = {} } = {}) {
+  const base = url ?? "https://atlas.worldgymacademia.com.br";
+  return {
+    assunto: "Cardápio de planos: coloque os preços da sua unidade no Atlas",
+    html: renderizarComunicado({
+      nome, data, url: base,
+      ...(fontes.banner ? { banner: fontes.banner } : {}), ...(fontes.logo ? { assinatura: { logo: fontes.logo, selo: fontes.selo } } : {}),
+      previa: "Escolha a unidade, escreva os preços e baixe o cardápio pronto em A4.",
+      intro: `Agora você monta o ${b("cardápio de planos")} da sua unidade no Atlas. Ele fica em ${b("Marketing")}, na aba ${b("Artes e avisos")}: você escreve os preços e baixa o cardápio em A4.`,
+      destaquesTitulo: "O que você preenche",
+      destaques: [
+        ["🏷️", `${b("WG EASY")}: o preço da sua unidade`],
+        ["🏢", `${b("WG LOCAL")}: de R$ 129,90 a R$ 159,90`],
+        ["🎟️", `${b("Diária")}: de R$ 30,00 a R$ 50,00`],
+      ],
+      secoes: [
+        { titulo: "Como fazer", emoji: "🚀", paragrafos: [
+          `Entre no Atlas, abra ${b("Marketing")} e clique em ${b("Artes e avisos")}. Escolha o modelo ${b("Cardápio de planos")} e a sua unidade, confira os valores que já vêm preenchidos, troque o que for diferente e use ${b("Baixar PDF")}.`,
+        ] },
+        { titulo: "Antes de imprimir", emoji: "📌", paragrafos: [
+          `O ${b("WG REDE")} já vem com o preço padrão da rede, R$ 189,90, e o horário de funcionamento é fixo. As unidades PRO usam outra tabela e não entram neste modelo.`,
+        ] },
+      ],
+      botao: { texto: "Abrir Artes e avisos", url: `${base}/#campanhas/artes` },
+    }),
+  };
+}
+
 /** Aviso da jornada de 8h nas escalas (Emenda Constitucional 141/2026), para todos os usuários do Atlas (07/12/2026). */
 export function comunicadoJornada({ nome, data, url, fontes = {} } = {}) {
   const base = url ?? "https://atlas.worldgymacademia.com.br";
